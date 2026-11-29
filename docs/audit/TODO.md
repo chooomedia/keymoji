@@ -83,7 +83,7 @@ Regeln für Code-Aufgaben:
 
 ### Vercel
 
-- [ ] **M18 `SESSION_SECRET`**
+- [x] **M18 `SESSION_SECRET`**
   - Mindestens 32 Byte, nicht im Repo. Ohne Secret antwortet der Login mit 503, also fail-closed.
   - Akzeptanz: Variable gesetzt, Login funktioniert.
 - [ ] **M19 `TURNSTILE_SECRET_KEY`**
@@ -92,7 +92,7 @@ Regeln für Code-Aufgaben:
 - [ ] **M20 `VITE_TURNSTILE_SITE_KEY`**
   - Als öffentliche Build-Variable im Frontend-Build.
   - Akzeptanz: Widget lädt im Build.
-- [ ] **M21 `its.keymoji.wtf` und CORS**
+- [x] **M21 `its.keymoji.wtf` und CORS**
   - Projekt-Domain zugeordnet, CORS exakt auf `https://keymoji.wtf` und `https://www.keymoji.wtf`.
   - Akzeptanz: Preflight erlaubt nur diese Origins.
 
@@ -144,7 +144,7 @@ Regeln für Code-Aufgaben:
 
 ### High
 
-- [ ] **T08 Deploy über TLS** (Branch `chore/deploy-ftps`)
+- [x] **T08 Deploy über TLS** (Branch `chore/deploy-ftps`)
   - `protocol: ftps` und `port: 21` in `build.yml` und `deploy.yml`, FTPS vorher in KAS prüfen.
   - Fallback SFTP oder rsync dokumentieren.
   - Akzeptanz: Workflow-Log zeigt TLS, Deploy erfolgreich.
@@ -221,6 +221,19 @@ Regeln für Code-Aufgaben:
   - Sonst brechen Clients, die noch ohne Token anfragen.
   - Akzeptanz: Reihenfolge im OPS-LOG dokumentiert, Deploys in dieser Reihenfolge.
   - Aufwand: S.
+- [ ] **T27 OTP-Codes im Sheet hashen statt im Klartext speichern**
+  - Der n8n-Workflow legt den OTP-Code derzeit im Klartext in der Sheet-Zeile ab, bestätigt beim Preview-Test vom 24.11.2026.
+  - Umstellen auf einen Hash mit Salt, Prüfung im Workflow vergleicht nur den Hash, kein Klartext mehr in Sheets oder Logs.
+  - Teil von Schritt C, Umsetzung im n8n-Workflow, nicht im Backend-Code.
+  - Akzeptanz: Sheet enthält nur noch Hashwerte, Login mit gültigem Code funktioniert, abgelaufene Codes bleiben ungültig.
+  - Aufwand: S.
+- [ ] **T28 Account-Anlage nur über `/api/account`, n8n-Secret ausschließlich serverseitig**
+  - Befund: Der Browser ruft n8n für die Konto-Anlage direkt auf. `src/stores/accountStore.js:618-639` sendet an `WEBHOOKS.ACCOUNT.SECURE_CREATE`, das über `buildN8NUrl('/xn--moji-pb73c-account')` aus `src/config/api.js:219-221` auf den n8n-Host zeigt. Mitgeschickt werden nur `Content-Type` und `X-Requested-With` (Zeilen 620-623), kein Auth-Header.
+  - Der eingecheckte Workflow verlangt auf denselben Webhooks `headerAuth` mit der Credential `Keymoji Webhook Secret`, Beispiele in `n8n-workflows/000-complete-workflow.json:282`, `:485`, `:1068`. Serverseitig setzt `keymoji-backend/utils/n8n.js:4,69,77` den Header `x-webhook-secret` aus `N8N_WEBHOOK_SECRET`.
+  - Live-Bundle-Prüfung am 25.11.2026, 22 JS-Dateien von `https://keymoji.wtf/en/`: Der Header-Name `x-webhook-secret` kommt nicht vor, ebenso keine Variable mit `webhook_secret`. Der Pfad `xn--moji-pb73c-account` ist im Bundle enthalten, der direkte n8n-Aufruf ist also ausgeliefert. Der Header-Wert steht nicht im Bundle.
+  - Ziel für Schritt B und C: Konto-Anlage und alle Account-Schreibvorgänge ausschließlich über `/api/account` und `/api/account/update`, n8n-Secret nur noch serverseitig in Vercel. Danach das n8n-Header-Secret rotieren.
+  - Akzeptanz: kein Aufruf von `its.keymoji.wtf` oder n8n aus dem Browser ohne Server-Proxy, kein n8n-Secret im Bundle, Secret rotiert, Login und Konto-Anlage funktionieren.
+  - Aufwand: M.
 
 ### Setup und Abschluss
 
