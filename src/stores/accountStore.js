@@ -21,12 +21,19 @@ import {
     clearAllCache
 } from '../utils/apiCache';
 import { generateClientFingerprint } from '../utils/sharedHelpers';
+import {
+    clearSessionToken,
+    sessionAuthHeaders,
+    setSessionToken
+} from '../utils/sessionToken';
 
 // Security constants
 const SESSION_TIMEOUT = 7 * 24 * 60 * 60 * 1000; // 7 days
 const MAX_SESSIONS_PER_USER = 3;
 const MAX_LOGIN_ATTEMPTS = 5;
 const LOGIN_ATTEMPT_WINDOW = 15 * 60 * 1000; // 15 minutes
+
+let sessionTokenWarningShown = false;
 
 // Rate limiting storage
 const LOGIN_ATTEMPTS = new Map();
@@ -202,19 +209,28 @@ function validateSession(sessionData) {
     return true;
 }
 
-// Generate secure token for session management
+// Generate an opaque client session id. No device fingerprint is mixed in:
+// the value only identifies this browser session locally.
 function generateSecureToken() {
-    // Verbesserte Token-Generierung mit mehr Entropie
-    const timestamp = Date.now().toString(36);
-    const random1 = Math.random().toString(36).substring(2);
-    const random2 = Math.random().toString(36).substring(2);
-    const clientFingerprint = generateClientFingerprint();
+    if (
+        typeof crypto !== 'undefined' &&
+        typeof crypto.randomUUID === 'function'
+    ) {
+        return crypto.randomUUID();
+    }
 
-    // Kombiniere mehrere Entropie-Quellen für bessere Sicherheit
-    return `${timestamp}_${random1}_${random2}_${clientFingerprint.substring(
-        0,
-        8
-    )}`;
+    if (
+        typeof crypto !== 'undefined' &&
+        typeof crypto.getRandomValues === 'function'
+    ) {
+        return Array.from(crypto.getRandomValues(new Uint8Array(16)), byte =>
+            byte.toString(16).padStart(2, '0')
+        ).join('');
+    }
+
+    return `${Date.now().toString(36)}_${Math.random()
+        .toString(36)
+        .substring(2)}`;
 }
 
 // Generate fantasy name for anonymous users
@@ -575,9 +591,17 @@ export async function verifyMagicLinkFrontend(code, email) {
             throw new Error(otpResult?.error || 'Invalid or expired code');
         }
 
-        // Ab hier: Code ist gültig — weiter mit Account-Login/Erstellung
-        // Den sessionToken als "token" weiterreichen damit der restliche Flow unverändert bleibt
-        const token = otpResult.sessionToken;
+        // Ab hier: Code ist gültig. Der Token wird gespeichert und ab jetzt an
+        // alle Konto-Aufrufe als Authorization-Header gesendet. Fehlt er, läuft
+        // der Ablauf im Log-Modus weiter; die Warnung erscheint einmal.
+        if (otpResult.sessionToken) {
+            setSessionToken(otpResult.sessionToken);
+        } else if (!sessionTokenWarningShown) {
+            sessionTokenWarningShown = true;
+            console.warn(
+                '⚠️ [AUTH] No session token in verify response. Requests run unauthenticated until the next login.'
+            );
+        }
 
         // Check if account already exists before creating
         console.log(
@@ -630,8 +654,7 @@ export async function verifyMagicLinkFrontend(code, email) {
                         },
                         metadata: {
                             source: 'magic_link_verification',
-                            tier: 'free',
-                            token: token.substring(0, 10) + '...' // Log partial token for security
+                            tier: 'free'
                         },
                         timestamp: new Date().toISOString(),
                         clientFingerprint: generateClientFingerprint()
@@ -806,7 +829,12 @@ export async function verifyMagicLinkFrontend(code, email) {
         const accountData = {
             email: email,
             name: verificationResult.account?.name || email.split('@')[0],
-            userId: verificationResult.account?.userId || `user_${Date.now()}`,
+            // The verify response carries the real userId. For a new email it is
+            // null until B2 creates the account through /api/account.
+            userId:
+                otpResult.userId ||
+                verificationResult.account?.userId ||
+                `user_${Date.now()}`,
             tier: verificationResult.account?.tier || 'free',
             lastLogin: new Date().toISOString(),
             sessionId: generateSecureToken(),
@@ -1071,9 +1099,9 @@ export async function verifyMagicLinkFrontend(code, email) {
             );
             const metadataToClean = {
                 ...(cleanedAccountData.metadata || {}),
-                lastActivity: cleanedAccountData.lastActivity,
-                sessionId: cleanedAccountData.sessionId
-                // NOTE: lastLogin is NOT included - it's a separate column!
+                lastActivity: cleanedAccountData.lastActivity
+                // NOTE: lastLogin and sessionId are NOT included - session data
+                // stays local and never belongs in the account sheet.
             };
             const cleanedMetadata = prepareMetadataForAPI(metadataToClean, {
                 source: 'updateLastLogin'
@@ -1083,7 +1111,8 @@ export async function verifyMagicLinkFrontend(code, email) {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'X-Requested-With': 'XMLHttpRequest'
+                    'X-Requested-With': 'XMLHttpRequest',
+                    ...sessionAuthHeaders()
                 },
                 body: JSON.stringify({
                     userId: cleanedAccountData.userId,
@@ -1226,8 +1255,7 @@ export async function verifyMagicLinkFrontend(code, email) {
         console.error('❌ Frontend magic link verification error:', error);
         logSecurityEvent('VERIFICATION_ERROR', {
             email,
-            error: error.message,
-            token: token ? token.substring(0, 10) + '...' : 'none'
+            error: error.message
         });
         throw error;
     }
@@ -1328,6 +1356,8 @@ export async function logout() {
                 console.warn(`⚠️ Failed to remove ${key}:`, e);
             }
         });
+
+        clearSessionToken();
 
         console.log('✅ [LOGOUT] All storage cleared');
     } catch (error) {
@@ -2100,7 +2130,8 @@ export async function createAccount(
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'X-Requested-With': 'XMLHttpRequest'
+                'X-Requested-With': 'XMLHttpRequest',
+                ...sessionAuthHeaders()
             },
             body: JSON.stringify({
                 action: 'create',
@@ -2141,7 +2172,8 @@ export async function getAccount(userId) {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'X-Requested-With': 'XMLHttpRequest'
+                'X-Requested-With': 'XMLHttpRequest',
+                ...sessionAuthHeaders()
             },
             body: JSON.stringify({
                 action: 'get',
@@ -2173,7 +2205,8 @@ export async function updateAccount(userId, updates = {}) {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'X-Requested-With': 'XMLHttpRequest'
+                'X-Requested-With': 'XMLHttpRequest',
+                ...sessionAuthHeaders()
             },
             body: JSON.stringify({
                 action: 'update',
