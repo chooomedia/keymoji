@@ -19,6 +19,7 @@ import { isDevelopment } from '../utils/environment';
 import { cachedFetchAccount, invalidateCachePattern } from '../utils/apiCache';
 import {
     applySessionToken,
+    handleSessionAuthFailure,
     sessionAuthHeaders
 } from '../utils/sessionToken';
 
@@ -579,6 +580,8 @@ async function saveUsageToAPI(account, usageData) {
                 metadata: cleanedMetadata     // lastLogin NICHT hier — nur beim echten Login!
             })
         });
+
+        handleSessionAuthFailure(response);
 
         if (!response.ok) {
             const errorText = await response

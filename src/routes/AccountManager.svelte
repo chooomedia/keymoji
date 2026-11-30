@@ -26,7 +26,6 @@
         hasValidUserSession,
         getUserEmailFromPreferences,
         verifyMagicLinkFrontend,
-        checkAccountExists,
         secureLoginWithMagicLink,
         secureVerifyOTP,
         logAccountingEvent
@@ -117,8 +116,6 @@
     let showAdvancedOptions = false;
 
     // Session management
-    let accountExists = false;
-    let checkingAccount = false;
     let sessionExpired = false;
     let hasValidSession = false;
 
@@ -126,7 +123,6 @@
     let otpCode = '';
     let isVerifyingOTP = false;
     let otpError = '';
-    let isNewUser = false; // true = Registrierung, false = Login
 
     // 7 separate digit fields for OTP input
     let otpDigits = ['', '', '', '', '', '', ''];
@@ -738,7 +734,6 @@
         logout();
         sessionExpired = false;
         hasValidSession = false;
-        accountExists = false;
         // Reset return user view state
         hasLoggedInBefore = false;
         
@@ -760,27 +755,11 @@
     async function handleLogin(event) {
         event.preventDefault();
         isSubmitting = true;
-        checkingAccount = true;
 
         try {
-            // Check if account already exists before creating
-            console.log('🔍 Checking if account already exists...');
-            const accountCheck = await checkAccountExists(email);
-            const accountExists = accountCheck.exists;
-
-            if (accountExists === true) {
-                console.log('✅ Account already exists, sending OTP code');
-                isNewUser = false;
-                showInfo($translations?.accountManager?.messages?.accountFoundSendingCode || 'Account found! Sending you a code.', 3000);
-            } else if (accountExists === false) {
-                console.log('🆕 No existing account found, will create new account');
-                isNewUser = true;
-                showInfo($translations?.accountManager?.messages?.creatingNewAccount || 'Creating new account - check your email for the code.', 3000);
-            } else {
-                // The check failed or was blocked. Skip the hint: after the OTP
-                // the backend decides whether an account is created.
-                console.log('ℹ️ Account check unavailable, continuing without a hint');
-            }
+            // No account check before the OTP. The backend decides after
+            // verification whether an existing account is used or a new row
+            // is created, so the form cannot be used to enumerate accounts.
 
             // Determine if we're in development mode
             const isDevMode = isDevelopment();
@@ -799,15 +778,13 @@
             logAccountingEvent('LOGIN_ATTEMPT_SUCCESS', {
                 email,
                 accountType: selectedAccountType,
-                dev: isDevMode,
-                accountExists: accountExists ?? null
+                dev: isDevMode
             });
 
             // Send analytics event
             sendAnalyticsEvent('account_login_attempt', {
                 email: email,
                 accountType: selectedAccountType,
-                accountExists: accountExists ?? null,
                 dev: isDevMode
             });
             
@@ -835,7 +812,6 @@
             }
         } finally {
             isSubmitting = false;
-            checkingAccount = false;
         }
     }
 
@@ -894,6 +870,8 @@
     }
 
     onMount(async () => {
+        window.addEventListener('keymoji:session-expired', handleSessionExpired);
+
         try {
             console.log('🔄 AccountManager: Component mounted');
             
@@ -995,6 +973,8 @@
     
     // Cleanup on component destroy (safety net)
     onDestroy(() => {
+        window.removeEventListener('keymoji:session-expired', handleSessionExpired);
+
         if (accountUnsubscribe) {
             accountUnsubscribe();
             accountUnsubscribe = null;
@@ -1076,16 +1056,25 @@
         }
     }
 
+    // The backend rejected the stored token (24h expiry, renewed on every
+    // authenticated call). Return to the login view without clearing the
+    // user preferences, so the email can be pre-filled.
+    function handleSessionExpired() {
+        console.log('🔒 Session token rejected - showing login view');
+        hasValidSession = false;
+        sessionExpired = true;
+        isLoggedIn.set(false);
+        showWarning(
+            $translations?.accountManager?.buttons?.sessionExpired ||
+                'Session expired - please log in again.',
+            8000
+        );
+    }
+
     // Get dynamic button text based on state
     $: loginButtonText = (() => {
         if (isSubmitting) {
             return $translations?.accountManager?.buttons?.sendingMagicLink || 'Sending...';
-        }
-        if (checkingAccount) {
-            return $translations?.accountManager?.buttons?.checkAccountExists || 'Checking...';
-        }
-        if (accountExists) {
-            return $translations?.accountManager?.buttons?.accountExists || 'Account found...';
         }
         if (sessionExpired) {
             return $translations?.accountManager?.buttons?.sessionExpired || 'Session expired';
@@ -1484,9 +1473,7 @@
                         <!-- Smart Label -->
                         <div class="text-center space-y-1">
                             <p class="text-sm font-medium text-gray-700 dark:text-gray-300">
-                                {isNewUser
-                                    ? ($translations?.accountManager?.verification?.titleNew || 'Registration Code')
-                                    : ($translations?.accountManager?.verification?.titleReturn || 'Login Code')}
+                                {$translations?.accountManager?.verification?.codeLabel || '7-digit confirmation code'}
                             </p>
                             <p class="text-xs text-gray-400 dark:text-gray-500">
                                 {$translations?.accountManager?.verification?.sentTo || 'Code sent to'}

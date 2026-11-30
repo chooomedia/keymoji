@@ -4,7 +4,11 @@
 import { get } from 'svelte/store';
 import { currentAccount, accountTier } from 'stores/appStores';
 import { WEBHOOKS } from '../config/api.js';
-import { applySessionToken, sessionAuthHeaders } from './sessionToken';
+import {
+    applySessionToken,
+    handleSessionAuthFailure,
+    sessionAuthHeaders
+} from './sessionToken';
 
 /**
  * Generate realistic usage history data for testing
@@ -155,6 +159,8 @@ export async function saveHistoryToAccount(history) {
                     lastLogin: new Date().toISOString()
                 })
             });
+
+            handleSessionAuthFailure(response);
 
             if (!response.ok) {
                 throw new Error(`API returned ${response.status}`);

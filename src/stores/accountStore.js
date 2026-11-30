@@ -24,6 +24,7 @@ import { generateClientFingerprint } from '../utils/sharedHelpers';
 import {
     applySessionToken,
     clearSessionToken,
+    handleSessionAuthFailure,
     sessionAuthHeaders,
     setSessionToken
 } from '../utils/sessionToken';
@@ -266,79 +267,6 @@ function generateFantasyName() {
 export const isLoggingIn = writable(false);
 export const loginError = writable(null);
 
-// Check if account exists before sending magic link.
-// The check only drives a hint in the login form. Without a session the
-// backend answers { success, exists } and never returns account data.
-export async function checkAccountExists(email) {
-    try {
-        console.log('🔍 Checking account existence for:', email);
-
-        const response = await fetch(WEBHOOKS.ACCOUNT.CRUD, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-Requested-With': 'XMLHttpRequest',
-                ...sessionAuthHeaders()
-            },
-            body: JSON.stringify({
-                action: 'check',
-                email: email
-            })
-        });
-
-        if (!response.ok) {
-            console.warn(
-                '⚠️ [CHECK] Account check returned status:',
-                response.status
-            );
-
-            return {
-                success: false,
-                exists: null,
-                account: null,
-                unknown: true,
-                message: `Account check unavailable (${response.status})`
-            };
-        }
-
-        const json = await response.json();
-        applySessionToken(json);
-
-        // The backend wraps the check payload under `account`:
-        // { success, account: { success, exists, account? } }
-        const payload = json?.account;
-        const exists = payload?.exists === true;
-        const account = exists
-            ? safeJSONParse(payload?.account ?? null, null)
-            : null;
-
-        console.log('✅ Account check result:', {
-            exists,
-            hasAccount: !!account
-        });
-
-        return {
-            success: true,
-            exists,
-            account,
-            unknown: false,
-            message: 'Account check successful'
-        };
-    } catch (error) {
-        console.error('❌ Account check error:', error);
-
-        // A failed pre-check must not block the OTP flow. After verification
-        // the backend decides authoritatively whether the account exists.
-        return {
-            success: false,
-            exists: null,
-            account: null,
-            unknown: true,
-            message: 'Account check unavailable'
-        };
-    }
-}
-
 // Enhanced login with magic link and security features
 export async function loginWithMagicLink(email, name = '', dev = false) {
     try {
@@ -529,6 +457,8 @@ export async function verifyMagicLinkFrontend(code, email) {
                     timestamp: new Date().toISOString()
                 })
             });
+
+            handleSessionAuthFailure(createResponse);
 
             if (!createResponse.ok) {
                 const errorData = await createResponse
@@ -886,6 +816,8 @@ export async function verifyMagicLinkFrontend(code, email) {
                     metadata: cleanedMetadata // Clean metadata without duplicates!
                 })
             });
+
+            handleSessionAuthFailure(updateResponse);
 
             if (!updateResponse.ok) {
                 console.warn(
@@ -1921,6 +1853,8 @@ export async function createAccount(
             })
         });
 
+        handleSessionAuthFailure(response);
+
         if (!response.ok) {
             const errorData = await response.json();
             throw new Error(errorData.error || 'Failed to create account');
@@ -1959,6 +1893,8 @@ export async function getAccount(userId) {
             })
         });
 
+        handleSessionAuthFailure(response);
+
         if (!response.ok) {
             const errorData = await response.json();
             throw new Error(errorData.error || 'Failed to get account');
@@ -1996,6 +1932,8 @@ export async function updateAccount(userId, updates = {}) {
                 clientFingerprint: generateClientFingerprint()
             })
         });
+
+        handleSessionAuthFailure(response);
 
         if (!response.ok) {
             const errorData = await response.json();

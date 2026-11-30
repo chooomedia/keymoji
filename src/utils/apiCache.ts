@@ -5,7 +5,11 @@
 
 import { storageHelpers } from '../config/storage';
 import { WEBHOOKS } from '../config/api';
-import { applySessionToken, sessionAuthHeaders } from './sessionToken';
+import {
+    applySessionToken,
+    handleSessionAuthFailure,
+    sessionAuthHeaders
+} from './sessionToken';
 
 /**
  * The backend renews the session on every authenticated call. The renewed
@@ -487,6 +491,12 @@ export async function cachedFetch(
     } catch (error) {
         console.error('❌ cachedFetch error:', error);
 
+        // A rejected session must not fall back to stale data: the login
+        // view depends on the error reaching the caller.
+        if ((error as { sessionExpired?: boolean } | null)?.sessionExpired) {
+            throw error;
+        }
+
         // Try to return stale cache as fallback
         const cache = getCache();
         const staleEntry = cache[cacheKey];
@@ -510,6 +520,14 @@ async function executeFetch(
 ): Promise<unknown> {
     try {
         const response = await fetch(url, options);
+
+        if (handleSessionAuthFailure(response)) {
+            const sessionError = new Error(
+                `API returned ${response.status}: ${response.statusText}`
+            );
+            (sessionError as Error & { sessionExpired?: boolean }).sessionExpired = true;
+            throw sessionError;
+        }
 
         if (!response.ok) {
             throw new Error(
@@ -581,6 +599,7 @@ async function performBackgroundRefresh(
         lastRequestTimes.set(getEndpointKey(url), Date.now());
 
         const response = await fetch(url, options);
+        handleSessionAuthFailure(response);
 
         if (response.ok) {
             const data = await response.json();
