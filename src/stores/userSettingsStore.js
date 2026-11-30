@@ -26,6 +26,7 @@ import {
 } from '../utils/metadataCleaner';
 import {
     applySessionToken,
+    handleSessionAuthFailure,
     sessionAuthHeaders
 } from '../utils/sessionToken';
 
@@ -649,6 +650,8 @@ async function updateAccountName(userId, name) {
             },
             body: JSON.stringify(requestBody)
         });
+
+        handleSessionAuthFailure(response);
 
         if (!response.ok) {
             const errorData = await response.json().catch(() => ({}));
@@ -1390,6 +1393,8 @@ export async function saveSettingsToAPI(settings) {
             })
         });
 
+        handleSessionAuthFailure(response);
+
         if (!response.ok) {
             const errorData = await response.json().catch(() => ({}));
             throw new Error(
@@ -1525,6 +1530,8 @@ export async function loadSettingsFromAPI() {
                 timestamp: new Date().toISOString()
             })
         });
+
+        handleSessionAuthFailure(response);
 
         if (!response.ok) {
             const errorData = await response.json().catch(() => ({}));

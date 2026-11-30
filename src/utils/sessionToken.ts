@@ -50,3 +50,34 @@ export function applySessionToken(payload: unknown): void {
         setSessionToken(token);
     }
 }
+
+/**
+ * Browser event fired when the backend rejects the stored session with 401.
+ * Components listen for it to show the login view again.
+ */
+export const SESSION_EXPIRED_EVENT = 'keymoji:session-expired';
+
+/**
+ * Handle a 401 from an account API call.
+ *
+ * The backend token expires after 24 hours while the local session lasts
+ * seven days. Without this, the user would see an opaque error instead of
+ * the login view. The token is cleared, the local preferences stay intact.
+ *
+ * Returns true when the response was a 401 and the session was dropped.
+ */
+export function handleSessionAuthFailure(
+    response: { status?: number } | null | undefined
+): boolean {
+    if (!response || response.status !== 401) {
+        return false;
+    }
+
+    clearSessionToken();
+
+    if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent(SESSION_EXPIRED_EVENT));
+    }
+
+    return true;
+}
