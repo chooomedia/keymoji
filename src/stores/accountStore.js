@@ -22,6 +22,7 @@ import {
 } from '../utils/apiCache';
 import { generateClientFingerprint } from '../utils/sharedHelpers';
 import {
+    applySessionToken,
     clearSessionToken,
     sessionAuthHeaders,
     setSessionToken
@@ -265,187 +266,75 @@ function generateFantasyName() {
 export const isLoggingIn = writable(false);
 export const loginError = writable(null);
 
-// Check if account exists before sending magic link
-export async function checkAccountExists(email, name = '') {
+// Check if account exists before sending magic link.
+// The check only drives a hint in the login form. Without a session the
+// backend answers { success, exists } and never returns account data.
+export async function checkAccountExists(email) {
     try {
         console.log('🔍 Checking account existence for:', email);
 
-        // First try n8n webhook
-        try {
-            const response = await fetch(WEBHOOKS.ACCOUNT.CHECK_EXISTS, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-Requested-With': 'XMLHttpRequest'
-                },
-                body: JSON.stringify({
-                    email: email,
-                    name: name
-                })
-            });
+        const response = await fetch(WEBHOOKS.ACCOUNT.CRUD, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
+                ...sessionAuthHeaders()
+            },
+            body: JSON.stringify({
+                action: 'check',
+                email: email
+            })
+        });
 
-            if (response.ok) {
-                const responseText = await response.text();
-                console.log('🔍 Raw n8n response:', responseText);
-
-                if (responseText && responseText.trim()) {
-                    try {
-                        const result = JSON.parse(responseText);
-                        console.log('✅ n8n account check result:', result);
-
-                        // If account exists in n8n, also update localStorage
-                        if (result.exists && result.account) {
-                            console.log(
-                                '🔄 Syncing n8n account data to localStorage'
-                            );
-
-                            // Parse account data if it's a string (n8n returns double-escaped JSON!)
-                            const parsedAccount = safeJSONParse(
-                                result.account,
-                                {}
-                            );
-                            console.log(
-                                '🔍 DEBUG: Parsed account data:',
-                                parsedAccount
-                            );
-
-                            // Parse nested JSON fields (profile and metadata might be strings!)
-                            const parsedProfile = safeJSONParse(
-                                parsedAccount.profile,
-                                {}
-                            );
-                            const parsedMetadata = safeJSONParse(
-                                parsedAccount.metadata,
-                                {}
-                            );
-
-                            console.log('🔍 DEBUG: Parsed nested fields:', {
-                                profileType: typeof parsedAccount.profile,
-                                metadataType: typeof parsedAccount.metadata,
-                                hasCreatedAtInAccount:
-                                    !!parsedAccount.createdAt,
-                                hasCreatedAtInProfile:
-                                    !!parsedProfile.createdAt,
-                                hasCreatedAtInMetadata:
-                                    !!parsedMetadata.createdAt
-                            });
-
-                            // Extract createdAt from all possible locations
-                            const createdAt =
-                                parsedAccount.createdAt ||
-                                parsedProfile.createdAt ||
-                                parsedMetadata.createdAt ||
-                                parsedAccount.created_at || // Alternative naming
-                                parsedProfile.created_at ||
-                                parsedMetadata.created_at ||
-                                getCreatedAtFromAccount(parsedAccount) ||
-                                null;
-
-                            console.log(
-                                '🔍 DEBUG: Extracted createdAt:',
-                                createdAt
-                            );
-
-                            const userPrefsData = {
-                                email: parsedAccount.email || email,
-                                name:
-                                    parsedAccount.name ||
-                                    parsedProfile.name ||
-                                    email.split('@')[0],
-                                userId:
-                                    parsedAccount.userId ||
-                                    `user_${Date.now()}`,
-                                tier: parsedAccount.tier || 'free',
-                                lastLogin:
-                                    parsedAccount.lastLogin ||
-                                    new Date().toISOString(),
-                                profile: parsedProfile,
-                                metadata: parsedMetadata,
-                                // CRITICAL: Only use createdAt from backend - no fallback on check!
-                                createdAt: createdAt || null // Don't create new createdAt on account check!
-                            };
-
-                            if (!userPrefsData.createdAt) {
-                                console.warn(
-                                    '⚠️ [CHECK] No createdAt found in account data - will not overwrite existing value'
-                                );
-                            }
-
-                            // Save to localStorage
-                            storageHelpers.set(
-                                STORAGE_KEYS.USER_PREFERENCES,
-                                userPrefsData
-                            );
-
-                            // Save createdAt separately if found
-                            if (createdAt) {
-                                saveCreatedAtToUserPreferences(createdAt);
-                            } else {
-                                console.log(
-                                    '⚠️ No createdAt found in account data'
-                                );
-                            }
-                        }
-
-                        return result;
-                    } catch (parseError) {
-                        console.log(
-                            '❌ Failed to parse n8n response as JSON:',
-                            parseError
-                        );
-                        throw new Error('Invalid JSON response from n8n');
-                    }
-                } else {
-                    console.log('❌ Empty response from n8n webhook');
-                    throw new Error('Empty response from n8n webhook');
-                }
-            } else {
-                console.log('❌ n8n webhook returned status:', response.status);
-                throw new Error(
-                    `n8n webhook returned status: ${response.status}`
-                );
-            }
-        } catch (webhookError) {
-            console.log(
-                '❌ n8n webhook failed, using localStorage fallback:',
-                webhookError.message
+        if (!response.ok) {
+            console.warn(
+                '⚠️ [CHECK] Account check returned status:',
+                response.status
             );
-        }
 
-        // Fallback: Check localStorage for existing accounts
-        console.log('🔍 Using localStorage fallback for account check');
-        const existingPrefs = storageHelpers.get(STORAGE_KEYS.USER_PREFERENCES);
-
-        if (
-            existingPrefs &&
-            existingPrefs.email &&
-            existingPrefs.email.toLowerCase() === email.toLowerCase()
-        ) {
-            console.log('✅ Found existing account in localStorage');
             return {
-                success: true,
-                exists: true,
-                account: existingPrefs,
-                message: 'Account found in localStorage'
+                success: false,
+                exists: null,
+                account: null,
+                unknown: true,
+                message: `Account check unavailable (${response.status})`
             };
         }
 
-        // No account found
-        console.log('❌ No account found in localStorage');
+        const json = await response.json();
+        applySessionToken(json);
+
+        // The backend wraps the check payload under `account`:
+        // { success, account: { success, exists, account? } }
+        const payload = json?.account;
+        const exists = payload?.exists === true;
+        const account = exists
+            ? safeJSONParse(payload?.account ?? null, null)
+            : null;
+
+        console.log('✅ Account check result:', {
+            exists,
+            hasAccount: !!account
+        });
+
         return {
             success: true,
-            exists: false,
-            account: null,
-            message: 'No account found (localStorage fallback)'
+            exists,
+            account,
+            unknown: false,
+            message: 'Account check successful'
         };
     } catch (error) {
         console.error('❌ Account check error:', error);
-        // Final fallback for any errors
+
+        // A failed pre-check must not block the OTP flow. After verification
+        // the backend decides authoritatively whether the account exists.
         return {
-            success: true,
-            exists: false,
+            success: false,
+            exists: null,
             account: null,
-            message: 'Network error, assuming new account'
+            unknown: true,
+            message: 'Account check unavailable'
         };
     }
 }
@@ -603,218 +492,79 @@ export async function verifyMagicLinkFrontend(code, email) {
             );
         }
 
-        // Check if account already exists before creating
-        console.log(
-            '🔍 Checking if account already exists for magic link verification...'
-        );
-        const accountCheck = await checkAccountExists(
-            email,
-            email.split('@')[0]
-        );
-
-        // CRITICAL: Track if account is new or existing for correct modal display
-        let isNewAccount = !accountCheck.exists;
+        // The verify response carries the real userId for existing accounts and
+        // null for an unknown email. That decides whether a row is created.
+        const isNewAccount = !otpResult.userId;
 
         let verificationResult;
 
-        if (accountCheck.exists) {
-            console.log('✅ Account already exists, using existing account');
-            // Parse account data if it's a string
-            const parsedAccount = safeJSONParse(
-                accountCheck.account,
-                accountCheck.account
-            );
-            console.log('🔍 DEBUG: Parsed existing account:', parsedAccount);
-
-            // Use existing account data from n8n or localStorage
+        if (!isNewAccount) {
+            console.log('✅ Account already exists');
             verificationResult = {
                 success: true,
-                account: parsedAccount,
+                account: null,
                 message: 'Account already exists'
             };
         } else {
-            // Create new account only if it doesn't exist
-            console.log(
-                '🔒 Creating new account via n8n secure accounting workflow...'
+            // Create the account through the backend. The server generates the
+            // userId and keeps the sheet value when the email already exists.
+            console.log('🔒 Creating new account via /api/account...');
+
+            const createResponse = await fetch(WEBHOOKS.ACCOUNT.CRUD, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                    ...sessionAuthHeaders()
+                },
+                body: JSON.stringify({
+                    action: 'create',
+                    email: email,
+                    profile: {
+                        name: email.split('@')[0]
+                    },
+                    metadata: {
+                        source: 'magic_link_verification'
+                    },
+                    timestamp: new Date().toISOString()
+                })
+            });
+
+            if (!createResponse.ok) {
+                const errorData = await createResponse
+                    .json()
+                    .catch(() => ({}));
+
+                throw new Error(
+                    errorData.error ||
+                        'Account creation failed. Please try again.'
+                );
+            }
+
+            const createResult = await createResponse.json();
+            applySessionToken(createResult);
+
+            const createdAccount = safeJSONParse(
+                createResult.account,
+                createResult.account
             );
 
-            try {
-                const response = await fetch(WEBHOOKS.ACCOUNT.SECURE_CREATE, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-Requested-With': 'XMLHttpRequest'
-                    },
-                    body: JSON.stringify({
-                        action: 'create',
-                        userId: `user_${Date.now()}`,
-                        email: email,
-                        profile: {
-                            name: email.split('@')[0]
-                        },
-                        metadata: {
-                            source: 'magic_link_verification',
-                            tier: 'free'
-                        },
-                        timestamp: new Date().toISOString(),
-                        clientFingerprint: generateClientFingerprint()
-                    })
-                });
-
-                if (!response.ok) {
-                    const responseText = await response.text();
-                    console.log('🔍 Raw n8n error response:', responseText);
-
-                    let errorMessage = 'Failed to verify magic link via n8n';
-                    if (responseText && responseText.trim()) {
-                        try {
-                            const errorData = JSON.parse(responseText);
-                            errorMessage = errorData.error || errorMessage;
-
-                            // CRITICAL: If account already exists error, try to get existing account
-                            if (
-                                errorMessage.includes('already exists') ||
-                                errorMessage.includes('Account already exists')
-                            ) {
-                                console.log(
-                                    '⚠️ Account already exists, trying to fetch existing account...'
-                                );
-                                // CRITICAL: Account exists, so it's not a new account!
-                                isNewAccount = false;
-
-                                const existingCheck = await checkAccountExists(
-                                    email,
-                                    email.split('@')[0]
-                                );
-                                if (
-                                    existingCheck.exists &&
-                                    existingCheck.account
-                                ) {
-                                    console.log(
-                                        '✅ Found existing account, using it instead'
-                                    );
-                                    const parsedAccount = safeJSONParse(
-                                        existingCheck.account,
-                                        existingCheck.account
-                                    );
-                                    verificationResult = {
-                                        success: true,
-                                        account: parsedAccount,
-                                        message:
-                                            'Account already exists, using existing account'
-                                    };
-                                    // Build accountData from existing account
-                                    // CRITICAL: createdAt ONLY from backend - never create new on login!
-                                    accountData = {
-                                        email: parsedAccount.email || email,
-                                        userId:
-                                            parsedAccount.userId ||
-                                            `user_${Date.now()}`,
-                                        name:
-                                            parsedAccount.name ||
-                                            parsedAccount.profile?.name ||
-                                            email.split('@')[0],
-                                        tier: parsedAccount.tier || 'free',
-                                        lastLogin: new Date().toISOString(),
-                                        profile: parsedAccount.profile || {},
-                                        metadata: parsedAccount.metadata || {},
-                                        // CRITICAL: Only use createdAt from backend - no fallback!
-                                        createdAt:
-                                            parsedAccount.createdAt ||
-                                            getCreatedAtFromAccount(
-                                                parsedAccount
-                                            ) ||
-                                            null
-                                    };
-
-                                    if (!accountData.createdAt) {
-                                        console.warn(
-                                            '⚠️ [LOGIN] No createdAt found in existing account - preserving existing value'
-                                        );
-                                    } else {
-                                        console.log(
-                                            '✅ [LOGIN] Using createdAt from existing account:',
-                                            accountData.createdAt
-                                        );
-                                    }
-                                    // Skip rest of account creation - jump to account data processing
-                                    // We'll handle this after the try-catch block
-                                } else {
-                                    throw new Error(errorMessage);
-                                }
-                            } else {
-                                throw new Error(errorMessage);
-                            }
-                        } catch (parseError) {
-                            console.log(
-                                '❌ Failed to parse error response as JSON:',
-                                parseError
-                            );
-                        }
-                    }
-
-                    // Only throw if we didn't handle the "already exists" case
-                    if (!verificationResult) {
-                        throw new Error(errorMessage);
-                    }
-                }
-
-                const responseText = await response.text();
-                console.log('🔍 Raw n8n verification response:', responseText);
-
-                if (responseText && responseText.trim()) {
-                    try {
-                        verificationResult = JSON.parse(responseText);
-                    } catch (parseError) {
-                        console.log(
-                            '❌ Failed to parse verification response as JSON:',
-                            parseError
-                        );
-                        throw new Error(
-                            'Invalid JSON response from n8n verification'
-                        );
-                    }
-                } else {
-                    console.log(
-                        '❌ Empty response from n8n verification webhook'
-                    );
-                    throw new Error(
-                        'Empty response from n8n verification webhook'
-                    );
-                }
-            } catch (n8nError) {
-                console.log(
-                    '❌ n8n account creation failed, using localStorage fallback:',
-                    n8nError.message
+            if (!createdAccount?.userId) {
+                throw new Error(
+                    'Account creation returned no account id. Please try again.'
                 );
-
-                // Fallback: Create account in localStorage
-                const fallbackAccount = {
-                    email: email,
-                    name: email.split('@')[0],
-                    userId: `user_${Date.now()}`,
-                    tier: 'free',
-                    lastLogin: new Date().toISOString(),
-                    profile: { name: email.split('@')[0] },
-                    metadata: {
-                        source: 'magic_link_verification_fallback',
-                        tier: 'free'
-                    }
-                };
-
-                verificationResult = {
-                    success: true,
-                    account: fallbackAccount,
-                    message: 'Account created in localStorage (n8n fallback)'
-                };
             }
-        }
 
-        console.log('🔒 n8n verification result:', verificationResult);
+            verificationResult = {
+                success: true,
+                account: createdAccount,
+                message: 'Account created'
+            };
+        }
 
         console.log('🔗 Verification result:', verificationResult);
 
-        // Extract account data from n8n response or localStorage fallback
+        // Extract account data from the create response
         // CRITICAL: Extract createdAt FIRST from verificationResult (backend) - NEVER create new on login!
         const backendCreatedAt =
             verificationResult.account?.createdAt ||
@@ -826,29 +576,54 @@ export async function verifyMagicLinkFrontend(code, email) {
             backendCreatedAt
         );
 
-        const accountData = {
+        // Preserve known local values for a returning user when the create
+        // response carries no account data. Never invent a userId.
+        const previousPrefs = storageHelpers.get(STORAGE_KEYS.USER_PREFERENCES);
+        const sameUserPrefs =
+            previousPrefs?.email &&
+            previousPrefs.email.toLowerCase() === email.toLowerCase()
+                ? previousPrefs
+                : null;
+
+        const resolvedUserId =
+            otpResult.userId || verificationResult.account?.userId;
+
+        if (!resolvedUserId) {
+            throw new Error(
+                'Login failed: the server did not return an account id.'
+            );
+        }
+
+        // Stored values may be JSON strings from older responses.
+        const previousProfile = safeJSONParse(sameUserPrefs?.profile, null);
+        const previousMetadata = safeJSONParse(sameUserPrefs?.metadata, null);
+
+        // `let` because the full account merge below replaces the object.
+        let accountData = {
             email: email,
-            name: verificationResult.account?.name || email.split('@')[0],
-            // The verify response carries the real userId. For a new email it is
-            // null until B2 creates the account through /api/account.
-            userId:
-                otpResult.userId ||
-                verificationResult.account?.userId ||
-                `user_${Date.now()}`,
-            tier: verificationResult.account?.tier || 'free',
+            name:
+                verificationResult.account?.name ||
+                sameUserPrefs?.name ||
+                email.split('@')[0],
+            userId: resolvedUserId,
+            tier:
+                verificationResult.account?.tier ||
+                sameUserPrefs?.tier ||
+                'free',
             lastLogin: new Date().toISOString(),
             sessionId: generateSecureToken(),
             sessionExpires: new Date(
                 Date.now() + SESSION_TIMEOUT
             ).toISOString(),
             lastActivity: new Date().toISOString(),
-            profile: verificationResult.account?.profile || {
-                name: email.split('@')[0]
-            },
-            metadata: verificationResult.account?.metadata || {
-                source: 'magic_link_verification',
-                tier: 'free'
-            },
+            profile: verificationResult.account?.profile ||
+                previousProfile || {
+                    name: email.split('@')[0]
+                },
+            metadata:
+                verificationResult.account?.metadata ||
+                previousMetadata ||
+                {},
             // CRITICAL: createdAt ONLY from backend - never create new on login!
             createdAt: backendCreatedAt || null
         };
@@ -872,19 +647,8 @@ export async function verifyMagicLinkFrontend(code, email) {
             '📡 [LOGIN] Loading full account data from database (cached)...'
         );
         try {
-            // Skip API call on localhost (Vercel functions don't run locally!)
-            const isLocalhost =
-                typeof window !== 'undefined' &&
-                (window.location.hostname === 'localhost' ||
-                    window.location.hostname === '127.0.0.1');
-
-            if (isLocalhost) {
-                console.log(
-                    '⚠️ [LOGIN] Localhost detected - skipping API call, using verification data only'
-                );
-                throw new Error('Localhost: API not available');
-            }
-
+            // The dev server proxies /api to the backend, so localhost loads
+            // the full account just like production does.
             const fullAccountResult = await cachedFetchAccount(
                 accountData.userId,
                 accountData.email,
@@ -956,8 +720,8 @@ export async function verifyMagicLinkFrontend(code, email) {
                 );
             }
         } catch (error) {
-            // The Vercel proxy (its.keymoji.wtf) allows localhost:8080 via CORS.
-            // If this fails, log and continue — don't retry via direct n8n (CORS blocked).
+            // If the full account cannot be loaded, keep the data from verify
+            // and create. Never retry via a direct n8n call from the browser.
             console.warn('⚠️ [LOGIN] Error loading full account data, continuing with available data:', error.message);
         }
 
@@ -1107,7 +871,7 @@ export async function verifyMagicLinkFrontend(code, email) {
                 source: 'updateLastLogin'
             });
 
-            await fetch(WEBHOOKS.ACCOUNT.UPDATE, {
+            const updateResponse = await fetch(WEBHOOKS.ACCOUNT.UPDATE, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -1122,7 +886,18 @@ export async function verifyMagicLinkFrontend(code, email) {
                     metadata: cleanedMetadata // Clean metadata without duplicates!
                 })
             });
-            console.log('✅ lastLogin updated in database');
+
+            if (!updateResponse.ok) {
+                console.warn(
+                    '⚠️ lastLogin update returned status:',
+                    updateResponse.status
+                );
+            } else {
+                applySessionToken(
+                    await updateResponse.json().catch(() => null)
+                );
+                console.log('✅ lastLogin updated in database');
+            }
         } catch (error) {
             console.warn('⚠️ Failed to update lastLogin in database:', error);
             // Non-critical error, continue with login
@@ -2107,7 +1882,7 @@ export async function createAccount(
         const { prepareMetadataForAPI, validateMetadataNoDuplicates } =
             await import('../utils/metadataCleaner');
 
-        // Build metadata to send — kein usageHistory (wird lokal in DAILY_USAGE_HISTORY geführt)
+        // Build metadata to send, without usageHistory (stored locally in DAILY_USAGE_HISTORY)
         const metadataToSend = {
             ...metadata
             // NOTE: tier is NOT in metadata - it's a separate column!
@@ -2137,7 +1912,8 @@ export async function createAccount(
                 action: 'create',
                 userId,
                 email,
-                tier: metadata?.tier || 'free', // tier as separate field!
+                // No top-level tier. n8n keeps the existing tier for a known
+                // email and uses 'free' for a new row.
                 profile,
                 metadata: cleanedMetadata, // Clean metadata without duplicates!
                 timestamp: new Date().toISOString(),
@@ -2151,6 +1927,7 @@ export async function createAccount(
         }
 
         const result = await response.json();
+        applySessionToken(result);
 
         logSecurityEvent('ACCOUNT_CREATED', { userId, email });
 
@@ -2188,6 +1965,7 @@ export async function getAccount(userId) {
         }
 
         const result = await response.json();
+        applySessionToken(result);
         return result;
     } catch (error) {
         console.error('Get account error:', error);
@@ -2209,9 +1987,11 @@ export async function updateAccount(userId, updates = {}) {
                 ...sessionAuthHeaders()
             },
             body: JSON.stringify({
+                // The backend reads profile, metadata and lastLogin as
+                // top-level fields, not from a nested `updates` object.
+                ...cleanedUpdates,
                 action: 'update',
                 userId,
-                updates: cleanedUpdates,
                 timestamp: new Date().toISOString(),
                 clientFingerprint: generateClientFingerprint()
             })
@@ -2223,6 +2003,7 @@ export async function updateAccount(userId, updates = {}) {
         }
 
         const result = await response.json();
+        applySessionToken(result);
 
         logSecurityEvent('ACCOUNT_UPDATED', { userId, updates });
 

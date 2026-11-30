@@ -4,7 +4,7 @@
 import { get } from 'svelte/store';
 import { currentAccount, accountTier } from 'stores/appStores';
 import { WEBHOOKS } from '../config/api.js';
-import { sessionAuthHeaders } from './sessionToken';
+import { applySessionToken, sessionAuthHeaders } from './sessionToken';
 
 /**
  * Generate realistic usage history data for testing
@@ -161,6 +161,7 @@ export async function saveHistoryToAccount(history) {
             }
 
             const result = await response.json();
+            applySessionToken(result);
             console.log('✅ Usage history saved to API:', result);
 
             return result;

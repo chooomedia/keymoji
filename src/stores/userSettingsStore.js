@@ -24,7 +24,10 @@ import {
     prepareMetadataForAPI,
     validateMetadataNoDuplicates
 } from '../utils/metadataCleaner';
-import { sessionAuthHeaders } from '../utils/sessionToken';
+import {
+    applySessionToken,
+    sessionAuthHeaders
+} from '../utils/sessionToken';
 
 // Store für ungespeicherte Änderungen
 export const pendingChanges = writable({});
@@ -653,6 +656,7 @@ async function updateAccountName(userId, name) {
         }
 
         const result = await response.json();
+        applySessionToken(result);
         console.log('✅ Account name updated:', result);
 
         // Update currentAccount store
@@ -1394,6 +1398,7 @@ export async function saveSettingsToAPI(settings) {
         }
 
         const result = await response.json();
+        applySessionToken(result);
         console.log('✅ Settings saved to API:', result);
 
         // MODERN BEST PRACTICE: Sync response data back to stores & localStorage!
@@ -1529,6 +1534,7 @@ export async function loadSettingsFromAPI() {
         }
 
         const result = await response.json();
+        applySessionToken(result);
         console.log('🔍 [LOAD] API response:', result);
 
         if (result.success && result.account) {
