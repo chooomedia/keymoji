@@ -206,16 +206,17 @@ export const WEBHOOKS = {
         CRUD: `${API_URL}/account`,
         READ: `${API_URL}/account`, // READ account data from Google Sheets
         UPDATE: `${API_URL}/account/update`, // Vercel proxy → n8n webhook
-        // Direct n8n webhook for UPDATE (used in localhost/dev mode)
+        // Direct n8n webhook for UPDATE. @deprecated Not called by the app.
         get UPDATE_DIRECT() {
             return buildN8NUrl('/xn--moji-pb73c-account-update');
         },
         MAGIC_LINK_SEND: `${API_URL}/magic-link/send`,
         MAGIC_LINK_VERIFY: `${API_URL}/magic-link/verify`,
+        // @deprecated The account flow uses CRUD with action 'check'.
         get CHECK_EXISTS() {
             return buildN8NUrl('/xn--moji-pb73c-account-check');
         }, // n8n workflow endpoint
-        // Sichere Accounting-Endpunkte
+        // Sichere Accounting-Endpunkte. @deprecated The account flow uses CRUD.
         get SECURE_CREATE() {
             return buildN8NUrl('/xn--moji-pb73c-account');
         },

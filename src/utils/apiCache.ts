@@ -5,7 +5,21 @@
 
 import { storageHelpers } from '../config/storage';
 import { WEBHOOKS } from '../config/api';
-import { sessionAuthHeaders } from './sessionToken';
+import { applySessionToken, sessionAuthHeaders } from './sessionToken';
+
+/**
+ * The backend renews the session on every authenticated call. The renewed
+ * token is stored separately and never kept in the response cache.
+ */
+function withoutSessionToken(data: unknown): unknown {
+    if (!data || typeof data !== 'object' || Array.isArray(data)) {
+        return data;
+    }
+
+    const clone = { ...(data as Record<string, unknown>) };
+    delete clone.sessionToken;
+    return clone;
+}
 
 /**
  * Cache TTL Types
@@ -538,10 +552,13 @@ async function executeFetch(
             throw new Error(`Invalid JSON response: ${error.message}`);
         }
 
-        // Save to cache
-        saveToCache(cacheKey, data, ttl);
+        applySessionToken(data);
 
-        return data;
+        // Save to cache without the token
+        const cacheData = withoutSessionToken(data);
+        saveToCache(cacheKey, cacheData, ttl);
+
+        return cacheData;
     } finally {
         activeRequestCount--;
         pendingRequests.delete(cacheKey);
@@ -567,7 +584,8 @@ async function performBackgroundRefresh(
 
         if (response.ok) {
             const data = await response.json();
-            saveToCache(cacheKey, data, ttl);
+            applySessionToken(data);
+            saveToCache(cacheKey, withoutSessionToken(data), ttl);
             console.log('✅ Background refresh complete:', cacheKey);
         }
     } catch (error) {

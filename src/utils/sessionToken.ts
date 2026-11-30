@@ -36,3 +36,17 @@ export function sessionAuthHeaders(): Record<string, string> {
 
     return token ? { Authorization: `Bearer ${token}` } : {};
 }
+
+/**
+ * Store a renewed token from an authenticated API response.
+ *
+ * The backend re-issues the token on every authenticated call (sliding
+ * session). Responses without a token leave the stored one untouched.
+ */
+export function applySessionToken(payload: unknown): void {
+    const token = (payload as { sessionToken?: unknown } | null)?.sessionToken;
+
+    if (typeof token === 'string' && token) {
+        setSessionToken(token);
+    }
+}

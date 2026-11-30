@@ -765,16 +765,21 @@
         try {
             // Check if account already exists before creating
             console.log('🔍 Checking if account already exists...');
-            const accountCheck = await checkAccountExists(email, name);
-            
-            if (accountCheck.exists) {
+            const accountCheck = await checkAccountExists(email);
+            const accountExists = accountCheck.exists;
+
+            if (accountExists === true) {
                 console.log('✅ Account already exists, sending OTP code');
                 isNewUser = false;
                 showInfo($translations?.accountManager?.messages?.accountFoundSendingCode || 'Account found! Sending you a code.', 3000);
-            } else {
+            } else if (accountExists === false) {
                 console.log('🆕 No existing account found, will create new account');
                 isNewUser = true;
-                showInfo($translations?.accountManager?.messages?.creatingNewAccount || 'Creating new account — check your email for the code.', 3000);
+                showInfo($translations?.accountManager?.messages?.creatingNewAccount || 'Creating new account - check your email for the code.', 3000);
+            } else {
+                // The check failed or was blocked. Skip the hint: after the OTP
+                // the backend decides whether an account is created.
+                console.log('ℹ️ Account check unavailable, continuing without a hint');
             }
 
             // Determine if we're in development mode
@@ -795,14 +800,14 @@
                 email,
                 accountType: selectedAccountType,
                 dev: isDevMode,
-                accountExists: accountCheck.exists
+                accountExists: accountExists ?? null
             });
-            
+
             // Send analytics event
             sendAnalyticsEvent('account_login_attempt', {
                 email: email,
                 accountType: selectedAccountType,
-                accountExists: accountCheck.exists,
+                accountExists: accountExists ?? null,
                 dev: isDevMode
             });
             

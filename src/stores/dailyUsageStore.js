@@ -17,7 +17,10 @@ import {
 } from '../config/limits.js';
 import { isDevelopment } from '../utils/environment';
 import { cachedFetchAccount, invalidateCachePattern } from '../utils/apiCache';
-import { sessionAuthHeaders } from '../utils/sessionToken';
+import {
+    applySessionToken,
+    sessionAuthHeaders
+} from '../utils/sessionToken';
 
 // === STORES ===
 
@@ -619,6 +622,8 @@ async function saveUsageToAPI(account, usageData) {
                 };
             }
         }
+
+        applySessionToken(result);
 
         console.log('✅ Daily usage saved to API:', result);
 
