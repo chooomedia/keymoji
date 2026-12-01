@@ -1,0 +1,3 @@
+[submodule "keymoji-backend"]
+	path = keymoji-backend
+	url = https://github.com/chooomedia/keymoji-backend.git
