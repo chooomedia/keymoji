@@ -4,6 +4,7 @@
     import { onMount, onDestroy } from 'svelte';
     import FocusManager from '../A11y/FocusManager.svelte';
     import Button from './Button.svelte';
+    import ExternalLinkIcon from './ExternalLinkIcon.svelte';
     
     // Import from the modal store
     import { 
@@ -518,7 +519,12 @@
                                     fullWidth={true}
                                     on:click={handlePrimaryButtonClick}
                                 >
-                                    {selectedBrowserTarget?.label || $modalData.primaryButton.text}
+                                <span class="inline-flex items-center justify-center gap-1.5">
+                                    <span>{selectedBrowserTarget?.label || $modalData.primaryButton.text}</span>
+                                    {#if $modalData.browserTargets || $modalData.primaryButton?.href}
+                                        <ExternalLinkIcon size="xs" />
+                                    {/if}
+                                </span>
                                 </Button>
                             {/if}
                         </div>

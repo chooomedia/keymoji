@@ -37,6 +37,8 @@ export default {
         setupStoryModeBannerCta: '— Keymoji Luruth lín Chen',
         setupStoryModeBannerText: '😊 Luruth lín: maer lín i echad lín',
         setupStoryModeChip: 'Togo Story Mode',
+        extensionBannerText: '🔥 Keymoji mi browser lín',
+        extensionBannerChip: 'Cen extension',
         setupStoryModeDescription:
             "Hur'IghSIS QIn narnmey DaghajmeH, narnwI' lIjDaq",
         setupStoryModeSwissDescription:

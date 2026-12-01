@@ -37,6 +37,8 @@ export default {
         setupStoryModeBannerCta: "— Keymoji Lut lIj DachenmoH",
         setupStoryModeBannerText: "😊 QInlIj: tlhIngan bom'e' lIj",
         setupStoryModeChip: "Story Mode yIchu'",
+        extensionBannerText: "🔥 BrowserDaq Keymoji yIlo'",
+        extensionBannerChip: "Extension yIlegh",
         setupStoryModeDescription:
             "QIn SaghwI' lIjDaq Yu' Daghaj QIn mu'ghommey HevmoHmeH",
         setupStoryModeSwissDescription:

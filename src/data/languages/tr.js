@@ -37,6 +37,8 @@ export default {
         setupStoryModeBannerCta: '— Keymoji Hikayeni Oluştur',
         setupStoryModeBannerText: '😊 Hikayen: gülümseme senin anahtarın',
         setupStoryModeChip: 'Story Mode\'u etkinleştir',
+        extensionBannerText: "🔥 Keymoji'yi doğrudan tarayıcıda kullan",
+        extensionBannerChip: 'Uzantıyı gör',
         setupStoryModeDescription:
             "Kişiselleştirilmiş emoji şifreleri için AI'nize bağlanın.",
         setupStoryModeSwissDescription:
