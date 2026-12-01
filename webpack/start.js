@@ -2,6 +2,33 @@ const { merge } = require('webpack-merge');
 const common = require('./common');
 const { paths, plugins } = require('./utils');
 
+// Optional local API proxy. Only active when DEV_API_PROXY_TARGET is set in
+// .env.local, so the default dev server behavior stays unchanged.
+const devApiProxyTarget = (process.env.DEV_API_PROXY_TARGET || '').trim();
+const vercelBypassSecret = (
+    process.env.VERCEL_AUTOMATION_BYPASS_SECRET || ''
+).trim();
+const devApiProxy = devApiProxyTarget
+    ? [
+          {
+              context: ['/api'],
+              target: devApiProxyTarget,
+              changeOrigin: true,
+              secure: true,
+              headers: {
+                  // The backend checks the browser origin, not the target.
+                  Origin: 'https://keymoji.wtf',
+                  ...(vercelBypassSecret
+                      ? {
+                            'x-vercel-protection-bypass':
+                                vercelBypassSecret
+                        }
+                      : {})
+              }
+          }
+      ]
+    : null;
+
 module.exports = merge(common, {
     mode: 'development',
     stats: 'minimal',
@@ -24,8 +51,10 @@ module.exports = merge(common, {
         },
         hot: true,
         open: true,
-        port: process.env.PORT || 8080,
+        // 4200 instead of 8080: 8080 is commonly taken by local Docker.
+        port: process.env.PORT || 4200,
         host: process.env.HOST || 'localhost',
+        ...(devApiProxy ? { proxy: devApiProxy } : {}),
         static: {
             directory: paths.APP_PUBLIC,
             publicPath: '/',
