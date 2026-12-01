@@ -1,6 +1,8 @@
 // src/config/storage.js
 // Zentrale Konfiguration für localStorage-Keys
 
+import { normalizeMetadata } from '../utils/metadataCleaner';
+
 export const STORAGE_KEYS = {
     // Sprache und UI-Einstellungen
     LANGUAGE: 'keymoji_language',
@@ -200,10 +202,9 @@ export function migrateAndCleanupLocalStorage() {
         let needsSave = false;
 
         // Check if metadata.settings has old apiKey structure
-        const metadata =
-            typeof userPrefs.metadata === 'string'
-                ? JSON.parse(userPrefs.metadata)
-                : userPrefs.metadata || {};
+        const metadata = normalizeMetadata(userPrefs.metadata, {
+            source: 'migrateAndCleanupLocalStorage'
+        });
         const settings = metadata.settings || {};
 
         if (settings.storyMode?.apiKey && !settings.storyMode.apiKeys) {

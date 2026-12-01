@@ -21,6 +21,7 @@ import {
 import { dailyLimit } from 'stores/appStores';
 // Import metadata cleaner to prevent duplicate fields
 import {
+    normalizeMetadata,
     prepareMetadataForAPI,
     validateMetadataNoDuplicates
 } from '../utils/metadataCleaner';
@@ -82,11 +83,11 @@ function extractSettingsFromAccount(account) {
     // 2. account.profile (user profile data)
     // 3. Empty object (will use tier defaults)
 
-    // metadata kann als JSON-String vom Backend kommen — sicher parsen
-    const rawMetadata = account.metadata || {};
-    const metadata = typeof rawMetadata === 'string'
-        ? (() => { try { return JSON.parse(rawMetadata); } catch { return {}; } })()
-        : rawMetadata;
+    // metadata kann als JSON-String vom Backend kommen — normalizeMetadata
+    // parst auch doppelt kodierte Strings und repariert Zeichen-Key-Objekte.
+    const metadata = normalizeMetadata(account.metadata, {
+        source: 'extractSettings'
+    });
     const settings = metadata.settings || {};
     const profile = typeof (account.profile || '') === 'string'
         ? (() => { try { return JSON.parse(account.profile); } catch { return {}; } })()
@@ -161,11 +162,10 @@ export function initializeSettings() {
         if (storedSettings) {
             // name aus localStorage NICHT übernehmen wenn metadata.settings.name vorhanden —
             // initializeSettingsForUser() setzt den korrekten Namen nach dem Login
-            const rawMeta = storedSettings.metadata || {};
-            const parsedMeta = typeof rawMeta === 'string'
-                ? (() => { try { return JSON.parse(rawMeta); } catch { return {}; } })()
-                : rawMeta;
-            const metaName = parsedMeta?.name || parsedMeta?.settings?.name;
+            const parsedMeta = normalizeMetadata(storedSettings.metadata, {
+                source: 'initializeSettings'
+            });
+            const metaName = parsedMeta.name || parsedMeta.settings?.name;
             const settingsToApply = { ...DEFAULT_FREE_SETTINGS, ...storedSettings };
             if (metaName) {
                 settingsToApply.name = metaName;
@@ -421,7 +421,9 @@ export async function saveAllSettings() {
                     return {
                         ...acc,
                         metadata: {
-                            ...acc.metadata,
+                            ...normalizeMetadata(acc.metadata, {
+                                source: 'saveUserSettings'
+                            }),
                             settings: updatedSettings
                         }
                     };
@@ -437,11 +439,10 @@ export async function saveAllSettings() {
             const currentPrefs =
                 storageHelpers.get(STORAGE_KEYS.USER_PREFERENCES) || {};
 
-            // Parse existing metadata (might be string from n8n)
-            const existingMetadata =
-                typeof currentPrefs.metadata === 'string'
-                    ? JSON.parse(currentPrefs.metadata)
-                    : currentPrefs.metadata || {};
+            // Normalize existing metadata (might be a string from n8n)
+            const existingMetadata = normalizeMetadata(currentPrefs.metadata, {
+                source: 'saveUserSettings'
+            });
 
             // Update metadata.settings with new settings
             const updatedMetadata = {
@@ -598,7 +599,9 @@ async function updateAccountName(userId, name) {
         // CRITICAL: Build clean metadata without duplicate fields (fields with own columns!)
         // Single Source of Truth: Fields with own columns should NOT be in metadata
         const metadataToSend = {
-            ...(account?.metadata || {}),
+            ...normalizeMetadata(account?.metadata, {
+                source: 'updateAccountName'
+            }),
             updatedAt: new Date().toISOString(),
             updatedVia: 'settings-ui-name-change'
         };
@@ -1045,11 +1048,11 @@ export async function initializeSettingsForUser() {
             );
 
             if (localStoragePrefs) {
-                // Parse metadata (might be string from n8n)
-                const parsedMetadata =
-                    typeof localStoragePrefs.metadata === 'string'
-                        ? JSON.parse(localStoragePrefs.metadata)
-                        : localStoragePrefs.metadata || {};
+                // Normalize metadata (might be a string from n8n)
+                const parsedMetadata = normalizeMetadata(
+                    localStoragePrefs.metadata,
+                    { source: 'loadUserSettings' }
+                );
 
                 // Try metadata.settings first (correct structure)
                 if (parsedMetadata.settings) {
@@ -1309,8 +1312,10 @@ export async function saveSettingsToAPI(settings) {
             STORAGE_KEYS.USER_PREFERENCES,
             {}
         );
-        const currentMetadata =
-            currentPrefs.metadata || account?.metadata || {};
+        const currentMetadata = normalizeMetadata(
+            currentPrefs.metadata || account?.metadata,
+            { source: 'saveSettingsToAPI' }
+        );
 
         // CRITICAL: Load current dailyUsage to preserve it during settings save!
         // Use centralized loadDailyUsage utility (single source of truth)
@@ -1418,10 +1423,10 @@ export async function saveSettingsToAPI(settings) {
                     ? JSON.parse(result.account)
                     : result.account;
 
-            const parsedMetadata =
-                typeof parsedAccount.metadata === 'string'
-                    ? JSON.parse(parsedAccount.metadata)
-                    : parsedAccount.metadata || {};
+            const parsedMetadata = normalizeMetadata(
+                parsedAccount.metadata,
+                { source: 'saveSettingsToAPI-response' }
+            );
 
             const parsedProfile =
                 typeof parsedAccount.profile === 'string'
@@ -1553,10 +1558,10 @@ export async function loadSettingsFromAPI() {
                     ? JSON.parse(result.account)
                     : result.account;
 
-            const parsedMetadata =
-                typeof parsedAccount.metadata === 'string'
-                    ? JSON.parse(parsedAccount.metadata)
-                    : parsedAccount.metadata || {};
+            const parsedMetadata = normalizeMetadata(
+                parsedAccount.metadata,
+                { source: 'loadUserSettings-response' }
+            );
 
             const parsedProfile =
                 typeof parsedAccount.profile === 'string'
@@ -1591,10 +1596,10 @@ export async function loadSettingsFromAPI() {
                     STORAGE_KEYS.USER_PREFERENCES,
                     {}
                 );
-                const localMetadata =
-                    typeof localPrefs.metadata === 'string'
-                        ? JSON.parse(localPrefs.metadata)
-                        : localPrefs.metadata || {};
+                const localMetadata = normalizeMetadata(
+                    localPrefs.metadata,
+                    { source: 'refreshUserSettings' }
+                );
                 const localSettings = localMetadata.settings || {};
 
                 finalSettings = {

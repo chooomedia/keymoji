@@ -534,14 +534,20 @@ async function saveUsageToAPI(account, usageData) {
             STORAGE_KEYS.USER_PREFERENCES,
             {}
         );
-        const freshMetadata = currentPrefs.metadata || account?.metadata || {};
+        // CRITICAL: Clean metadata to remove duplicate fields (fields with own columns!)
+        const {
+            normalizeMetadata,
+            prepareMetadataForAPI,
+            validateMetadataNoDuplicates
+        } = await import('../utils/metadataCleaner');
+
+        const freshMetadata = normalizeMetadata(
+            currentPrefs.metadata || account?.metadata,
+            { source: 'saveUsageToAPI' }
+        );
 
         // Persist today's usage to local history (für Chart)
         await persistUsageToLocalHistory(usageData);
-
-        // CRITICAL: Clean metadata to remove duplicate fields (fields with own columns!)
-        const { prepareMetadataForAPI, validateMetadataNoDuplicates } =
-            await import('../utils/metadataCleaner');
 
         // Build metadata to send — kein usageHistory mehr in metadata!
         const metadataToSend = {
@@ -643,10 +649,13 @@ async function saveUsageToAPI(account, usageData) {
                         ? JSON.parse(result.account)
                         : result.account;
 
-                const parsedMetadata =
-                    typeof parsedAccount.metadata === 'string'
-                        ? JSON.parse(parsedAccount.metadata)
-                        : parsedAccount.metadata || {};
+                const { normalizeMetadata } = await import(
+                    '../utils/metadataCleaner'
+                );
+                const parsedMetadata = normalizeMetadata(
+                    parsedAccount.metadata,
+                    { source: 'saveUsageToAPI-response' }
+                );
 
                 // CRITICAL: Parse dailyUsage from response (separate column!)
                 let parsedDailyUsage = null;
