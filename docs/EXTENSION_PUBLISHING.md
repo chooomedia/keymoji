@@ -27,6 +27,23 @@ Use `keymoji-extension-firefox-v0.1.0.zip` for:
 
 The Firefox package adds `browser_specific_settings.gecko.data_collection_permissions.required: ["none"]`, because the MVP does not collect or transmit extension data outside the local browser.
 
+## Generate Store Assets
+
+Run:
+
+```bash
+npm run generate:extension-assets
+```
+
+This creates reproducible listing assets in `store-assets/extension/`:
+
+- Chrome screenshots: `store-assets/extension/chrome/`
+- Edge screenshots: `store-assets/extension/edge/`
+- Firefox screenshots: `store-assets/extension/firefox/`
+- Chrome promo tiles: `store-assets/extension/promo/`
+
+The generated files are ignored by Git because they are deterministic build artifacts. The workflow and design rules are documented in `docs/EXTENSION_LAUNCH_PLAYBOOK.md`.
+
 ## Local Test
 
 ### Chromium Browsers
@@ -137,6 +154,7 @@ The privacy policy must stay consistent with the extension behavior:
 - Icon 128x128 px
 - At least one screenshot, recommended 1280x800 or 640x400
 - Optional promotional image
+- Generated asset command: `npm run generate:extension-assets`
 - Privacy policy URL: `https://keymoji.wtf/privacy`
 - Support email: `hello@keymoji.wtf`
 - Support URL: `https://keymoji.wtf/contact`
@@ -144,6 +162,7 @@ The privacy policy must stay consistent with the extension behavior:
 ## Release Checklist
 
 - [ ] `npm run package:extension` succeeds
+- [ ] `npm run generate:extension-assets` succeeds
 - [ ] ZIP files are created for Chromium and Firefox
 - [ ] `build-extension/manifest.json` has the correct version
 - [ ] Extension loads via `chrome://extensions`
