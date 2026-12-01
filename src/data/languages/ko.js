@@ -37,6 +37,8 @@ export default {
         setupStoryModeBannerCta: '— 나만의 Keymoji 스토리 만들기',
         setupStoryModeBannerText: '😊 내 스토리: 미소가 나의 열쇠',
         setupStoryModeChip: 'Story Mode 활성화',
+        extensionBannerText: '🔥 브라우저에서 바로 Keymoji 사용',
+        extensionBannerChip: '확장 보기',
         setupStoryModeDescription:
             'AI에 연결하여 개인화된 이모지 비밀번호를 받으세요.',
         setupStoryModeSwissDescription:

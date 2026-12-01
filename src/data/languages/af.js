@@ -37,6 +37,8 @@ export default {
         setupStoryModeBannerCta: '— Skep jou Keymoji Storie',
         setupStoryModeBannerText: '😊 Jou storie: glimlag is jou sleutel',
         setupStoryModeChip: 'Aktiveer Story Mode',
+        extensionBannerText: '🔥 Gebruik Keymoji direk in jou blaaier',
+        extensionBannerChip: 'Sien uitbreiding',
         setupStoryModeDescription:
             'Koppel met jou AI vir gepersonaliseerde emoji-wagwoorde.',
         setupStoryModeSwissDescription:

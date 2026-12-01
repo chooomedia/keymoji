@@ -10,7 +10,7 @@
     import { effectiveSettings, userSettings } from '../../stores/userSettingsStore.js';
     import { bannerDismissed, dismissBanner } from 'stores/bannerStore';
 
-    const ANNOUNCEMENT_INTERVAL_MS = 6500;
+    const ANNOUNCEMENT_INTERVAL_MS = 7000;
     const ANNOUNCEMENT_FLY_DISTANCE_PX = 32;
     const ANNOUNCEMENT_IN_DURATION_MS = 420;
     const ANNOUNCEMENT_OUT_DURATION_MS = 320;
@@ -47,10 +47,6 @@
 
     $: showStorySetup = !$isLoggedIn || !storyModeEnabled || !storyModeConfigured;
     $: isGerman = String($currentLanguage || '').startsWith('de');
-    $: extensionFallbackText = isGerman
-        ? '🔥 Keymoji jetzt direkt im Browser nutzen'
-        : '🔥 Use Keymoji directly in your browser';
-    $: extensionFallbackCta = isGerman ? 'Extension ansehen' : 'See extension';
     $: announcements = [
         ...(showStorySetup
             ? [
@@ -70,16 +66,19 @@
             id: 'extension',
             text:
                 $translations?.index?.extensionBannerText ||
-                extensionFallbackText,
+                '🔥 Use Keymoji directly in your browser',
             cta:
                 $translations?.index?.extensionBannerChip ||
-                extensionFallbackCta,
+                'See extension',
             action: openExtensionPromo
         }
     ];
     $: activeAnnouncement =
         announcements[activeAnnouncementIndex % Math.max(announcements.length, 1)];
     $: showBanner = announcements.length > 0;
+    $: if (activeAnnouncementIndex >= announcements.length) {
+        activeAnnouncementIndex = 0;
+    }
 
     function navigateToAISettings() {
         const lang = $currentLanguage || 'en';
@@ -165,11 +164,14 @@
                         class="rainbow-chip inline-flex items-center px-2.5 py-1 md:py-0.5 rounded-full text-xs
                                whitespace-nowrap
                                flex-shrink-0
+                               relative overflow-hidden
                                focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:ring-offset-1
                                cursor-pointer text-black font-medium"
+                        class:announcement-progress-static={prefersReducedMotion || announcements.length <= 1}
+                        style="--announcement-chip-duration: {ANNOUNCEMENT_INTERVAL_MS}ms;"
                         aria-label={activeAnnouncement.cta}
                     >
-                        {activeAnnouncement.cta}
+                        <span class="relative z-10">{activeAnnouncement.cta}</span>
                     </button>
                 </div>
             {/key}
@@ -187,6 +189,7 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg>
         </button>
+
     </div>
 {/if}
 
@@ -197,13 +200,45 @@
         100% { background-position: 0% 50%; }
     }
 
+    @keyframes announcement-countdown {
+        from {
+            transform: scaleX(1);
+        }
+
+        to {
+            transform: scaleX(0);
+        }
+    }
+
     .rainbow-chip {
+        background: linear-gradient(
+            270deg,
+            rgba(245, 158, 11, 0.48),
+            rgba(16, 185, 129, 0.48),
+            rgba(59, 130, 246, 0.48),
+            rgba(139, 92, 246, 0.48),
+            rgba(236, 72, 153, 0.48),
+            rgba(245, 158, 11, 0.48)
+        );
+        background-size: 300% 300%;
+        animation: rainbow-shift 7s ease infinite;
+    }
+
+    .rainbow-chip::before {
+        animation:
+            rainbow-shift 7s ease infinite,
+            announcement-countdown var(--announcement-chip-duration, 7000ms) linear forwards;
         background: linear-gradient(
             270deg,
             #f59e0b, #10b981, #3b82f6, #8b5cf6, #ec4899, #f59e0b
         );
         background-size: 300% 300%;
-        animation: rainbow-shift 7s ease infinite;
+        border-radius: inherit;
+        content: '';
+        inset: 0;
+        opacity: 0.82;
+        position: absolute;
+        transform-origin: left center;
     }
 
     .rainbow-chip:hover {
@@ -229,5 +264,10 @@
 
     .announcement-text {
         min-width: 0;
+    }
+
+    .rainbow-chip.announcement-progress-static::before {
+        animation: none;
+        transform: scaleX(1);
     }
 </style>

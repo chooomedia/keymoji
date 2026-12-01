@@ -38,6 +38,8 @@ export default {
         setupStoryModeBannerCta: '— Erstell dini Keymoji-Story',
         setupStoryModeBannerText: '😊 Dini Story: Smile isch dis Schlüssel',
         setupStoryModeChip: 'Story Mode aktiviere',
+        extensionBannerText: '🔥 Keymoji direkt im Browser nutze',
+        extensionBannerChip: 'Extension aluege',
         setupStoryModeDescription:
             'Verbind di mit dim KI für personalisiereti Emoji-Passwörter.',
         setupStoryModeSwissDescription:

@@ -37,6 +37,8 @@ export default {
         setupStoryModeBannerCta: '— Crea la tua Keymoji-Story',
         setupStoryModeBannerText: '😊 La tua storia: un sorriso è la tua chiave',
         setupStoryModeChip: 'Attiva Story Mode',
+        extensionBannerText: '🔥 Usa Keymoji direttamente nel browser',
+        extensionBannerChip: 'Vedi estensione',
         setupStoryModeDescription:
             'Connettiti con la tua IA per password emoji personalizzate.',
         setupStoryModeSwissDescription:
