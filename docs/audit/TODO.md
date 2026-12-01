@@ -116,10 +116,21 @@ Regeln für Code-Aufgaben:
 - [x] **T05 Session-Token auf den Vercel-Pfaden** (Frontend `7ac5283`, Backend `c389917`)
   - `src/utils/sessionToken.ts`, `keymoji-backend/utils/sessionToken.js`, 401/403 in `account.js` und `account/update.js`.
   - Offen: Tests, Neuen-Konto-Flow (T22), Token-Hygiene (T23).
+- [x] **Schritt C: Session-Erzwingung, Enumeration schließen, veraltete Webhook-URLs entfernen** (Frontend PR #18 `fcc2d91`, Backend PR #3 `c99a2d0`, 30.11.2026)
+  - C1: Sieben neue Enforce-Tests in `tests/accountActions.test.js`, `npm test` 54/54 grün.
+  - C2: Vorab-Check vor dem OTP entfernt, neutrale Verifikations-Überschrift, 401 führt über `keymoji:session-expired` zur Login-Ansicht, veraltete n8n-Getter aus `src/config/api.js` entfernt. Live-Bundle enthält keine Konto-Pfade mehr.
+  - C3: Preview-Deployment `keymoji-b0c62nzc0-chris-projects-018d256d.vercel.app`. Matrix ohne Token: check, get, create und beide Update-Pfade 401 `SESSION_REQUIRED`, Preflight 204.
+  - C4: `SESSION_ENFORCEMENT=enforce` liegt als zwei `sensitive` Einträge für Preview und Production vor, angelegt am 30.11.2026 um 16:26 UTC. Production-Deployment `keymoji-gpp0bm8gg-chris-projects-018d256d.vercel.app`, READY. `check` ohne Token gegen `its.keymoji.wtf` liefert 401 `SESSION_REQUIRED`. Production-Test von CM grün, Erzwingung bleibt aktiv.
+  - Offen aus dem C-Plan: Upstash für persistente Limits, OTP-Versuchslimit (T07), OTP-Hash im Sheet (T27), Rotation des n8n-Header-Secrets (T28).
+- [x] **Metadata-Normalisierung an der API-Grenze** (Backend PR #5 `9adcd7d`, Frontend PR #19 `69bb533`, 01.12.2026)
+  - Backend `normalizeMetadata` in `keymoji-backend/utils/metadataCleaner.js`, verwendet in `api/account.js` und `api/account/update.js` vor jedem Spread.
+  - Frontend `normalizeMetadata` in `src/utils/metadataCleaner.ts`, verwendet in `prepareMetadataForAPI` und an den Spread- und Storage-Stellen in `accountStore.js`, `userSettingsStore.js`, `dailyUsageStore.js`, `appStores.ts` und `config/storage.js`.
+  - JSON-Strings aus n8n und Sheets werden bis zu zweimal geparst. Objekte mit numerischen Zeichen-Keys werden zusammengesetzt und erneut geparst. Nicht parsebare Werte ergeben `{}` plus Warnung.
+  - Production-Prüfung nach beiden Deploys: Preflight 204, `POST /api/account/update` ohne Token 401 `SESSION_REQUIRED`.
 
 ### Critical
 
-- [ ] **T22 Neuen-Konto-Flow absichern** (Branch `sec/session-auth` in beiden Repos)
+- [x] **T22 Neuen-Konto-Flow absichern** (Frontend PR #17 `df39aa4`, Backend PR #2 `18ee38a`)
   - `src/stores/accountStore.js:264` (`CHECK_EXISTS`) und `:629` (`SECURE_CREATE`) laufen nicht mehr direkt aus dem Browser zu n8n.
   - `:645` schreibt kein Tokenmaterial mehr nach `metadata.token`.
   - `:638` legt keine `userId` mehr an, die vom Token abweicht. Der Token wird erst nach dem Anlegen mit der finalen `userId` ausgestellt.
@@ -129,6 +140,8 @@ Regeln für Code-Aufgaben:
 - [ ] **T23 Auth-Tests und Token-Hygiene** (Branch `sec/session-auth`)
   - Tests für: kein Token 401, falsche `userId` 403, falsche E-Mail 403, abgelaufenes Token 401, manipuliertes Token 401, gültiges Token 200.
   - Zusätzlich prüfen, dass keine Tokens oder E-Mails geloggt werden.
+  - Stand 30.11.2026: `npm test` 54/54 grün, sieben Enforce-Tests aus C1.
+  - Stand 01.12.2026: `npm test` 79/79 grün nach dem Merge der OTP-Limits (Backend PR #4). Ein Backend-CI-Lauf fehlt weiterhin, deshalb bleibt der CI-Teil der Akzeptanz offen.
   - Akzeptanz: Tests laufen lokal und in CI, alle Fälle grün.
   - Aufwand: M.
 - [ ] **T06 `/api/story` absichern** (Backend, Branch `sec/story-proxy`)
@@ -137,10 +150,12 @@ Regeln für Code-Aufgaben:
   - Rate-Limit strenger, persistent oder pro Instanz plus Turnstile.
   - Akzeptanz: fremde Origin ohne gültiges Turnstile wird abgelehnt, eigener Client funktioniert, kein n8n-Aufruf vor erfolgreicher Prüfung.
   - Aufwand: M.
-- [ ] **T07 OTP-Verify begrenzen** (Backend, Branch `sec/otp-limits`)
-  - Zähler pro E-Mail und IP, Sperre nach mehreren Fehlversuchen, `TEST_MODE` in Produktion hart aus.
-  - Akzeptanz: Fünf Fehlversuche sperren weitere Versuche für das Zeitfenster.
-  - Aufwand: S.
+- [x] **T07 OTP-Verify begrenzen** (Backend PR #4 `991d1f6`, 01.12.2026)
+  - Zähler pro E-Mail und IP, Sperre nach mehreren Fehlversuchen.
+  - Send: 3 pro 10 Minuten je E-Mail, 10 pro 10 Minuten je IP. Verify: 5 pro 15 Minuten je E-Mail, 30 pro 15 Minuten je IP. Antwort 429 mit `Retry-After`.
+  - Persistenter Limiter über Upstash mit In-Memory-Fallback, Fallback wird einmal je Instanz geloggt.
+  - `TEST_MODE` ist in Produktion hart aus: `isTestModeAllowed()` in `utils/sessionMode.js` prüft `VERCEL_ENV !== 'production'`, Test in `tests/otpLimits.test.js:215`.
+  - Akzeptanz erfüllt: Fünf Fehlversuche sperren weitere Versuche für das Zeitfenster.
 
 ### High
 
@@ -216,15 +231,16 @@ Regeln für Code-Aufgaben:
   - Nicht Teil von T09, eigener Schritt nach dem Deploy.
   - Akzeptanz: Webroot enthält nur noch Dateien, die das aktuelle Build referenziert, plus `.htaccess` und `social-preview.php`.
   - Aufwand: S.
-- [ ] **T26 Rollout-Reihenfolge Frontend vor Backend-Token-Pflicht**
-  - Erst das Frontend mit Session-Token ausliefern (`7ac5283`), dann im Backend 401/403 erzwingen.
+- [x] **T26 Rollout-Reihenfolge Frontend vor Backend-Token-Pflicht**
+  - Erst das Frontend mit Session-Token ausliefern (`3a11c77`, PR #17), dann im Backend 401/403 erzwingen (C4, Deployment `gpp0bm8gg`).
   - Sonst brechen Clients, die noch ohne Token anfragen.
-  - Akzeptanz: Reihenfolge im OPS-LOG dokumentiert, Deploys in dieser Reihenfolge.
+  - Akzeptanz erfüllt: Frontend PR #18 gemergt am 30.11.2026 um 15:33 UTC, Deploy danach, Production-Erzwingung um 16:26 UTC. Reihenfolge hier und im Übergabedokument dokumentiert.
   - Aufwand: S.
 - [ ] **T27 OTP-Codes im Sheet hashen statt im Klartext speichern**
   - Der n8n-Workflow legt den OTP-Code derzeit im Klartext in der Sheet-Zeile ab, bestätigt beim Preview-Test vom 24.11.2026.
   - Umstellen auf einen Hash mit Salt, Prüfung im Workflow vergleicht nur den Hash, kein Klartext mehr in Sheets oder Logs.
   - Teil von Schritt C, Umsetzung im n8n-Workflow, nicht im Backend-Code.
+  - Stand 01.12.2026: Im Live-Workflow wurden die Nodes `Merge Data`, `Validate OTP`, `Prepare OTP Store` und `Clear OTP (single-use)` geändert. Maßgeblich ist n8n, die lokale `n8n-workflows/000-complete-workflow.json` ist gitignored. Ob das Hashing damit umgesetzt ist, ist unbestätigt.
   - Akzeptanz: Sheet enthält nur noch Hashwerte, Login mit gültigem Code funktioniert, abgelaufene Codes bleiben ungültig.
   - Aufwand: S.
 - [ ] **T28 Account-Anlage nur über `/api/account`, n8n-Secret ausschließlich serverseitig**
@@ -232,6 +248,7 @@ Regeln für Code-Aufgaben:
   - Der eingecheckte Workflow verlangt auf denselben Webhooks `headerAuth` mit der Credential `Keymoji Webhook Secret`, Beispiele in `n8n-workflows/000-complete-workflow.json:282`, `:485`, `:1068`. Serverseitig setzt `keymoji-backend/utils/n8n.js:4,69,77` den Header `x-webhook-secret` aus `N8N_WEBHOOK_SECRET`.
   - Live-Bundle-Prüfung am 25.11.2026, 22 JS-Dateien von `https://keymoji.wtf/en/`: Der Header-Name `x-webhook-secret` kommt nicht vor, ebenso keine Variable mit `webhook_secret`. Der Pfad `xn--moji-pb73c-account` ist im Bundle enthalten, der direkte n8n-Aufruf ist also ausgeliefert. Der Header-Wert steht nicht im Bundle.
   - Ziel für Schritt B und C: Konto-Anlage und alle Account-Schreibvorgänge ausschließlich über `/api/account` und `/api/account/update`, n8n-Secret nur noch serverseitig in Vercel. Danach das n8n-Header-Secret rotieren.
+  - Stand 30.11.2026: Codeteil erledigt. Der Browser ruft Konto-Check und Konto-Anlage nicht mehr direkt auf, das n8n-Secret bleibt serverseitig. Offen ist die Rotation des Header-Secrets.
   - Akzeptanz: kein Aufruf von `its.keymoji.wtf` oder n8n aus dem Browser ohne Server-Proxy, kein n8n-Secret im Bundle, Secret rotiert, Login und Konto-Anlage funktionieren.
   - Aufwand: M.
 
