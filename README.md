@@ -117,7 +117,9 @@ Build the web app:
 npm run build
 ```
 
-The dev server defaults to `http://localhost:8080`.
+The dev server defaults to `http://localhost:4200`. Port 8080 is avoided
+because local Docker services often use it. Override with `PORT` in
+`.env.local` if needed.
 
 ## Environment Variables
 
@@ -142,6 +144,25 @@ npm run generate:token:prod
 
 Use the same token in the related n8n workflow node that validates incoming
 requests. See `docs/ENVIRONMENT_VARIABLES.md` for the full setup details.
+
+### Local API proxy
+
+The dev server can forward `/api` requests to a backend, for example the
+production backend or a Vercel preview deployment. The proxy is only active
+when `DEV_API_PROXY_TARGET` is set in `.env.local`:
+
+```text
+DEV_API_PROXY_TARGET=https://its.keymoji.wtf
+VITE_API_URL=http://localhost:4200/api
+```
+
+The proxy rewrites the `Origin` header to `https://keymoji.wtf`, because the
+backend validates that origin. For a protected Vercel preview deployment, also
+set `VERCEL_AUTOMATION_BYPASS_SECRET` from the Vercel project settings. It is
+sent as the `x-vercel-protection-bypass` header.
+
+Without `DEV_API_PROXY_TARGET`, the dev server behaves as before and does not
+proxy anything.
 
 Never commit `.env`, `.env.local`, production tokens, or workflow secrets.
 
