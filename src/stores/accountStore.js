@@ -28,6 +28,7 @@ import {
     sessionAuthHeaders,
     setSessionToken
 } from '../utils/sessionToken';
+import { normalizeMetadata } from '../utils/metadataCleaner';
 
 // Security constants
 const SESSION_TIMEOUT = 7 * 24 * 60 * 60 * 1000; // 7 days
@@ -526,7 +527,9 @@ export async function verifyMagicLinkFrontend(code, email) {
 
         // Stored values may be JSON strings from older responses.
         const previousProfile = safeJSONParse(sameUserPrefs?.profile, null);
-        const previousMetadata = safeJSONParse(sameUserPrefs?.metadata, null);
+        const previousMetadata = normalizeMetadata(sameUserPrefs?.metadata, {
+            source: 'verifyMagicLinkFrontend'
+        });
 
         // `let` because the full account merge below replaces the object.
         let accountData = {
@@ -550,10 +553,10 @@ export async function verifyMagicLinkFrontend(code, email) {
                 previousProfile || {
                     name: email.split('@')[0]
                 },
-            metadata:
-                verificationResult.account?.metadata ||
-                previousMetadata ||
-                {},
+            metadata: normalizeMetadata(
+                verificationResult.account?.metadata || previousMetadata,
+                { source: 'verifyMagicLinkFrontend' }
+            ),
             // CRITICAL: createdAt ONLY from backend - never create new on login!
             createdAt: backendCreatedAt || null
         };
@@ -743,10 +746,9 @@ export async function verifyMagicLinkFrontend(code, email) {
         // Build userPrefsData from the MERGED accountData
         // CRITICAL: Always include createdAt if it exists (from backend OR localStorage)!
         // Priorität für name: metadata.settings.name > metadata.name > account.name (konsistent mit extractSettings)
-        const metaForPrefs =
-            typeof accountData.metadata === 'string'
-                ? (() => { try { return JSON.parse(accountData.metadata); } catch { return {}; } })()
-                : (accountData.metadata || {});
+        const metaForPrefs = normalizeMetadata(accountData.metadata, {
+            source: 'verifyMagicLinkFrontend-prefs'
+        });
         const nameForPrefs =
             metaForPrefs.name ||
             metaForPrefs.settings?.name ||
@@ -763,7 +765,8 @@ export async function verifyMagicLinkFrontend(code, email) {
             sessionExpires: accountData.sessionExpires,
             lastActivity: accountData.lastActivity,
             profile: accountData.profile,
-            metadata: accountData.metadata,
+            // Store a normalized object, never a raw JSON string from n8n.
+            metadata: metaForPrefs,
             // CRITICAL: Always include createdAt if we have it (from backend OR localStorage)!
             ...(finalCreatedAt ? { createdAt: finalCreatedAt } : {}) // Conditional spread - only add if exists
         };
@@ -792,7 +795,9 @@ export async function verifyMagicLinkFrontend(code, email) {
                 '../utils/metadataCleaner'
             );
             const metadataToClean = {
-                ...(cleanedAccountData.metadata || {}),
+                ...normalizeMetadata(cleanedAccountData.metadata, {
+                    source: 'updateLastLogin'
+                }),
                 lastActivity: cleanedAccountData.lastActivity
                 // NOTE: lastLogin and sessionId are NOT included - session data
                 // stays local and never belongs in the account sheet.
@@ -879,10 +884,9 @@ export async function verifyMagicLinkFrontend(code, email) {
         // Show appropriate modal based on whether account is new or existing
         // CRITICAL: Show different modals for new vs existing accounts!
         // Priorität: metadata.name > metadata.settings.name > account.name (konsistent mit userSettingsStore)
-        const metadataParsed =
-            typeof accountData.metadata === 'string'
-                ? (() => { try { return JSON.parse(accountData.metadata); } catch { return {}; } })()
-                : (accountData.metadata || {});
+        const metadataParsed = normalizeMetadata(accountData.metadata, {
+            source: 'notifyMagicLinkVerification'
+        });
         const displayName =
             metadataParsed.name ||
             metadataParsed.settings?.name ||
@@ -1263,7 +1267,9 @@ export async function initializeAccountFromCookies(forceRestore = false) {
                     createdAt: createdAt,
                     isLoggedIn: true,
                     profile: userPrefs.profile || {},
-                    metadata: userPrefs.metadata || {},
+                    metadata: normalizeMetadata(userPrefs.metadata, {
+                        source: 'restoreSession-fallback'
+                    }),
                     tier: userPrefs.tier || 'free',
                     usedGenerations: userPrefs.usedGenerations || 0,
                     sessionId: userPrefs.sessionId,
@@ -1361,9 +1367,12 @@ function getCreatedAtFromAccount(account) {
     console.log('🔍 DEBUG: getCreatedAtFromAccount called with:', account);
 
     // Priority order for createdAt - ONLY use real createdAt from backend
+    const metadata = normalizeMetadata(account.metadata, {
+        source: 'getCreatedAtFromAccount'
+    });
     const possibleSources = [
         account.createdAt,
-        account.metadata?.createdAt,
+        metadata.createdAt,
         account.profile?.createdAt
     ];
 
@@ -1395,8 +1404,11 @@ function removeCreatedAtFromObject(obj) {
     }
 
     // Remove createdAt from nested metadata if it exists
-    if (cleaned.metadata && typeof cleaned.metadata === 'object') {
-        const { createdAt, ...metadataWithoutCreatedAt } = cleaned.metadata;
+    if ('metadata' in cleaned) {
+        const { createdAt, ...metadataWithoutCreatedAt } =
+            normalizeMetadata(cleaned.metadata, {
+                source: 'removeCreatedAtFromObject'
+            });
         cleaned.metadata = metadataWithoutCreatedAt;
     }
 
@@ -1550,7 +1562,9 @@ async function syncAccountData(accountData) {
 
         // CRITICAL: Parse JSON strings from n8n/Google Sheets
         const parsedProfile = safeJSONParse(accountData.profile, {});
-        const parsedMetadata = safeJSONParse(accountData.metadata, {});
+        const parsedMetadata = normalizeMetadata(accountData.metadata, {
+            source: 'syncAccountData'
+        });
 
         console.log('✅ [ACCOUNT DEBUG] Parsed data:', {
             profile: parsedProfile,
@@ -1816,7 +1830,7 @@ export async function createAccount(
 
         // Build metadata to send, without usageHistory (stored locally in DAILY_USAGE_HISTORY)
         const metadataToSend = {
-            ...metadata
+            ...normalizeMetadata(metadata, { source: 'createAccount' })
             // NOTE: tier is NOT in metadata - it's a separate column!
         };
 

@@ -28,6 +28,7 @@ import {
     migrateAndCleanupLocalStorage
 } from '../config/storage.js';
 import { isDevelopment } from '../utils/environment';
+import { normalizeMetadata } from '../utils/metadataCleaner';
 import { getDailyLimitForUser } from '../config/limits.js';
 import type { Account, UserProfile } from '../types/Account';
 
@@ -768,7 +769,9 @@ function initializeAccountStores(): InitialAccountState {
                         profile: userPrefs.profile || {
                             name: userPrefs.name || 'User'
                         },
-                        metadata: userPrefs.metadata || {},
+                        metadata: normalizeMetadata(userPrefs.metadata, {
+                            source: 'restoreSession'
+                        }),
                         lastLogin:
                             userPrefs.lastLogin || new Date().toISOString(),
                         createdAt:
