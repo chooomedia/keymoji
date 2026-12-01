@@ -1,0 +1,13 @@
+{
+  "execution_id": "88877",
+  "live_rows": 48,
+  "expected_rows": 48,
+  "no_x_twitter_platform": true,
+  "required_fields_filled": true,
+  "no_approved_true": true,
+  "no_publer_ids": true,
+  "meme_rows_need_review": true,
+  "news_rows_source_required": true,
+  "errors": [],
+  "passed": true
+}

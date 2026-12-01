@@ -1,0 +1,33 @@
+{
+  "source_rows": 97,
+  "legacy_backup_rows": 49,
+  "legacy_row_number_range": [
+    2,
+    50
+  ],
+  "migrated_rows": 48,
+  "migrated_row_number_range": [
+    51,
+    98
+  ],
+  "expected_migrated_rows": 48,
+  "no_x_twitter_platform": true,
+  "required_fields_filled": true,
+  "no_approved_true": true,
+  "no_publer_ids": true,
+  "meme_rows_need_review": true,
+  "news_rows_source_required": true,
+  "campaigns": [
+    "km-evergreen-repurpose-m3",
+    "km-ext-launch-m1",
+    "km-privacy-education-m2",
+    "km-security-habits-m2"
+  ],
+  "media_types": [
+    "carousel",
+    "image",
+    "video"
+  ],
+  "errors": [],
+  "passed": true
+}

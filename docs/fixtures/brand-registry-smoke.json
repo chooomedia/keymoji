@@ -1,0 +1,230 @@
+{
+    "schema_version": "2026-07-12.brand-intake-smoke",
+    "brand_registry": [
+        {
+            "brand_id": "keymoji",
+            "brand_name": "Keymoji",
+            "status": "active",
+            "default_language": "en",
+            "allowed_languages": ["en", "de", "fr", "es"],
+            "primary_domains": ["keymoji.wtf"],
+            "owned_channels": ["website", "blog", "extension"],
+            "enabled_platforms": [
+                "instagram",
+                "linkedin",
+                "tiktok",
+                "threads",
+                "bluesky"
+            ],
+            "disabled_platforms": ["x", "twitter", "facebook"],
+            "x_twitter_enabled": false,
+            "default_template_id": "keymoji-feed-1080x1080",
+            "default_approval_policy": "draft_preview_needs_human_review",
+            "required_context_files": [
+                ".agents/product-marketing-context.md",
+                ".agents/content-governance-context.md",
+                ".agents/aio-geo-seo-context.md",
+                ".agents/social-ops-context.md"
+            ],
+            "brand_context_url": "",
+            "claim_policy": "qualified_security_language_only",
+            "meme_policy": "approved_library_only_no_incidents_or_victims",
+            "ai_provider_policy": "staging_dry_run_with_review",
+            "analytics_sources": [
+                "publer_export",
+                "gsc_export",
+                "utm",
+                "manual_review"
+            ],
+            "created_at": "2026-07-12T00:00:00.000Z",
+            "updated_at": "2026-07-12T00:00:00.000Z"
+        }
+    ],
+    "brand_templates": [
+        {
+            "template_id": "keymoji-feed-1080x1080",
+            "brand_id": "keymoji",
+            "template_name": "Keymoji Feed 1080x1080",
+            "template_path": "templates/social/keymoji-feed-1080x1080.html",
+            "dimensions": "1080x1080",
+            "supported_content_types": [
+                "social_post",
+                "meme",
+                "template_image",
+                "custom_graphic",
+                "carousel"
+            ],
+            "status": "active",
+            "review_required": true
+        },
+        {
+            "template_id": "keymoji-story-1080x1920",
+            "brand_id": "keymoji",
+            "template_name": "Keymoji Story 1080x1920",
+            "template_path": "templates/social/keymoji-story-1080x1920.html",
+            "dimensions": "1080x1920",
+            "supported_content_types": ["short_video_script", "template_image"],
+            "status": "draft",
+            "review_required": true
+        }
+    ],
+    "brand_channel_policy": [
+        {
+            "brand_id": "keymoji",
+            "platform": "instagram",
+            "enabled": true,
+            "default_posting_mode": "draft_preview",
+            "requires_media": true,
+            "max_caption_length": 2200,
+            "max_hashtags": 8,
+            "link_policy": "bio_or_caption_context_only",
+            "first_comment_policy": "optional",
+            "allowed_content_types": [
+                "social_post",
+                "meme",
+                "template_image",
+                "custom_graphic",
+                "carousel"
+            ],
+            "blocked_content_modes": ["security_incident_meme"],
+            "publer_account_id_key": "publerInstagramAccountId",
+            "approval_required": true,
+            "notes": "Visual explainer and carousel-first channel."
+        },
+        {
+            "brand_id": "keymoji",
+            "platform": "linkedin",
+            "enabled": true,
+            "default_posting_mode": "draft_preview",
+            "requires_media": false,
+            "max_caption_length": 3000,
+            "max_hashtags": 4,
+            "link_policy": "source_or_keymoji_link_allowed",
+            "first_comment_policy": "optional",
+            "allowed_content_types": ["social_post", "blog_article"],
+            "blocked_content_modes": ["unsupported_security_claim"],
+            "publer_account_id_key": "publerLinkedinAccountId",
+            "approval_required": true,
+            "notes": "Education, launch learning, and privacy/security thought leadership."
+        },
+        {
+            "brand_id": "keymoji",
+            "platform": "tiktok",
+            "enabled": true,
+            "default_posting_mode": "video_script_only",
+            "requires_media": true,
+            "max_caption_length": 2200,
+            "max_hashtags": 5,
+            "link_policy": "no_link_heavy_caption",
+            "first_comment_policy": "none",
+            "allowed_content_types": ["short_video_script"],
+            "blocked_content_modes": ["auto_rendered_video"],
+            "publer_account_id_key": "publerTiktokAccountId",
+            "approval_required": true,
+            "notes": "Manual render only until video assets are reviewed."
+        },
+        {
+            "brand_id": "keymoji",
+            "platform": "threads",
+            "enabled": true,
+            "default_posting_mode": "draft_preview",
+            "requires_media": false,
+            "max_caption_length": 500,
+            "max_hashtags": 3,
+            "link_policy": "short_context_link_optional",
+            "first_comment_policy": "none",
+            "allowed_content_types": ["social_post", "meme", "blog_article"],
+            "blocked_content_modes": ["fear_mongering"],
+            "publer_account_id_key": "publerThreadsAccountId",
+            "approval_required": true,
+            "notes": "Conversational launch and privacy takeaways."
+        },
+        {
+            "brand_id": "keymoji",
+            "platform": "bluesky",
+            "enabled": true,
+            "default_posting_mode": "draft_preview",
+            "requires_media": false,
+            "max_caption_length": 300,
+            "max_hashtags": 2,
+            "link_policy": "one_source_or_product_link",
+            "first_comment_policy": "none",
+            "allowed_content_types": ["social_post", "blog_article"],
+            "blocked_content_modes": ["unsupported_security_claim"],
+            "publer_account_id_key": "publerBlueskyAccountId",
+            "approval_required": true,
+            "notes": "Concise privacy and product-learning posts."
+        },
+        {
+            "brand_id": "keymoji",
+            "platform": "x",
+            "enabled": false,
+            "default_posting_mode": "disabled",
+            "requires_media": false,
+            "max_caption_length": 280,
+            "max_hashtags": 0,
+            "link_policy": "disabled",
+            "first_comment_policy": "none",
+            "allowed_content_types": [],
+            "blocked_content_modes": ["all"],
+            "publer_account_id_key": "",
+            "approval_required": true,
+            "notes": "X/Twitter remains disabled by Keymoji policy."
+        },
+        {
+            "brand_id": "keymoji",
+            "platform": "twitter",
+            "enabled": false,
+            "default_posting_mode": "disabled",
+            "requires_media": false,
+            "max_caption_length": 280,
+            "max_hashtags": 0,
+            "link_policy": "disabled",
+            "first_comment_policy": "none",
+            "allowed_content_types": [],
+            "blocked_content_modes": ["all"],
+            "publer_account_id_key": "",
+            "approval_required": true,
+            "notes": "Alias for disabled X/Twitter policy."
+        }
+    ],
+    "brand_asset_library": [
+        {
+            "asset_id": "keymoji-social-mask-october",
+            "brand_id": "keymoji",
+            "asset_type": "mask_reference",
+            "asset_path": "src/assets/keymoji-socialmedia-mask-display-october.png",
+            "allowed_templates": ["keymoji-feed-1080x1080"],
+            "rights_status": "owned_or_project_asset",
+            "status": "active",
+            "notes": "Reference mask for deterministic feed rendering."
+        },
+        {
+            "asset_id": "keymoji-uncategorized-10-reference",
+            "brand_id": "keymoji",
+            "asset_type": "render_reference",
+            "asset_path": "src/assets/keymoji-uncategorized-10.jpeg",
+            "allowed_templates": ["keymoji-feed-1080x1080"],
+            "rights_status": "owned_or_project_asset",
+            "status": "active",
+            "notes": "Finished visual reference for review comparison."
+        }
+    ],
+    "brand_analytics_config": [
+        {
+            "brand_id": "keymoji",
+            "analytics_sheet_id_key": "analyticsSheetId",
+            "property_domain": "keymoji.wtf",
+            "utm_source_default": "publer",
+            "utm_medium_default": "social",
+            "enabled_sources": [
+                "publer_export",
+                "gsc_export",
+                "utm",
+                "manual_review"
+            ],
+            "review_status_default": "needs_review",
+            "notes": "Export-first analytics; no API-first Publer analytics until scope is confirmed."
+        }
+    ]
+}

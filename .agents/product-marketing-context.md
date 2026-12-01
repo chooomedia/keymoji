@@ -28,6 +28,13 @@
 
 **Primary use case:** Generate a memorable, secure password (emoji sequence) without reusing old passwords.
 
+**Primary ICP priority for the extension launch:**
+1. Privacy-conscious individual users in DACH who want safer password habits without adopting a full password manager.
+2. Tech-savvy makers, developers, and security-aware professionals who understand browser-extension privacy tradeoffs and can amplify the launch.
+3. SMB operators and IT admins who need simple, GDPR-conscious password hygiene education for non-technical teams.
+
+For launch content, prioritize ICP 1 first. ICP 2 is the distribution and credibility layer. ICP 3 should be addressed through trust, compliance, and team-safety explainers, not enterprise-heavy sales copy.
+
 **Jobs to be done:**
 - "Help me create a password I can actually remember"
 - "Give me something secure that's not just 'P@ssw0rd1'"
@@ -104,3 +111,24 @@
 **Conversion action:** Sign up / create account → upgrade to Pro
 
 **Current metrics:** v0.7.9, active development, multilingual support
+
+**Extension launch content goal:** Earn first qualified installs by explaining local generation, explicit password-field insertion, privacy boundaries, and memorable security in plain language.
+
+**Launch content success signals:**
+- Chrome/extension listing visits and installs from organic/social channels.
+- Signups from extension-led content.
+- Saved/shared educational posts about browser privacy and password habits.
+- Blog pages that answer extractable AI/SEO queries around local password generation and emoji passwords.
+
+---
+
+## Brand Safety & Claims
+
+**Claim principles:**
+- Say "helps create stronger, memorable passwords" rather than promising guaranteed account safety.
+- Never claim passwords are uncrackable, hack-proof, breach-proof, or 100% secure.
+- Use security news to create calm relevance, not panic.
+- Cite sources for security, privacy, breach, CVE, or statistics-based claims.
+- Keep AI claims specific: Swiss Apertus AI is an optional story-mode provider; users can also bring their own API key.
+
+**Security language:** Friendly, practical, and no-fear. Keymoji should feel like a safer habit builder, not a scare campaign.

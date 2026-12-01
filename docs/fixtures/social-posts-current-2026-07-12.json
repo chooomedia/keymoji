@@ -1,0 +1,972 @@
+[
+  {
+    "row_number": 2,
+    "title": "Pushing Zero-Knowledge Boundaries With Confidential Computing",
+    "link": "https://www.dashlane.com/blog/confidential-computing-zero-knowledge",
+    "category": "Engineering",
+    "socialquestion": "{\"instagram\":\"How secure is your personal data online?\",\"tiktok\":\"Ever wondered how your passwords stay secret? 🤫\",\"linkedin\":\"How can businesses ensure customer data privacy in the digital age?\",\"x\":\"What's the future of data privacy? Hint: It's zero-knowledge 🧠\",\"threads\":\"Ready to dive into the world of confidential computing? 💻\",\"bluesky\":\"Can we achieve true data privacy in the cloud era? 🌐\"}",
+    "socialdescription": "{\"instagram\":\"Dive into the world of zero-knowledge architecture! It's like having a secret language only you understand. Your data stays yours, always. 🔐✨ #DataPrivacy #TechInnovation\",\"tiktok\":\"Zero-knowledge is the superhero of data privacy! 🦸‍♀️ It's like having an invisible force field around your info. No one can see it, not even the good guys! #TechTok #PrivacyMatters\",\"linkedin\":\"Confidential computing is revolutionizing data security. By leveraging zero-knowledge architecture, businesses can ensure customer data remains private, even during processing. This innovative approach is setting new standards in data protection and building trust in the digital economy. #DataSecurity #ConfidentialComputing\",\"x\":\"Zero-knowledge architecture: where your secrets stay secret. It's not magic, it's math! 🧮 Confidential computing takes it further, protecting data even while in use. The future of privacy is here, and it's mind-blowing! 🤯 #DataPrivacy #TechInnovation\",\"threads\":\"Imagine a world where your data is always yours, no matter where it goes. That's the promise of zero-knowledge architecture and confidential computing. It's like having a personal bodyguard for every bit of your digital life. Cool, right? 😎 #PrivacyTech\",\"bluesky\":\"Zero-knowledge architecture is pushing the boundaries of data privacy. It's like having a secret code that only you can decipher. Add confidential computing to the mix, and we're talking next-level security. The future of privacy is looking bright! ☀️🔒 #DataPrivacy #TechEvolution\"}",
+    "approved": true,
+    "socialImageUrl": "https://drive.google.com/file/d/1AEiH7jkqiiQcdhYUQsu6PSt1DBwsEXEh/view?usp=drivesdk"
+  },
+  {
+    "row_number": 3,
+    "title": "4 Must-Know Authenticate 2024 Insights from a Dashlane Passkey Expert",
+    "link": "https://www.dashlane.com/blog/authenticate-2024-insights",
+    "category": "Data & Culture",
+    "socialquestion": "{\"instagram\":\"Ready to ditch passwords for good?\",\"tiktok\":\"What if you never had to remember a password again? 🤯\",\"linkedin\":\"How will passkeys revolutionize digital security in the workplace?\",\"x\":\"Are passkeys the future of online authentication? 🔐\",\"threads\":\"Curious about the latest in passwordless tech? 👀\",\"bluesky\":\"What did experts reveal about passkeys at Authenticate 2024? 🤔\"}",
+    "socialdescription": "{\"instagram\":\"Experts at a major tech conference spilled the tea on passkeys! Say goodbye to password headaches and hello to smoother, safer logins. #PasswordlessLife\",\"tiktok\":\"Passkey pros dropped knowledge bombs at Authenticate 2024! 🧠💥 No more forgetting passwords or getting hacked. The future is now! #TechTok\",\"linkedin\":\"Industry leaders convened at Authenticate 2024 to discuss the transformative potential of passkeys in enterprise security. Discover how this technology could streamline authentication processes and enhance data protection for businesses.\",\"x\":\"🔐 Authenticate 2024 insights: Passkeys are set to revolutionize online security. Experts predict smoother user experiences and enhanced protection against cyber threats. #CyberSecurity #Passkeys\",\"threads\":\"Passkey gurus assembled at Authenticate 2024, and the future looks bright! 🌟 Imagine a world without password resets or phishing risks. It's closer than you think! #TechTalk\",\"bluesky\":\"Authenticate 2024 brought together the brightest minds in digital security. Their verdict? Passkeys are poised to make the internet a safer, more user-friendly place. Get ready for a passwordless revolution! 🚀🔒\"}",
+    "approved": true,
+    "socialImageUrl": "https://drive.google.com/file/d/1pbmCKDP2nlytVa0dw3WvJyfmjTFk5fj_/view?usp=drivesdk"
+  },
+  {
+    "row_number": 4,
+    "title": "Passkeys Explained: How Passkeys Impact 2FA and MFA",
+    "link": "https://www.dashlane.com/blog/passkeys-impact-2fa-mfa",
+    "category": "Data & Culture",
+    "socialquestion": "{\"instagram\":\"How do you feel about the future of authentication?\",\"tiktok\":\"Passkeys vs. passwords: Which team are you on? 🤔 #TechTalk\",\"x\":\"Are passkeys the future of online security? 🔐 What's your take on this evolution in authentication technology?\",\"threads\":\"Curious about passkeys? They might change how we log in forever. What questions do you have about this new tech?\",\"bluesky\":\"As passkeys gain popularity, how do you think it'll impact our daily digital lives? Share your thoughts! 💭\"}",
+    "socialdescription": "{\"instagram\":\"The future of online security is evolving! 🚀 Passkeys are shaking up the authentication game, potentially making our digital lives easier and safer. Swipe to learn how this tech impacts multi-factor authentication and what it means for you! #TechTrends #DigitalSecurity\",\"tiktok\":\"Passkeys are here to revolutionize online security! 🔐✨ No more forgetting complex passwords or dealing with annoying 2FA codes. Learn how this cool tech is changing the game and making our digital lives easier! #TechTok #PasswordlessLogin\",\"linkedin\":\"The landscape of digital authentication is evolving rapidly with the rise of passkey technology. This innovative approach promises to enhance security while simplifying the user experience, potentially reshaping how businesses and professionals manage access to sensitive information. As we move towards a passwordless future, it's crucial to understand the implications for multi-factor authentication and overall cybersecurity strategies. What are your thoughts on this technological shift?\",\"x\":\"Say goodbye to password headaches! 👋 Passkeys are revolutionizing online security, making 2FA and MFA smarter and more user-friendly. Learn how this game-changing tech is shaping the future of digital authentication! #CyberSecurity #TechInnovation\",\"threads\":\"Passkeys: the unsung heroes of the digital world! 🦸‍♂️ They're making our online lives easier and more secure. Curious how they work with multi-factor authentication? Let's geek out about this cool tech together! #TechTalk #DigitalSecurity\",\"bluesky\":\"The future of authentication is here, and it's passwordless! 🔑✨ Passkeys are set to transform how we secure our online accounts, working alongside multi-factor authentication for a safer digital experience. Ready to embrace this tech revolution? Let's discuss! #CyberSecurity #TechTrends\"}",
+    "approved": true,
+    "socialImageUrl": "https://drive.google.com/file/d/1O6qcFEglw6ybpe-s8UBZP8iUUVRgyN1d/view?usp=drivesdk"
+  },
+  {
+    "row_number": 5,
+    "title": "Elevating Passwordless Security With AWS Nitro ",
+    "link": "https://www.dashlane.com/blog/cloud-passkeys",
+    "category": "Product News & Tips",
+    "socialquestion": "{\"instagram\":\"Ready to say goodbye to passwords forever?\",\"tiktok\":\"Is this the future of online security? 🤔 #TechTok\",\"x\":\"How secure do you feel online? A passwordless future might change that. Thoughts? 🔒\",\"threads\":\"Passwordless security is evolving. What's your take on this tech advancement? 💡\",\"bluesky\":\"Confidential computing + passwordless security = ? What are your predictions for online safety? 🚀\"}",
+    "socialdescription": "{\"instagram\":\"Get ready for a game-changer in online security! 🎉 A new feature using confidential computing is set to make passwordless logins even more secure. Say hello to worry-free browsing! 🌐✨\",\"tiktok\":\"Tech alert! 🚨 Passwordless security leveling up with confidential computing! 🔝 Safer logins coming soon to a device near you! 📱💻 #CyberSecurity #TechNews\",\"x\":\"Exciting news for cybersecurity enthusiasts! 🔐 A passwordless feature utilizing confidential computing is in the works. Public beta on the horizon. Get ready for next-level online protection! #PasswordlessSecurity #TechInnovation\",\"threads\":\"The future of online security is looking brighter! 🌟 A new passwordless feature leveraging confidential computing is in development. This could revolutionize how we protect our digital lives. Stay tuned for the public beta! #CyberSecurity #TechNews\",\"bluesky\":\"Tech innovation alert! 🚀 A groundbreaking passwordless security feature using confidential computing is on its way. This could be a game-changer for online safety. Public beta coming soon – who's excited to try it out? 🔒💻 #PasswordlessFuture #TechAdvancement\"}",
+    "approved": true,
+    "socialImageUrl": "https://drive.google.com/file/d/12y4nVfLlXxIRe4HLzXX7bnYlvDnWK7X3/view?usp=drivesdk"
+  },
+  {
+    "row_number": 6,
+    "title": "Protect Every Employee Credential With Dashlane",
+    "link": "https://www.dashlane.com/blog/protect-every-employee-credential-with-dashlane",
+    "category": "Product News & Tips",
+    "socialquestion": "{\"instagram\":\"How secure are your work passwords?\",\"tiktok\":\"What's your biggest password fail? 😱 #CyberSecurity\",\"x\":\"Did you know compromised credentials are a top attack vector? How do you protect yours?\",\"threads\":\"Ever wondered how much a data breach could cost your company? 💸\",\"bluesky\":\"What's your go-to method for creating strong, unique passwords? Share your tips! 🛡️\"}",
+    "socialdescription": "{\"instagram\":\"Protect your digital identity at work! New tech detects risks and nudges you towards safer practices. Stay one step ahead of cyber threats! 🚀🔒 #CyberSecurity #PasswordProtection\",\"tiktok\":\"Cybersecurity got an upgrade! 🆙 AI now spots risky passwords and gives you a friendly nudge. Level up your online safety game! 🎮🛡️ #TechTok #SecurityHacks\",\"x\":\"Exciting news in cybersecurity! 🎉 New features offer greater visibility into credential risks and faster response times. Protect your team, protect your business. #InfoSec #EmployeeSecurity\",\"threads\":\"The future of password protection is here! 🔮 AI-powered risk detection + smart reminders = stronger security for every employee. Ready to revolutionize your company's cyber defense? 💪🔐\",\"bluesky\":\"Geek alert! 🤓 New cybersecurity tools are using AI to detect credential risks and nudge users towards better practices. It's like having a friendly security robot on your team! 🤖🛡️ #TechInnovation #AIForGood\"}",
+    "approved": true,
+    "socialImageUrl": "https://drive.google.com/file/d/1DiK0uw2p8tYIoqicjN6S238CwKFmEMiM/view?usp=drivesdk"
+  },
+  {
+    "row_number": 7,
+    "title": "The Risks of Using a Browser Password Manager",
+    "link": "https://www.dashlane.com/blog/risks-using-browser-password-manager",
+    "category": "Personal Tips",
+    "socialquestion": "{\"instagram\":\"Is your browser keeping your passwords safe? 🤔\",\"tiktok\":\"Think your browser's password manager is secure? Think again! 😱\",\"x\":\"Are you risking your online security with a browser password manager? 🔐\",\"threads\":\"Browser password managers: convenience or security risk? 🧵\",\"bluesky\":\"How safe are your passwords in your browser? Let's dive in! 🌐\"}",
+    "socialdescription": "{\"instagram\":\"Convenience comes at a cost! Discover why storing passwords in your browser might not be the safest option. Learn about better alternatives to protect your digital life! #PasswordSecurity #OnlineSafety\",\"tiktok\":\"Browser password managers seem easy, but they're not as secure as you think! 😮 Here's why you should consider alternatives for better protection! #CyberSecurity #PasswordTips\",\"x\":\"Browser password managers are popular, but they come with risks. Learn why dedicated password managers offer better security and privacy for your sensitive information. #CyberSecurity #PasswordProtection\",\"threads\":\"1/5 Browser password managers are convenient, but they might be putting your online security at risk. Here's what you need to know:\\n\\n2/5 • They're often less secure than dedicated password managers\\n3/5 • Your passwords are vulnerable if your device is compromised\\n4/5 • Syncing across devices can expose your data\\n5/5 • Consider using a dedicated password manager for better protection and peace of mind! #OnlineSecurity\",\"bluesky\":\"Popular doesn't always mean secure! Browser password managers might be putting your online accounts at risk. Discover why dedicated password solutions offer better protection and how you can enhance your digital security. Stay safe online! #PasswordSecurity #CyberSmart\"}",
+    "approved": true,
+    "socialImageUrl": "https://drive.google.com/file/d/1WxG8FGZmlQj2Qj9PFqjIDnFIu7mHg-Oo/view?usp=drivesdk"
+  },
+  {
+    "row_number": 8,
+    "title": "Passkeys Reach a New Level with Dashlane on Android 15 and WearOS 5",
+    "link": "https://www.dashlane.com/blog/android-15-passkey-features",
+    "category": "Engineering",
+    "socialquestion": "{\"instagram\":\"What excites you most about passkeys on your devices?\",\"tiktok\":\"Passkeys on your phone AND watch? 🤯 What's your take on this tech upgrade? #PasswordlessLogin\",\"x\":\"Passkeys are leveling up on Android 15 and WearOS 5! 🚀 How do you feel about ditching passwords for good?\",\"threads\":\"The future of authentication is here! 🔑 What's your experience with passkeys so far?\",\"bluesky\":\"Passkeys are coming to Android 15 and WearOS 5! 🎉 What features would make you switch from traditional passwords?\"}",
+    "socialdescription": "{\"instagram\":\"The password-free revolution is here! 🚀 New updates bring enhanced passkey support to your favorite mobile OS and smartwatches. Say goodbye to remembering complex passwords and hello to seamless, secure logins across your devices! #TechInnovation #PasswordlessLogin\",\"tiktok\":\"Forget passwords! 🙅‍♂️ Passkeys are taking over phones AND watches! 📱⌚ Imagine unlocking everything with just your face or fingerprint. The future is now! #TechTok #PasswordlessLogin\",\"x\":\"Exciting news for Android users! 📢 The latest OS update brings next-level passkey support, extending to smartwatches too. Seamless, secure logins across devices are becoming a reality. Welcome to the passwordless era! 🔐 #TechNews #DigitalSecurity\",\"threads\":\"Tech enthusiasts, rejoice! 🎉 The latest mobile OS update is pushing the boundaries of passwordless login. With improved passkey support extending to smartwatches, we're one step closer to a friction-free, secure digital experience. What a time to be alive! 💻⌚️ #FutureOfTech\",\"bluesky\":\"Get ready for a major leap in digital security! 🦘 The newest Android update is bringing enhanced passkey support, even extending to your wrist. Imagine a world where your devices recognize you instantly, no passwords needed. The future of authentication is looking bright! ☀️🔐 #TechEvolution\"}",
+    "approved": true,
+    "socialImageUrl": "https://drive.google.com/file/d/1eqHE92txCOZG-9MGtDFZVfgWEXIuNmFB/view?usp=drivesdk"
+  },
+  {
+    "row_number": 9,
+    "title": "The official password manager of the Golden State Warriors",
+    "link": "https://blog.1password.com/1password-golden-state-warriors-celebrate-partnership/",
+    "category": "uncategorized",
+    "socialquestion": "{\"instagram\":\"How has your favorite team upgraded their tech?\",\"tiktok\":\"Guess which pro basketball team leveled up their password game? 🔐🏀\",\"x\":\"What's the secret behind seamless operations at major sports events? 🤔🏟️\",\"threads\":\"Ever wonder how sports teams manage sensitive data for thousands of fans? 🏀🔒\",\"bluesky\":\"How do you think pro sports teams handle digital security for huge events? 🏀🔐\"}",
+    "socialdescription": "{\"instagram\":\"Slam dunk for cybersecurity! A top basketball team just revolutionized their data management. Now they're scoring big on and off the court! 🏀🔒 #TechInSports\",\"tiktok\":\"When your passes are as smooth as your password sharing! 😎🏀 This team's new tech game is STRONG! #Sportstech #DigitalSecurity\",\"x\":\"From API keys to credit cards, managing data for 18k+ people at 200+ yearly events is no joke. See how one pro team streamlined their security without slowing down. #SportsTech #CyberSecurity\",\"threads\":\"Imagine handling sensitive data for a stadium full of fans, multiple times a week. One pro basketball team found a way to make it look easy. Their secret? A game-changing password manager that's as agile as their point guard. 🏀💻 #TechInSports\",\"bluesky\":\"When a pro sports team levels up their tech game, everyone wins! 🏆 Streamlined workflows, secure data sharing, and focus on what truly matters - unforgettable fan experiences. How's that for a tech assist? 🏀🔐 #SportsTech #FanExperience\"}",
+    "approved": true,
+    "socialImageUrl": "https://drive.google.com/file/d/1HBrdSHE3uK49a4CNQF0keZ1NUIs3aRTl/view?usp=drivesdk"
+  },
+  {
+    "row_number": 10,
+    "title": "Black History Month: Celebrating Black heritage in the UK and the Netherlands",
+    "link": "https://blog.1password.com/black-history-month-2024-uk-netherlands/",
+    "category": "uncategorized",
+    "socialquestion": "{\"instagram\":\"What Black trailblazer inspires you the most?\",\"tiktok\":\"Did you know about these Black History Month themes? 🤔 #LearnWithMe\",\"x\":\"How are you reclaiming narratives this Black History Month? Share your story! 📚\",\"threads\":\"What does 'New Generations' mean to you for Black Achievement Month? 🌱\",\"bluesky\":\"Who's your favorite rising star of Black excellence? Let's celebrate them! 🎉\"}",
+    "socialdescription": "{\"instagram\":\"What Black trailblazer inspires you the most? Share their story! 🌟\",\"tiktok\":\"Did you know about these Black History Month themes? 🤔 #LearnWithMe\",\"x\":\"How are you reclaiming narratives this Black History Month? Share your story! 📚\",\"threads\":\"What does 'New Generations' mean to you for Black Achievement Month? 🌱\",\"bluesky\":\"Who's your favorite rising star of Black excellence? Let's celebrate them! 🎉\"}",
+    "approved": true,
+    "socialImageUrl": "https://drive.google.com/file/d/1oBk8nFW4ik7i4Z3Iv0YNhZkzPwzv_w_E/view?usp=drivesdk"
+  },
+  {
+    "row_number": 11,
+    "title": "Ending security obstructionism with human-centric security",
+    "link": "https://blog.1password.com/end-security-obstructionism-with-human-centric-security/",
+    "category": "uncategorized",
+    "socialquestion": "{\"instagram\":\"Is your IT security helping or hindering you?\",\"tiktok\":\"Does your company's security feel like an obstacle course? 🏃‍♂️🚧\",\"x\":\"How can we make cybersecurity more user-friendly? Share your thoughts! 💭\",\"threads\":\"Ever felt like IT security is working against you? Let's discuss! 💬\",\"bluesky\":\"What's your experience with 'security obstructionism' at work? 🔐\"}",
+    "socialdescription": "{\"instagram\":\"Exploring the world of user-centered security! It's time to bridge the gap between IT teams and end-users. Let's make cybersecurity work for everyone! 🛡️👥 #UserFriendlySecurity\",\"tiktok\":\"Security shouldn't be a roadblock! 🚧 Let's talk about making cybersecurity work for you, not against you. 💻🔒 #SecurityTips #TechTok\",\"x\":\"From obstacle to ally: Rethinking cybersecurity to focus on user needs. It's time to end 'security obstructionism' and create a more collaborative approach to keeping our digital world safe. 🌐🛡️ #HumanCentricSecurity\",\"threads\":\"Ever wonder why IT security feels like it's working against you? Let's unpack the concept of 'security obstructionism' and explore ways to create more user-friendly cybersecurity practices. After all, security should empower, not impede! 💪🔐\",\"bluesky\":\"Diving into the world of human-centric security! 🏊‍♂️🔒 How can we transform cybersecurity from a perceived obstacle to a helpful tool? Let's brainstorm ways to make security more intuitive and user-friendly. Your digital safety shouldn't come at the cost of productivity! 💻✨\"}",
+    "approved": true,
+    "socialImageUrl": "https://drive.google.com/file/d/1UOb6Fi5mt86NdRmNHXhTFLcTUZTj50dT/view?usp=drivesdk"
+  },
+  {
+    "row_number": 12,
+    "title": "1Password Device Trust partners with Tailscale and Twingate",
+    "link": "https://blog.1password.com/device-trust-tailscale-twingate/",
+    "category": "uncategorized",
+    "socialquestion": "{\"instagram\":\"How secure is your remote work setup?\",\"tiktok\":\"Can you name the 5 pillars of remote work security? 🤔👨‍💻\",\"x\":\"What's your biggest challenge in securing remote access? 🔐\",\"threads\":\"Remote work: convenience vs. security. Where do you stand? 🏠💼\",\"bluesky\":\"How do you bridge the 'Access-trust Gap' in your organization? 🌉🔑\"}",
+    "socialdescription": "{\"instagram\":\"Remote work security just leveled up! 🚀 New integrations are bridging the gap between trust and access, giving you complete visibility and control. It's time to fortify your digital fortress! #RemoteWorkSecurity #ZeroTrust\",\"tiktok\":\"Secure remote access in 3, 2, 1... GO! 🏃‍♂️💨 New tech is making it easier to guard the 5 pillars of security. Swipe to learn how you can level up your remote work game! #TechTok #SecurityHacks\",\"x\":\"The future of remote work security is here! 🔮 New integrations are closing the Access-trust Gap, offering enhanced visibility and control. Time to rethink your security stack! #ZeroTrust #RemoteWork\",\"threads\":\"Remote work has its perks, but it's also opened up new security challenges. 😅 The good news? Cutting-edge solutions are here to save the day! From modernizing VPNs to embracing zero trust, the future of secure remote access is looking bright. ✨ #TechTalk\",\"bluesky\":\"Exciting times in the world of cybersecurity! 🎉 New integrations are revolutionizing how we approach remote access. Whether you're team VPN or team zero trust, there's something for everyone. Let's geek out about the future of secure remote work! 🤓💻 #CyberSecurity\"}",
+    "approved": true,
+    "socialImageUrl": "https://drive.google.com/file/d/1_HULuIfJuf3Fxi-KwWyUa5bSxNYttNiG/view?usp=drivesdk"
+  },
+  {
+    "row_number": 13,
+    "title": "New IDC InfoBrief + downloadable CISO checklists",
+    "link": "https://blog.1password.com/idc-security-report-ciso-checklists/",
+    "category": "uncategorized",
+    "socialquestion": "{\"instagram\":\"Is your company prepared for the security risks of hybrid work?\",\"tiktok\":\"What's the riskiest user group in your org? Guess before you swipe! 👀\",\"x\":\"Remote work has changed the game for identity security. How are you adapting? 🤔\",\"threads\":\"Hybrid work, partners, machine identities - which poses the biggest security risk?\",\"bluesky\":\"Are traditional security tools failing in the era of remote work? Let's discuss 💬\"}",
+    "socialdescription": "{\"instagram\":\"New study alert! 🚨 Hybrid work is shaking up the security landscape. Time to rethink our approach to identity and access management. Who knew your home office could be such a hotspot for cyber risks? 🏠💻 #CyberSecurity #RemoteWork\",\"tiktok\":\"Ayo, security nerds! 🤓 Did you know remote workers are topping the risk charts? Swipe to see the full top 4! It's time to level up our security game for the WFH era! 🎮🔒 #TechTok #CyberSecurity\",\"x\":\"New study drops truth bombs on identity security! 💣 Remote work, third-party access, and machine identities are keeping CISOs up at night. Time to evolve beyond traditional security tools? 🤔 #InfoSec #FutureOfWork\",\"threads\":\"Let's unpack this: A new study shows that hybrid work is exposing major gaps in our security strategies. Traditional tools just aren't cutting it anymore. Are we ready to adapt to this new reality? 🌐🔐 Thoughts?\",\"bluesky\":\"Tech talk time! 🗣️ New research is highlighting how remote work has turned identity security on its head. From unregistered devices to invisible sign-ins, the challenges are real. How are you navigating this brave new world of distributed access? 🌍🔑 #CyberSecurity #FutureOfWork\"}",
+    "approved": true,
+    "socialImageUrl": "https://drive.google.com/file/d/1eA0wm1TY9f7fw0ORQ0CYY3Z-36WdKCSw/view?usp=drivesdk"
+  },
+  {
+    "row_number": 14,
+    "title": "How to spotlight search across every Mac with osquery",
+    "link": "https://blog.1password.com/how-to-spotlight-search-across-every-mac-with-osquery/",
+    "category": "uncategorized",
+    "socialquestion": "{\"instagram\":\"Ever wondered how to search across all your devices like a pro?\",\"tiktok\":\"Did you know you can search your entire computer fleet with just one tool? 🤯\",\"x\":\"Admins, want to level up your device search game? Here's how to use SQL-like queries for your Mac fleet! 💻🔍\",\"threads\":\"What if you could find any file across all your organization's devices instantly? 🚀\",\"bluesky\":\"Ready to unlock the power of system-wide search for your entire Mac fleet? 🔓💻\"}",
+    "socialdescription": "{\"instagram\":\"Discover how to harness the power of system-wide search across your entire device fleet! 🚀 Learn about a cool open-source tool that lets you query your computers like a database. Perfect for IT pros and curious tech enthusiasts! #TechTips #SearchHacks\",\"tiktok\":\"🤓 Tech hack time! 💻 Use SQL to search your whole computer fleet! 🔍 Find files, spot issues, and become a search wizard! #TechTok #SearchHack #ITLife\",\"x\":\"Unleash the power of system-wide search across your Mac fleet! 💻🔍 Learn how to use SQL-like queries to find files, detect potential issues, and streamline your admin work. A game-changer for IT pros! #TechTips #MacAdmin\",\"threads\":\"Imagine searching across all your organization's devices as easily as you search your own computer. 🖥️➡️💻➡️📱 An open-source tool is making this possible, allowing admins to use SQL-like queries to find files, detect potential issues, and streamline their work. It's like having a superpower for your IT department! Ready to level up your search game? 🚀🔍\",\"bluesky\":\"Tech enthusiasts, get ready to have your minds blown! 🤯 There's an open-source tool that lets you search across your entire Mac fleet using SQL-like queries. It's like having a search superpower! Imagine finding any file, detecting potential issues, and managing your devices with ease. It's a game-changer for IT admins and curious tech lovers alike. Time to upgrade your search skills and become a true digital detective! 🕵️‍♂️💻🔍 #TechInnovation #SearchHacks\"}",
+    "approved": true,
+    "socialImageUrl": "https://drive.google.com/file/d/1sVM3yzyK2zxfiIsMjS7P3xGNpJtlM3ox/view?usp=drivesdk"
+  },
+  {
+    "row_number": 15,
+    "title": "1Password product enhancements [Fall edition]: Autosave, sharing, getting started, and more",
+    "link": "https://blog.1password.com/product-update-features-and-security-q3-2024/",
+    "category": "uncategorized",
+    "socialquestion": "{\"instagram\":\"How much time do you spend logging into your accounts each week?\",\"tiktok\":\"Guess how many days we can save with our new login feature! ⏱️ #PasswordHacks\",\"x\":\"What's your biggest frustration with password management? We might have a solution! 🔐\",\"threads\":\"Ever wished for a smarter way to organize your digital life? 🧠💻\",\"bluesky\":\"How would you feel about unlocking your browser extension with just a touch? 👆✨\"}",
+    "socialdescription": "{\"instagram\":\"We're all about making your digital life easier! Our latest updates include faster logins, smarter organization, and even Touch ID support (beta). It's like having a personal assistant for your online accounts! 🚀✨\",\"tiktok\":\"New update alert! 🎉 Faster logins, smarter organization, and Touch ID support (beta)! We're saving you 2 whole days of typing time. That's more time for scrolling TikTok, right? 😉 #TechTips #ProductivityHack\",\"x\":\"Exciting news! 🎊 We've enhanced our browser experience with automatic logins, customizable vault filters, and Touch ID support (beta). It's like upgrading from a flip phone to a smartphone for your password management! 📱💨\",\"threads\":\"Thread: 1/3 We've been busy upgrading your digital experience! 🛠️\\n\\n2/3 New features include automatic logins, customizable vault filters, and Touch ID support (beta). 🔐\\n\\n3/3 These updates save you time and make managing your online life a breeze! 🌬️\",\"bluesky\":\"Imagine a world where logging in is as easy as a fingerprint. 🖐️ Our latest update brings Touch ID support (beta), faster logins, and smarter organization. It's like we've turbocharged your digital life! Ready to experience the future of password management? 🚀\"}",
+    "approved": true,
+    "socialImageUrl": "https://drive.google.com/file/d/1uKieC2xxA-4-7pl2L_xv9aFShowiwMDY/view?usp=drivesdk"
+  },
+  {
+    "row_number": 16,
+    "title": "3 tips to get everyone on your team using 1Password Enterprise Password Manager",
+    "link": "https://blog.1password.com/three-tips-drive-1password-adoption-during-onboarding/",
+    "category": "uncategorized",
+    "socialquestion": "{\"instagram\":\"How do you ensure your team adopts new security tools?\",\"tiktok\":\"What's your top tip for getting everyone on board with password management?\",\"x\":\"How can you make security a seamless part of your company culture?\",\"threads\":\"What's the key to successful tech onboarding in your organization?\",\"bluesky\":\"How do you balance security and usability in your team's password practices?\"}",
+    "socialdescription": "{\"instagram\":\"Boost your team's security game! 🔐 Optimize groups, customize vaults, and set smart policies. A smooth onboarding process is key to building unbreakable habits. #CyberSecurity #TeamWork\",\"tiktok\":\"Want your team to level up their password game? 🚀 Tip: Customize access by department or role. Make it easy, make it stick! #TechTips #WorkSmarter\",\"x\":\"Pro tip: Set up your password manager strategically before onboarding. Define groups, customize vaults, and align policies with your business needs. Strong foundations lead to strong security habits! #InfoSec #ProductivityHacks\",\"threads\":\"Onboarding new tech? Here's a pro move: Tailor your setup to encourage actual use. Focus on effective group structures, smart vault organization, and clear policies. When it's easy to use, adoption soars! #TechAdoption #WorkplaceTech\",\"bluesky\":\"Building a culture of security starts with smart onboarding. 🏗️ Customize your password manager setup by department or project. When the right people have the right access, everyone wins! #CyberSecurity #TeamCollaboration\"}",
+    "approved": true,
+    "socialImageUrl": "https://drive.google.com/file/d/1K9QtXQZnAXZy65vVUS8unf-s9if2cClu/view?usp=drivesdk"
+  },
+  {
+    "row_number": 17,
+    "title": "Are we getting better at data breaches? Security expert Troy Hunt weighs in",
+    "link": "https://blog.1password.com/managing-data-breaches-troy-hunt-interview/",
+    "category": "uncategorized",
+    "socialquestion": "{\"instagram\":\"What's your take on cybersecurity progress?\",\"tiktok\":\"Data breaches: Are we improving or stuck in a loop? 🔄 Share your thoughts! #CyberSecurity\",\"x\":\"10 years of tracking data breaches: Have we made any progress? What's your experience with online security?\",\"threads\":\"Cybersecurity expert weighs in on a decade of data breaches. Has transparency improved? What do you think?\",\"bluesky\":\"From 5 to 800+ tracked breaches in 10 years. Are we learning, or just repeating history? Your thoughts on data protection?\"}",
+    "socialdescription": "{\"instagram\":\"A decade of tracking data breaches reveals fascinating insights! 🕵️‍♂️ From humble beginnings to over 800 documented cases, we're diving deep into the world of cybersecurity. Are we making progress or just treading water? Let's discuss! #DataSecurity #CyberAwareness\",\"tiktok\":\"10 years, 800+ breaches tracked! 😱 Are we getting better at protecting our data? Swipe to learn what a security expert thinks about our progress in the digital world! #CyberSecurity #DataProtection\",\"x\":\"A security expert reflects on a decade of tracking data breaches. From 5 to 800+ cases, have we improved? Insights on transparency, legislation, and the ethics of disclosure. What's your take on our cybersecurity progress?\",\"threads\":\"Dive into the world of data breaches with a renowned security expert! 🏊‍♂️💻 From the impact of new legislation to the ethics of disclosure, we're exploring how cybersecurity has evolved over the past decade. Has transparency improved? Are we getting better at protecting our digital lives? Join the conversation!\",\"bluesky\":\"🔐 10 years of tracking data breaches: A security expert weighs in. From 5 to 800+ documented cases, we're exploring the evolution of cybersecurity. Has legislation improved transparency? Are we better at protecting ourselves? Let's unpack the progress (or lack thereof) in our digital world! #CyberSecurity #DataProtection\"}",
+    "approved": true,
+    "socialImageUrl": "https://drive.google.com/file/d/1tuY44EuleMJDQChXe3x1ZgGYnj5DMCXI/view?usp=drivesdk"
+  },
+  {
+    "row_number": 18,
+    "title": "Coming soon: Securely import and export passkeys",
+    "link": "https://blog.1password.com/fido-alliance-import-export-passkeys-draft-specs/",
+    "category": "uncategorized",
+    "socialquestion": "{\"instagram\":\"Ready to say goodbye to passwords forever?\",\"tiktok\":\"Passkeys vs Passwords: Which one wins? 🤔\",\"x\":\"Are you excited about the future of digital security? #Passkeys\",\"threads\":\"What's your biggest frustration with passwords? 🤯\",\"bluesky\":\"How do you feel about the idea of never having to remember a password again? 🎉\"}",
+    "socialdescription": "{\"instagram\":\"Imagine a world where you never have to remember another password! 🧠✨ New tech is making it possible, and it's even more secure. Double tap if you're ready for this digital revolution! #TechTuesday\",\"tiktok\":\"🔑 vs 🧠\\nOne you have to remember\\nOne remembers for you\\nOne can be hacked\\nOne is super secure\\nGuess which is which? 😉\\n#TechTok #DigitalSecurity\",\"x\":\"The future of digital security is here! 🚀 New specifications are paving the way for safer, easier logins. No more forgetting passwords or worrying about weak ones. Who else is excited for this tech evolution? 🔐💻 #CyberSecurity #TechNews\",\"threads\":\"Tech geeks, unite! 🤓 We're on the brink of a password-free future. New specs are being developed to make our digital lives easier AND more secure. It's like having a super-smart, ultra-secure key that works everywhere. Cool, right? 😎\",\"bluesky\":\"Exciting news in the tech world! 🌟 We're moving towards a future where logging in is both easier and more secure. Imagine never having to reset a forgotten password again! The best part? It's being developed with open standards, so everyone can benefit. How's that for progress? 💻🔒\"}",
+    "approved": true,
+    "socialImageUrl": "https://drive.google.com/file/d/1ZMRbzYW0HpzoRKP4BEC_gWFEihNNhu26/view?usp=drivesdk"
+  },
+  {
+    "row_number": 19,
+    "title": "How to set up Windows File Integrity Monitoring using osquery",
+    "link": "https://blog.1password.com/how-to-set-up-windows-file-integrity-monitoring-using-osquery/",
+    "category": "uncategorized",
+    "socialquestion": "{\"instagram\":\"What's your go-to method for keeping your files secure?\",\"tiktok\":\"Ever wondered how to set up Windows File Integrity Monitoring? 🤔 #CyberSecurity #TechTips\",\"x\":\"Are you using osquery for Windows File Integrity Monitoring? Share your experience! #InfoSec #WindowsSecurity\",\"threads\":\"Windows users, how do you monitor file integrity on your systems? Let's discuss FIM strategies! 💬\",\"bluesky\":\"Calling all Windows admins! What's your take on using osquery for File Integrity Monitoring? Share your thoughts! 🖥️\"}",
+    "socialdescription": "{\"instagram\":\"Dive into the world of Windows File Integrity Monitoring using osquery! 🕵️‍♂️ Learn how to set up this powerful tool to oversee your Windows fleet. Exciting news for tech enthusiasts - FIM capabilities are now available for Windows! 🎉 #CyberSecurity #WindowsTips\",\"tiktok\":\"Get ready to level up your Windows security game! 💪 Learn how to set up File Integrity Monitoring using osquery. It's like having a superhero watching over your files 24/7! 🦸‍♂️ #TechTok #InfoSec\",\"x\":\"Exciting update for Windows admins! 🚀 Osquery now brings File Integrity Monitoring to Windows. Learn how to configure and ingest ntfs_journal_events output. Boost your fleet's security today! #WindowsSecurity #Osquery\",\"threads\":\"Tech geeks, rejoice! 🎉 Windows File Integrity Monitoring just got a major upgrade. Discover how to harness the power of osquery for your Windows fleet. It's time to take your system oversight to the next level! 💻🔒 #InfoSec #TechTalk\",\"bluesky\":\"Attention Windows power users! 🔍 Uncover the secrets of File Integrity Monitoring using osquery. Learn how to set up this game-changing feature and keep your Windows fleet secure. Ready to become a FIM wizard? 🧙‍♂️ #CyberSecurity #WindowsTips\"}",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 20,
+    "title": "Cyberpsychologist Dr. Erik Huffman explains why social engineering attacks are so effective",
+    "link": "https://blog.1password.com/human-side-cyberattacks-erik-huffman-interview/",
+    "category": "uncategorized",
+    "socialquestion": "{\"instagram\":\"How sharp are your scamspotting skills?\",\"tiktok\":\"Can you outsmart a social engineer? Test your cyber-smarts! 🧠🔒\",\"x\":\"Ever wonder why social engineering works on even the most tech-savvy individuals? The answer might surprise you. 🤯\",\"threads\":\"What's your personality type when it comes to cybersecurity? Are you more susceptible to social engineering tactics? 🕵️‍♀️\",\"bluesky\":\"How does your brain behave in the cyber world? Dive into the fascinating field of cyberpsychology with us! 🧠💻\"}",
+    "socialdescription": "{\"instagram\":\"Cyberpsychology unveils why we're all vulnerable to social engineering, regardless of our tech skills. It's not just about knowledge – it's about how our brains work online! 🧠💻 #CyberSecurity #Psychology\",\"tiktok\":\"Did you know? Your personality type might make you more susceptible to online tricks! 😮 Learn how cyberpsychology is changing the game in online security. #CyberPsychology #TechTok\",\"x\":\"New research in cyberpsychology reveals why social engineering attacks are so effective. Hint: It's all in your head! 🧠 Discover how understanding human behavior in digital environments can boost your online safety. #CyberSecurity #Psychology\",\"threads\":\"Exploring the human side of cybersecurity: How generational mindsets and personality traits influence our vulnerability to social engineering. Dive into the fascinating world where psychology meets technology! 🔍💻 #CyberPsychology\",\"bluesky\":\"From dial-up days to the AI era, our online behavior has always been a target. Cyberpsychology is shedding light on why we fall for digital tricks and how to outsmart them. Ready to upgrade your mental firewall? 🛡️🧠 #CyberSecurity #HumanFactor\"}",
+    "approved": true,
+    "socialImageUrl": "https://drive.google.com/file/d/12oXEkx49NfIxGgpnR9e6cWsB1m3kr0ga/view?usp=drivesdk"
+  },
+  {
+    "row_number": 21,
+    "title": "How SSH Keys Can Transform Your Organization’s Security",
+    "link": "https://www.dashlane.com/blog/securing-ssh-keys",
+    "category": "Workplace Tips",
+    "socialquestion": "{\"instagram\":\"How secure are your organization's digital keys?\",\"tiktok\":\"Is your company's data at risk? Learn about SSH keys! 👨‍💻\",\"linkedin\":\"Are SSH keys the missing link in your organization's cybersecurity strategy?\",\"x\":\"Could SSH keys be the game-changer for your company's security? 🤔\",\"threads\":\"What's the secret to bulletproof organizational security? Hint: It's three letters long!\",\"bluesky\":\"Ever wondered how top companies keep their digital fortresses impenetrable? Let's talk SSH keys!\"}",
+    "socialdescription": "{\"instagram\":\"Unlock the power of SSH keys and transform your org's security! 🚀 Learn how these digital guardians can protect your data and network. #CyberSecurity #TechTips\",\"tiktok\":\"SSH keys: your digital superheroes! 🦸‍♂️ Swipe to discover how they can level up your org's security game! #TechTok #SecurityHacks\",\"linkedin\":\"Elevate your organization's security posture with SSH keys. Discover best practices for preventing unauthorized access, ensuring data integrity, and safeguarding your network. Are you leveraging this powerful tool to its full potential?\",\"x\":\"🔐 SSH keys: the unsung heroes of cybersecurity! Learn how they can fortify your org's defenses and keep the bad guys out. #InfoSec #TechTalk\",\"threads\":\"Ready to give your org's security a major upgrade? 💪 SSH keys are the secret sauce! They're like digital bouncers, keeping the riffraff out and your data safe. Let's geek out about cybersecurity! 🤓\",\"bluesky\":\"Imagine a world where your org's data is Fort Knox-level secure. That's the power of SSH keys! 🏰 They're the digital equivalent of a secret handshake, ensuring only the right people get in. Time to level up your security game! 🎮🔒\"}",
+    "approved": true,
+    "socialImageUrl": "https://drive.google.com/file/d/1ZLSE6sQwTZz3sTqbrVu1u0dJew1M-mOB/view?usp=drivesdk"
+  },
+  {
+    "row_number": 22,
+    "title": "Journalist Geoff White reveals how high-tech money laundering networks operate",
+    "link": "https://blog.1password.com/how-tech-money-laundering-works-interview/",
+    "category": "uncategorized",
+    "socialquestion": "",
+    "socialdescription": "",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 23,
+    "title": "How audio deepfakes trick employees (and moms)",
+    "link": "https://blog.1password.com/how-audio-deepfakes-trick-employees/",
+    "category": "uncategorized",
+    "socialquestion": "",
+    "socialdescription": "",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 24,
+    "title": "Healthcare security is a nightmare: Here's why",
+    "link": "https://blog.1password.com/healthcare-security-is-a-nightmare/",
+    "category": "uncategorized",
+    "socialquestion": "",
+    "socialdescription": "",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 25,
+    "title": "10 things to know about the state of small business cybersecurity",
+    "link": "https://blog.1password.com/ten-things-about-small-business-cybersecurity/",
+    "category": "uncategorized",
+    "socialquestion": "",
+    "socialdescription": "",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 26,
+    "title": "What you need to know about ISO 27000 standards",
+    "link": "https://blog.1password.com/what-you-need-to-know-about-iso-27000-standards/",
+    "category": "uncategorized",
+    "socialquestion": "",
+    "socialdescription": "",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 27,
+    "title": "CPRA will transform how companies treat employee data",
+    "link": "https://blog.1password.com/cpra-will-transform-how-companies-treat-employee-data/",
+    "category": "uncategorized",
+    "socialquestion": "",
+    "socialdescription": "",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 28,
+    "title": "The employee's guide to Slack's privacy policy",
+    "link": "https://blog.1password.com/employees-guide-to-slacks-privacy-policy/",
+    "category": "uncategorized",
+    "socialquestion": "",
+    "socialdescription": "",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 29,
+    "title": "The 10-minute guide to SOC 1 vs. SOC 2",
+    "link": "https://blog.1password.com/10-minute-guide-to-soc-1-vs-soc-2/",
+    "category": "uncategorized",
+    "socialquestion": "",
+    "socialdescription": "",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 30,
+    "title": "How to start managing developer secrets with 1Password and Pulumi",
+    "link": "https://blog.1password.com/1password-pulumi-developer-secrets-guide/",
+    "category": "uncategorized",
+    "socialquestion": "",
+    "socialdescription": "",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 31,
+    "title": "Block Party founder Tracy Chou is building privacy tools that combat online harassment",
+    "link": "https://blog.1password.com/tracy-chou-personal-data-leaks-interview/",
+    "category": "uncategorized",
+    "socialquestion": "",
+    "socialdescription": "",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 32,
+    "title": "New 1Password SIEM integrations with Rapid7, Blumira, and Stellar Cyber",
+    "link": "https://blog.1password.com/1password-siem-integration-rapid7-blumira-stellar-cyber/",
+    "category": "uncategorized",
+    "socialquestion": "",
+    "socialdescription": "",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 33,
+    "title": "The file table: osquery's secret weapon",
+    "link": "https://blog.1password.com/the-file-table-osquerys-secret-weapon/",
+    "category": "uncategorized",
+    "socialquestion": "",
+    "socialdescription": "",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 34,
+    "title": "The business guide to ISO 27001 compliance and certification",
+    "link": "https://blog.1password.com/guide-to-iso-27001-compliance/",
+    "category": "uncategorized",
+    "socialquestion": "",
+    "socialdescription": "",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 35,
+    "title": "How to build custom osquery tables using ATC",
+    "link": "https://blog.1password.com/build-custom-osquery-tables-using-atc/",
+    "category": "uncategorized",
+    "socialquestion": "",
+    "socialdescription": "",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 36,
+    "title": "Do Macs need third-party antivirus for SOC 2 compliance?",
+    "link": "https://blog.1password.com/do-macs-need-antivirus-for-soc-2/",
+    "category": "uncategorized",
+    "socialquestion": "",
+    "socialdescription": "",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 37,
+    "title": "Announcing four new administrator controls for 1Password Business",
+    "link": "https://blog.1password.com/four-new-administrator-controls-1password-business/",
+    "category": "uncategorized",
+    "socialquestion": "",
+    "socialdescription": "",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 38,
+    "title": "1Password Extended Access Management now available via AWS Marketplace",
+    "link": "https://blog.1password.com/aws-marketplace-extended-access-management/",
+    "category": "uncategorized",
+    "socialquestion": "",
+    "socialdescription": "",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 39,
+    "title": "1Password deepens partnership with CrowdStrike to streamline and simplify business cybersecurity",
+    "link": "https://blog.1password.com/1password-crowdstrike-partnership/",
+    "category": "uncategorized",
+    "socialquestion": "",
+    "socialdescription": "",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 40,
+    "title": "Patch Macs with 1Password Extended Access Management",
+    "link": "https://blog.1password.com/patch-macs-with-1password-extended-access-management/",
+    "category": "uncategorized",
+    "socialquestion": "",
+    "socialdescription": "",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 41,
+    "title": "How to tell if CrowdStrike Falcon sensor is running",
+    "link": "https://blog.1password.com/how-to-tell-if-crowdstrike-falcon-sensor-is-running/",
+    "category": "uncategorized",
+    "socialquestion": "",
+    "socialdescription": "",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 42,
+    "title": "Personal VPNs can be shady, but should companies ban them?",
+    "link": "https://blog.1password.com/personal-vpns-can-be-shady/",
+    "category": "uncategorized",
+    "socialquestion": "",
+    "socialdescription": "",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 43,
+    "title": "How much does a SOC 2 audit cost?",
+    "link": "https://blog.1password.com/how-much-does-a-soc-2-audit-cost/",
+    "category": "uncategorized",
+    "socialquestion": "",
+    "socialdescription": "",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 44,
+    "title": "Introducing multi-cloud secrets management with Pulumi ESC and 1Password",
+    "link": "https://blog.1password.com/pulumi-esc-secrets-management/",
+    "category": "uncategorized",
+    "socialquestion": "",
+    "socialdescription": "",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 45,
+    "title": "Is Microsoft Defender antivirus enough for SOC 2 compliance?",
+    "link": "https://blog.1password.com/is-microsoft-defender-enough-for-soc-2/",
+    "category": "uncategorized",
+    "socialquestion": "",
+    "socialdescription": "",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 46,
+    "title": "How the 1Password Device Trust agent autoupdates",
+    "link": "https://blog.1password.com/how-the-1password-device-trust-agent-autoupdates/",
+    "category": "uncategorized",
+    "socialquestion": "",
+    "socialdescription": "",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 47,
+    "title": "Professor Alan Watkins demystifies cybersecurity for small business owners",
+    "link": "https://blog.1password.com/small-business-cybersecurity-alan-watkins-interview/",
+    "category": "uncategorized",
+    "socialquestion": "",
+    "socialdescription": "",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 48,
+    "title": "Your company's bossware could get you in legal trouble",
+    "link": "https://blog.1password.com/your-companys-bossware-could-get-you-in-legal-trouble/",
+    "category": "uncategorized",
+    "socialquestion": "",
+    "socialdescription": "",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 49,
+    "title": "Do corporate VPNs have a place in a zero trust world?",
+    "link": "https://blog.1password.com/do-corporate-vpns-have-a-place-in-a-zero-trust-world/",
+    "category": "uncategorized",
+    "socialquestion": "",
+    "socialdescription": "",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 50,
+    "title": "NIST proposed password updates: What you need to know",
+    "link": "https://blog.1password.com/nist-password-guidelines-update/",
+    "category": "uncategorized",
+    "socialquestion": "",
+    "socialdescription": "",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 51,
+    "title": "W01 | blog_seed | Extension Launch: lokale Generierung + Browser-Control",
+    "link": "https://keymoji.wtf/",
+    "category": "extension-utility",
+    "socialquestion": "{\"linkedin\":\"Create a educational Keymoji draft for week 1: Extension Launch: lokale Generierung + Browser-Control. Hook type: practical_takeaway. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\",\"threads\":\"Create a educational Keymoji draft for week 1: Extension Launch: lokale Generierung + Browser-Control. Hook type: practical_takeaway. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\",\"bluesky\":\"Create a educational Keymoji draft for week 1: Extension Launch: lokale Generierung + Browser-Control. Hook type: practical_takeaway. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\"}",
+    "socialdescription": "{\"linkedin\":\"Campaign: km-ext-launch-m1 | Content mode: educational | Pillar: extension-utility | Media: text | Share trigger: clarifies a confusing security concept | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation.\",\"threads\":\"Campaign: km-ext-launch-m1 | Content mode: educational | Pillar: extension-utility | Media: text | Share trigger: clarifies a confusing security concept | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation.\",\"bluesky\":\"Campaign: km-ext-launch-m1 | Content mode: educational | Pillar: extension-utility | Media: text | Share trigger: clarifies a confusing security concept | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation.\"}",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 52,
+    "title": "W01 | linkedin_trust_post | Extension Launch: lokale Generierung + Browser-Control",
+    "link": "https://keymoji.wtf/",
+    "category": "extension-utility",
+    "socialquestion": "{\"linkedin\":\"Create a educational Keymoji draft for week 1: Extension Launch: lokale Generierung + Browser-Control. Hook type: trust. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\"}",
+    "socialdescription": "{\"linkedin\":\"Campaign: km-ext-launch-m1 | Content mode: educational | Pillar: extension-utility | Media: text | Share trigger: makes the reader look smart | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation.\"}",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 53,
+    "title": "W01 | instagram_carousel | Extension Launch: lokale Generierung + Browser-Control",
+    "link": "https://keymoji.wtf/",
+    "category": "extension-utility",
+    "socialquestion": "{\"instagram\":\"Create a educational Keymoji draft for week 1: Extension Launch: lokale Generierung + Browser-Control. Hook type: curiosity. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\"}",
+    "socialdescription": "{\"instagram\":\"Campaign: km-ext-launch-m1 | Content mode: educational | Pillar: extension-utility | Media: carousel | Share trigger: gives a checklist or simple rule | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation.\"}",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 54,
+    "title": "W01 | threads_bluesky_conversation | Extension Launch: lokale Generierung + Browser-Control",
+    "link": "https://keymoji.wtf/",
+    "category": "extension-utility",
+    "socialquestion": "{\"threads\":\"Create a educational Keymoji draft for week 1: Extension Launch: lokale Generierung + Browser-Control. Hook type: conversational. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\",\"bluesky\":\"Create a educational Keymoji draft for week 1: Extension Launch: lokale Generierung + Browser-Control. Hook type: conversational. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\"}",
+    "socialdescription": "{\"threads\":\"Campaign: km-ext-launch-m1 | Content mode: educational | Pillar: extension-utility | Media: text | Share trigger: helps a friend avoid a common mistake | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation.\",\"bluesky\":\"Campaign: km-ext-launch-m1 | Content mode: educational | Pillar: extension-utility | Media: text | Share trigger: helps a friend avoid a common mistake | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation.\"}",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 55,
+    "title": "W01 | facebook_accessible_tip | Extension Launch: lokale Generierung + Browser-Control",
+    "link": "https://keymoji.wtf/",
+    "category": "extension-utility",
+    "socialquestion": "{\"facebook\":\"Create a educational Keymoji draft for week 1: Extension Launch: lokale Generierung + Browser-Control. Hook type: beginner_clarity. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\"}",
+    "socialdescription": "{\"facebook\":\"Campaign: km-ext-launch-m1 | Content mode: educational | Pillar: extension-utility | Media: text | Share trigger: clarifies a confusing security concept | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation.\"}",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 56,
+    "title": "W01 | reel_script_manual | Extension Launch: lokale Generierung + Browser-Control",
+    "link": "https://keymoji.wtf/",
+    "category": "extension-utility",
+    "socialquestion": "{\"tiktok\":\"Create a educational Keymoji draft for week 1: Extension Launch: lokale Generierung + Browser-Control. Hook type: demo. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\"}",
+    "socialdescription": "{\"tiktok\":\"Campaign: km-ext-launch-m1 | Content mode: educational | Pillar: extension-utility | Media: video | Share trigger: shows a visual product behavior | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation.\"}",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 57,
+    "title": "W02 | blog_seed | Confirmation Flow: Einfuegen nur nach Bestaetigung",
+    "link": "",
+    "category": "explicit-control",
+    "socialquestion": "{\"linkedin\":\"Create a news_reactive Keymoji draft for week 2: Confirmation Flow: Einfuegen nur nach Bestaetigung. Hook type: practical_takeaway. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\",\"threads\":\"Create a news_reactive Keymoji draft for week 2: Confirmation Flow: Einfuegen nur nach Bestaetigung. Hook type: practical_takeaway. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\",\"bluesky\":\"Create a news_reactive Keymoji draft for week 2: Confirmation Flow: Einfuegen nur nach Bestaetigung. Hook type: practical_takeaway. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\"}",
+    "socialdescription": "{\"linkedin\":\"Campaign: km-ext-launch-m1 | Content mode: news_reactive | Pillar: explicit-control | Media: text | Share trigger: clarifies a confusing security concept | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation. | Source required before approval. Use calm relevance -> user takeaway -> Keymoji tie-in.\",\"threads\":\"Campaign: km-ext-launch-m1 | Content mode: news_reactive | Pillar: explicit-control | Media: text | Share trigger: clarifies a confusing security concept | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation. | Source required before approval. Use calm relevance -> user takeaway -> Keymoji tie-in.\",\"bluesky\":\"Campaign: km-ext-launch-m1 | Content mode: news_reactive | Pillar: explicit-control | Media: text | Share trigger: clarifies a confusing security concept | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation. | Source required before approval. Use calm relevance -> user takeaway -> Keymoji tie-in.\"}",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 58,
+    "title": "W02 | linkedin_trust_post | Confirmation Flow: Einfuegen nur nach Bestaetigung",
+    "link": "https://keymoji.wtf/",
+    "category": "explicit-control",
+    "socialquestion": "{\"linkedin\":\"Create a educational Keymoji draft for week 2: Confirmation Flow: Einfuegen nur nach Bestaetigung. Hook type: trust. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\"}",
+    "socialdescription": "{\"linkedin\":\"Campaign: km-ext-launch-m1 | Content mode: educational | Pillar: explicit-control | Media: text | Share trigger: makes the reader look smart | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation.\"}",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 59,
+    "title": "W02 | instagram_carousel | Confirmation Flow: Einfuegen nur nach Bestaetigung",
+    "link": "https://keymoji.wtf/",
+    "category": "explicit-control",
+    "socialquestion": "{\"instagram\":\"Create a educational Keymoji draft for week 2: Confirmation Flow: Einfuegen nur nach Bestaetigung. Hook type: curiosity. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\"}",
+    "socialdescription": "{\"instagram\":\"Campaign: km-ext-launch-m1 | Content mode: educational | Pillar: explicit-control | Media: carousel | Share trigger: gives a checklist or simple rule | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation.\"}",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 60,
+    "title": "W02 | threads_bluesky_conversation | Confirmation Flow: Einfuegen nur nach Bestaetigung",
+    "link": "https://keymoji.wtf/",
+    "category": "explicit-control",
+    "socialquestion": "{\"threads\":\"Create a educational Keymoji draft for week 2: Confirmation Flow: Einfuegen nur nach Bestaetigung. Hook type: conversational. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\",\"bluesky\":\"Create a educational Keymoji draft for week 2: Confirmation Flow: Einfuegen nur nach Bestaetigung. Hook type: conversational. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\"}",
+    "socialdescription": "{\"threads\":\"Campaign: km-ext-launch-m1 | Content mode: educational | Pillar: explicit-control | Media: text | Share trigger: helps a friend avoid a common mistake | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation.\",\"bluesky\":\"Campaign: km-ext-launch-m1 | Content mode: educational | Pillar: explicit-control | Media: text | Share trigger: helps a friend avoid a common mistake | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation.\"}",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 61,
+    "title": "W02 | facebook_accessible_tip | Confirmation Flow: Einfuegen nur nach Bestaetigung",
+    "link": "https://keymoji.wtf/",
+    "category": "explicit-control",
+    "socialquestion": "{\"facebook\":\"Create a educational Keymoji draft for week 2: Confirmation Flow: Einfuegen nur nach Bestaetigung. Hook type: beginner_clarity. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\"}",
+    "socialdescription": "{\"facebook\":\"Campaign: km-ext-launch-m1 | Content mode: educational | Pillar: explicit-control | Media: text | Share trigger: clarifies a confusing security concept | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation.\"}",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 62,
+    "title": "W02 | reel_script_manual | Confirmation Flow: Einfuegen nur nach Bestaetigung",
+    "link": "https://keymoji.wtf/",
+    "category": "explicit-control",
+    "socialquestion": "{\"tiktok\":\"Create a educational Keymoji draft for week 2: Confirmation Flow: Einfuegen nur nach Bestaetigung. Hook type: demo. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\"}",
+    "socialdescription": "{\"tiktok\":\"Campaign: km-ext-launch-m1 | Content mode: educational | Pillar: explicit-control | Media: video | Share trigger: shows a visual product behavior | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation.\"}",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 63,
+    "title": "W03 | blog_seed | Memorability: Emoji-Passwoerter ohne Overclaiming",
+    "link": "https://keymoji.wtf/",
+    "category": "memorability",
+    "socialquestion": "{\"linkedin\":\"Create a educational Keymoji draft for week 3: Memorability: Emoji-Passwoerter ohne Overclaiming. Hook type: practical_takeaway. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\",\"threads\":\"Create a educational Keymoji draft for week 3: Memorability: Emoji-Passwoerter ohne Overclaiming. Hook type: practical_takeaway. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\",\"bluesky\":\"Create a educational Keymoji draft for week 3: Memorability: Emoji-Passwoerter ohne Overclaiming. Hook type: practical_takeaway. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\"}",
+    "socialdescription": "{\"linkedin\":\"Campaign: km-ext-launch-m1 | Content mode: educational | Pillar: memorability | Media: text | Share trigger: clarifies a confusing security concept | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation.\",\"threads\":\"Campaign: km-ext-launch-m1 | Content mode: educational | Pillar: memorability | Media: text | Share trigger: clarifies a confusing security concept | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation.\",\"bluesky\":\"Campaign: km-ext-launch-m1 | Content mode: educational | Pillar: memorability | Media: text | Share trigger: clarifies a confusing security concept | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation.\"}",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 64,
+    "title": "W03 | linkedin_trust_post | Memorability: Emoji-Passwoerter ohne Overclaiming",
+    "link": "https://keymoji.wtf/",
+    "category": "memorability",
+    "socialquestion": "{\"linkedin\":\"Create a educational Keymoji draft for week 3: Memorability: Emoji-Passwoerter ohne Overclaiming. Hook type: trust. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\"}",
+    "socialdescription": "{\"linkedin\":\"Campaign: km-ext-launch-m1 | Content mode: educational | Pillar: memorability | Media: text | Share trigger: makes the reader look smart | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation.\"}",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 65,
+    "title": "W03 | instagram_carousel | Memorability: Emoji-Passwoerter ohne Overclaiming",
+    "link": "https://keymoji.wtf/",
+    "category": "memorability",
+    "socialquestion": "{\"instagram\":\"Create a educational Keymoji draft for week 3: Memorability: Emoji-Passwoerter ohne Overclaiming. Hook type: curiosity. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\"}",
+    "socialdescription": "{\"instagram\":\"Campaign: km-ext-launch-m1 | Content mode: educational | Pillar: memorability | Media: carousel | Share trigger: gives a checklist or simple rule | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation.\"}",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 66,
+    "title": "W03 | threads_bluesky_conversation | Memorability: Emoji-Passwoerter ohne Overclaiming",
+    "link": "https://keymoji.wtf/",
+    "category": "memorability",
+    "socialquestion": "{\"threads\":\"Create a educational Keymoji draft for week 3: Memorability: Emoji-Passwoerter ohne Overclaiming. Hook type: conversational. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\",\"bluesky\":\"Create a educational Keymoji draft for week 3: Memorability: Emoji-Passwoerter ohne Overclaiming. Hook type: conversational. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\"}",
+    "socialdescription": "{\"threads\":\"Campaign: km-ext-launch-m1 | Content mode: educational | Pillar: memorability | Media: text | Share trigger: helps a friend avoid a common mistake | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation.\",\"bluesky\":\"Campaign: km-ext-launch-m1 | Content mode: educational | Pillar: memorability | Media: text | Share trigger: helps a friend avoid a common mistake | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation.\"}",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 67,
+    "title": "W03 | facebook_accessible_tip | Memorability: Emoji-Passwoerter ohne Overclaiming",
+    "link": "https://keymoji.wtf/",
+    "category": "memorability",
+    "socialquestion": "{\"facebook\":\"Create a meme Keymoji draft for week 3: Memorability: Emoji-Passwoerter ohne Overclaiming. Hook type: beginner_clarity. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\"}",
+    "socialdescription": "{\"facebook\":\"Campaign: km-ext-launch-m1 | Content mode: meme | Pillar: memorability | Media: text | Share trigger: clarifies a confusing security concept | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation. | Meme allowed only about everyday password frustration, never breach victims or active incidents.\"}",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 68,
+    "title": "W03 | reel_script_manual | Memorability: Emoji-Passwoerter ohne Overclaiming",
+    "link": "https://keymoji.wtf/",
+    "category": "memorability",
+    "socialquestion": "{\"tiktok\":\"Create a educational Keymoji draft for week 3: Memorability: Emoji-Passwoerter ohne Overclaiming. Hook type: demo. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\"}",
+    "socialdescription": "{\"tiktok\":\"Campaign: km-ext-launch-m1 | Content mode: educational | Pillar: memorability | Media: video | Share trigger: shows a visual product behavior | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation.\"}",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 69,
+    "title": "W04 | blog_seed | Extension FAQ: MVP kann / kann nicht",
+    "link": "",
+    "category": "extension-faq",
+    "socialquestion": "{\"linkedin\":\"Create a news_reactive Keymoji draft for week 4: Extension FAQ: MVP kann / kann nicht. Hook type: practical_takeaway. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\",\"threads\":\"Create a news_reactive Keymoji draft for week 4: Extension FAQ: MVP kann / kann nicht. Hook type: practical_takeaway. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\",\"bluesky\":\"Create a news_reactive Keymoji draft for week 4: Extension FAQ: MVP kann / kann nicht. Hook type: practical_takeaway. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\"}",
+    "socialdescription": "{\"linkedin\":\"Campaign: km-ext-launch-m1 | Content mode: news_reactive | Pillar: extension-faq | Media: text | Share trigger: clarifies a confusing security concept | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation. | Source required before approval. Use calm relevance -> user takeaway -> Keymoji tie-in.\",\"threads\":\"Campaign: km-ext-launch-m1 | Content mode: news_reactive | Pillar: extension-faq | Media: text | Share trigger: clarifies a confusing security concept | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation. | Source required before approval. Use calm relevance -> user takeaway -> Keymoji tie-in.\",\"bluesky\":\"Campaign: km-ext-launch-m1 | Content mode: news_reactive | Pillar: extension-faq | Media: text | Share trigger: clarifies a confusing security concept | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation. | Source required before approval. Use calm relevance -> user takeaway -> Keymoji tie-in.\"}",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 70,
+    "title": "W04 | linkedin_trust_post | Extension FAQ: MVP kann / kann nicht",
+    "link": "https://keymoji.wtf/",
+    "category": "extension-faq",
+    "socialquestion": "{\"linkedin\":\"Create a educational Keymoji draft for week 4: Extension FAQ: MVP kann / kann nicht. Hook type: trust. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\"}",
+    "socialdescription": "{\"linkedin\":\"Campaign: km-ext-launch-m1 | Content mode: educational | Pillar: extension-faq | Media: text | Share trigger: makes the reader look smart | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation.\"}",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 71,
+    "title": "W04 | instagram_carousel | Extension FAQ: MVP kann / kann nicht",
+    "link": "https://keymoji.wtf/",
+    "category": "extension-faq",
+    "socialquestion": "{\"instagram\":\"Create a educational Keymoji draft for week 4: Extension FAQ: MVP kann / kann nicht. Hook type: curiosity. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\"}",
+    "socialdescription": "{\"instagram\":\"Campaign: km-ext-launch-m1 | Content mode: educational | Pillar: extension-faq | Media: carousel | Share trigger: gives a checklist or simple rule | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation.\"}",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 72,
+    "title": "W04 | threads_bluesky_conversation | Extension FAQ: MVP kann / kann nicht",
+    "link": "https://keymoji.wtf/",
+    "category": "extension-faq",
+    "socialquestion": "{\"threads\":\"Create a educational Keymoji draft for week 4: Extension FAQ: MVP kann / kann nicht. Hook type: conversational. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\",\"bluesky\":\"Create a educational Keymoji draft for week 4: Extension FAQ: MVP kann / kann nicht. Hook type: conversational. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\"}",
+    "socialdescription": "{\"threads\":\"Campaign: km-ext-launch-m1 | Content mode: educational | Pillar: extension-faq | Media: text | Share trigger: helps a friend avoid a common mistake | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation.\",\"bluesky\":\"Campaign: km-ext-launch-m1 | Content mode: educational | Pillar: extension-faq | Media: text | Share trigger: helps a friend avoid a common mistake | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation.\"}",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 73,
+    "title": "W04 | facebook_accessible_tip | Extension FAQ: MVP kann / kann nicht",
+    "link": "https://keymoji.wtf/",
+    "category": "extension-faq",
+    "socialquestion": "{\"facebook\":\"Create a educational Keymoji draft for week 4: Extension FAQ: MVP kann / kann nicht. Hook type: beginner_clarity. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\"}",
+    "socialdescription": "{\"facebook\":\"Campaign: km-ext-launch-m1 | Content mode: educational | Pillar: extension-faq | Media: text | Share trigger: clarifies a confusing security concept | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation.\"}",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 74,
+    "title": "W04 | reel_script_manual | Extension FAQ: MVP kann / kann nicht",
+    "link": "https://keymoji.wtf/",
+    "category": "extension-faq",
+    "socialquestion": "{\"tiktok\":\"Create a educational Keymoji draft for week 4: Extension FAQ: MVP kann / kann nicht. Hook type: demo. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\"}",
+    "socialdescription": "{\"tiktok\":\"Campaign: km-ext-launch-m1 | Content mode: educational | Pillar: extension-faq | Media: video | Share trigger: shows a visual product behavior | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation.\"}",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 75,
+    "title": "W05 | blog_seed | Privacy Education: Browser-Extension-Checkliste",
+    "link": "",
+    "category": "privacy-education",
+    "socialquestion": "{\"linkedin\":\"Create a news_reactive Keymoji draft for week 5: Privacy Education: Browser-Extension-Checkliste. Hook type: practical_takeaway. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\",\"threads\":\"Create a news_reactive Keymoji draft for week 5: Privacy Education: Browser-Extension-Checkliste. Hook type: practical_takeaway. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\",\"bluesky\":\"Create a news_reactive Keymoji draft for week 5: Privacy Education: Browser-Extension-Checkliste. Hook type: practical_takeaway. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\"}",
+    "socialdescription": "{\"linkedin\":\"Campaign: km-privacy-education-m2 | Content mode: news_reactive | Pillar: privacy-education | Media: text | Share trigger: clarifies a confusing security concept | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation. | Source required before approval. Use calm relevance -> user takeaway -> Keymoji tie-in.\",\"threads\":\"Campaign: km-privacy-education-m2 | Content mode: news_reactive | Pillar: privacy-education | Media: text | Share trigger: clarifies a confusing security concept | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation. | Source required before approval. Use calm relevance -> user takeaway -> Keymoji tie-in.\",\"bluesky\":\"Campaign: km-privacy-education-m2 | Content mode: news_reactive | Pillar: privacy-education | Media: text | Share trigger: clarifies a confusing security concept | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation. | Source required before approval. Use calm relevance -> user takeaway -> Keymoji tie-in.\"}",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 76,
+    "title": "W05 | linkedin_trust_post | Privacy Education: Browser-Extension-Checkliste",
+    "link": "https://keymoji.wtf/",
+    "category": "privacy-education",
+    "socialquestion": "{\"linkedin\":\"Create a educational Keymoji draft for week 5: Privacy Education: Browser-Extension-Checkliste. Hook type: trust. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\"}",
+    "socialdescription": "{\"linkedin\":\"Campaign: km-privacy-education-m2 | Content mode: educational | Pillar: privacy-education | Media: text | Share trigger: makes the reader look smart | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation.\"}",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 77,
+    "title": "W05 | instagram_carousel | Privacy Education: Browser-Extension-Checkliste",
+    "link": "https://keymoji.wtf/",
+    "category": "privacy-education",
+    "socialquestion": "{\"instagram\":\"Create a educational Keymoji draft for week 5: Privacy Education: Browser-Extension-Checkliste. Hook type: curiosity. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\"}",
+    "socialdescription": "{\"instagram\":\"Campaign: km-privacy-education-m2 | Content mode: educational | Pillar: privacy-education | Media: carousel | Share trigger: gives a checklist or simple rule | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation.\"}",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 78,
+    "title": "W05 | threads_bluesky_conversation | Privacy Education: Browser-Extension-Checkliste",
+    "link": "https://keymoji.wtf/",
+    "category": "privacy-education",
+    "socialquestion": "{\"threads\":\"Create a educational Keymoji draft for week 5: Privacy Education: Browser-Extension-Checkliste. Hook type: conversational. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\",\"bluesky\":\"Create a educational Keymoji draft for week 5: Privacy Education: Browser-Extension-Checkliste. Hook type: conversational. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\"}",
+    "socialdescription": "{\"threads\":\"Campaign: km-privacy-education-m2 | Content mode: educational | Pillar: privacy-education | Media: text | Share trigger: helps a friend avoid a common mistake | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation.\",\"bluesky\":\"Campaign: km-privacy-education-m2 | Content mode: educational | Pillar: privacy-education | Media: text | Share trigger: helps a friend avoid a common mistake | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation.\"}",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 79,
+    "title": "W05 | facebook_accessible_tip | Privacy Education: Browser-Extension-Checkliste",
+    "link": "https://keymoji.wtf/",
+    "category": "privacy-education",
+    "socialquestion": "{\"facebook\":\"Create a educational Keymoji draft for week 5: Privacy Education: Browser-Extension-Checkliste. Hook type: beginner_clarity. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\"}",
+    "socialdescription": "{\"facebook\":\"Campaign: km-privacy-education-m2 | Content mode: educational | Pillar: privacy-education | Media: text | Share trigger: clarifies a confusing security concept | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation.\"}",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 80,
+    "title": "W05 | reel_script_manual | Privacy Education: Browser-Extension-Checkliste",
+    "link": "https://keymoji.wtf/",
+    "category": "privacy-education",
+    "socialquestion": "{\"tiktok\":\"Create a educational Keymoji draft for week 5: Privacy Education: Browser-Extension-Checkliste. Hook type: demo. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\"}",
+    "socialdescription": "{\"tiktok\":\"Campaign: km-privacy-education-m2 | Content mode: educational | Pillar: privacy-education | Media: video | Share trigger: shows a visual product behavior | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation.\"}",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 81,
+    "title": "W06 | blog_seed | Password Reuse + Security Habits",
+    "link": "",
+    "category": "security-habits",
+    "socialquestion": "{\"linkedin\":\"Create a news_reactive Keymoji draft for week 6: Password Reuse + Security Habits. Hook type: practical_takeaway. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\",\"threads\":\"Create a news_reactive Keymoji draft for week 6: Password Reuse + Security Habits. Hook type: practical_takeaway. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\",\"bluesky\":\"Create a news_reactive Keymoji draft for week 6: Password Reuse + Security Habits. Hook type: practical_takeaway. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\"}",
+    "socialdescription": "{\"linkedin\":\"Campaign: km-security-habits-m2 | Content mode: news_reactive | Pillar: security-habits | Media: text | Share trigger: clarifies a confusing security concept | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation. | Source required before approval. Use calm relevance -> user takeaway -> Keymoji tie-in.\",\"threads\":\"Campaign: km-security-habits-m2 | Content mode: news_reactive | Pillar: security-habits | Media: text | Share trigger: clarifies a confusing security concept | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation. | Source required before approval. Use calm relevance -> user takeaway -> Keymoji tie-in.\",\"bluesky\":\"Campaign: km-security-habits-m2 | Content mode: news_reactive | Pillar: security-habits | Media: text | Share trigger: clarifies a confusing security concept | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation. | Source required before approval. Use calm relevance -> user takeaway -> Keymoji tie-in.\"}",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 82,
+    "title": "W06 | linkedin_trust_post | Password Reuse + Security Habits",
+    "link": "https://keymoji.wtf/",
+    "category": "security-habits",
+    "socialquestion": "{\"linkedin\":\"Create a educational Keymoji draft for week 6: Password Reuse + Security Habits. Hook type: trust. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\"}",
+    "socialdescription": "{\"linkedin\":\"Campaign: km-security-habits-m2 | Content mode: educational | Pillar: security-habits | Media: text | Share trigger: makes the reader look smart | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation.\"}",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 83,
+    "title": "W06 | instagram_carousel | Password Reuse + Security Habits",
+    "link": "https://keymoji.wtf/",
+    "category": "security-habits",
+    "socialquestion": "{\"instagram\":\"Create a educational Keymoji draft for week 6: Password Reuse + Security Habits. Hook type: curiosity. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\"}",
+    "socialdescription": "{\"instagram\":\"Campaign: km-security-habits-m2 | Content mode: educational | Pillar: security-habits | Media: carousel | Share trigger: gives a checklist or simple rule | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation.\"}",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 84,
+    "title": "W06 | threads_bluesky_conversation | Password Reuse + Security Habits",
+    "link": "https://keymoji.wtf/",
+    "category": "security-habits",
+    "socialquestion": "{\"threads\":\"Create a educational Keymoji draft for week 6: Password Reuse + Security Habits. Hook type: conversational. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\",\"bluesky\":\"Create a educational Keymoji draft for week 6: Password Reuse + Security Habits. Hook type: conversational. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\"}",
+    "socialdescription": "{\"threads\":\"Campaign: km-security-habits-m2 | Content mode: educational | Pillar: security-habits | Media: text | Share trigger: helps a friend avoid a common mistake | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation.\",\"bluesky\":\"Campaign: km-security-habits-m2 | Content mode: educational | Pillar: security-habits | Media: text | Share trigger: helps a friend avoid a common mistake | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation.\"}",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 85,
+    "title": "W06 | facebook_accessible_tip | Password Reuse + Security Habits",
+    "link": "https://keymoji.wtf/",
+    "category": "security-habits",
+    "socialquestion": "{\"facebook\":\"Create a educational Keymoji draft for week 6: Password Reuse + Security Habits. Hook type: beginner_clarity. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\"}",
+    "socialdescription": "{\"facebook\":\"Campaign: km-security-habits-m2 | Content mode: educational | Pillar: security-habits | Media: text | Share trigger: clarifies a confusing security concept | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation.\"}",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 86,
+    "title": "W06 | reel_script_manual | Password Reuse + Security Habits",
+    "link": "https://keymoji.wtf/",
+    "category": "security-habits",
+    "socialquestion": "{\"tiktok\":\"Create a educational Keymoji draft for week 6: Password Reuse + Security Habits. Hook type: demo. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\"}",
+    "socialdescription": "{\"tiktok\":\"Campaign: km-security-habits-m2 | Content mode: educational | Pillar: security-habits | Media: video | Share trigger: shows a visual product behavior | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation.\"}",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 87,
+    "title": "W07 | blog_seed | Data Minimization + Swiss Privacy",
+    "link": "https://keymoji.wtf/",
+    "category": "data-minimization",
+    "socialquestion": "{\"linkedin\":\"Create a educational Keymoji draft for week 7: Data Minimization + Swiss Privacy. Hook type: practical_takeaway. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\",\"threads\":\"Create a educational Keymoji draft for week 7: Data Minimization + Swiss Privacy. Hook type: practical_takeaway. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\",\"bluesky\":\"Create a educational Keymoji draft for week 7: Data Minimization + Swiss Privacy. Hook type: practical_takeaway. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\"}",
+    "socialdescription": "{\"linkedin\":\"Campaign: km-privacy-education-m2 | Content mode: educational | Pillar: data-minimization | Media: text | Share trigger: clarifies a confusing security concept | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation.\",\"threads\":\"Campaign: km-privacy-education-m2 | Content mode: educational | Pillar: data-minimization | Media: text | Share trigger: clarifies a confusing security concept | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation.\",\"bluesky\":\"Campaign: km-privacy-education-m2 | Content mode: educational | Pillar: data-minimization | Media: text | Share trigger: clarifies a confusing security concept | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation.\"}",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 88,
+    "title": "W07 | linkedin_trust_post | Data Minimization + Swiss Privacy",
+    "link": "https://keymoji.wtf/",
+    "category": "data-minimization",
+    "socialquestion": "{\"linkedin\":\"Create a educational Keymoji draft for week 7: Data Minimization + Swiss Privacy. Hook type: trust. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\"}",
+    "socialdescription": "{\"linkedin\":\"Campaign: km-privacy-education-m2 | Content mode: educational | Pillar: data-minimization | Media: text | Share trigger: makes the reader look smart | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation.\"}",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 89,
+    "title": "W07 | instagram_carousel | Data Minimization + Swiss Privacy",
+    "link": "https://keymoji.wtf/",
+    "category": "data-minimization",
+    "socialquestion": "{\"instagram\":\"Create a educational Keymoji draft for week 7: Data Minimization + Swiss Privacy. Hook type: curiosity. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\"}",
+    "socialdescription": "{\"instagram\":\"Campaign: km-privacy-education-m2 | Content mode: educational | Pillar: data-minimization | Media: carousel | Share trigger: gives a checklist or simple rule | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation.\"}",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 90,
+    "title": "W07 | threads_bluesky_conversation | Data Minimization + Swiss Privacy",
+    "link": "https://keymoji.wtf/",
+    "category": "data-minimization",
+    "socialquestion": "{\"threads\":\"Create a contrarian_take Keymoji draft for week 7: Data Minimization + Swiss Privacy. Hook type: conversational. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\",\"bluesky\":\"Create a contrarian_take Keymoji draft for week 7: Data Minimization + Swiss Privacy. Hook type: conversational. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\"}",
+    "socialdescription": "{\"threads\":\"Campaign: km-privacy-education-m2 | Content mode: contrarian_take | Pillar: data-minimization | Media: text | Share trigger: helps a friend avoid a common mistake | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation. | Mark as opinion and keep factual claims sourced.\",\"bluesky\":\"Campaign: km-privacy-education-m2 | Content mode: contrarian_take | Pillar: data-minimization | Media: text | Share trigger: helps a friend avoid a common mistake | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation. | Mark as opinion and keep factual claims sourced.\"}",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 91,
+    "title": "W07 | facebook_accessible_tip | Data Minimization + Swiss Privacy",
+    "link": "https://keymoji.wtf/",
+    "category": "data-minimization",
+    "socialquestion": "{\"facebook\":\"Create a educational Keymoji draft for week 7: Data Minimization + Swiss Privacy. Hook type: beginner_clarity. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\"}",
+    "socialdescription": "{\"facebook\":\"Campaign: km-privacy-education-m2 | Content mode: educational | Pillar: data-minimization | Media: text | Share trigger: clarifies a confusing security concept | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation.\"}",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 92,
+    "title": "W07 | reel_script_manual | Data Minimization + Swiss Privacy",
+    "link": "https://keymoji.wtf/",
+    "category": "data-minimization",
+    "socialquestion": "{\"tiktok\":\"Create a educational Keymoji draft for week 7: Data Minimization + Swiss Privacy. Hook type: demo. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\"}",
+    "socialdescription": "{\"tiktok\":\"Campaign: km-privacy-education-m2 | Content mode: educational | Pillar: data-minimization | Media: video | Share trigger: shows a visual product behavior | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation.\"}",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 93,
+    "title": "W08 | blog_seed | Story Mode + Reuse vs. Memorability",
+    "link": "https://keymoji.wtf/",
+    "category": "story-mode",
+    "socialquestion": "{\"linkedin\":\"Create a educational Keymoji draft for week 8: Story Mode + Reuse vs. Memorability. Hook type: practical_takeaway. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\",\"threads\":\"Create a educational Keymoji draft for week 8: Story Mode + Reuse vs. Memorability. Hook type: practical_takeaway. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\",\"bluesky\":\"Create a educational Keymoji draft for week 8: Story Mode + Reuse vs. Memorability. Hook type: practical_takeaway. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\"}",
+    "socialdescription": "{\"linkedin\":\"Campaign: km-security-habits-m2 | Content mode: educational | Pillar: story-mode | Media: text | Share trigger: clarifies a confusing security concept | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation.\",\"threads\":\"Campaign: km-security-habits-m2 | Content mode: educational | Pillar: story-mode | Media: text | Share trigger: clarifies a confusing security concept | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation.\",\"bluesky\":\"Campaign: km-security-habits-m2 | Content mode: educational | Pillar: story-mode | Media: text | Share trigger: clarifies a confusing security concept | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation.\"}",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 94,
+    "title": "W08 | linkedin_trust_post | Story Mode + Reuse vs. Memorability",
+    "link": "https://keymoji.wtf/",
+    "category": "story-mode",
+    "socialquestion": "{\"linkedin\":\"Create a educational Keymoji draft for week 8: Story Mode + Reuse vs. Memorability. Hook type: trust. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\"}",
+    "socialdescription": "{\"linkedin\":\"Campaign: km-security-habits-m2 | Content mode: educational | Pillar: story-mode | Media: text | Share trigger: makes the reader look smart | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation.\"}",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 95,
+    "title": "W08 | instagram_carousel | Story Mode + Reuse vs. Memorability",
+    "link": "https://keymoji.wtf/",
+    "category": "story-mode",
+    "socialquestion": "{\"instagram\":\"Create a educational Keymoji draft for week 8: Story Mode + Reuse vs. Memorability. Hook type: curiosity. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\"}",
+    "socialdescription": "{\"instagram\":\"Campaign: km-security-habits-m2 | Content mode: educational | Pillar: story-mode | Media: carousel | Share trigger: gives a checklist or simple rule | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation.\"}",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 96,
+    "title": "W08 | threads_bluesky_conversation | Story Mode + Reuse vs. Memorability",
+    "link": "https://keymoji.wtf/",
+    "category": "story-mode",
+    "socialquestion": "{\"threads\":\"Create a educational Keymoji draft for week 8: Story Mode + Reuse vs. Memorability. Hook type: conversational. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\",\"bluesky\":\"Create a educational Keymoji draft for week 8: Story Mode + Reuse vs. Memorability. Hook type: conversational. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\"}",
+    "socialdescription": "{\"threads\":\"Campaign: km-security-habits-m2 | Content mode: educational | Pillar: story-mode | Media: text | Share trigger: helps a friend avoid a common mistake | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation.\",\"bluesky\":\"Campaign: km-security-habits-m2 | Content mode: educational | Pillar: story-mode | Media: text | Share trigger: helps a friend avoid a common mistake | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation.\"}",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 97,
+    "title": "W08 | facebook_accessible_tip | Story Mode + Reuse vs. Memorability",
+    "link": "https://keymoji.wtf/",
+    "category": "story-mode",
+    "socialquestion": "{\"facebook\":\"Create a meme Keymoji draft for week 8: Story Mode + Reuse vs. Memorability. Hook type: beginner_clarity. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\"}",
+    "socialdescription": "{\"facebook\":\"Campaign: km-security-habits-m2 | Content mode: meme | Pillar: story-mode | Media: text | Share trigger: clarifies a confusing security concept | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation. | Meme allowed only about everyday password frustration, never breach victims or active incidents.\"}",
+    "approved": false,
+    "socialImageUrl": ""
+  },
+  {
+    "row_number": 98,
+    "title": "W08 | reel_script_manual | Story Mode + Reuse vs. Memorability",
+    "link": "https://keymoji.wtf/",
+    "category": "story-mode",
+    "socialquestion": "{\"tiktok\":\"Create a educational Keymoji draft for week 8: Story Mode + Reuse vs. Memorability. Hook type: demo. Keep it calm, useful, privacy-aware, beginner-friendly, no fear.\"}",
+    "socialdescription": "{\"tiktok\":\"Campaign: km-security-habits-m2 | Content mode: educational | Pillar: story-mode | Media: video | Share trigger: shows a visual product behavior | ICP: privacy-conscious DACH users first, tech-savvy amplifiers second. | Safety: no absolute security claims, no invented stats, no panic, no X/Twitter automation.\"}",
+    "approved": false,
+    "socialImageUrl": ""
+  }
+]

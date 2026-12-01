@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="{{language}}">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>{{campaign_id}} {{post_id}}</title>
+        <style>
+            :root {
+                --aubergine: #0e1e30;
+                --creme: #fefefa;
+                --muted: #d1d5db;
+            }
+
+            * {
+                box-sizing: border-box;
+            }
+
+            body {
+                background: var(--aubergine);
+                color: var(--creme);
+                font-family: Graphik, Inter, ui-sans-serif, system-ui,
+                    -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+                height: 1920px;
+                margin: 0;
+                width: 1080px;
+            }
+
+            .mask {
+                background:
+                    radial-gradient(ellipse at 88% 8%, rgba(246, 173, 22, 0.16) 0%, rgba(78, 42, 28, 0.12) 26%, transparent 52%),
+                    radial-gradient(ellipse at 8% 88%, rgba(112, 122, 156, 0.2) 0%, rgba(20, 26, 50, 0.24) 28%, transparent 56%),
+                    linear-gradient(90deg, rgba(5, 5, 20, 0.98) 0%, rgba(5, 5, 20, 0.7) 36%, rgba(5, 5, 20, 0.42) 100%),
+                    repeating-linear-gradient(116deg, transparent 0 4px, rgba(255, 255, 255, 0.14) 4px 5px, transparent 5px 9px),
+                    linear-gradient(150deg, rgba(5, 5, 20, 0.92) 0%, rgba(5, 5, 20, 0.74) 58%, rgba(5, 5, 20, 0.96) 100%),
+                    #050514;
+                height: 1920px;
+                overflow: hidden;
+                position: relative;
+                width: 1080px;
+            }
+
+            .mask::before,
+            .mask::after,
+            .background-photo {
+                content: "";
+                inset: 0;
+                pointer-events: none;
+                position: absolute;
+            }
+
+            .background-photo {
+                background-image: var(--background-image);
+                background-position: center;
+                background-size: cover;
+                filter: saturate(0.78) contrast(1.08);
+                opacity: 0;
+                z-index: 0;
+            }
+
+            .mask.has-background-image .background-photo {
+                opacity: 0.5;
+            }
+
+            .mask::before {
+                background: rgba(5, 5, 20, 0.62);
+                z-index: 1;
+            }
+
+            .mask::after {
+                background:
+                    radial-gradient(ellipse at center, rgba(5, 5, 20, 0.94) 0%, rgba(5, 5, 20, 0.84) 30%, rgba(5, 5, 20, 0.5) 48%, transparent 68%),
+                    radial-gradient(ellipse at 88% 8%, rgba(246, 173, 22, 0.12) 0%, rgba(78, 42, 28, 0.1) 24%, transparent 50%),
+                    radial-gradient(ellipse at 8% 88%, rgba(112, 122, 156, 0.18) 0%, rgba(20, 26, 50, 0.22) 28%, transparent 56%),
+                    linear-gradient(90deg, rgba(5, 5, 20, 0.98) 0%, rgba(5, 5, 20, 0.65) 40%, rgba(5, 5, 20, 0.36) 100%),
+                    repeating-linear-gradient(116deg, transparent 0 4px, rgba(255, 255, 255, 0.14) 4px 5px, transparent 5px 9px);
+                z-index: 2;
+            }
+
+            .post-number {
+                align-items: center;
+                background: #f6ad16;
+                border-radius: 999px;
+                color: #111111;
+                display: flex;
+                font-size: 26px;
+                font-weight: 500;
+                height: 62px;
+                justify-content: center;
+                min-width: 110px;
+                padding: 0 26px;
+                position: absolute;
+                right: 108px;
+                top: 114px;
+                z-index: 3;
+            }
+
+            .content {
+                left: 108px;
+                max-width: 864px;
+                position: absolute;
+                top: 360px;
+                z-index: 3;
+            }
+
+            .headline {
+                color: var(--creme);
+                font-family: "Graphik Black", Graphik, "Arial Black", Impact,
+                    Inter, ui-sans-serif, system-ui, -apple-system,
+                    BlinkMacSystemFont, "Segoe UI", sans-serif;
+                font-size: 112px;
+                font-weight: 1000;
+                font-variation-settings:
+                    "wght" 1000,
+                    "opsz" 112;
+                letter-spacing: -0.055em;
+                line-height: 0.96;
+                margin: 0;
+                max-width: 850px;
+                text-shadow:
+                    0.012em 0 0 currentColor,
+                    -0.012em 0 0 currentColor;
+                -webkit-text-stroke: 0.6px currentColor;
+            }
+
+            .subline {
+                color: var(--muted);
+                font-size: 40px;
+                font-weight: 650;
+                line-height: 1.22;
+                margin: 48px 0 0;
+                max-width: 760px;
+            }
+
+            .emoji-bar {
+                align-items: center;
+                background: #050505;
+                border: 10px solid #aab3c2;
+                border-radius: 999px;
+                bottom: 240px;
+                box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.12);
+                display: flex;
+                font-family: "Apple Color Emoji", "Segoe UI Emoji",
+                    "Noto Color Emoji", Graphik, Inter, ui-sans-serif,
+                    system-ui, sans-serif;
+                font-size: 54px;
+                height: 126px;
+                justify-content: center;
+                left: 50%;
+                letter-spacing: 0;
+                max-width: 864px;
+                padding: 0 24px;
+                position: absolute;
+                transform: translateX(-50%);
+                white-space: nowrap;
+                width: calc(100% - 216px);
+                word-spacing: 12px;
+                z-index: 3;
+            }
+
+            .label {
+                bottom: 160px;
+                color: var(--creme);
+                font-size: 33px;
+                font-weight: 400;
+                left: 50%;
+                letter-spacing: -0.02em;
+                position: absolute;
+                text-align: center;
+                text-transform: uppercase;
+                transform: translateX(-50%);
+                width: 864px;
+                z-index: 3;
+            }
+        </style>
+    </head>
+    <body>
+        <main class="mask {{background_image_class}}" style="--background-image: url('{{background_image_url}}');">
+            <div class="background-photo" aria-hidden="true"></div>
+            <div class="post-number">{{post_number}}</div>
+            <section class="content">
+                <h1 class="headline">{{headline}}</h1>
+                <p class="subline">{{subline}}</p>
+            </section>
+            <div class="emoji-bar">{{emoji_bar}}</div>
+            <div class="label">{{label}}</div>
+        </main>
+    </body>
+</html>

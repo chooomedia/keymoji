@@ -1,0 +1,352 @@
+{
+    "calendar": "keymoji-extension-q3-2026",
+    "startDate": "2026-07-14",
+    "durationWeeks": 12,
+    "cadence": {
+        "tuesday": "validated news, education, or account-safety content",
+        "thursday": "extension, blog, product, or repurposed content"
+    },
+    "reviewPolicy": {
+        "default": "approved_required",
+        "autoSchedule": false,
+        "minimumSourceScoreForNewsDraft": 65,
+        "minimumSourceScoreForNewsReviewQueue": 80,
+        "contentQualityValidation": {
+            "allowedContentModes": [
+                "educational",
+                "news_reactive",
+                "meme",
+                "contrarian_take",
+                "provocative_opinion",
+                "blog_repurpose"
+            ],
+            "passedThreshold": 80,
+            "needsReviewThreshold": 60,
+            "blockDuplicateRiskAt": 70,
+            "memeIncidentHumor": "blocked",
+            "provocationDefaultLevel": "low"
+        },
+        "weeklyTesting": {
+            "allowedTestVariables": [
+                "hook",
+                "format",
+                "cta",
+                "provocation_level",
+                "platform_timing"
+            ],
+            "rule": "Only one test variable per week; keep ICP, topic family, and campaign stable enough to interpret results.",
+            "defaultReviewAfterDays": 7
+        }
+    },
+    "campaigns": [
+        {
+            "id": "km-ext-launch-m1",
+            "month": 1,
+            "goal": "Explain the extension and earn first installs",
+            "pillars": [
+                "extension",
+                "privacy",
+                "memorability",
+                "password_habits"
+            ]
+        },
+        {
+            "id": "km-privacy-education-m2",
+            "month": 2,
+            "goal": "Build trust around privacy, browser safety, and password hygiene",
+            "pillars": [
+                "privacy",
+                "password_habits",
+                "cve_security"
+            ]
+        },
+        {
+            "id": "km-security-habits-m2",
+            "month": 2,
+            "goal": "Translate security topics into practical account-safety habits",
+            "pillars": [
+                "account_safety",
+                "swiss_privacy",
+                "story_mode"
+            ]
+        },
+        {
+            "id": "km-extension-feedback-m3",
+            "month": 3,
+            "goal": "Use launch feedback and FAQs for compounding trust",
+            "pillars": [
+                "extension",
+                "privacy",
+                "faq"
+            ]
+        },
+        {
+            "id": "km-evergreen-repurpose-m3",
+            "month": 3,
+            "goal": "Repurpose top-performing education and memorability content",
+            "pillars": [
+                "memorability",
+                "security_habits",
+                "password_habits"
+            ]
+        }
+    ],
+    "slots": [
+        {
+            "week": 1,
+            "slot": "tuesday",
+            "campaignId": "km-ext-launch-m1",
+            "contentType": "product_launch",
+            "pillar": "extension",
+            "platformFocus": [
+                "linkedin",
+                "instagram"
+            ],
+            "blogTopic": "Keymoji Browser Extension: secure emoji passwords directly in your browser",
+            "sourcePolicy": "owned_launch",
+            "assetTemplate": "keymoji-feed-1080x1080",
+            "reviewGate": "approved_required",
+            "primaryIcp": "privacy-conscious DACH individuals",
+            "journeyStage": "awareness",
+            "targetQuery": "privacy friendly browser password generator",
+            "shareTrigger": "visual product clarity",
+            "aiCitationBlock": "definition_or_faq",
+            "contentMode": "educational",
+            "provocationLevel": "low",
+            "memeAllowed": false,
+            "beginnerClarityGoal": "plain_language_takeaway",
+            "duplicateCheckKey": "km-ext-launch-m1-tuesday-extension-keymoji-browser-extension-secure-emoji-passwo",
+            "claimEvidenceRequired": false,
+            "testVariable": "cta",
+            "successMetric": "qualified_comments_profile_visits",
+            "learningGoal": "icp_fit_and_product_clarity",
+            "performanceReviewAfterDays": 7
+        },
+        {
+            "week": 1,
+            "slot": "thursday",
+            "campaignId": "km-ext-launch-m1",
+            "contentType": "education",
+            "pillar": "privacy",
+            "platformFocus": [
+                "linkedin",
+                "facebook"
+            ],
+            "blogTopic": "Why password generators should be local by default",
+            "sourcePolicy": "owned_blog",
+            "assetTemplate": "keymoji-feed-1080x1080",
+            "reviewGate": "approved_required",
+            "primaryIcp": "privacy-conscious DACH individuals",
+            "journeyStage": "awareness",
+            "targetQuery": "how to create a memorable secure password",
+            "shareTrigger": "useful checklist",
+            "aiCitationBlock": "definition_or_faq",
+            "contentMode": "educational",
+            "provocationLevel": "low",
+            "memeAllowed": false,
+            "beginnerClarityGoal": "plain_language_takeaway",
+            "duplicateCheckKey": "km-ext-launch-m1-thursday-privacy-why-password-generators-should-be-local-by-def",
+            "claimEvidenceRequired": false,
+            "testVariable": "hook",
+            "successMetric": "qualified_comments_profile_visits",
+            "learningGoal": "beginner_clarity_and_share_trigger",
+            "performanceReviewAfterDays": 7
+        },
+        {
+            "week": 2,
+            "slot": "tuesday",
+            "campaignId": "km-ext-launch-m1",
+            "contentType": "validated_news",
+            "pillar": "privacy",
+            "platformFocus": [
+                "linkedin"
+            ],
+            "blogTopic": "No invented headline; select one validated browser privacy or password safety source",
+            "sourcePolicy": "allowlisted_news",
+            "assetTemplate": "keymoji-feed-1080x1080",
+            "reviewGate": "approved_required",
+            "primaryIcp": "privacy-conscious DACH individuals",
+            "journeyStage": "awareness",
+            "targetQuery": "what should users learn from password security news",
+            "shareTrigger": "practical takeaway from current news",
+            "aiCitationBlock": "sourced_takeaway_block",
+            "contentMode": "news_reactive",
+            "provocationLevel": "low",
+            "memeAllowed": false,
+            "beginnerClarityGoal": "plain_language_takeaway",
+            "duplicateCheckKey": "km-ext-launch-m1-tuesday-privacy-no-invented-headline-select-one-validated-brows",
+            "claimEvidenceRequired": true,
+            "testVariable": "hook",
+            "successMetric": "qualified_comments_profile_visits",
+            "learningGoal": "source_relevance_and_calm_hook",
+            "performanceReviewAfterDays": 7
+        },
+        {
+            "week": 2,
+            "slot": "thursday",
+            "campaignId": "km-ext-launch-m1",
+            "contentType": "product_demo",
+            "pillar": "extension",
+            "platformFocus": [
+                "instagram",
+                "tiktok"
+            ],
+            "blogTopic": "How Keymoji inserts passwords only after confirmation",
+            "sourcePolicy": "owned_product",
+            "assetTemplate": "keymoji-story-1080x1920",
+            "reviewGate": "approved_required",
+            "primaryIcp": "extension evaluators",
+            "journeyStage": "consideration",
+            "targetQuery": "how does Keymoji browser extension insert passwords",
+            "shareTrigger": "shows explicit user control",
+            "aiCitationBlock": "howto_block",
+            "contentMode": "educational",
+            "provocationLevel": "low",
+            "memeAllowed": false,
+            "beginnerClarityGoal": "plain_language_takeaway",
+            "duplicateCheckKey": "km-ext-launch-m1-thursday-extension-how-keymoji-inserts-passwords-only-after-con",
+            "claimEvidenceRequired": false,
+            "testVariable": "format",
+            "successMetric": "video_completion_rate",
+            "learningGoal": "icp_fit_and_product_clarity",
+            "performanceReviewAfterDays": 7
+        },
+        {
+            "week": 3,
+            "slot": "tuesday",
+            "campaignId": "km-ext-launch-m1",
+            "contentType": "education",
+            "pillar": "memorability",
+            "platformFocus": [
+                "linkedin",
+                "instagram"
+            ],
+            "blogTopic": "Emoji passwords: memorable does not have to mean weak",
+            "sourcePolicy": "owned_blog",
+            "assetTemplate": "keymoji-feed-1080x1080",
+            "reviewGate": "approved_required",
+            "primaryIcp": "privacy-conscious DACH individuals",
+            "journeyStage": "awareness",
+            "targetQuery": "how to create a memorable secure password",
+            "shareTrigger": "useful checklist",
+            "aiCitationBlock": "definition_or_faq",
+            "contentMode": "educational",
+            "provocationLevel": "low",
+            "memeAllowed": false,
+            "beginnerClarityGoal": "plain_language_takeaway",
+            "duplicateCheckKey": "km-ext-launch-m1-tuesday-memorability-emoji-passwords-memorable-does-not-have-to",
+            "claimEvidenceRequired": false,
+            "testVariable": "hook",
+            "successMetric": "qualified_comments_profile_visits",
+            "learningGoal": "beginner_clarity_and_share_trigger",
+            "performanceReviewAfterDays": 7
+        },
+        {
+            "week": 3,
+            "slot": "thursday",
+            "campaignId": "km-ext-launch-m1",
+            "contentType": "meme_optional",
+            "pillar": "password_habits",
+            "platformFocus": [
+                "instagram",
+                "facebook"
+            ],
+            "blogTopic": "Common password reuse mistake and a safer alternative",
+            "sourcePolicy": "meme_library",
+            "assetTemplate": "keymoji-feed-1080x1080",
+            "reviewGate": "approved_required",
+            "primaryIcp": "privacy-conscious DACH individuals",
+            "journeyStage": "awareness",
+            "targetQuery": "common password reuse mistake",
+            "shareTrigger": "relatable password habit",
+            "aiCitationBlock": "not_applicable_social_only",
+            "contentMode": "meme",
+            "provocationLevel": "low",
+            "memeAllowed": true,
+            "beginnerClarityGoal": "plain_language_takeaway",
+            "duplicateCheckKey": "km-ext-launch-m1-thursday-password-habits-common-password-reuse-mistake-and-a-sa",
+            "claimEvidenceRequired": false,
+            "testVariable": "hook",
+            "successMetric": "shares_saves",
+            "learningGoal": "meme_safety_and_share_trigger",
+            "performanceReviewAfterDays": 7
+        },
+        {
+            "week": 4,
+            "slot": "tuesday",
+            "campaignId": "km-ext-launch-m1",
+            "contentType": "validated_news",
+            "pillar": "security_habits",
+            "platformFocus": [
+                "linkedin"
+            ],
+            "blogTopic": "No invented headline; select one phishing/account-safety source",
+            "sourcePolicy": "allowlisted_news",
+            "assetTemplate": "keymoji-feed-1080x1080",
+            "reviewGate": "approved_required",
+            "primaryIcp": "privacy-conscious DACH individuals",
+            "journeyStage": "awareness",
+            "targetQuery": "what should users learn from password security news",
+            "shareTrigger": "practical takeaway from current news",
+            "aiCitationBlock": "sourced_takeaway_block",
+            "contentMode": "news_reactive",
+            "provocationLevel": "low",
+            "memeAllowed": false,
+            "beginnerClarityGoal": "plain_language_takeaway",
+            "duplicateCheckKey": "km-ext-launch-m1-tuesday-security-habits-no-invented-headline-select-one-phishin",
+            "claimEvidenceRequired": true,
+            "testVariable": "hook",
+            "successMetric": "qualified_comments_profile_visits",
+            "learningGoal": "source_relevance_and_calm_hook",
+            "performanceReviewAfterDays": 7
+        },
+        {
+            "week": 4,
+            "slot": "thursday",
+            "campaignId": "km-ext-launch-m1",
+            "contentType": "product_faq",
+            "pillar": "extension",
+            "platformFocus": [
+                "linkedin",
+                "instagram"
+            ],
+            "blogTopic": "Keymoji Extension FAQ: what the MVP does and does not do",
+            "sourcePolicy": "owned_blog",
+            "assetTemplate": "keymoji-feed-1080x1080",
+            "reviewGate": "approved_required",
+            "primaryIcp": "extension evaluators",
+            "journeyStage": "consideration",
+            "targetQuery": "Keymoji extension FAQ",
+            "shareTrigger": "answers objections",
+            "aiCitationBlock": "definition_or_faq",
+            "contentMode": "educational",
+            "provocationLevel": "low",
+            "memeAllowed": false,
+            "beginnerClarityGoal": "plain_language_takeaway",
+            "duplicateCheckKey": "km-ext-launch-m1-thursday-extension-keymoji-extension-faq-what-the-mvp-does-and-",
+            "claimEvidenceRequired": false,
+            "testVariable": "cta",
+            "successMetric": "qualified_comments_profile_visits",
+            "learningGoal": "icp_fit_and_product_clarity",
+            "performanceReviewAfterDays": 7
+        }
+    ],
+    "note": "The CSV file contains all 24 weekly slots. This JSON stores campaign metadata and the first month of machine-readable seed slots with added ICP, journey, shareability, AI-citation, testing, and performance-learning fields for manual review.",
+    "governanceContexts": [
+        ".agents/product-marketing-context.md",
+        ".agents/content-governance-context.md",
+        ".agents/aio-geo-seo-context.md",
+        ".agents/social-ops-context.md"
+    ],
+    "calendarFields": [
+        "primary_icp",
+        "journey_stage",
+        "target_query",
+        "share_trigger",
+        "ai_citation_block",
+        "test_variable",
+        "success_metric",
+        "learning_goal",
+        "performance_review_after_days"
+    ]
+}
