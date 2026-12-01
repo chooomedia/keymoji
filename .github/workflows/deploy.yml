@@ -76,7 +76,7 @@ jobs:
                   server: ${{ secrets.HOST }}
                   username: ${{ secrets.USERNAME }}
                   password: ${{ secrets.PASSWORD }}
-                  server-dir: ${{ secrets.SERVERDIR }}
+                  server-dir: ./
                   protocol: ftps
                   port: 21
                   local-dir: ./build/
@@ -104,7 +104,7 @@ jobs:
                   server: ${{ secrets.HOST }}
                   username: ${{ secrets.USERNAME }}
                   password: ${{ secrets.PASSWORD }}
-                  server-dir: ${{ secrets.SERVERDIR }}
+                  server-dir: ./
                   protocol: ftps
                   port: 21
                   local-dir: ./build/
@@ -130,7 +130,7 @@ jobs:
                   server: ${{ secrets.HOST }}
                   username: ${{ secrets.USERNAME }}
                   password: ${{ secrets.PASSWORD }}
-                  server-dir: ${{ secrets.SERVERDIR }}
+                  server-dir: ./
                   protocol: ftps
                   port: 21
                   local-dir: ./build/
