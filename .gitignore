@@ -139,6 +139,9 @@ scripts/
 !scripts/
 scripts/*
 !scripts/package-extension.js
+!scripts/generate-extension-store-assets.js
+!scripts/validate-publer-analytics-export.js
+store-assets/
 
 # Analytics & Search Console exports (lokale Daten, nicht versionieren)
 searchconsole/
@@ -146,3 +149,5 @@ keymoji.wtf-Performance-on-Search-*/
 
 # Agent assets — lokale Arbeitsdateien (campaign-Inhalte), nicht versionieren
 .agents/campaign/
+.vercel
+.env*.local
