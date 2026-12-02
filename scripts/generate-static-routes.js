@@ -96,11 +96,10 @@ const seoData = {
 // Generiere HTML für eine Route
 function generateRouteHTML(route, lang = 'en', buildAssets = { css: [], js: [] }) {
     const baseUrl = 'https://keymoji.wtf';
-    const url =
-        route.path === '/'
-            ? `${baseUrl}/${lang}`
-            : `${baseUrl}/${lang}${route.path}`;
-    const canonicalUrl = url.endsWith('/') ? url : `${url}/`;
+    const routePath = route.path === '/' ? '' : route.path;
+    // English is the unprefixed default. Every language uses a trailing slash.
+    const canonicalPath = lang === 'en' ? routePath : `/${lang}${routePath}`;
+    const canonicalUrl = `${baseUrl}${canonicalPath}/`;
     const data = seoData[route.type];
     
     // Verwende tatsächliche Asset-Pfade oder Fallbacks
@@ -453,24 +452,12 @@ function generateRouteHTML(route, lang = 'en', buildAssets = { css: [], js: [] }
     <!-- data-static="true" prevents updateMetaTags() from removing/duplicating these -->
     ${supportedLanguages
         .map(l => {
-            const altPath = route.path === '/' ? '' : route.path;
-            let altUrl =
-                l === 'en'
-                    ? `${baseUrl}${altPath}`
-                    : `${baseUrl}/${l}${altPath}`;
-            // Ensure trailing slash for directories (home pages)
-            if (altUrl === baseUrl || altUrl.endsWith('/')) {
-                // Already has trailing slash or is root
-            } else if (!altUrl.includes('.')) {
-                // No file extension, add trailing slash
-                altUrl = `${altUrl}/`;
-            }
+            const altPath = l === 'en' ? routePath : `/${l}${routePath}`;
+            const altUrl = `${baseUrl}${altPath}/`;
             return `<link rel="alternate" hreflang="${l}" href="${altUrl}" data-static="true">`;
         })
         .join('\n    ')}
-    <link rel="alternate" hreflang="x-default" href="${baseUrl}${
-        route.path === '/' ? '/' : route.path
-    }" data-static="true">
+    <link rel="alternate" hreflang="x-default" href="${baseUrl}${routePath}/" data-static="true">
     
     <!-- Structured Data -->
     <script type="application/ld+json">
@@ -513,10 +500,8 @@ function generateRouteHTML(route, lang = 'en', buildAssets = { css: [], js: [] }
     <link rel="manifest" href="/manifest.json">
     
     <!-- Preconnect to external domains -->
-    <link rel="preconnect" href="https://n8n.chooomedia.com">
-    <link rel="preconnect" href="https://api.keymoji.wtf">
-    <link rel="dns-prefetch" href="https://n8n.chooomedia.com">
-    <link rel="dns-prefetch" href="https://api.keymoji.wtf">
+    <link rel="preconnect" href="https://its.keymoji.wtf" crossorigin>
+    <link rel="dns-prefetch" href="https://its.keymoji.wtf">
         <style>
             @keyframes spin {
                 0% { transform: rotate(0deg); }
@@ -576,42 +561,39 @@ function getLocale(lang) {
     return localeMap[lang] || 'en_US';
 }
 
-// Finde die tatsächlichen Asset-Dateien im Build-Verzeichnis
+// Read the asset URLs from the HTML that Webpack generated.
+// Scanning the asset directories would also pick up lazy chunks, which the
+// static pages must not load eagerly.
 function findBuildAssets(buildDir) {
     const assets = {
         css: [],
         js: []
     };
-    
+
     try {
-        const staticDir = path.join(buildDir, 'static');
-        if (fs.existsSync(staticDir)) {
-            // Finde CSS-Dateien
-            const cssDir = path.join(staticDir, 'css');
-            if (fs.existsSync(cssDir)) {
-                const cssFiles = fs.readdirSync(cssDir).filter(f => f.endsWith('.css'));
-                assets.css = cssFiles.map(f => `/static/css/${f}`);
-            }
-            
-            // Finde JS-Dateien (app.js und runtime.js)
-            const jsDir = path.join(staticDir, 'js');
-            if (fs.existsSync(jsDir)) {
-                const jsFiles = fs.readdirSync(jsDir).filter(f => f.endsWith('.js'));
-                // Sortiere: app.js zuerst, dann runtime.js, dann chunks
-                jsFiles.sort((a, b) => {
-                    if (a.startsWith('app.')) return -1;
-                    if (b.startsWith('app.')) return 1;
-                    if (a.startsWith('runtime.')) return -1;
-                    if (b.startsWith('runtime.')) return 1;
-                    return a.localeCompare(b);
-                });
-                assets.js = jsFiles.map(f => `/static/js/${f}`);
-            }
+        const indexPath = path.join(buildDir, 'index.html');
+        if (fs.existsSync(indexPath)) {
+            const html = fs.readFileSync(indexPath, 'utf8');
+
+            const scriptSources = [...html.matchAll(/<script[^>]+src="([^"]+)"/g)]
+                .map(match => match[1])
+                .filter(src => src.endsWith('.js'));
+            assets.js = [...new Set(scriptSources)];
+
+            const styleHrefs = [...html.matchAll(/<link[^>]*>/g)]
+                .map(tag => tag[0])
+                .filter(tag => /rel="stylesheet"/.test(tag))
+                .map(tag => {
+                    const href = tag.match(/href="([^"]+)"/);
+                    return href ? href[1] : null;
+                })
+                .filter(href => href && href.endsWith('.css'));
+            assets.css = [...new Set(styleHrefs)];
         }
     } catch (error) {
-        console.warn('⚠️ Could not find build assets, using fallback paths:', error.message);
+        console.warn('⚠️ Could not read build/index.html for assets:', error.message);
     }
-    
+
     return assets;
 }
 
