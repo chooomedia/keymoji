@@ -822,6 +822,31 @@ export const accountTier: Writable<'free' | 'pro'> = writable(
     initialAccountState.accountTier
 );
 
+// Post-login background sync status. `loading` drives the skeleton in the
+// account view, `error` the subtle retry bar. It never affects login state.
+export interface PostLoginSyncState {
+    loading: boolean;
+    error: string | null;
+}
+
+export const postLoginSync: Writable<PostLoginSyncState> = writable({
+    loading: false,
+    error: null
+});
+
+// Display name resolved during the fast login phase. `resolved` separates
+// "no name available" from "not yet resolved" so the headline can stay neutral
+// instead of using an email prefix as a fallback.
+export interface LoginDisplayNameState {
+    resolved: boolean;
+    name: string | null;
+}
+
+export const loginDisplayName: Writable<LoginDisplayNameState> = writable({
+    resolved: false,
+    name: null
+});
+
 // Derived guest/pro flags (reactive)
 export const isGuestUser: Readable<boolean> = derived(
     currentAccount,

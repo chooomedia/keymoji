@@ -8,7 +8,9 @@ import {
     userProfile,
     accountTier,
     dailyLimit,
-    updateDailyLimit
+    updateDailyLimit,
+    postLoginSync,
+    loginDisplayName
 } from 'stores/appStores';
 import { showExistingAccountFound, showNewAccountCreated } from './modalStore';
 import { storageHelpers, STORAGE_KEYS } from '../config/storage.js';
@@ -29,7 +31,7 @@ import {
     setSessionToken
 } from '../utils/sessionToken';
 import { normalizeMetadata } from '../utils/metadataCleaner';
-import { markLogin } from '../utils/perf';
+import { markLogin, measureLogin } from '../utils/perf';
 
 // Security constants
 const SESSION_TIMEOUT = 7 * 24 * 60 * 60 * 1000; // 7 days
@@ -41,6 +43,12 @@ let sessionTokenWarningShown = false;
 
 // Rate limiting storage
 const LOGIN_ATTEMPTS = new Map();
+
+// Background work after a successful verify. The generation counter makes sure
+// a logout or a new login invalidates every still-running task.
+let postLoginSyncGeneration = 0;
+let postLoginSyncContext = null;
+let activePostLoginSyncPromise = null;
 
 // Enhanced security logging
 function logSecurityEvent(event, details) {
@@ -498,20 +506,15 @@ export async function verifyMagicLinkFrontend(code, email) {
 
         console.log('🔗 Verification result:', verificationResult);
 
-        // Extract account data from the create response
-        // CRITICAL: Extract createdAt FIRST from verificationResult (backend) - NEVER create new on login!
+        // Fast phase. The code is valid at this point, so only the work that
+        // is required for the first render stays here. Account load, settings
+        // and lastLogin run in the background below.
         const backendCreatedAt =
             verificationResult.account?.createdAt ||
             getCreatedAtFromAccount(verificationResult.account) ||
             null;
 
-        console.log(
-            '🔍 [LOGIN] Extracted createdAt from verificationResult:',
-            backendCreatedAt
-        );
-
-        // Preserve known local values for a returning user when the create
-        // response carries no account data. Never invent a userId.
+        // Preserve known local values for a returning user. Never invent a userId.
         const previousPrefs = storageHelpers.get(STORAGE_KEYS.USER_PREFERENCES);
         const sameUserPrefs =
             previousPrefs?.email &&
@@ -534,8 +537,12 @@ export async function verifyMagicLinkFrontend(code, email) {
             source: 'verifyMagicLinkFrontend'
         });
 
-        // `let` because the full account merge below replaces the object.
-        let accountData = {
+        const preservedCreatedAt =
+            backendCreatedAt ||
+            getCreatedAtFromAccount(sameUserPrefs) ||
+            null;
+
+        const accountData = {
             email: email,
             name:
                 verificationResult.account?.name ||
@@ -560,360 +567,60 @@ export async function verifyMagicLinkFrontend(code, email) {
                 verificationResult.account?.metadata || previousMetadata,
                 { source: 'verifyMagicLinkFrontend' }
             ),
-            // CRITICAL: createdAt ONLY from backend - never create new on login!
-            createdAt: backendCreatedAt || null
+            // CRITICAL: createdAt ONLY from backend or local storage - never
+            // create a new one during login.
+            createdAt: preservedCreatedAt
         };
 
-        if (!accountData.createdAt) {
-            console.warn(
-                '⚠️ [LOGIN] No createdAt in verificationResult - will try to get from full account data or preserve existing'
-            );
-        } else {
-            console.log(
-                '✅ [LOGIN] Using createdAt from verificationResult:',
-                accountData.createdAt
-            );
-        }
-
-        console.log('🔗 Setting account data:', accountData);
-
-        // CRITICAL: Load FULL account data from Google Sheets (including usageHistory!)
-        // Use cached fetch to prevent 429 errors!
-        console.log(
-            '📡 [LOGIN] Loading full account data from database (cached)...'
+        // The email prefix is an internal account name, not a display name.
+        const displayName = resolveLoginDisplayName(
+            verificationResult.account,
+            sameUserPrefs,
+            previousMetadata
         );
-        try {
-            // The dev server proxies /api to the backend, so localhost loads
-            // the full account just like production does.
-            const fullAccountResult = await cachedFetchAccount(
-                accountData.userId,
-                accountData.email,
-                'get' // CRITICAL: Use 'get' not 'read' for n8n webhook!
-            );
+        loginDisplayName.set({ resolved: true, name: displayName });
 
-            console.log('✅ [LOGIN] Full account data loaded (cached):', {
-                success: fullAccountResult.success,
-                hasAccount: !!fullAccountResult.account,
-                hasMetadata: !!fullAccountResult.account?.metadata,
-                hasUsageHistory:
-                    !!fullAccountResult.account?.metadata?.usageHistory
-            });
-
-            if (fullAccountResult.success && fullAccountResult.account) {
-                // Parse the full account data from backend
-                // CRITICAL: fullAccountResult.account is already an object (not a string)
-                // The n8n webhook returns: { success: true, account: { createdAt: "...", ... } }
-                const parsedFullAccount = safeJSONParse(
-                    fullAccountResult.account,
-                    fullAccountResult.account
-                );
-                console.log('🔍 DEBUG: Parsed full account from backend:', {
-                    hasCreatedAt: !!parsedFullAccount.createdAt,
-                    createdAt: parsedFullAccount.createdAt,
-                    createdAtType: typeof parsedFullAccount.createdAt,
-                    rawAccountCreatedAt: fullAccountResult.account?.createdAt,
-                    hasDailyUsage: !!parsedFullAccount.dailyUsage,
-                    hasMetadata: !!parsedFullAccount.metadata,
-                    hasProfile: !!parsedFullAccount.profile
-                });
-
-                // Use FULL account data with usageHistory
-                // CRITICAL: createdAt priority: 1. Backend (if exists), 2. Existing accountData, 3. localStorage (preserve!)
-                const existingCreatedAt =
-                    accountData.createdAt ||
-                    (() => {
-                        const existingPrefs = storageHelpers.get(
-                            STORAGE_KEYS.USER_PREFERENCES,
-                            {}
-                        );
-                        return existingPrefs.createdAt || null;
-                    })();
-
-                accountData = {
-                    ...accountData,
-                    ...parsedFullAccount,
-                    // CRITICAL: Only use backend createdAt if it exists, otherwise preserve existing!
-                    createdAt: parsedFullAccount.createdAt || existingCreatedAt,
-                    // Preserve session data from verification
-                    sessionId: accountData.sessionId,
-                    sessionExpires: accountData.sessionExpires,
-                    lastActivity: accountData.lastActivity
-                };
-                console.log(
-                    '✅ [LOGIN] Account data merged with full database data'
-                );
-                console.log(
-                    '✅ [LOGIN] UsageHistory entries:',
-                    parsedFullAccount?.metadata?.usageHistory?.length || 0
-                );
-                console.log(
-                    '✅ [LOGIN] CreatedAt from backend (FINAL):',
-                    accountData.createdAt
-                );
-            } else {
+        // Stores are set synchronously inside syncAccountData. Usage
+        // initialization is skipped here so the fast phase triggers no extra
+        // API call; the background sync initializes it with the full account.
+        void syncAccountData(accountData, { initializeUsage: false }).catch(
+            error => {
                 console.warn(
-                    '⚠️ [LOGIN] Failed to load full account data, using verification data only'
+                    '⚠️ [LOGIN] Fast account sync failed:',
+                    error
                 );
             }
-        } catch (error) {
-            // If the full account cannot be loaded, keep the data from verify
-            // and create. Never retry via a direct n8n call from the browser.
-            console.warn('⚠️ [LOGIN] Error loading full account data, continuing with available data:', error.message);
-        }
-
-        // CRITICAL: Extract createdAt BEFORE syncAccountData to preserve it!
-        // Priority: 1. accountData.createdAt (from API), 2. getCreatedAtFromAccount, 3. localStorage (PRESERVE!), 4. null
-        let createdAt =
-            accountData.createdAt || // First: from merged backend data (highest priority!)
-            getCreatedAtFromAccount(accountData) || // Second: extract from account structure
-            null; // Will check localStorage next
-
-        // If still not found, try localStorage as last resort (PRESERVE existing!)
-        if (!createdAt) {
-            const userPrefs = storageHelpers.get(
-                STORAGE_KEYS.USER_PREFERENCES,
-                {}
-            );
-            createdAt = userPrefs.createdAt || null;
-            if (createdAt) {
-                console.log(
-                    '🔍 [LOGIN] Using createdAt from localStorage (preserved):',
-                    createdAt
-                );
-                // CRITICAL: Update accountData with preserved createdAt BEFORE syncAccountData!
-                accountData.createdAt = createdAt;
-            } else {
-                console.warn(
-                    '⚠️ [LOGIN] No createdAt found anywhere - will not create new one'
-                );
-            }
-        }
-
-        // CRITICAL: Ensure accountData has createdAt before syncing!
-        if (createdAt && !accountData.createdAt) {
-            accountData.createdAt = createdAt;
-        }
-
-        // Use syncAccountData to properly update all stores (now with preserved createdAt!)
-        syncAccountData(accountData);
-
-        console.log(
-            '🔍 DEBUG: Final createdAt for verifyMagicLinkFrontend:',
-            createdAt ||
-                'NOT FOUND - will not be set (preserves existing value)'
         );
 
-        // CRITICAL: Initialize settings immediately after account sync
-        // This ensures settings are loaded from account.metadata.settings right after login
-        console.log(
-            '⚙️ [LOGIN] Initializing user settings after account sync...'
-        );
-        try {
-            const { initializeSettingsForUser } = await import(
-                './userSettingsStore.js'
-            );
-            await initializeSettingsForUser();
-            console.log('✅ [LOGIN] User settings initialized successfully');
-        } catch (error) {
-            console.warn(
-                '⚠️ [LOGIN] Failed to initialize settings (non-critical):',
-                error
-            );
-            // Non-critical - settings will be loaded later via refreshUserSettings
-        }
+        persistLoginPreferences(accountData, preservedCreatedAt);
 
-        // CRITICAL: Get existing createdAt from localStorage BEFORE building userPrefsData!
-        // This ensures we NEVER lose existing createdAt even if backend doesn't provide it
-        const existingPrefs = storageHelpers.get(
-            STORAGE_KEYS.USER_PREFERENCES,
-            {}
-        );
-        const finalCreatedAt = createdAt || existingPrefs.createdAt || null;
-
-        if (!finalCreatedAt) {
-            console.warn(
-                '⚠️ [LOGIN] No createdAt found anywhere - localStorage will not have createdAt field'
-            );
-        } else if (!createdAt && existingPrefs.createdAt) {
-            console.log(
-                '✅ [LOGIN] Preserving existing createdAt from localStorage:',
-                finalCreatedAt
-            );
-        } else if (createdAt) {
-            console.log(
-                '✅ [LOGIN] Using createdAt from backend/accountData:',
-                finalCreatedAt
-            );
-        }
-
-        // Build userPrefsData from the MERGED accountData
-        // CRITICAL: Always include createdAt if it exists (from backend OR localStorage)!
-        // Priorität für name: metadata.settings.name > metadata.name > account.name (konsistent mit extractSettings)
-        const metaForPrefs = normalizeMetadata(accountData.metadata, {
-            source: 'verifyMagicLinkFrontend-prefs'
-        });
-        const nameForPrefs =
-            metaForPrefs.name ||
-            metaForPrefs.settings?.name ||
-            accountData.name ||
-            null;
-
-        const userPrefsData = {
-            email: accountData.email,
-            name: nameForPrefs,
-            userId: accountData.userId,
-            tier: accountData.tier,
-            lastLogin: accountData.lastLogin,
-            sessionId: accountData.sessionId,
-            sessionExpires: accountData.sessionExpires,
-            lastActivity: accountData.lastActivity,
-            profile: accountData.profile,
-            // Store a normalized object, never a raw JSON string from n8n.
-            metadata: metaForPrefs,
-            // CRITICAL: Always include createdAt if we have it (from backend OR localStorage)!
-            ...(finalCreatedAt ? { createdAt: finalCreatedAt } : {}) // Conditional spread - only add if exists
-        };
-
-        console.log('💾 [LOGIN] Saving userPrefsData to localStorage:', {
-            hasCreatedAt: !!userPrefsData.createdAt,
-            createdAt: userPrefsData.createdAt,
-            hasMetadata: !!userPrefsData.metadata,
-            hasProfile: !!userPrefsData.profile,
-            tier: userPrefsData.tier
-        });
-
-        // Save to localStorage
-        storageHelpers.set(STORAGE_KEYS.USER_PREFERENCES, userPrefsData);
-
-        // Update lastLogin in Google Sheets via API
-        try {
-            console.log('📡 Updating lastLogin in database...');
-
-            // CRITICAL: Remove createdAt from accountData before sending UPDATE request!
-            // createdAt should NEVER be sent in update requests - only on CREATE
-            const cleanedAccountData = removeCreatedAtFromObject(accountData);
-
-            // CRITICAL: Clean metadata to remove duplicate fields (lastLogin has own column!)
-            const { prepareMetadataForAPI } = await import(
-                '../utils/metadataCleaner'
-            );
-            const metadataToClean = {
-                ...normalizeMetadata(cleanedAccountData.metadata, {
-                    source: 'updateLastLogin'
-                }),
-                lastActivity: cleanedAccountData.lastActivity
-                // NOTE: lastLogin and sessionId are NOT included - session data
-                // stays local and never belongs in the account sheet.
-            };
-            const cleanedMetadata = prepareMetadataForAPI(metadataToClean, {
-                source: 'updateLastLogin'
-            });
-
-            const updateResponse = await fetch(WEBHOOKS.ACCOUNT.UPDATE, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-Requested-With': 'XMLHttpRequest',
-                    ...sessionAuthHeaders()
-                },
-                body: JSON.stringify({
-                    userId: cleanedAccountData.userId,
-                    email: cleanedAccountData.email,
-                    profile: cleanedAccountData.profile,
-                    lastLogin: cleanedAccountData.lastLogin, // Top-level lastLogin for Google Sheets
-                    metadata: cleanedMetadata // Clean metadata without duplicates!
-                })
-            });
-
-            handleSessionAuthFailure(updateResponse);
-
-            if (!updateResponse.ok) {
-                console.warn(
-                    '⚠️ lastLogin update returned status:',
-                    updateResponse.status
-                );
-            } else {
-                applySessionToken(
-                    await updateResponse.json().catch(() => null)
-                );
-                console.log('✅ lastLogin updated in database');
-            }
-        } catch (error) {
-            console.warn('⚠️ Failed to update lastLogin in database:', error);
-            // Non-critical error, continue with login
-        }
-
-        // Verify that userPrefsData was saved correctly
-        const savedPrefs = storageHelpers.get(STORAGE_KEYS.USER_PREFERENCES);
-        console.log('✅ [LOGIN] Verified localStorage save:', {
-            saved: !!savedPrefs,
-            hasCreatedAt: !!savedPrefs?.createdAt,
-            createdAt: savedPrefs?.createdAt,
-            hasMetadata: !!savedPrefs?.metadata,
-            hasProfile: !!savedPrefs?.profile
-        });
-
-        // CRITICAL: Save createdAt if we have it (from backend OR localStorage)
-        // This ensures createdAt is always saved to localStorage if it exists
-        if (finalCreatedAt) {
-            saveCreatedAtToUserPreferences(finalCreatedAt);
-            console.log(
-                '✅ [LOGIN] Saved createdAt to user preferences:',
-                finalCreatedAt
-            );
-
-            // CRITICAL: Ensure accountData and store have createdAt!
-            if (!accountData.createdAt) {
-                accountData.createdAt = finalCreatedAt;
-                currentAccount.update(acc =>
-                    acc ? { ...acc, createdAt: finalCreatedAt } : null
-                );
-            }
-        } else {
-            console.warn(
-                '⚠️ [LOGIN] No createdAt found anywhere - cannot save to user preferences'
-            );
-            // Don't create new createdAt - just log warning
-        }
-
-        // Also store sessionId separately for easier access
-        storageHelpers.set('sessionId', accountData.sessionId);
-
-        console.log('🔗 localStorage updated, now notifying other tabs');
-
-        // Notify all tabs about the verification (include isNewAccount so cross-tab modals are correct)
-        notifyMagicLinkVerification({ ...accountData, isNewAccount });
-
-        // Show appropriate modal based on whether account is new or existing
-        // CRITICAL: Show different modals for new vs existing accounts!
-        // Priorität: metadata.name > metadata.settings.name > account.name (konsistent mit userSettingsStore)
-        const metadataParsed = normalizeMetadata(accountData.metadata, {
-            source: 'notifyMagicLinkVerification'
-        });
-        const displayName =
-            metadataParsed.name ||
-            metadataParsed.settings?.name ||
-            accountData.name ||
-            null;
-
-        // Mark this tab as the one that just verified — suppresses duplicate modals
-        // from cross-tab listeners (handleMagicLinkMessage / handleMagicLinkStorage)
+        // Mark this tab as the one that just verified — suppresses duplicate
+        // modals from cross-tab listeners.
         sessionStorage.setItem('keymoji_just_verified', '1');
         setTimeout(() => sessionStorage.removeItem('keymoji_just_verified'), 5000);
 
+        notifyMagicLinkVerification({
+            ...accountData,
+            isNewAccount,
+            displayName
+        });
+
+        // Show the appropriate modal as soon as verify succeeds.
         if (isNewAccount) {
             console.log(
                 '🆕 New account created - showing new account created modal'
             );
-            showNewAccountCreated(accountData.email, displayName);
+            showNewAccountCreated(accountData.email, displayName || undefined);
         } else {
             console.log(
                 '✅ Existing account found - showing account found modal'
             );
-            showExistingAccountFound(accountData.email, displayName);
+            showExistingAccountFound(
+                accountData.email,
+                displayName || undefined
+            );
         }
 
-        // Log security event
         logSecurityEvent('LOGIN_SUCCESS', {
             userId: accountData.userId,
             email: accountData.email,
@@ -930,37 +637,10 @@ export async function verifyMagicLinkFrontend(code, email) {
                     .count + 1
         };
         storageHelpers.set(STORAGE_KEYS.LOGIN_HISTORY, history);
-        console.log(
-            '✅ Login history gesetzt in verifyMagicLinkFrontend:',
-            history
-        );
 
-        // OPTIMIZED: Refresh user data after successful login
-        // CRITICAL: accountData already contains full data from cachedFetchAccount above
-        // refreshUsageHistory will use currentAccount (which was set by syncAccountData)
-        // This prevents duplicate cachedFetchAccount calls!
-        console.log(
-            '🔄 Refreshing user data after login (using already-loaded account data)...'
-        );
-        try {
-            const { refreshUserSettings, refreshUsageHistory } = await import(
-                './userDataStore.js'
-            );
-            // Force refresh after login so stats are immediately correct
-            await Promise.all([
-                refreshUserSettings(true),
-                refreshUsageHistory(true)
-            ]);
-            console.log(
-                '✅ User data refreshed successfully (no duplicate API calls)'
-            );
-        } catch (error) {
-            console.warn(
-                '⚠️ Failed to refresh user data (non-critical):',
-                error
-            );
-            // Non-critical - user can still use the app
-        }
+        // Everything that needs the full account runs without blocking the
+        // caller. A failure only sets postLoginSync.error and keeps login.
+        beginPostLoginSync(accountData);
 
         console.log('🔗 Magic link verification completed successfully');
 
@@ -973,6 +653,341 @@ export async function verifyMagicLinkFrontend(code, email) {
         });
         throw error;
     }
+}
+
+// A real display name is never derived from the email prefix. The prefix is
+// only an internal account name used by older profile records.
+function cleanDisplayName(value, email) {
+    if (typeof value !== 'string') return null;
+    const name = value.trim();
+    if (!name) return null;
+
+    const lower = name.toLowerCase();
+    if (lower === 'user' || lower === 'there') return null;
+
+    const prefix =
+        typeof email === 'string'
+            ? email.split('@')[0]?.toLowerCase()
+            : '';
+    if (prefix && lower === prefix) return null;
+
+    return name;
+}
+
+function resolveLoginDisplayName(createdAccount, previousPrefs, previousMetadata) {
+    const createdMetadata = normalizeMetadata(createdAccount?.metadata, {
+        source: 'resolveLoginDisplayName'
+    });
+    const email = createdAccount?.email || previousPrefs?.email || '';
+
+    const candidates = [
+        createdMetadata.name,
+        createdMetadata.settings?.name,
+        previousMetadata?.name,
+        previousMetadata?.settings?.name,
+        previousPrefs?.name
+    ];
+
+    for (const candidate of candidates) {
+        const name = cleanDisplayName(candidate, email);
+        if (name) return name;
+    }
+
+    return null;
+}
+
+// Writes the same preference shape the login flow used before, but without
+// waiting for settings or the account load.
+function persistLoginPreferences(accountData, createdAt = null) {
+    const metadata = normalizeMetadata(accountData.metadata, {
+        source: 'persistLoginPreferences'
+    });
+    const existingPrefs = storageHelpers.get(
+        STORAGE_KEYS.USER_PREFERENCES,
+        {}
+    );
+    const finalCreatedAt =
+        createdAt || accountData.createdAt || existingPrefs.createdAt || null;
+
+    const userPrefsData = {
+        email: accountData.email,
+        name: metadata.name || metadata.settings?.name || accountData.name || null,
+        userId: accountData.userId,
+        tier: accountData.tier,
+        lastLogin: accountData.lastLogin,
+        sessionId: accountData.sessionId,
+        sessionExpires: accountData.sessionExpires,
+        lastActivity: accountData.lastActivity,
+        profile: accountData.profile,
+        metadata,
+        ...(finalCreatedAt ? { createdAt: finalCreatedAt } : {})
+    };
+
+    storageHelpers.set(STORAGE_KEYS.USER_PREFERENCES, userPrefsData);
+    if (finalCreatedAt) {
+        saveCreatedAtToUserPreferences(finalCreatedAt);
+    }
+    storageHelpers.set('sessionId', accountData.sessionId);
+
+    return userPrefsData;
+}
+
+async function fetchFullAccount(accountData) {
+    const fullAccountResult = await cachedFetchAccount(
+        accountData.userId,
+        accountData.email,
+        'get'
+    );
+
+    if (!fullAccountResult?.success || !fullAccountResult.account) {
+        throw new Error('Full account data could not be loaded');
+    }
+
+    const parsedFullAccount = safeJSONParse(
+        fullAccountResult.account,
+        fullAccountResult.account
+    );
+
+    if (!parsedFullAccount || typeof parsedFullAccount !== 'object') {
+        throw new Error('Full account data has an invalid shape');
+    }
+
+    const existingPrefs = storageHelpers.get(
+        STORAGE_KEYS.USER_PREFERENCES,
+        {}
+    );
+    const existingCreatedAt =
+        accountData.createdAt || existingPrefs.createdAt || null;
+
+    return {
+        ...accountData,
+        ...parsedFullAccount,
+        // CRITICAL: Only use backend createdAt if it exists, otherwise preserve
+        // the existing value. Never create a new createdAt during login.
+        createdAt: parsedFullAccount.createdAt || existingCreatedAt,
+        // Keep the session fields from the fast phase.
+        sessionId: accountData.sessionId,
+        sessionExpires: accountData.sessionExpires,
+        lastActivity: accountData.lastActivity
+    };
+}
+
+async function updateLastLoginInDatabase(accountData) {
+    // createdAt must never be sent in an update request.
+    const cleanedAccountData = removeCreatedAtFromObject(accountData);
+    const { prepareMetadataForAPI } = await import(
+        '../utils/metadataCleaner'
+    );
+    const metadataToClean = {
+        ...normalizeMetadata(cleanedAccountData.metadata, {
+            source: 'updateLastLogin'
+        }),
+        lastActivity: cleanedAccountData.lastActivity
+    };
+    const cleanedMetadata = prepareMetadataForAPI(metadataToClean, {
+        source: 'updateLastLogin'
+    });
+
+    const updateResponse = await fetch(WEBHOOKS.ACCOUNT.UPDATE, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest',
+            ...sessionAuthHeaders()
+        },
+        body: JSON.stringify({
+            userId: cleanedAccountData.userId,
+            email: cleanedAccountData.email,
+            profile: cleanedAccountData.profile,
+            lastLogin: cleanedAccountData.lastLogin,
+            metadata: cleanedMetadata
+        })
+    });
+
+    handleSessionAuthFailure(updateResponse);
+
+    if (!updateResponse.ok) {
+        throw new Error(
+            `lastLogin update returned status ${updateResponse.status}`
+        );
+    }
+
+    applySessionToken(await updateResponse.json().catch(() => null));
+}
+
+function isPostLoginSyncCurrent(context) {
+    return (
+        !!context &&
+        context === postLoginSyncContext &&
+        context.generation === postLoginSyncGeneration &&
+        get(isLoggedIn) &&
+        get(currentAccount)?.userId === context.userId
+    );
+}
+
+async function runPostLoginSync(accountData, context) {
+    let accountFetchFailed = false;
+    let visibleError = false;
+    let mergedAccount = accountData;
+
+    try {
+        mergedAccount = await fetchFullAccount(accountData);
+    } catch (error) {
+        accountFetchFailed = true;
+        visibleError = true;
+        console.warn(
+            '⚠️ [LOGIN] Background account load failed:',
+            error
+        );
+    }
+
+    if (!isPostLoginSyncCurrent(context)) return;
+
+    if (!accountFetchFailed) {
+        try {
+            await syncAccountData(mergedAccount);
+        } catch (error) {
+            visibleError = true;
+            console.warn(
+                '⚠️ [LOGIN] Background account sync failed:',
+                error
+            );
+        }
+
+        if (isPostLoginSyncCurrent(context)) {
+            try {
+                persistLoginPreferences(
+                    mergedAccount,
+                    mergedAccount.createdAt
+                );
+            } catch (error) {
+                visibleError = true;
+                console.warn(
+                    '⚠️ [LOGIN] Background preference save failed:',
+                    error
+                );
+            }
+
+            const metadata = normalizeMetadata(mergedAccount.metadata, {
+                source: 'runPostLoginSync'
+            });
+            const name = cleanDisplayName(
+                metadata.name || metadata.settings?.name,
+                mergedAccount.email
+            );
+            if (name) {
+                loginDisplayName.update(current =>
+                    current.resolved && !current.name
+                        ? { ...current, name }
+                        : current
+                );
+            }
+        }
+    }
+
+    if (isPostLoginSyncCurrent(context)) {
+        try {
+            const { initializeSettingsForUser } = await import(
+                './userSettingsStore.js'
+            );
+            await initializeSettingsForUser();
+        } catch (error) {
+            visibleError = true;
+            console.warn(
+                '⚠️ [LOGIN] Background settings init failed:',
+                error
+            );
+        }
+    }
+
+    // Account data and settings are ready. Hide the skeleton now; the
+    // lastLogin update and usage refresh continue without blocking the view.
+    if (isPostLoginSyncCurrent(context)) {
+        postLoginSync.set({ loading: false, error: null });
+    }
+
+    if (isPostLoginSyncCurrent(context) && !accountFetchFailed) {
+        try {
+            await updateLastLoginInDatabase(mergedAccount);
+        } catch (error) {
+            // Non-critical, never shown to the user.
+            console.warn(
+                '⚠️ [LOGIN] Background lastLogin update failed:',
+                error
+            );
+        }
+    }
+
+    if (isPostLoginSyncCurrent(context) && !accountFetchFailed) {
+        try {
+            const { refreshUsageHistory } = await import(
+                './userDataStore.js'
+            );
+            await refreshUsageHistory(true);
+        } catch (error) {
+            // Non-critical, never shown to the user.
+            console.warn(
+                '⚠️ [LOGIN] Background usage refresh failed:',
+                error
+            );
+        }
+    }
+
+    if (isPostLoginSyncCurrent(context)) {
+        postLoginSync.set({
+            loading: false,
+            error: visibleError ? 'sync_failed' : null
+        });
+        markLogin('keymoji:login:sync-done');
+        measureLogin(
+            'keymoji:login:verify-to-sync-done',
+            'keymoji:login:verify-response',
+            'keymoji:login:sync-done'
+        );
+    }
+}
+
+function beginPostLoginSync(accountData) {
+    const generation = ++postLoginSyncGeneration;
+    const context = {
+        generation,
+        userId: accountData.userId,
+        email: accountData.email
+    };
+
+    postLoginSyncContext = context;
+    postLoginSync.set({ loading: true, error: null });
+
+    activePostLoginSyncPromise = runPostLoginSync(accountData, context)
+        .catch(error => {
+            console.warn(
+                '⚠️ [LOGIN] Background sync crashed:',
+                error
+            );
+            if (isPostLoginSyncCurrent(context)) {
+                postLoginSync.set({
+                    loading: false,
+                    error: 'sync_failed'
+                });
+            }
+        })
+        .finally(() => {
+            if (generation === postLoginSyncGeneration) {
+                activePostLoginSyncPromise = null;
+            }
+        });
+}
+
+// Retry is a no-op while a sync is running or when no account is present.
+export function retryPostLoginSync() {
+    if (activePostLoginSyncPromise) return false;
+    if (!get(isLoggedIn)) return false;
+
+    const account = get(currentAccount);
+    if (!account?.userId || !account?.email) return false;
+
+    beginPostLoginSync(account);
+    return true;
 }
 
 // Enhanced Logout with Security
@@ -990,6 +1005,13 @@ export async function logout() {
 
     // Step 2: Reset ALL stores
     try {
+        // Invalidate every running background task before the stores reset.
+        postLoginSyncGeneration += 1;
+        postLoginSyncContext = null;
+        activePostLoginSyncPromise = null;
+        postLoginSync.set({ loading: false, error: null });
+        loginDisplayName.set({ resolved: false, name: null });
+
         // Reset account store
         syncAccountData(null);
         isLoggedIn.set(false);
@@ -1553,7 +1575,9 @@ function safeJSONParse(data, fallback = {}) {
 }
 
 // Synchronize account data across stores
-async function syncAccountData(accountData) {
+async function syncAccountData(accountData, options = {}) {
+    const initializeUsage = options.initializeUsage !== false;
+
     if (accountData) {
         console.log('🔄 [ACCOUNT DEBUG] syncAccountData: Raw data received:', {
             profileType: typeof accountData.profile,
@@ -1674,8 +1698,10 @@ async function syncAccountData(accountData) {
         });
 
         // CRITICAL: Initialize daily usage - PRIORITY: accountData.dailyUsage > initializeDailyUsage()
-        // This prevents duplicate API calls and race conditions
-        try {
+        // This prevents duplicate API calls and race conditions.
+        // The fast login phase skips this until the full account is available.
+        if (initializeUsage) {
+            try {
             let finalDailyUsage = parsedDailyUsage; // Use dailyUsage from accountData if available
 
             if (!finalDailyUsage) {
@@ -1767,6 +1793,7 @@ async function syncAccountData(accountData) {
                 );
             } catch (err) {
                 console.warn('⚠️ Failed to refresh usage history:', err);
+            }
             }
         }
 
@@ -2120,10 +2147,18 @@ function handleMagicLinkMessage(event) {
                 // verifyMagicLinkFrontend already shows the modal in the originating tab
                 const justVerifiedInThisTab = sessionStorage.getItem('keymoji_just_verified');
                 if (!justVerifiedInThisTab) {
+                    const crossTabDisplayName =
+                        event.data.displayName || undefined;
                     if (event.data?.isNewAccount) {
-                        showNewAccountCreated(accountData.email, accountData.name);
+                        showNewAccountCreated(
+                            accountData.email,
+                            crossTabDisplayName
+                        );
                     } else {
-                        showExistingAccountFound(accountData.email, accountData.name);
+                        showExistingAccountFound(
+                            accountData.email,
+                            crossTabDisplayName
+                        );
                     }
                 }
 
@@ -2267,6 +2302,7 @@ export function notifyMagicLinkVerification(accountData) {
         success: true,
         email: accountData.email,
         name: accountData.name,
+        displayName: accountData.displayName || null,
         userId: accountData.userId,
         tier: accountData.tier,
         sessionId: accountData.sessionId,
