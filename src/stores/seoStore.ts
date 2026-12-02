@@ -15,7 +15,7 @@ const seoSettings: Writable<Partial<SEOConfig>> = writable(DEFAULT_SEO);
 // Derived store to include language-specific content
 export const seo: Readable<SEOConfig> = derived(
     [seoSettings, currentLanguage],
-    ([$seoSettings, $currentLanguage]) => {
+    ([$seoSettings]) => {
         // Start with the current settings
         const settings: SEOConfig = { ...DEFAULT_SEO, ...$seoSettings };
 

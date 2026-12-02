@@ -5,7 +5,7 @@
  */
 
 import { get, type Readable } from 'svelte/store';
-import { content, currentLanguage } from '../stores/contentStore.js';
+import { content } from '../stores/contentStore.js';
 
 /**
  * Language Interface
@@ -158,11 +158,11 @@ export function getBrowserLanguage(): string {
 /**
  * Preloads translations for common UI elements to improve performance.
  * @deprecated Use contentStore instead
- * @param keys - Array of translation key paths (e.g., 'header.title')
- * @param langCode - Language code to use (optional, uses current language if not provided)
+ * @param _keys - Array of translation key paths (e.g., 'header.title')
+ * @param _langCode - Language code to use (optional, uses current language if not provided)
  * @returns Object with preloaded translations (empty object, deprecated)
  */
-export function preloadTranslations(keys: string[] = [], langCode: string | null = null): Record<string, unknown> {
+export function preloadTranslations(_keys: string[] = [], _langCode: string | null = null): Record<string, unknown> {
     // Diese Funktion wird jetzt über contentStore verwaltet
     console.warn(
         'preloadTranslations is deprecated - use contentStore instead'
@@ -173,20 +173,16 @@ export function preloadTranslations(keys: string[] = [], langCode: string | null
 /**
  * Gets a translated text by key path.
  * @param key - Key path (e.g., 'header.title')
- * @param lang - Language code (optional, uses current language if not provided)
- * @param currentLangStore - Current language store (optional)
+ * @param _lang - Language code (optional, uses current language if not provided)
+ * @param _currentLangStore - Current language store (optional)
  * @returns Translated text or key if not found
  */
 export function getText(
     key: string,
-    lang: string | null = null,
-    currentLangStore: Readable<string> | null = null
+    _lang: string | null = null,
+    _currentLangStore: Readable<string> | null = null
 ): string {
     const currentContent = get(content);
-    const currentLang = currentLangStore
-        ? get(currentLangStore)
-        : get(currentLanguage);
-    const targetLang = lang || currentLang;
 
     // Wenn kein Content geladen ist, verwende Fallback
     if (!currentContent || Object.keys(currentContent).length === 0) {

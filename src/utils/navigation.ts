@@ -6,7 +6,7 @@
  */
 
 import { navigate } from 'svelte-routing';
-import { get, type Readable } from 'svelte/store';
+import { get } from 'svelte/store';
 import { currentLanguage } from '../stores/contentStore.js';
 
 /**

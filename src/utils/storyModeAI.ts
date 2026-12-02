@@ -1054,8 +1054,6 @@ async function callGemini(
         { version: 'v1', model: 'gemini-pro', authMethod: 'url' }
     ];
 
-    let lastError: Error | null = null;
-
     // Try each combination (Best Practice: Maximum compatibility)
     for (const attempt of attempts) {
         try {
@@ -1078,7 +1076,6 @@ async function callGemini(
                     attempt.authMethod
                 }): ${err.message?.substring(0, 80)}`
             );
-            lastError = err;
             // Continue to next attempt
         }
     }
