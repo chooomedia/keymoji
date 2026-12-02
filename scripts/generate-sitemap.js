@@ -40,13 +40,14 @@ function generateSitemap() {
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
 `;
 
+    // English is the unprefixed default. Every language uses a trailing slash.
+    const routePath = route => (route.path === '/' ? '' : route.path);
+    const localize = (path, lang) => (lang === 'en' ? path : `/${lang}${path}`);
+
     // Generiere URLs für jede Route und Sprache
     routes.forEach(route => {
         supportedLanguages.forEach(lang => {
-            const url =
-                route.path === '/'
-                    ? `${baseUrl}/${lang}`
-                    : `${baseUrl}/${lang}${route.path}`;
+            const url = `${baseUrl}${localize(routePath(route), lang)}/`;
 
             const lastmod = currentDate;
 
@@ -58,17 +59,17 @@ function generateSitemap() {
 
             // Füge hreflang-Links hinzu
             supportedLanguages.forEach(altLang => {
-                const altUrl =
-                    route.path === '/'
-                        ? `${baseUrl}/${altLang}`
-                        : `${baseUrl}/${altLang}${route.path}`;
+                const altUrl = `${baseUrl}${localize(
+                    routePath(route),
+                    altLang
+                )}/`;
 
                 sitemap += `
     <xhtml:link rel="alternate" hreflang="${altLang}" href="${altUrl}" />`;
             });
 
             // Füge x-default hinzu
-            const defaultUrl = `${baseUrl}${route.path}`;
+            const defaultUrl = `${baseUrl}${routePath(route)}/`;
             sitemap += `
     <xhtml:link rel="alternate" hreflang="x-default" href="${defaultUrl}" />`;
 
