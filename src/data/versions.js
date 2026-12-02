@@ -1,4 +1,52 @@
 export const versions = {
+    '0.8.4': {
+        date: 'December 2, 2026',
+        core: {
+            login: {
+                title: '⚡ Faster Login Feedback',
+                improvements: [
+                    'Success modal and welcome headline now appear right after OTP verification',
+                    'Account data, settings and usage history load in the background instead of blocking the login',
+                    'Skeleton placeholders cover the loading phase without layout jumps',
+                    'Background errors show a discreet message with a retry button and keep the session active',
+                    'Login status is announced once through a polite live region'
+                ]
+            },
+            security: {
+                title: '🔒 OTP and Session Hardening',
+                improvements: [
+                    'OTP verification and account creation now run through the backend only',
+                    'Session tokens are stored and sent as auth headers',
+                    'Plaintext OTP codes are no longer forwarded to n8n',
+                    'Deprecated n8n account URLs removed from the frontend'
+                ]
+            },
+            ui: {
+                title: '🎨 Header, Scrollbars and Motion',
+                improvements: [
+                    'Language dropdown now attaches directly to the header',
+                    'Minimal aubergine and powder scrollbars replace browser defaults in light and dark mode',
+                    'Skeleton pulse stops when prefers-reduced-motion is enabled'
+                ]
+            },
+            extension: {
+                title: '🧩 Extension Launch Polish',
+                improvements: [
+                    'Announcement banner shows a countdown for the extension launch',
+                    'Reproducible store asset generation for Chromium and Firefox',
+                    'Content engine, n8n documentation and social fixtures added'
+                ]
+            },
+            build: {
+                title: '🧰 Developer Workflow',
+                improvements: [
+                    'Dev server defaults to port 4200 with an optional API proxy',
+                    'Backend repository registered as a submodule',
+                    'Account metadata normalized before storage and merges'
+                ]
+            }
+        }
+    },
     '0.8.3': {
         date: 'July 11, 2026',
         core: {

@@ -2,7 +2,7 @@
 
 > Privacy-first emoji password generation for the web and browser extensions.
 
-[![Version](https://img.shields.io/badge/version-0.8.3-blue.svg)](https://github.com/chooomedia/keymoji)
+[![Version](https://img.shields.io/badge/version-0.8.4-blue.svg)](https://github.com/chooomedia/keymoji)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Svelte](https://img.shields.io/badge/Svelte-3.59-ff3e00.svg)](https://svelte.dev)
 [![Privacy](https://img.shields.io/badge/privacy-first-green.svg)](https://keymoji.wtf/privacy)
@@ -301,17 +301,16 @@ scripts/               Build, version and extension packaging helpers
 Current app version:
 
 ```text
-0.8.3 - Browser Extension MVP
+0.8.4 - Faster Login Feedback
 ```
 
 Recent highlights:
 
-- Browser extension MVP with Manifest V3 support.
-- Store-specific extension packaging for Chromium and Firefox.
-- Extension promo modal using the existing modal system.
-- Rotating top announcement banner for Story Mode and Extension launch.
-- Privacy policy updated to include the browser extension MVP.
-- Browser extension publishing guide added.
+- Success modal and welcome headline appear right after OTP verification; account data loads in the background.
+- Skeleton placeholders and a polite status region cover the post-login sync without layout jumps.
+- OTP verification and account creation run through the backend only, with session tokens sent as auth headers.
+- Language dropdown attaches to the header, and minimal themed scrollbars replace browser defaults.
+- Extension launch banner with countdown and reproducible store asset generation.
 
 Full release data lives in `src/data/versions.js` and on
 [keymoji.wtf/versions](https://keymoji.wtf/versions).
