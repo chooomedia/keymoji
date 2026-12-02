@@ -281,6 +281,10 @@ button:disabled {
     .app-container {
         scroll-behavior: auto;
     }
+
+    .animate-pulse {
+        animation: none;
+    }
 }
 
 /* Container styles to ensure proper scrolling behavior */
