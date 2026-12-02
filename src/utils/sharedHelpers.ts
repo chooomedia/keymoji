@@ -145,7 +145,7 @@ export function generateColorClasses(
         | 'warning'
         | 'error'
         | 'info',
-    variant: string = 'default',
+    _variant: string = 'default',
     darkMode: boolean = false
 ): string {
     const colorMap: Record<string, string> = {

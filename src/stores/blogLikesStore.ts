@@ -6,7 +6,7 @@
  * TypeScript Migration: v0.7.7
  */
 
-import { writable, derived, get, type Writable, type Readable } from 'svelte/store';
+import { writable, derived, type Readable } from 'svelte/store';
 import { fetchBlogPosts, likeBlogPost, type BlogPost } from '../utils/blogApi';
 import type { LikeBlogPostResponse } from '../utils/blogApi';
 
@@ -185,7 +185,6 @@ function createBlogLikesStore(): BlogLikesStore {
      * @returns Result oder null
      */
     async function addLike(postId: string | number, optimistic: boolean = true): Promise<AddLikeResult> {
-        const key = String(postId);
         const current = getLikeStatus(postId);
 
         // KEIN TOGGLE: Nur Like wenn likes === 0

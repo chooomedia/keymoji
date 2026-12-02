@@ -138,7 +138,6 @@ export const isAsyncOperationPaused: Writable<boolean> = writable(false);
 export const pausedOperations: Writable<unknown[]> = writable([]);
 
 // Context Manager für pausierbare Operationen
-const pausedCallbacks = new Map<number, () => void>();
 const activeOperations = new Map<number, OperationInfo>();
 let operationIdCounter = 0;
 

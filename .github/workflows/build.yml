@@ -73,6 +73,9 @@ jobs:
                   # Story Mode requests go through /api/story (Vercel proxy) which injects the token server-side.
                   echo "✅ Apertus token is handled server-side via Vercel — no client-side secret needed."
 
+            - name: Check TypeScript against baseline
+              run: npm run typecheck
+
             - name: Build project
               run: npm run build
 

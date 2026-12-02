@@ -301,8 +301,7 @@ export function generateBlogPostStructuredData(
         date,
         creator,
         category,
-        readingTime,
-        slug
+        readingTime
     } = postData;
 
     // Extract plain text from HTML content for description

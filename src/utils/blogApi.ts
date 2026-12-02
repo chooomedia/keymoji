@@ -5,7 +5,7 @@
 
 import { WEBHOOKS } from '../config/api';
 import { cachedFetch } from './apiCache';
-import { storageHelpers, STORAGE_KEYS } from '../config/storage';
+import { storageHelpers } from '../config/storage';
 import { normalizeSlug, sanitizeSlug } from './slug';
 
 /**
@@ -169,7 +169,7 @@ export function formatDate(isodate: string | null | undefined, locale: string = 
  * @returns Promise mit Array von Blog-Posts
  */
 export async function fetchBlogPosts(options: BlogPostOptions = {}): Promise<BlogPost[]> {
-    const { useCache = true, forceRefresh = false } = options;
+    const { forceRefresh = false } = options;
     
     try {
         // Lade aus localStorage als Fallback (immer, auch bei forceRefresh, für Fallback)

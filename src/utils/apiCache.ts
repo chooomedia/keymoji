@@ -3,7 +3,6 @@
 //
 // TypeScript Migration: v0.7.7
 
-import { storageHelpers } from '../config/storage';
 import { WEBHOOKS } from '../config/api';
 import {
     applySessionToken,
@@ -302,7 +301,7 @@ function cleanupCache(cacheData: CacheStorage | null = null): void {
 
         // Remove expired entries
         const activeEntries = entries.filter(
-            ([key, value]) => !isExpired(value)
+            ([, value]) => !isExpired(value)
         );
 
         console.log(
@@ -379,18 +378,6 @@ export function clearAllCache(): void {
     } catch (error) {
         console.warn('⚠️ Failed to clear cache:', error);
     }
-}
-
-/**
- * Check if request should be throttled
- */
-function shouldThrottle(url: string): boolean {
-    const key = getEndpointKey(url);
-    const lastTime = lastRequestTimes.get(key) || 0;
-    const now = Date.now();
-    const timeSinceLast = now - lastTime;
-
-    return timeSinceLast < REQUEST_THROTTLE.MIN_INTERVAL;
 }
 
 /**
@@ -713,7 +700,7 @@ export function getCacheStats(): CacheStats | null {
             newestEntry: null
         };
 
-        entries.forEach(([key, value]) => {
+        entries.forEach(([, value]) => {
             if (isExpired(value)) {
                 stats.stale++;
             } else {
