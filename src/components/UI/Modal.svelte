@@ -1,8 +1,8 @@
 <!-- src/components/UI/Modal.svelte -->
 <script>
     import { fade, fly } from 'svelte/transition';
-    import { onMount, onDestroy } from 'svelte';
-    import FocusManager from '../A11y/FocusManager.svelte';
+    import { onMount, onDestroy, tick } from 'svelte';
+    import { markLogin, measureLogin } from '../../utils/perf';
     import Button from './Button.svelte';
     import ExternalLinkIcon from './ExternalLinkIcon.svelte';
     
@@ -27,6 +27,30 @@
     $: message = $modalMessage;
     $: messageType = $modalType || getMessageType(message);
     $: showMessage = $isModalVisible && $modalMessage && $modalMessage.trim() !== '';
+    $: hasDefaultMessage =
+        showMessage &&
+        messageType !== 'pro-feature' &&
+        !$modalData?.content;
+
+    // Dev-only timing: verify response until the login modal is in the DOM.
+    $: if (
+        showMessage &&
+        isComponentMounted &&
+        $modalData?.loginSuccess &&
+        !loginModalMarked
+    ) {
+        loginModalMarked = true;
+        tick().then(() => {
+            markLogin('keymoji:login:modal-visible');
+            measureLogin(
+                'keymoji:login:verify-to-modal',
+                'keymoji:login:verify-response',
+                'keymoji:login:modal-visible'
+            );
+        });
+    } else if (!showMessage && loginModalMarked) {
+        loginModalMarked = false;
+    }
     
     // Debug: Log messageType changes
     $: if (debugMode && messageType) {
@@ -35,7 +59,10 @@
     
     let imageLoaded = false;
     let modalRef;
-    let lastActiveElement;
+    let previouslyFocused = null;
+    let modalOpenActive = false;
+    let keydownAttached = false;
+    let loginModalMarked = false;
     let debugMode = isDebugMode();
     let isComponentMounted = false;
     let progressBar = 100; // Start at 100%
@@ -116,14 +143,117 @@
         closeModal();
     }
   
-    // Keyboard handlers
-    function handleKeydown(event) {
+    // Keyboard and focus handling. The listener is attached to the document
+    // while the modal is open so focus cannot leave the dialog.
+    const FOCUSABLE_SELECTOR =
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+    function getFocusableElements(container) {
+        if (!container) return [];
+        return Array.from(
+            container.querySelectorAll(FOCUSABLE_SELECTOR)
+        ).filter(element => element.offsetParent !== null);
+    }
+
+    function handleDocumentKeydown(event) {
+        if (!showMessage) return;
+
         if (event.key === 'Escape') {
             event.preventDefault();
             handleCloseModal();
+            return;
+        }
+
+        if (event.key !== 'Tab') return;
+
+        const container = modalRef;
+        if (!container) return;
+
+        const focusable = getFocusableElements(container);
+        if (!focusable.length) {
+            event.preventDefault();
+            container.focus({ preventScroll: true });
+            return;
+        }
+
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        const active = document.activeElement;
+
+        if (event.shiftKey) {
+            if (active === first || active === container) {
+                event.preventDefault();
+                last.focus();
+            }
+        } else if (active === last || active === container) {
+            event.preventDefault();
+            first.focus();
         }
     }
-  
+
+    function handleOverlayKeydown(event) {
+        // Escape and Tab are handled once by the document-level listener.
+        if (event.key === 'Escape' || event.key === 'Tab') {
+            event.stopPropagation();
+        }
+    }
+
+    function restoreFocus() {
+        const target = previouslyFocused;
+        previouslyFocused = null;
+        document.body.classList.remove('modal-open');
+
+        requestAnimationFrame(() => {
+            if (
+                target &&
+                target !== document.body &&
+                document.contains(target) &&
+                typeof target.focus === 'function'
+            ) {
+                target.focus({ preventScroll: true });
+                return;
+            }
+
+            const fallback = document.querySelector('[data-account-root]');
+            if (fallback && typeof fallback.focus === 'function') {
+                fallback.focus({ preventScroll: true });
+            }
+        });
+    }
+
+    $: if (isComponentMounted) {
+        if (showMessage && !keydownAttached) {
+            keydownAttached = true;
+            document.addEventListener(
+                'keydown',
+                handleDocumentKeydown,
+                true
+            );
+        } else if (!showMessage && keydownAttached) {
+            keydownAttached = false;
+            document.removeEventListener(
+                'keydown',
+                handleDocumentKeydown,
+                true
+            );
+        }
+    }
+
+    $: if (showMessage && isComponentMounted && !modalOpenActive) {
+        modalOpenActive = true;
+        previouslyFocused = document.activeElement;
+        document.body.classList.add('modal-open');
+
+        tick().then(() => {
+            if (showMessage && modalRef) {
+                modalRef.focus({ preventScroll: true });
+            }
+        });
+    } else if (!showMessage && modalOpenActive) {
+        modalOpenActive = false;
+        restoreFocus();
+    }
+
     function handleImageLoad() {
         imageLoaded = true;
     }
@@ -138,13 +268,7 @@
     onMount(() => {
         // Markiere Komponente als gemountet
         isComponentMounted = true;
-        
-        // Save current focused element
-        lastActiveElement = document.activeElement;
-        
-        // Verhindert Scrollbar-Hüpfen bei Modal-Öffnung
-        document.body.classList.add('modal-open');
-        
+
         if (debugMode) {
             console.log('🔔 Modal component mounted');
         }
@@ -154,15 +278,24 @@
     onDestroy(() => {
         // Markiere Komponente als unmounted
         isComponentMounted = false;
-        
+
         // Clear progress interval
         if (progressInterval) {
             clearInterval(progressInterval);
         }
-        
+
+        if (keydownAttached) {
+            keydownAttached = false;
+            document.removeEventListener(
+                'keydown',
+                handleDocumentKeydown,
+                true
+            );
+        }
+
         // Entferne Modal-Open Klasse
         document.body.classList.remove('modal-open');
-        
+
         // Make sure we don't leave any modal state active when unmounting
         if (debugMode) {
             console.log('🔔 Modal component destroyed');
@@ -324,10 +457,11 @@
     <div 
         class="modal-overlay modal-force-top"
         on:click={handleBackdropClick}
-        on:keydown={handleKeydown}
+        on:keydown={handleOverlayKeydown}
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"
+        aria-describedby={hasDefaultMessage ? 'modal-message' : undefined}
         bind:this={modalRef}
         tabindex="-1"
         data-modal="true"
@@ -370,7 +504,7 @@
                     <!-- Close Button -->
                     <button
                         on:click={handleCloseModal}
-                        class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors duration-200"
+                        class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors duration-200 rounded focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:ring-offset-2 dark:focus:ring-offset-aubergine-900"
                         aria-label="{$translations?.modals?.closeModal || 'Close modal'}"
                     >
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -465,7 +599,10 @@
                         </div>
                     {:else}
                         <!-- Default Modal Message -->
-                        <p class="text-gray-700 dark:text-gray-300 leading-relaxed">
+                        <p
+                            id="modal-message"
+                            class="text-gray-700 dark:text-gray-300 leading-relaxed"
+                        >
                             {$modalMessage}
                         </p>
                     {/if}
@@ -579,12 +716,4 @@
             </div>
         </div>
     </div>
-{/if}
-
-<!-- Focus Management -->
-{#if showMessage && isComponentMounted}
-    <FocusManager 
-        bind:this={modalRef}
-        on:close={handleCloseModal}
-    />
 {/if}

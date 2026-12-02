@@ -732,28 +732,42 @@ export function showAccountLogoutSuccess(): void {
 }
 
 // Show existing account found modal — translated
-export function showExistingAccountFound(email: string, name?: string): void {
-    const displayName = name || email?.split('@')[0] || 'User';
+export function showExistingAccountFound(_email: string, name?: string): void {
+    const displayName = name?.trim() || null;
     const t = get(translations);
-    const welcomeTemplate =
-        t?.accountManager?.welcomeBack || 'Welcome back, {name}! 👋';
-    const message = welcomeTemplate.replace('{name}', displayName);
+    const message = displayName
+        ? (
+              t?.accountManager?.welcomeBack ||
+              'Welcome back, {name}! 👋'
+          ).replace('{name}', displayName)
+        : t?.accountManager?.welcomeBackNoName || 'Welcome back! 👋';
     const title = t?.accountManager?.messages?.accountFound || 'Account found';
-    showModal(message, 'success', 5000, { icon: '✅', title });
+    showModal(message, 'success', 5000, {
+        icon: '✅',
+        title,
+        loginSuccess: true
+    });
 }
 
 // Show new account created modal — translated
-export function showNewAccountCreated(email: string, name?: string): void {
-    const displayName = name || email?.split('@')[0] || 'User';
+export function showNewAccountCreated(_email: string, name?: string): void {
+    const displayName = name?.trim() || null;
     const t = get(translations);
-    const createdTemplate =
-        t?.accountManager?.messages?.newAccountCreated ||
-        'Account created! Welcome, {name}! 🎉';
-    const message = createdTemplate.replace('{name}', displayName);
+    const message = displayName
+        ? (
+              t?.accountManager?.messages?.newAccountCreated ||
+              'Account created! Welcome, {name}! 🎉'
+          ).replace('{name}', displayName)
+        : t?.accountManager?.messages?.newAccountCreatedNoName ||
+          'Account created! 🎉';
     const title =
         t?.accountManager?.accountCreationInfo?.accountCreated ||
         'Account created';
-    showModal(message, 'success', 5000, { icon: '🎉', title });
+    showModal(message, 'success', 5000, {
+        icon: '🎉',
+        title,
+        loginSuccess: true
+    });
 }
 
 /**

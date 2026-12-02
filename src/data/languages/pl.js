@@ -477,6 +477,7 @@ export default {
         pageDescription:
             'Zarządzaj ustawieniami bezpieczeństwa i preferencjami konta',
         welcomeBack: 'Witaj ponownie, {name}! 👋',
+        welcomeBackNoName: "👋 Witaj ponownie!",
         welcomeDescription:
             'Gotowy do tworzenia niesamowitych haseł emoji? Twoje konto jest bezpieczne i gotowe!',
         returnUserTitle: '👋 Witaj ponownie!',
@@ -536,6 +537,14 @@ export default {
         },
 
         // Dzienne generacje
+        // Post-login background sync
+        postLoginSync: {
+            loading: "Ładowanie...",
+            error: "Nie udało się wczytać niektórych danych konta.",
+            retry: "Ponów próbę"
+        },
+
+        // Daily generations
         dailyGenerations: 'Dzienne generacje',
 
         // Wyświetlanie pozostałych generacji
@@ -643,6 +652,7 @@ export default {
             accountFoundSendingLink: 'Konto znalezione! Wysyłam kod.',
             accountFound: 'Konto znalezione',
             newAccountCreated: 'Konto utworzone! Witaj, {name}! 🎉',
+            newAccountCreatedNoName: "Konto utworzone! 🎉",
             creatingNewAccount:
                 'Tworzenie nowego konta — sprawdź e-mail w poszukiwaniu kodu.',
             magicLinkSendFailed:

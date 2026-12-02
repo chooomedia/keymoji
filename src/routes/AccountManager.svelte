@@ -10,10 +10,11 @@
         dailyLimit, 
         isGuestUser, 
         isProUser, 
-        currentAccount, 
-        userProfile, 
+        currentAccount,
         accountTier,
-        isDisabled
+        isDisabled,
+        postLoginSync,
+        loginDisplayName
     } from 'stores/appStores';
     import { remainingGenerations as remainingGenerationsStore } from '../stores/dailyUsageStore.js';
     import { translations, currentLanguage } from '../stores/contentStore.js';
@@ -28,6 +29,7 @@
         verifyMagicLinkFrontend,
         secureLoginWithMagicLink,
         secureVerifyOTP,
+        retryPostLoginSync,
         logAccountingEvent
     } from '../stores/accountStore.js';
     import { showSuccess, showError, showWarning, showInfo } from '../stores/modalStore';
@@ -46,6 +48,7 @@
     import { get } from 'svelte/store';
     import ContextMenu from '../components/UI/ContextMenu.svelte';
     import { isDevelopment } from '../utils/environment';
+    import { markLogin, measureLogin } from '../utils/perf';
     import { validateUserLimits } from '../config/limits.js';
     import { sendAnalyticsEvent } from 'stores/appStores';
     import Input from '../components/UI/Input.svelte';
@@ -61,22 +64,80 @@
     import { DEMO_USAGE_HISTORY_4W, getDemoDataForPeriod, isDemoData } from '../utils/demoChartData';
     import { generateBenefitsStructuredData, injectStructuredData, formatCanonicalUrl } from '../utils/seo';
 
+    // Only real names reach the headline. The email prefix and generic
+    // placeholders are not display names.
+    function sanitizeDisplayName(value, accountEmail) {
+        if (typeof value !== 'string') return null;
+        const trimmed = value.trim();
+        if (!trimmed) return null;
+
+        const lower = trimmed.toLowerCase();
+        if (lower === 'user' || lower === 'there') return null;
+
+        const prefix =
+            typeof accountEmail === 'string'
+                ? accountEmail.split('@')[0]?.toLowerCase()
+                : '';
+        if (prefix && lower === prefix) return null;
+
+        return trimmed;
+    }
+
+    $: postLoginStatusText = (() => {
+        if ($postLoginSync.loading) {
+            return (
+                $translations?.accountManager?.postLoginSync?.loading ||
+                'Loading...'
+            );
+        }
+        if ($postLoginSync.error) {
+            return (
+                $translations?.accountManager?.postLoginSync?.error ||
+                'Some account details could not be loaded.'
+            );
+        }
+        return '';
+    })();
+
+    async function handlePostLoginRetry() {
+        const started = retryPostLoginSync();
+        if (!started) {
+            console.log(
+                'ℹ️ [AccountManager] Post-login retry skipped (already running or no account)'
+            );
+        }
+    }
+
     // Reaktive PageLayout Props - dynamisch basierend auf Account-Status
     $: pageTitle = (() => {
         if (isVerifyingOTP) {
             return $translations?.accountManager?.verifyingTitle || '🔑 Verifying code...';
         }
         if ($isLoggedIn) {
-            // Get user name from multiple sources with smart fallback (Priority Order!)
-            const userName = 
-                $currentSettings?.name ||        // 1. Current settings (from input, highest priority!)
-                $userProfile?.name ||            // 2. User profile store
-                $currentAccount?.name ||         // 3. Current account
-                $currentAccount?.profile?.name || // 4. Account profile
-                ($currentAccount?.email ? $currentAccount.email.split('@')[0] : null) || // 5. Email prefix
-                'there'; // 6. Friendly fallback instead of "User"
-            
-            return ($translations?.accountManager?.welcomeBack || 'Welcome back, {name}! 👋').replace('{name}', userName);
+            const accountEmail = $currentAccount?.email;
+            const resolvedName = $loginDisplayName.resolved
+                ? sanitizeDisplayName($loginDisplayName.name, accountEmail)
+                : null;
+            const userName =
+                resolvedName ||
+                (!$loginDisplayName.resolved &&
+                    (sanitizeDisplayName($currentSettings?.name, accountEmail) ||
+                        sanitizeDisplayName(
+                            $currentAccount?.name,
+                            accountEmail
+                        )));
+
+            if (!userName) {
+                return (
+                    $translations?.accountManager?.welcomeBackNoName ||
+                    '👋 Welcome back!'
+                );
+            }
+
+            return (
+                $translations?.accountManager?.welcomeBack ||
+                'Welcome back, {name}! 👋'
+            ).replace('{name}', userName);
         }
         if (accountCreationStep === 'verification') {
             return $translations?.accountManager?.verificationTitle || '📧 Check Your Email and Verify';
@@ -866,6 +927,14 @@
             }
         } finally {
             isVerifyingOTP = false;
+            tick().then(() => {
+                markLogin('keymoji:login:headline-visible');
+                measureLogin(
+                    'keymoji:login:verify-to-headline',
+                    'keymoji:login:verify-response',
+                    'keymoji:login:headline-visible'
+                );
+            });
         }
     }
 
@@ -1119,9 +1188,17 @@
         <!-- Main Content -->
         <section class="flex flex-col justify-center items-center z-10 gap-4 w-full">
             <!-- Account Content -->
-            <div class="w-full">
+            <div class="w-full" data-account-root tabindex="-1">
                 <!-- Account Status -->
                 {#if $isLoggedIn}
+                    <div
+                        class="sr-only"
+                        role="status"
+                        aria-live="polite"
+                        aria-atomic="true"
+                    >
+                        {postLoginStatusText}
+                    </div>
                     <div>
                         <div class="flex items-center justify-between mb-6">
                             <p class="text-gray-600 dark:text-gray-400">
@@ -1130,19 +1207,28 @@
 
                             <!-- PRO Badge and Context Menu -->
                             <div class="flex items-center gap-2">
-                                <ContextBadge 
-                                    tier={$accountTier} 
-                                    accountAgeLabel={accountAgeLabel}
-                                    translations={$translations?.accountManager?.accountAge}
-                                    position="top"
-                                    variant="standard"
-                                    trigger="hover"
-                                    size="sm"
-                                    width={null}
-                                    intro={true}
-                                    introDelay={2000}
-                                    introDuration={4000}
-                                />
+                                <div class="flex h-9 w-24 items-center justify-center">
+                                    {#if $postLoginSync.loading}
+                                        <span
+                                            class="block h-6 w-20 rounded-full bg-powder-400 dark:bg-aubergine-700 animate-pulse"
+                                            aria-hidden="true"
+                                        ></span>
+                                    {:else}
+                                        <ContextBadge
+                                            tier={$accountTier}
+                                            accountAgeLabel={accountAgeLabel}
+                                            translations={$translations?.accountManager?.accountAge}
+                                            position="top"
+                                            variant="standard"
+                                            trigger="hover"
+                                            size="sm"
+                                            width={null}
+                                            intro={true}
+                                            introDelay={2000}
+                                            introDuration={4000}
+                                        />
+                                    {/if}
+                                </div>
 
                                 <div class="relative context-menu">
                                     <button
@@ -1210,6 +1296,25 @@
                             </div>
                         </div>
 
+                        {#if $postLoginSync.error}
+                            <div
+                                class="flex items-center justify-between gap-3 mb-4 px-3 py-2 rounded-lg bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800 text-sm text-orange-800 dark:text-orange-200"
+                            >
+                                <span>
+                                    {$translations?.accountManager?.postLoginSync?.error || 'Some account details could not be loaded.'}
+                                </span>
+                                <Button
+                                    variant="secondary"
+                                    size="sm"
+                                    disabled={$postLoginSync.loading}
+                                    on:click={handlePostLoginRetry}
+                                    ariaLabel={$translations?.accountManager?.postLoginSync?.retry || 'Retry'}
+                                >
+                                    {$translations?.accountManager?.postLoginSync?.retry || 'Retry'}
+                                </Button>
+                            </div>
+                        {/if}
+
                         <!-- Daily Limit Status with Chart -->
                         <div class="bg-powder-300 dark:bg-aubergine-900 rounded-xl p-4 mb-6">
                             <!-- Header with Time Period Selector & Refresh Button -->
@@ -1274,7 +1379,7 @@
                                             variant="primary"
                                             size="sm"
                                         >
-                                            🔄 Erneut versuchen
+                                            🔄 {$translations?.accountManager?.postLoginSync?.retry || 'Retry'}
                                         </Button>
                                     </div>
                                 {:else if finalUsageHistory.length === 0 && !isLoadingChartData && $isLoggedIn}
@@ -1387,16 +1492,30 @@
                         <!-- Account Statistics -->
                         <div class="grid grid-cols-2 gap-4 mb-6">
                             <div class="text-center p-4 bg-powder-300 dark:bg-aubergine-900 rounded-xl">
-                                <div class="text-3xl font-bold text-blue-600 dark:text-blue-400 mb-2 tabular-nums">
-                                    {totalStoriesGenerated}
+                                <div class="text-3xl font-bold text-blue-600 dark:text-blue-400 mb-2 tabular-nums h-9 flex items-center justify-center">
+                                    {#if $postLoginSync.loading}
+                                        <span
+                                            class="block h-7 w-16 rounded bg-powder-400 dark:bg-aubergine-700 animate-pulse"
+                                            aria-hidden="true"
+                                        ></span>
+                                    {:else}
+                                        {totalStoriesGenerated}
+                                    {/if}
                                 </div>
                                 <div class="text-sm font-medium text-blue-800 dark:text-blue-200">
                                     {$translations?.accountManager?.statistics?.storiesGenerated || 'Stories Generated'}
                                 </div>
                             </div>
                             <div class="text-center p-4 bg-powder-300 dark:bg-aubergine-900 rounded-xl">
-                                <div class="text-3xl font-bold text-green-600 dark:text-green-400 mb-2 tabular-nums">
-                                    {$accountTier === 'pro' ? '∞' : remainingGenerations}
+                                <div class="text-3xl font-bold text-green-600 dark:text-green-400 mb-2 tabular-nums h-9 flex items-center justify-center">
+                                    {#if $postLoginSync.loading}
+                                        <span
+                                            class="block h-7 w-16 rounded bg-powder-400 dark:bg-aubergine-700 animate-pulse"
+                                            aria-hidden="true"
+                                        ></span>
+                                    {:else}
+                                        {$accountTier === 'pro' ? '∞' : remainingGenerations}
+                                    {/if}
                                 </div>
                                 <div class="text-sm font-medium text-green-800 dark:text-green-200">
                                     {$translations?.accountManager?.statistics?.remainingGenerations || 'Remaining Generations'}

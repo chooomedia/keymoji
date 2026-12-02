@@ -471,6 +471,7 @@ export default {
         pageDescription:
             'Manage your security settings and account preferences',
         welcomeBack: 'Welcome back, {name}! 👋',
+        welcomeBackNoName: "👋 Welcome back!",
         welcomeDescription:
             'Ready to create some amazing emoji passwords? Your account is secure and ready to go!',
         returnUserTitle: '👋 Welcome back!',
@@ -526,6 +527,13 @@ export default {
                 'Generate emojis to collect your real usage data and display it here.',
             refreshButton: 'Refresh',
             loading: 'Loading...'
+        },
+
+        // Post-login background sync
+        postLoginSync: {
+            loading: "Loading...",
+            error: "Some account details could not be loaded.",
+            retry: "Retry"
         },
 
         // Daily generations
@@ -641,6 +649,7 @@ export default {
             accountFoundSendingLink: 'Account found! Sending you a code.',
             accountFound: 'Account found',
             newAccountCreated: 'Account created! Welcome, {name}! 🎉',
+            newAccountCreatedNoName: "Account created! 🎉",
             creatingNewAccount:
                 'Creating new account — check your email for the code.',
             magicLinkSent: 'Code sent! Enter the 7-digit code from your email.',

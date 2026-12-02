@@ -127,40 +127,54 @@ button:disabled {
     scrollbar-gutter: stable;
 }
 
-/* Hide scrollbars visually everywhere EXCEPT app-container which scrolls.
-   We keep scrollbar-gutter on html/body for stable layout width. */
-:global(*:not(html):not(body):not(.app-container):not(.custom-scrollbar)) {
-    scrollbar-width: none !important;
-    -ms-overflow-style: none !important;
+/* Minimal scrollbars for every scrollable element, matched to the UI palette.
+   Light mode uses aubergine, dark mode uses powder. */
+:root {
+    --scrollbar-thumb: rgba(37, 56, 82, 0.32);
+    --scrollbar-thumb-hover: rgba(37, 56, 82, 0.5);
+    --scrollbar-thumb-active: rgba(37, 56, 82, 0.68);
 }
 
-:global(*:not(html):not(body):not(.app-container):not(.custom-scrollbar)::-webkit-scrollbar) {
-    display: none !important;
+.dark {
+    --scrollbar-thumb: rgba(254, 254, 250, 0.24);
+    --scrollbar-thumb-hover: rgba(254, 254, 250, 0.42);
+    --scrollbar-thumb-active: rgba(254, 254, 250, 0.58);
 }
 
-/* html and body scrollbars: hidden visually but gutter stays reserved */
-:global(html::-webkit-scrollbar),
-:global(body::-webkit-scrollbar) {
-    width: 0px !important;
-    background: transparent !important;
-}
-
-/* Explizite Ausnahme für custom-scrollbar - MUSS nach den globalen Styles stehen */
-:global(.custom-scrollbar),
-:global(*.custom-scrollbar),
-:global(div.custom-scrollbar),
-:global(textarea.custom-scrollbar),
-:global(select.custom-scrollbar) {
-    scrollbar-width: auto !important;
+* {
+    scrollbar-width: thin !important;
+    scrollbar-color: var(--scrollbar-thumb) transparent !important;
     -ms-overflow-style: auto !important;
 }
 
-:global(.custom-scrollbar::-webkit-scrollbar),
-:global(*.custom-scrollbar::-webkit-scrollbar),
-:global(div.custom-scrollbar::-webkit-scrollbar),
-:global(textarea.custom-scrollbar::-webkit-scrollbar),
-:global(select.custom-scrollbar::-webkit-scrollbar) {
+*::-webkit-scrollbar {
+    width: 6px !important;
+    height: 6px !important;
     display: block !important;
+    background: transparent !important;
+}
+
+*::-webkit-scrollbar-track {
+    background: transparent !important;
+}
+
+*::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb) !important;
+    border-radius: 9999px !important;
+    border: none !important;
+    transition: background 0.2s ease !important;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+    background: var(--scrollbar-thumb-hover) !important;
+}
+
+*::-webkit-scrollbar-thumb:active {
+    background: var(--scrollbar-thumb-active) !important;
+}
+
+*::-webkit-scrollbar-corner {
+    background: transparent !important;
 }
 
 
@@ -267,6 +281,10 @@ button:disabled {
     .app-container {
         scroll-behavior: auto;
     }
+
+    .animate-pulse {
+        animation: none;
+    }
 }
 
 /* Container styles to ensure proper scrolling behavior */
@@ -295,10 +313,7 @@ button:disabled {
     /* KEINE Scrollbar-Styles mehr - komplett unsichtbar */
 }
 
-/* WebKit: Unsichtbare Scrollbar für Main Wrapper */
-.app-container::-webkit-scrollbar {
-    display: none !important;
-}
+/* Main wrapper uses the global minimal scrollbar theme. */
 
 /* Heart Bounce Animation für Like Buttons */
 @keyframes heart-bounce {
@@ -328,125 +343,7 @@ button:disabled {
     display: inline-block;
 }
 
-/* Custom Scrollbar - Universelle Scrollbar-Klasse für alle scrollbaren Elemente */
-/* Verwendet in: Textareas, Dropdowns, Buttons, Modals, Selects, etc. */
-/* Orange minimalistisch - konsistent mit Design System */
-/* NACH globalen Styles für maximale Priorität - funktioniert in allen Browsern */
-
-/* Firefox & Edge (Legacy) - scrollbar-width & scrollbar-color */
-:global(.custom-scrollbar) {
-    scrollbar-width: thin !important;
-    -ms-overflow-style: auto !important;
-    scrollbar-color: rgb(249, 115, 22) rgb(245, 245, 245) !important;
-    /* Orange thumb, creme track */
-}
-
-/* WebKit (Chrome, Brave, Safari, Edge) - Überschreibt globale display: none */
-/* Höhere Spezifität durch mehrfache Klassen-Selektoren für maximale Priorität */
-:global(.custom-scrollbar.custom-scrollbar::-webkit-scrollbar),
-:global(*.custom-scrollbar::-webkit-scrollbar),
-:global(.custom-scrollbar::-webkit-scrollbar) {
-    display: block !important;
-    width: 8px !important;
-    height: 8px !important;
-    -webkit-appearance: none !important;
-    appearance: none !important;
-}
-
-/* WebKit Scrollbar Track - Standard (Dropdowns, Divs, etc.) */
-/* Höhere Spezifität für maximale Priorität */
-:global(.custom-scrollbar.custom-scrollbar::-webkit-scrollbar-track),
-:global(*.custom-scrollbar::-webkit-scrollbar-track),
-:global(.custom-scrollbar::-webkit-scrollbar-track) {
-    background: rgb(245, 245, 245) !important;
-    /* creme-500 */
-    border-radius: 4px !important;
-    -webkit-border-radius: 4px !important;
-}
-
-/* WebKit Scrollbar Track - Speziell für Textareas (transparent mit Margin) */
-:global(textarea.custom-scrollbar::-webkit-scrollbar-track) {
-    background: transparent !important;
-    border-radius: 0 !important;
-    -webkit-border-radius: 0 !important;
-    margin: 16px 4px !important;
-    /* Abstand zu border-radius (rounded-2xl = 16px) */
-}
-
-/* WebKit Scrollbar Thumb - Standard */
-/* Höhere Spezifität für maximale Priorität */
-:global(.custom-scrollbar.custom-scrollbar::-webkit-scrollbar-thumb),
-:global(*.custom-scrollbar::-webkit-scrollbar-thumb),
-:global(.custom-scrollbar::-webkit-scrollbar-thumb) {
-    background: rgb(249, 115, 22) !important;
-    /* orange-500 */
-    border-radius: 4px !important;
-    -webkit-border-radius: 4px !important;
-    transition: background 0.2s ease !important;
-    -webkit-transition: background 0.2s ease !important;
-    border: none !important;
-}
-
-:global(.custom-scrollbar.custom-scrollbar::-webkit-scrollbar-thumb:hover),
-:global(*.custom-scrollbar::-webkit-scrollbar-thumb:hover),
-:global(.custom-scrollbar::-webkit-scrollbar-thumb:hover) {
-    background: rgb(234, 88, 12) !important;
-    /* orange-600 */
-}
-
-:global(.custom-scrollbar.custom-scrollbar::-webkit-scrollbar-thumb:active),
-:global(*.custom-scrollbar::-webkit-scrollbar-thumb:active),
-:global(.custom-scrollbar::-webkit-scrollbar-thumb:active) {
-    background: rgb(194, 65, 12) !important;
-    /* orange-700 */
-}
-
-/* Dark Mode - Firefox & Edge (Legacy) */
-:global(.dark .custom-scrollbar) {
-    scrollbar-color: rgb(249, 115, 22) rgb(37, 56, 82) !important;
-    /* Orange thumb, aubergine-800 track */
-}
-
-/* Dark Mode - WebKit Scrollbar Track - Standard */
-/* Höhere Spezifität für maximale Priorität */
-:global(.dark .custom-scrollbar.custom-scrollbar::-webkit-scrollbar-track),
-:global(.dark *.custom-scrollbar::-webkit-scrollbar-track),
-:global(.dark .custom-scrollbar::-webkit-scrollbar-track) {
-    background: rgb(37, 56, 82) !important;
-    /* aubergine-800 */
-    border-radius: 4px !important;
-    -webkit-border-radius: 4px !important;
-}
-
-/* Dark Mode - WebKit Scrollbar Track - Speziell für Textareas (transparent) */
-:global(.dark textarea.custom-scrollbar::-webkit-scrollbar-track) {
-    background: transparent !important;
-}
-
-/* Dark Mode - WebKit Scrollbar Thumb */
-/* Höhere Spezifität für maximale Priorität */
-:global(.dark .custom-scrollbar.custom-scrollbar::-webkit-scrollbar-thumb),
-:global(.dark *.custom-scrollbar::-webkit-scrollbar-thumb),
-:global(.dark .custom-scrollbar::-webkit-scrollbar-thumb) {
-    background: rgb(249, 115, 22) !important;
-    /* orange-500 */
-    border-radius: 4px !important;
-    -webkit-border-radius: 4px !important;
-}
-
-:global(.dark .custom-scrollbar.custom-scrollbar::-webkit-scrollbar-thumb:hover),
-:global(.dark *.custom-scrollbar::-webkit-scrollbar-thumb:hover),
-:global(.dark .custom-scrollbar::-webkit-scrollbar-thumb:hover) {
-    background: rgb(234, 88, 12) !important;
-    /* orange-600 */
-}
-
-:global(.dark .custom-scrollbar.custom-scrollbar::-webkit-scrollbar-thumb:active),
-:global(.dark *.custom-scrollbar::-webkit-scrollbar-thumb:active),
-:global(.dark .custom-scrollbar::-webkit-scrollbar-thumb:active) {
-    background: rgb(194, 65, 12) !important;
-    /* orange-700 */
-}
+/* .custom-scrollbar now inherits the global themed scrollbar palette. */
 
 /* Global Modal Styles - Ensure modals appear above everything */
 .modal-overlay {

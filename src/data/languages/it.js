@@ -471,6 +471,7 @@ export default {
         pageDescription:
             'Gestisci le tue impostazioni di sicurezza e preferenze account',
         welcomeBack: 'Bentornato, {name}! 👋',
+        welcomeBackNoName: "👋 Bentornato!",
         welcomeDescription:
             'Pronto a creare password emoji incredibili? Il tuo account è sicuro e pronto!',
         returnUserTitle: '👋 Bentornato!',
@@ -529,6 +530,14 @@ export default {
         },
 
         // Generazioni giornaliere
+        // Post-login background sync
+        postLoginSync: {
+            loading: "Caricamento...",
+            error: "Impossibile caricare alcuni dati dell'account.",
+            retry: "Riprova"
+        },
+
+        // Daily generations
         dailyGenerations: 'Generazioni giornaliere',
 
         // Visualizzazione generazioni rimanenti
@@ -637,6 +646,7 @@ export default {
 
         // Messaggi
         messages: {
+            newAccountCreatedNoName: "Account creato! 🎉",
             settingsReset: 'Impostazioni ripristinate ai valori predefiniti',
             exportFailed: "Errore durante l'esportazione delle impostazioni",
             settingsExported: 'Impostazioni esportate con successo',

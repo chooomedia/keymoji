@@ -466,6 +466,7 @@ export default {
         pageTitle: '계정 관리',
         pageDescription: '보안 설정 및 계정 환경설정 관리',
         welcomeBack: '다시 오신 것을 환영합니다, {name}님! 👋',
+        welcomeBackNoName: "👋 다시 오신 것을 환영합니다!",
         welcomeDescription:
             '놀라운 이모지 비밀번호를 만들 준비가 되셨나요? 귀하의 계정은 안전하고 준비되었습니다!',
         returnUserTitle: '👋 다시 오신 것을 환영합니다!',
@@ -524,6 +525,14 @@ export default {
         },
 
         // 일일 생성
+        // Post-login background sync
+        postLoginSync: {
+            loading: "로딩 중...",
+            error: "일부 계정 정보를 불러오지 못했습니다.",
+            retry: "다시 시도"
+        },
+
+        // Daily generations
         dailyGenerations: '일일 생성',
 
         // 남은 생성 표시
@@ -618,6 +627,7 @@ export default {
 
         // 메시지
         messages: {
+            newAccountCreatedNoName: "계정이 생성되었습니다! 🎉",
             settingsReset: '설정이 기본값으로 재설정되었습니다',
             exportFailed: '설정 내보내기 실패',
             settingsExported: '설정이 성공적으로 내보내졌습니다',

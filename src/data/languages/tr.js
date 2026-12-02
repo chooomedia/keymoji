@@ -471,6 +471,7 @@ export default {
         pageDescription:
             'Güvenlik ayarlarınızı ve hesap tercihlerinizi yönetin',
         welcomeBack: 'Tekrar hoş geldiniz, {name}! 👋',
+        welcomeBackNoName: "👋 Tekrar hoş geldiniz!",
         welcomeDescription:
             'Harika emoji şifreleri oluşturmaya hazır mısınız? Hesabınız güvenli ve hazır!',
         returnUserTitle: '👋 Tekrar hoş geldiniz!',
@@ -529,6 +530,14 @@ export default {
         },
 
         // Günlük üretimler
+        // Post-login background sync
+        postLoginSync: {
+            loading: "Yükleniyor...",
+            error: "Hesap bilgilerinin bir kısmı yüklenemedi.",
+            retry: "Tekrar dene"
+        },
+
+        // Daily generations
         dailyGenerations: 'Günlük Üretimler',
 
         // Kalan üretim görüntüleme
@@ -636,6 +645,7 @@ export default {
             accountFoundSendingLink: 'Hesap bulundu! Size bir kod gönderiyoruz.',
             accountFound: 'Hesap bulundu',
             newAccountCreated: 'Hesap oluşturuldu! Hoş geldin, {name}! 🎉',
+            newAccountCreatedNoName: "Hesap oluşturuldu! 🎉",
             creatingNewAccount: 'Yeni hesap oluşturuluyor — kod için e-postanızı kontrol edin.',
             magicLinkSendFailed: 'Kod gönderilemedi. Lütfen tekrar deneyin.',
             otpVerified: 'Kod onaylandı — giriş yaptınız!',

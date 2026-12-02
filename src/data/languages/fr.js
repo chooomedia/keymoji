@@ -476,6 +476,7 @@ export default {
         pageDescription:
             'Gérez vos paramètres de sécurité et préférences de compte',
         welcomeBack: 'Bon retour, {name}! 👋',
+        welcomeBackNoName: "👋 Bon retour !",
         welcomeDescription:
             'Prêt à créer des mots de passe emoji incroyables ? Votre compte est sécurisé et prêt !',
         returnUserTitle: '👋 Bon retour !',
@@ -535,6 +536,14 @@ export default {
         },
 
         // Générations quotidiennes
+        // Post-login background sync
+        postLoginSync: {
+            loading: "Chargement...",
+            error: "Certaines données du compte sont indisponibles.",
+            retry: "Réessayer"
+        },
+
+        // Daily generations
         dailyGenerations: 'Générations quotidiennes',
 
         // Affichage des générations restantes
@@ -646,6 +655,7 @@ export default {
 
         // Messages
         messages: {
+            newAccountCreatedNoName: "Compte créé ! 🎉",
             settingsReset: 'Paramètres réinitialisés par défaut',
             exportFailed: "Échec de l'exportation des paramètres",
             settingsExported: 'Paramètres exportés avec succès',
