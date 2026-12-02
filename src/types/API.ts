@@ -32,7 +32,6 @@ export interface MagicLinkResponse extends APIResponse {
 export interface MagicLinkVerifyRequest {
     token: string;
     email: string;
-    clientFingerprint?: string;
     timestamp?: string;
 }
 
