@@ -29,6 +29,7 @@ import {
     setSessionToken
 } from '../utils/sessionToken';
 import { normalizeMetadata } from '../utils/metadataCleaner';
+import { markLogin } from '../utils/perf';
 
 // Security constants
 const SESSION_TIMEOUT = 7 * 24 * 60 * 60 * 1000; // 7 days
@@ -408,6 +409,8 @@ export async function verifyMagicLinkFrontend(code, email) {
         if (!otpResult?.success) {
             throw new Error(otpResult?.error || 'Invalid or expired code');
         }
+
+        markLogin('keymoji:login:verify-response');
 
         // Ab hier: Code ist gültig. Der Token wird gespeichert und ab jetzt an
         // alle Konto-Aufrufe als Authorization-Header gesendet. Fehlt er, läuft

@@ -1,8 +1,9 @@
 <!-- src/components/UI/Modal.svelte -->
 <script>
     import { fade, fly } from 'svelte/transition';
-    import { onMount, onDestroy } from 'svelte';
+    import { onMount, onDestroy, tick } from 'svelte';
     import FocusManager from '../A11y/FocusManager.svelte';
+    import { markLogin, measureLogin } from '../../utils/perf';
     import Button from './Button.svelte';
     import ExternalLinkIcon from './ExternalLinkIcon.svelte';
     
@@ -27,6 +28,26 @@
     $: message = $modalMessage;
     $: messageType = $modalType || getMessageType(message);
     $: showMessage = $isModalVisible && $modalMessage && $modalMessage.trim() !== '';
+
+    // Dev-only timing: verify response until the login modal is in the DOM.
+    $: if (
+        showMessage &&
+        isComponentMounted &&
+        $modalData?.loginSuccess &&
+        !loginModalMarked
+    ) {
+        loginModalMarked = true;
+        tick().then(() => {
+            markLogin('keymoji:login:modal-visible');
+            measureLogin(
+                'keymoji:login:verify-to-modal',
+                'keymoji:login:verify-response',
+                'keymoji:login:modal-visible'
+            );
+        });
+    } else if (!showMessage && loginModalMarked) {
+        loginModalMarked = false;
+    }
     
     // Debug: Log messageType changes
     $: if (debugMode && messageType) {
@@ -36,6 +57,7 @@
     let imageLoaded = false;
     let modalRef;
     let lastActiveElement;
+    let loginModalMarked = false;
     let debugMode = isDebugMode();
     let isComponentMounted = false;
     let progressBar = 100; // Start at 100%

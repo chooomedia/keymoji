@@ -739,7 +739,11 @@ export function showExistingAccountFound(email: string, name?: string): void {
         t?.accountManager?.welcomeBack || 'Welcome back, {name}! 👋';
     const message = welcomeTemplate.replace('{name}', displayName);
     const title = t?.accountManager?.messages?.accountFound || 'Account found';
-    showModal(message, 'success', 5000, { icon: '✅', title });
+    showModal(message, 'success', 5000, {
+        icon: '✅',
+        title,
+        loginSuccess: true
+    });
 }
 
 // Show new account created modal — translated
@@ -753,7 +757,11 @@ export function showNewAccountCreated(email: string, name?: string): void {
     const title =
         t?.accountManager?.accountCreationInfo?.accountCreated ||
         'Account created';
-    showModal(message, 'success', 5000, { icon: '🎉', title });
+    showModal(message, 'success', 5000, {
+        icon: '🎉',
+        title,
+        loginSuccess: true
+    });
 }
 
 /**

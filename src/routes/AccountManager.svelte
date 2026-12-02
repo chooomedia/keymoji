@@ -46,6 +46,7 @@
     import { get } from 'svelte/store';
     import ContextMenu from '../components/UI/ContextMenu.svelte';
     import { isDevelopment } from '../utils/environment';
+    import { markLogin, measureLogin } from '../utils/perf';
     import { validateUserLimits } from '../config/limits.js';
     import { sendAnalyticsEvent } from 'stores/appStores';
     import Input from '../components/UI/Input.svelte';
@@ -866,6 +867,14 @@
             }
         } finally {
             isVerifyingOTP = false;
+            tick().then(() => {
+                markLogin('keymoji:login:headline-visible');
+                measureLogin(
+                    'keymoji:login:verify-to-headline',
+                    'keymoji:login:verify-response',
+                    'keymoji:login:headline-visible'
+                );
+            });
         }
     }
 
