@@ -1,0 +1,216 @@
+{
+    "generatedAt": "2026-12-02T19:25:42.617Z",
+    "total": 81,
+    "errors": [
+        {
+            "file": "src/extension/core/emojiGenerator.ts",
+            "code": "TS2322",
+            "message": "Type 'string | undefined' is not assignable to type 'string'.",
+            "count": 2
+        },
+        {
+            "file": "src/extension/core/i18n.ts",
+            "code": "TS2345",
+            "message": "Argument of type 'string | undefined' is not assignable to parameter of type 'string'.",
+            "count": 1
+        },
+        {
+            "file": "src/stores/blogLikesStore.ts",
+            "code": "TS2322",
+            "message": "Type 'LikeBlogPostResponse | null' is not assignable to type 'LikeBlogPostResponse'.",
+            "count": 1
+        },
+        {
+            "file": "src/stores/blogLikesStore.ts",
+            "code": "TS2532",
+            "message": "Object is possibly 'undefined'.",
+            "count": 9
+        },
+        {
+            "file": "src/stores/modalStore.ts",
+            "code": "TS2322",
+            "message": "Type '(() => void) | null' is not assignable to type '(() => void) | undefined'.",
+            "count": 4
+        },
+        {
+            "file": "src/stores/modalStore.ts",
+            "code": "TS2345",
+            "message": "Argument of type 'ModalEntry' is not assignable to parameter of type 'Record<string, unknown>'.",
+            "count": 2
+        },
+        {
+            "file": "src/stores/seoStore.ts",
+            "code": "TS2339",
+            "message": "Property 'url' does not exist on type 'SEOConfig'.",
+            "count": 2
+        },
+        {
+            "file": "src/utils/accountHelpers.ts",
+            "code": "TS2345",
+            "message": "Argument of type '{}' is not assignable to parameter of type 'null | undefined'.",
+            "count": 1
+        },
+        {
+            "file": "src/utils/apiCache.ts",
+            "code": "TS2532",
+            "message": "Object is possibly 'undefined'.",
+            "count": 4
+        },
+        {
+            "file": "src/utils/blogApi.ts",
+            "code": "TS2345",
+            "message": "Argument of type '{}' is not assignable to parameter of type 'null | undefined'.",
+            "count": 1
+        },
+        {
+            "file": "src/utils/blogApi.ts",
+            "code": "TS2345",
+            "message": "Argument of type 'never[]' is not assignable to parameter of type 'null | undefined'.",
+            "count": 2
+        },
+        {
+            "file": "src/utils/blogApi.ts",
+            "code": "TS2365",
+            "message": "Operator '>' cannot be applied to types 'number' and 'string | number'.",
+            "count": 1
+        },
+        {
+            "file": "src/utils/cookies.ts",
+            "code": "TS2345",
+            "message": "Argument of type 'string | undefined' is not assignable to parameter of type 'string'.",
+            "count": 1
+        },
+        {
+            "file": "src/utils/demoChartData.ts",
+            "code": "TS18048",
+            "message": "'firstDemo' is possibly 'undefined'.",
+            "count": 3
+        },
+        {
+            "file": "src/utils/demoChartData.ts",
+            "code": "TS18048",
+            "message": "'firstEntry' is possibly 'undefined'.",
+            "count": 3
+        },
+        {
+            "file": "src/utils/environment.ts",
+            "code": "TS2339",
+            "message": "Property 'env' does not exist on type 'ImportMeta'.",
+            "count": 2
+        },
+        {
+            "file": "src/utils/languages.ts",
+            "code": "TS2322",
+            "message": "Type 'Language | undefined' is not assignable to type 'Language'.",
+            "count": 1
+        },
+        {
+            "file": "src/utils/languages.ts",
+            "code": "TS2322",
+            "message": "Type 'string | undefined' is not assignable to type 'string'.",
+            "count": 1
+        },
+        {
+            "file": "src/utils/languages.ts",
+            "code": "TS2532",
+            "message": "Object is possibly 'undefined'.",
+            "count": 1
+        },
+        {
+            "file": "src/utils/seo.ts",
+            "code": "TS18048",
+            "message": "'pageDescriptions' is possibly 'undefined'.",
+            "count": 2
+        },
+        {
+            "file": "src/utils/seo.ts",
+            "code": "TS18048",
+            "message": "'pageKeywords' is possibly 'undefined'.",
+            "count": 2
+        },
+        {
+            "file": "src/utils/seo.ts",
+            "code": "TS18048",
+            "message": "'pageTitles' is possibly 'undefined'.",
+            "count": 2
+        },
+        {
+            "file": "src/utils/seo.ts",
+            "code": "TS2322",
+            "message": "Type 'string | undefined' is not assignable to type 'string'.",
+            "count": 3
+        },
+        {
+            "file": "src/utils/seo.ts",
+            "code": "TS2345",
+            "message": "Argument of type 'string | undefined' is not assignable to parameter of type 'string'.",
+            "count": 2
+        },
+        {
+            "file": "src/utils/settingsValidation.ts",
+            "code": "TS2339",
+            "message": "Property 'length' does not exist on type 'never'.",
+            "count": 1
+        },
+        {
+            "file": "src/utils/settingsValidation.ts",
+            "code": "TS2365",
+            "message": "Operator '>' cannot be applied to types '{}' and 'number'.",
+            "count": 2
+        },
+        {
+            "file": "src/utils/settingsValidation.ts",
+            "code": "TS2538",
+            "message": "Type 'undefined' cannot be used as an index type.",
+            "count": 1
+        },
+        {
+            "file": "src/utils/sharedHelpers.ts",
+            "code": "TS2322",
+            "message": "Type 'string | undefined' is not assignable to type 'string'.",
+            "count": 1
+        },
+        {
+            "file": "src/utils/sharedHelpers.ts",
+            "code": "TS2538",
+            "message": "Type 'undefined' cannot be used as an index type.",
+            "count": 1
+        },
+        {
+            "file": "src/utils/sharedHelpers.ts",
+            "code": "TS2683",
+            "message": "'this' implicitly has type 'any' because it does not have a type annotation.",
+            "count": 1
+        },
+        {
+            "file": "src/utils/storyModeAI.ts",
+            "code": "TS2322",
+            "message": "Type '{ version: string; model: string; authMethod: string; }' is not assignable to type 'GeminiAttempt'.",
+            "count": 1
+        },
+        {
+            "file": "src/utils/storyModeAI.ts",
+            "code": "TS2322",
+            "message": "Type 'string' is not assignable to type '\"header\" | \"url\"'.",
+            "count": 8
+        },
+        {
+            "file": "src/utils/storyModeAI.ts",
+            "code": "TS2322",
+            "message": "Type 'string' is not assignable to type '\"v1\" | \"v1beta\"'.",
+            "count": 8
+        },
+        {
+            "file": "src/utils/storyModeAI.ts",
+            "code": "TS2339",
+            "message": "Property 'env' does not exist on type 'ImportMeta'.",
+            "count": 2
+        },
+        {
+            "file": "src/utils/storyModeAI.ts",
+            "code": "TS2345",
+            "message": "Argument of type 'string | undefined' is not assignable to parameter of type 'string'.",
+            "count": 2
+        }
+    ]
+}

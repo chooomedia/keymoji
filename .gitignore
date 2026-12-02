@@ -141,6 +141,8 @@ scripts/*
 !scripts/package-extension.js
 !scripts/generate-extension-store-assets.js
 !scripts/validate-publer-analytics-export.js
+!scripts/check-types.js
+!scripts/ts-baseline.json
 store-assets/
 
 # Analytics & Search Console exports (lokale Daten, nicht versionieren)
