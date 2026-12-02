@@ -17,8 +17,8 @@ export const versions = {
                 improvements: [
                     'OTP verification and account creation now run through the backend only',
                     'Session tokens are stored and sent as auth headers',
-                    'Plaintext OTP codes are no longer forwarded to n8n',
-                    'Deprecated n8n account URLs removed from the frontend'
+                    'Plaintext OTP codes are no longer forwarded to Workflow-Software',
+                    'Deprecated Workflow-Software account URLs removed from the frontend'
                 ]
             },
             ui: {
@@ -34,7 +34,7 @@ export const versions = {
                 improvements: [
                     'Announcement banner shows a countdown for the extension launch',
                     'Reproducible store asset generation for Chromium and Firefox',
-                    'Content engine, n8n documentation and social fixtures added'
+                    'Content engine, Workflow-Software documentation and social fixtures added'
                 ]
             },
             build: {
