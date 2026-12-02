@@ -38,14 +38,36 @@
         }
     }
     
+    // A transform, filter or backdrop-filter on an ancestor makes that element
+    // the containing block for position: fixed. The header uses translateZ(0),
+    // so viewport coordinates must be converted to the header's coordinates.
+    function getFixedContainingBlockOffset(el) {
+        let node = el?.parentElement;
+        while (node && node !== document.documentElement) {
+            const style = window.getComputedStyle(node);
+            const hasContainingBlock =
+                (style.transform && style.transform !== 'none') ||
+                (style.perspective && style.perspective !== 'none') ||
+                (style.filter && style.filter !== 'none') ||
+                (style.backdropFilter && style.backdropFilter !== 'none');
+
+            if (hasContainingBlock) {
+                const rect = node.getBoundingClientRect();
+                return { top: rect.top, left: rect.left };
+            }
+            node = node.parentElement;
+        }
+        return { top: 0, left: 0 };
+    }
+
     function toggleLanguageMenu(event) {
         // Prevent event from bubbling to click-outside handler
         if (event) {
             event.stopPropagation();
         }
-        
+
         $showLanguageMenu = !$showLanguageMenu;
-        
+
         // Schließe Category Dropdown, wenn Language Dropdown geöffnet wird
         if ($showLanguageMenu) {
             // Calculate dropdown position once when opening
@@ -54,9 +76,11 @@
             if (buttonRef) {
                 const buttonRect = buttonRef.getBoundingClientRect();
                 const isDesktop = window.innerWidth >= 768; // md breakpoint
-                dropdownTop = isDesktop 
-                    ? buttonRect.bottom // Directly below, no gap
+                const offset = getFixedContainingBlockOffset(buttonRef);
+                const viewportBottom = isDesktop
+                    ? buttonRect.bottom + 2 // Directly below header, no visible gap
                     : buttonRect.bottom + 4; // Small gap on mobile
+                dropdownTop = viewportBottom - offset.top;
             }
             
             // Schließe Category Dropdown falls geöffnet
