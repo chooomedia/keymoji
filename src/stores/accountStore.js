@@ -22,7 +22,6 @@ import {
     initializeCache,
     clearAllCache
 } from '../utils/apiCache';
-import { generateClientFingerprint } from '../utils/sharedHelpers';
 import {
     applySessionToken,
     clearSessionToken,
@@ -53,12 +52,10 @@ let activePostLoginSyncPromise = null;
 // Enhanced security logging
 function logSecurityEvent(event, details) {
     const timestamp = new Date().toISOString();
-    const clientFingerprint = generateClientFingerprint();
 
     const securityLog = {
         event,
         timestamp,
-        clientFingerprint,
         userAgent: navigator.userAgent,
         details,
         // Accounting-spezifische Felder
@@ -98,7 +95,6 @@ function logAccountingEvent(event, details) {
         event: event, // Add event field for n8n compatibility
         accountingType: 'account_management',
         timestamp: new Date().toISOString(),
-        clientFingerprint: generateClientFingerprint(),
         sessionId: getSessionId(),
         userId: details?.userId || get(currentAccount)?.userId,
         email: details?.email || get(currentAccount)?.email,
@@ -140,8 +136,7 @@ function checkRateLimit(email) {
         logSecurityEvent('RATE_LIMIT_EXCEEDED', {
             email,
             attempts: recentAttempts.length,
-            timeRemaining,
-            clientFingerprint: generateClientFingerprint()
+            timeRemaining
         });
 
         throw new Error(
@@ -300,7 +295,6 @@ export async function loginWithMagicLink(email, name = '', dev = false) {
                 email: email,
                 name: name || generateFantasyName(),
                 dev: isDevMode,
-                clientFingerprint: generateClientFingerprint(),
                 timestamp: new Date().toISOString()
             })
         });
@@ -352,7 +346,6 @@ export async function verifyOTPCode(code, email) {
             body: JSON.stringify({
                 code: code,
                 email: email,
-                clientFingerprint: generateClientFingerprint(),
                 timestamp: new Date().toISOString()
             })
         });
@@ -1892,8 +1885,7 @@ export async function createAccount(
                 // email and uses 'free' for a new row.
                 profile,
                 metadata: cleanedMetadata, // Clean metadata without duplicates!
-                timestamp: new Date().toISOString(),
-                clientFingerprint: generateClientFingerprint()
+                timestamp: new Date().toISOString()
             })
         });
 
@@ -1972,8 +1964,7 @@ export async function updateAccount(userId, updates = {}) {
                 ...cleanedUpdates,
                 action: 'update',
                 userId,
-                timestamp: new Date().toISOString(),
-                clientFingerprint: generateClientFingerprint()
+                timestamp: new Date().toISOString()
             })
         });
 
@@ -2443,13 +2434,7 @@ function validateAccountingOperation(operation, data) {
         validation.errors.push('No valid session found');
     }
 
-    // 3. Client-Fingerprint Validierung
-    const clientFingerprint = generateClientFingerprint();
-    if (!clientFingerprint) {
-        validation.warnings.push('Client fingerprint generation failed');
-    }
-
-    // 4. Rate Limiting für Accounting-Operationen
+    // 3. Rate Limiting für Accounting-Operationen
     const accountingKey = `accounting_${operation}_${
         get(currentAccount)?.email || 'anonymous'
     }`;
@@ -2461,7 +2446,7 @@ function validateAccountingOperation(operation, data) {
         validation.errors.push('Accounting operation rate limit exceeded');
     }
 
-    // 5. Daten-Integrität prüfen
+    // 4. Daten-Integrität prüfen
     if (data.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) {
         validation.isValid = false;
         validation.errors.push('Invalid email format');
@@ -2472,7 +2457,7 @@ function validateAccountingOperation(operation, data) {
         validation.errors.push('Invalid user ID format');
     }
 
-    // 6. Tier-Validierung
+    // 5. Tier-Validierung
     const validTiers = ['free', 'pro', 'guest'];
     if (data.tier && !validTiers.includes(data.tier)) {
         validation.isValid = false;

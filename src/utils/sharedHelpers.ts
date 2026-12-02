@@ -347,33 +347,6 @@ export function sendAnalyticsEvent(
     return true;
 }
 
-/**
- * Generate client fingerprint for security (Browser Fingerprinting)
- * Used for session validation and security logging
- */
-export function generateClientFingerprint(): string {
-    if (typeof document === 'undefined') {
-        return 'server-side-fingerprint';
-    }
-
-    try {
-        const canvas = document.createElement('canvas');
-        const ctx = canvas.getContext('2d');
-        if (!ctx) {
-            throw new Error('Canvas context not available');
-        }
-        ctx.textBaseline = 'top';
-        ctx.font = '14px Arial';
-        ctx.fillText('Keymoji Security Fingerprint', 2, 2);
-
-        return canvas.toDataURL().substring(0, 32);
-    } catch (error) {
-        console.warn('⚠️ Failed to generate client fingerprint:', error);
-        // Fallback fingerprint
-        return `fp_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
-    }
-}
-
 // Default Export für Kompatibilität
 export default {
     safeSetTimeout,
@@ -389,6 +362,5 @@ export default {
     logError,
     formatDate,
     storageHelper,
-    sendAnalyticsEvent,
-    generateClientFingerprint
+    sendAnalyticsEvent
 };
