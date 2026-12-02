@@ -462,6 +462,7 @@ export default {
         pageTitle: "Huch Qan QulwI'",
         pageDescription: "Huch Qan QulwI' 'ej QulwI' QulwI'",
         welcomeBack: "yI'elqa', {name}! 👋",
+        welcomeBackNoName: "👋 yI'elqa'!",
         welcomeDescription:
             "emoji gwedh chenmoHmeH DujlIj SuvwI' SoH? HuchlIj thandlu'pu', bIghoSlaH.",
         returnUserTitle: "👋 yI'elqa'!",
@@ -516,6 +517,13 @@ export default {
             noDataMessage: "emoji DachenmoH, De' QulwI' DaHevmeH.",
             refreshButton: "yIchu'",
             loading: "De' yIlan..."
+        },
+
+        // Post-login background sync
+        postLoginSync: {
+            loading: "De' yIlan...",
+            error: "Some account details could not be loaded.",
+            retry: "Retry"
         },
 
         // Daily generations
@@ -613,6 +621,7 @@ export default {
 
         // Messages
         messages: {
+            newAccountCreatedNoName: "Huch Qan chenmoHlu'! 🎉",
             settingsReset: "QulwI' lanlu'",
             exportFailed: "QulwI' lanlaHbe'",
             settingsExported: "QulwI' lanlu'!",

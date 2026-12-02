@@ -471,6 +471,7 @@ export default {
         pageDescription:
             'Bestuur jou sekuriteit instellings en rekening voorkeure',
         welcomeBack: 'Welkom terug, {name}! 👋',
+        welcomeBackNoName: "👋 Welkom terug!",
         welcomeDescription:
             'Gereed om wonderlike emoji wagwoorde te skep? Jou rekening is veilig en gereed!',
         returnUserTitle: '👋 Welkom terug!',
@@ -530,6 +531,14 @@ export default {
         },
 
         // Daaglikse generasies
+        // Post-login background sync
+        postLoginSync: {
+            loading: "Laai...",
+            error: "Sommige rekeningbesonderhede kon nie gelaai word nie.",
+            retry: "Probeer weer"
+        },
+
+        // Daily generations
         dailyGenerations: 'Daaglikse Generasies',
 
         // Vertoon oorblywende generasies
@@ -628,6 +637,7 @@ export default {
 
         // Boodskappe
         messages: {
+            newAccountCreatedNoName: "Rekening geskep! 🎉",
             settingsReset: 'Instellings herstel na verstek',
             exportFailed: 'Eksport van instellings het misluk',
             settingsExported: 'Instellings suksesvol geëksporteer',

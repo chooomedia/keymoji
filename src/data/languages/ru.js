@@ -472,6 +472,7 @@ export default {
         pageDescription:
             'Управляйте настройками безопасности и предпочтениями аккаунта',
         welcomeBack: 'Добро пожаловать обратно, {name}! 👋',
+        welcomeBackNoName: "👋 Добро пожаловать обратно!",
         welcomeDescription:
             'Готовы создавать потрясающие эмодзи-пароли? Ваш аккаунт безопасен и готов!',
         returnUserTitle: '👋 Добро пожаловать обратно!',
@@ -530,6 +531,14 @@ export default {
         },
 
         // Ежедневные генерации
+        // Post-login background sync
+        postLoginSync: {
+            loading: "Загрузка...",
+            error: "Не удалось загрузить часть данных аккаунта.",
+            retry: "Повторить"
+        },
+
+        // Daily generations
         dailyGenerations: 'Ежедневные генерации',
 
         // Отображение оставшихся генераций
@@ -638,6 +647,7 @@ export default {
             accountFoundSendingLink: 'Аккаунт найден! Отправляю код.',
             accountFound: 'Аккаунт найден',
             newAccountCreated: 'Аккаунт создан! Добро пожаловать, {name}! 🎉',
+            newAccountCreatedNoName: "Аккаунт создан! 🎉",
             creatingNewAccount: 'Создание нового аккаунта — проверьте email для получения кода.',
             magicLinkSendFailed: 'Не удалось отправить код. Попробуйте снова.',
             otpVerified: 'Код подтверждён — вы вошли в систему!',

@@ -476,6 +476,7 @@ export default {
         pageDescription:
             'Verwalte dini Sicherheitsiistellige und Account-Präferenze',
         welcomeBack: 'Willkomme zrugg, {name}! 👋',
+        welcomeBackNoName: "👋 Willkomme zrugg!",
         welcomeDescription:
             'Bereit zum Erstelle vo tolli Emoji-Passwörter? Din Account isch sicher und bereit!',
         returnUserTitle: '👋 Willkomme zrugg!',
@@ -535,6 +536,14 @@ export default {
         },
 
         // Tägligi Generierige
+        // Post-login background sync
+        postLoginSync: {
+            loading: "Ladet...",
+            error: "Kontodate chönd nöd vollständig glade wärde.",
+            retry: "Nomol versueche"
+        },
+
+        // Daily generations
         dailyGenerations: 'Tägligi Generierige',
 
         // Aazeig vo verbleibende Generierige
@@ -645,6 +654,7 @@ export default {
             accountFoundSendingLink: 'Account gfunde! Code wird gsendet.',
             accountFound: 'Account gfunde',
             newAccountCreated: 'Account erstellt! Willkomme, {name}! 🎉',
+            newAccountCreatedNoName: "Konto erstellt! 🎉",
             creatingNewAccount:
                 'Neue Account wird erstellt — prüef dini E-Mail für de Code.',
             magicLinkSendFailed:

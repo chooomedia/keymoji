@@ -478,6 +478,7 @@ export default {
         pageDescription:
             'Beheer je beveiligingsinstellingen en accountvoorkeuren',
         welcomeBack: 'Welkom terug, {name}! 👋',
+        welcomeBackNoName: "👋 Welkom terug!",
         welcomeDescription:
             'Klaar om geweldige emoji-wachtwoorden te maken? Je account is veilig en klaar!',
         returnUserTitle: '👋 Welkom terug!',
@@ -536,6 +537,14 @@ export default {
         },
 
         // Dagelijkse generaties
+        // Post-login background sync
+        postLoginSync: {
+            loading: "Laden...",
+            error: "Sommige accountgegevens konden niet worden geladen.",
+            retry: "Opnieuw proberen"
+        },
+
+        // Daily generations
         dailyGenerations: 'Dagelijkse generaties',
 
         // Weergave resterende generaties
@@ -644,6 +653,7 @@ export default {
             accountFoundSendingLink: 'Account gevonden! Code wordt verzonden.',
             accountFound: 'Account gevonden',
             newAccountCreated: 'Account aangemaakt! Welkom, {name}! 🎉',
+            newAccountCreatedNoName: "Account aangemaakt! 🎉",
             creatingNewAccount:
                 'Nieuw account aanmaken — controleer je e-mail voor de code.',
             magicLinkSendFailed:

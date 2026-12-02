@@ -467,6 +467,7 @@ export default {
         pageTitle: 'アカウント管理',
         pageDescription: 'セキュリティ設定とアカウント設定を管理',
         welcomeBack: 'おかえりなさい、{name}さん！👋',
+        welcomeBackNoName: "👋 おかえりなさい！",
         welcomeDescription:
             '素晴らしい絵文字パスワードを作成する準備はできましたか？あなたのアカウントは安全で準備完了です！',
         returnUserTitle: '👋 おかえりなさい！',
@@ -525,6 +526,14 @@ export default {
         },
 
         // 1日の生成
+        // Post-login background sync
+        postLoginSync: {
+            loading: "読み込み中...",
+            error: "アカウント情報の一部を読み込めませんでした。",
+            retry: "再試行"
+        },
+
+        // Daily generations
         dailyGenerations: '1日の生成',
 
         // 残り生成数の表示
@@ -620,6 +629,7 @@ export default {
 
         // メッセージ
         messages: {
+            newAccountCreatedNoName: "アカウントが作成されました！🎉",
             settingsReset: '設定がデフォルトにリセットされました',
             exportFailed: '設定のエクスポートに失敗しました',
             settingsExported: '設定が正常にエクスポートされました',

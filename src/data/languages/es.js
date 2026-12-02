@@ -474,6 +474,7 @@ export default {
         pageDescription:
             'Gestiona tu configuración de seguridad y preferencias de cuenta',
         welcomeBack: '¡Bienvenido de vuelta, {name}! 👋',
+        welcomeBackNoName: "👋 ¡Bienvenido de vuelta!",
         welcomeDescription:
             '¿Listo para crear contraseñas emoji increíbles? ¡Tu cuenta está segura y lista!',
         returnUserTitle: '👋 ¡Bienvenido de vuelta!',
@@ -533,6 +534,14 @@ export default {
         },
 
         // Generaciones diarias
+        // Post-login background sync
+        postLoginSync: {
+            loading: "Cargando...",
+            error: "No se pudieron cargar todos los datos de la cuenta.",
+            retry: "Reintentar"
+        },
+
+        // Daily generations
         dailyGenerations: 'Generaciones diarias',
 
         // Visualización de generaciones restantes
@@ -650,6 +659,7 @@ export default {
 
         // Mensajes
         messages: {
+            newAccountCreatedNoName: "¡Cuenta creada! 🎉",
             settingsReset: 'Configuración restablecida por defecto',
             exportFailed: 'Error al exportar configuración',
             settingsExported: 'Configuración exportada exitosamente',
