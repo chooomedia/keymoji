@@ -101,6 +101,9 @@ function generateRouteHTML(route, lang = 'en', buildAssets = { css: [], js: [] }
     const canonicalPath = lang === 'en' ? routePath : `/${lang}${routePath}`;
     const canonicalUrl = `${baseUrl}${canonicalPath}/`;
     const data = seoData[route.type];
+    // Account pages are usable without search results; keep them out of the index.
+    const robotsContent =
+        route.type === 'account' ? 'noindex, follow' : 'index, follow';
     
     // Verwende tatsächliche Asset-Pfade oder Fallbacks
     const cssFiles = buildAssets.css.length > 0 ? buildAssets.css : ['/static/css/styles.css'];
@@ -424,7 +427,7 @@ function generateRouteHTML(route, lang = 'en', buildAssets = { css: [], js: [] }
     <meta name="description" content="${data.description}">
     <meta name="keywords" content="${data.keywords}">
     <meta name="author" content="Christopher Matt">
-    <meta name="robots" content="index, follow">
+    <meta name="robots" content="${robotsContent}">
     
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
