@@ -25,7 +25,7 @@
         "build:extension": "webpack --config webpack/extension.js",
         "package:extension": "npm run build:extension && node scripts/package-extension.js",
         "generate:extension-assets": "node scripts/generate-extension-store-assets.js",
-        "postbuild": "node scripts/prerender-meta.js && node scripts/generate-sitemap.js",
+        "postbuild": "node scripts/generate-sitemap.js",
         "check:images": "node scripts/check-social-images.js",
         "setup:fonts": "node scripts/setup-fonts.js",
         "validate:schema": "node scripts/validate-structured-data.js",
