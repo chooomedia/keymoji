@@ -28,6 +28,26 @@ Regeln: Lesende Befehle frei. Keine Secrets ausgeben, loggen oder committen. Wer
 
 Wichtig: Das Frontend und das Backend werden getrennt deployt. Ein Frontend-Deploy ändert nichts an Vercel, ein Vercel-Deploy ändert nichts am Webroot.
 
+## GitHub-Ruleset `main-production-protection`
+
+Seit 02.12.2026 schützt ein Ruleset den Branch `main` im Frontend-Repo `chooomedia/keymoji`. Maßgeblich ist immer der Live-Stand, abgefragt per `gh api repos/chooomedia/keymoji/rulesets/10304623`. Die Datei `docs/ops/ruleset-backup-2026-12-02.json` ist eine Momentaufnahme vom 02.12.2026 und listing abweichende Checks plus ein Approval, sie ist damit veraltet und dient nur als Referenz, nicht als Soll.
+
+Live-Stand am 15.12.2026, `enforcement: active`, Ziel `branch`, Bedingung auf `refs/heads/main`:
+
+| Regel | Wert |
+|---|---|
+| Required Status Checks | `Build Production`, `TypeScript Check`, `Security Audit` |
+| `strict_required_status_checks_policy` | `true`, der Branch muss vor dem Merge aktuell mit `main` sein |
+| Required Approvals | `0`, ein Merge geht ohne Review |
+| Merge-Methoden | merge, squash, rebase erlaubt |
+| `non_fast_forward` | aktiv, Force-Push auf `main` blockiert |
+| `deletion` | aktiv, `main` kann nicht gelöscht werden |
+| `dismiss_stale_reviews_on_push` | `false` |
+
+Die drei Required Checks kommen aus den GitHub-Actions-Workflows `build.yml` (`Build Production`) und `tests.yml` (`TypeScript Check`, `Security Audit`). Ein Pull Request auf `main` ist erst mergebar, wenn alle drei grün sind. Da `required_approving_review_count` auf `0` steht, genügt das Erfüllen der Checks, ein Review ist nicht zwingend.
+
+Wiederherstellung oder Änderung nur über die Rulesets-API mit Live-Abfrage vorher. Neue Checks müssen in den Workflows als Status-Context existieren, sonst blockiert das Ruleset jeden Merge.
+
 ## Ist-Befund, am 23.11.2026 verifiziert
 
 | Prüfung | Ergebnis |

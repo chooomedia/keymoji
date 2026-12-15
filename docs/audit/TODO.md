@@ -1,6 +1,6 @@
 # Keymoji TODO nach Audit November 2026
 
-Stand: 23. November 2026, 07:46 UTC.
+Stand: 15. Dezember 2026. Vorheriger Stand: 23. November 2026, 07:46 UTC, nachgezogen bis 01.12.2026.
 
 Reihenfolge: zuerst die manuellen Dashboard-Aufgaben, die den Betrieb absichern, dann die Code-Aufgaben von oben nach unten. Jede Code-Aufgabe bekommt einen eigenen Branch, wird einzeln gebaut, geprüft und mit einer englischen Conventional-Commit-Message committet. Push, Deploy und Änderungen auf dem Live-Server brauchen eine ausdrückliche Freigabe pro Schritt.
 
@@ -27,10 +27,11 @@ Regeln für Code-Aufgaben:
 - [x] **M03 DNSSEC-DS veröffentlichen**
   - `dig +short DS keymoji.wtf` liefert `2371 13 2 356424D5...D81865CD`.
   - Offen bleibt, ob ein validierender Resolver das `ad`-Flag setzt.
-- [ ] **M04 CAA-Record setzen**
+- [x] **M04 CAA-Record setzen**
   - In Cloudflare DNS: `keymoji.wtf CAA 0 issue "letsencrypt.org"`.
   - Danach prüfen, ob Cloudflare eigene CAs ergänzt.
   - Akzeptanz: `dig +short CAA keymoji.wtf` zeigt den Record, Zertifikatsausstellung funktioniert weiter.
+  - Stand 15.12.2026: erledigt, bei der Cloudflare-Verifizierung am 01.12.2026 bestätigt.
 - [ ] **M05 Kontoadresse und 2FA**
   - Kontaktadresse bei NameSilo auf `christopher@keymoji.com` ändern, sobald der Zugang besteht.
   - 2FA und Domain Lock bleiben aktiv.
@@ -48,13 +49,15 @@ Regeln für Code-Aufgaben:
 - [ ] **M08 DNS-Records prüfen**
   - `@` und `www` proxied auf `85.13.165.159`, `its` DNS only auf Vercel, MX, SPF, DMARC und die beiden TXT-Verifikationen vorhanden.
   - Akzeptanz: Zone vollständig, `dig` und Live-Check stimmen überein.
-- [ ] **M09 SSL/TLS-Modus**
+- [x] **M09 SSL/TLS-Modus**
   - Full (strict), Always Use HTTPS, Minimum TLS 1.2.
   - Akzeptanz: Dashboard-Werte gesetzt, Origin-Zertifikat bleibt gültig.
-- [ ] **M10 HSTS**
+  - Stand 15.12.2026: erledigt, bei der Cloudflare-Verifizierung am 01.12.2026 bestätigt. TLS 1.1 wird abgelehnt.
+- [x] **M10 HSTS**
   - `max-age=31536000; includeSubDomains`.
   - Preload nur nach ausdrücklicher Entscheidung.
   - Akzeptanz: `curl -sSI https://keymoji.wtf/en/` zeigt `strict-transport-security`.
+  - Stand 15.12.2026: erledigt. `max-age=15552000` (6 Monate) ist bewusst gewählt, kein Preload. Der Live-Header liefert `max-age=15552000; includeSubDomains`.
 - [ ] **M11 WAF-Regel**
   - Blockt `.map`, `.git*`, `.env*`, `.ftp-deploy-sync-state.json` und `logs` am Edge.
   - Ausdruck so fassen, dass normale Assets nicht blockiert werden.
@@ -65,9 +68,10 @@ Regeln für Code-Aufgaben:
 - [ ] **M13 Cache-Regeln**
   - HTML nicht lange cachen, Assets mit Hash lange cachen.
   - Akzeptanz: `cf-cache-status` passt zur Dateiart.
-- [ ] **M14 `www` auf Apex**
+- [x] **M14 `www` auf Apex**
   - Redirect Rule von `www.keymoji.wtf` auf `keymoji.wtf`.
   - Akzeptanz: `https://www.keymoji.wtf/` landet auf `https://keymoji.wtf/`.
+  - Stand 15.12.2026: erledigt. `https://www.keymoji.wtf/` liefert 301 auf `https://keymoji.wtf/`. Damit ist der Code-Teil von T19 (`www`-Redirect) gegenstandslos, in T19 bleibt nur `.nvmrc`.
 
 ### KAS
 
@@ -138,6 +142,7 @@ Regeln für Code-Aufgaben:
   - Akzeptanz: keine direkten n8n-Aufrufe für diese Schritte, kein Token in Sheets oder Logs, Kontoanlage und Login funktionieren end-to-end.
   - Aufwand: M.
 - [ ] **T23 Auth-Tests und Token-Hygiene** (Branch `sec/session-auth`)
+  - Teilweise erledigt (Stand 15.12.2026): Tests laufen lokal und sind grün, ein Backend-CI-Lauf fehlt.
   - Tests für: kein Token 401, falsche `userId` 403, falsche E-Mail 403, abgelaufenes Token 401, manipuliertes Token 401, gültiges Token 200.
   - Zusätzlich prüfen, dass keine Tokens oder E-Mails geloggt werden.
   - Stand 30.11.2026: `npm test` 54/54 grün, sieben Enforce-Tests aus C1.
@@ -164,11 +169,12 @@ Regeln für Code-Aufgaben:
   - Fallback SFTP oder rsync dokumentieren.
   - Akzeptanz: Workflow-Log zeigt TLS, Deploy erfolgreich.
   - Aufwand: S.
-- [ ] **T09 Öffentliche Dateien sperren** (Branch `sec/live-exposure`)
+- [x] **T09 Öffentliche Dateien sperren** (Branch `sec/live-exposure`)
   - `.htaccess` sperrt `.ftp-deploy-sync-state.json`, `*.map`, `.git*`, `.env*` und `logs` mit 403.
   - Cloudflare-WAF-Regel M11 als zweite Schicht.
   - Alte Maps und Sync-State im Webroot erst nach Freigabe löschen.
   - Akzeptanz: diese Pfade liefern 403 am Edge und am Origin, Site und Assets weiter 200.
+  - Stand 15.12.2026: erledigt. Die geteilte `.htaccess` (`deploy/htaccess.conf`) sperrt die Pfade, geprüft am 29.11.2026. Die Cloudflare-WAF-Regel M11 bleibt optional, der Origin sperrt bereits.
   - Aufwand: S.
 - [ ] **T10 HSTS, CSP und Header** (Branch `sec/headers`)
   - HSTS in Cloudflare (M10), CSP zuerst `Report-Only` in der `.htaccess`, dann erzwingen.
@@ -177,6 +183,7 @@ Regeln für Code-Aufgaben:
   - Akzeptanz: Header-Scanner zeigt HSTS und CSP, keine CSP-Verstöße im Report, Turnstile funktioniert.
   - Aufwand: M.
 - [ ] **T11 Sourcemaps aus Produktion** (Branch `sec/headers`)
+  - Teilweise erledigt (Stand 15.12.2026): Die geteilte `.htaccess` sperrt `.map` mit 403, geprüft am 29.11.2026. Der Ausschluss aus dem Deploy fehlt noch.
   - `devtool: false` oder `hidden-source-map`, Maps aus Deploy ausschließen.
   - Akzeptanz: Keine `.map` mit 200 auf der Live-Domain.
   - Aufwand: S.
@@ -185,16 +192,18 @@ Regeln für Code-Aufgaben:
   - Feste Vercel-Preview-URL in `storyModeAI.ts:549` durch `VITE_API_URL` ersetzen.
   - Akzeptanz: Kein Token im Bundle, Doku beschreibt nur den Server-Proxy.
   - Aufwand: S.
-- [ ] **T13 `.gitmodules` anlegen** (Branch `chore/submodule`)
+- [x] **T13 `.gitmodules` anlegen** (Branch `chore/submodule`)
   - URL und Pfad für `keymoji-backend`, aktuellen Commit prüfen.
   - Akzeptanz: `git submodule status` funktioniert in frischem Klon.
+  - Stand 15.12.2026: erledigt. `.gitmodules` verweist auf `https://github.com/chooomedia/keymoji-backend.git`, Commit `1a342d2`. Der Gitlink wurde am 15.12.2026 per PR #33 auf Backend-`origin/master` (`163197a`) gesetzt.
   - Aufwand: S.
 
 ### Medium und Low
 
-- [ ] **T14 CI blockierend machen** (Branch `ci/quality-gates`)
+- [x] **T14 CI blockierend machen** (Branch `ci/quality-gates`)
   - `main` in `tests.yml` aufnehmen, `continue-on-error` entfernen, Lint-Script ergänzen, `npm audit --omit=dev` als Gate, `gitleaks` einbinden.
   - Akzeptanz: Fehlerhafter PR wird rot.
+  - Stand 15.12.2026: erledigt. PR #29 hat TypeScript- und Audit-Gate auf `main` aktiviert. Das GitHub-Ruleset `main-production-protection` erzwingt die Checks `Build Production`, `TypeScript Check` und `Security Audit`. Details in `OPS-PLAN.md`.
   - Aufwand: M.
 - [ ] **T15 Dependencies aktualisieren** (Branch `chore/deps`)
   - `npm audit fix` für Dev-Abhängigkeiten, Svelte 5 separat als `chore/svelte5`.
@@ -220,10 +229,11 @@ Regeln für Code-Aufgaben:
 
 ### Aus der Live-Analyse vom 24.11.2026 (noch nicht umsetzen)
 
-- [ ] **T24 Doppelten Primary-Meta-Tags-Block beheben**
+- [x] **T24 Doppelten Primary-Meta-Tags-Block beheben**
   - Live-HTML enthält `<!-- Primary Meta Tags -->` dreimal (105 von 112 Seiten), der Nachbau aus `e76d377` zweimal, Soll ist einmal.
   - Ursache in Build und Workflow suchen, vermutlich `scripts/generate-static-routes.js` und `scripts/prerender-meta.js` zusammen.
   - Akzeptanz: jede HTML-Seite enthält den Block genau einmal, Metadaten bleiben vollständig.
+  - Stand 15.12.2026: erledigt. PR #30 erzeugt statische Seiten aus einer einzigen Vorlage und entfernt den `append-only meta prerender`-Schritt. Der Live-Check am 15.12.2026 zeigt keinen doppelten Block mehr, genau ein `meta name="description"`.
   - Aufwand: S.
 - [ ] **T25 Alte Chunks gegen das Build-Manifest aufräumen**
   - 114 nicht mehr referenzierte Dateien im Webroot, 20 CSS und 94 JS, zusammen etwa 9,68 MB, dazu der Altbestand aus 2025.
@@ -236,14 +246,15 @@ Regeln für Code-Aufgaben:
   - Sonst brechen Clients, die noch ohne Token anfragen.
   - Akzeptanz erfüllt: Frontend PR #18 gemergt am 30.11.2026 um 15:33 UTC, Deploy danach, Production-Erzwingung um 16:26 UTC. Reihenfolge hier und im Übergabedokument dokumentiert.
   - Aufwand: S.
-- [ ] **T27 OTP-Codes im Sheet hashen statt im Klartext speichern**
+- [x] **T27 OTP-Codes im Sheet hashen statt im Klartext speichern**
   - Der n8n-Workflow legt den OTP-Code derzeit im Klartext in der Sheet-Zeile ab, bestätigt beim Preview-Test vom 24.11.2026.
   - Umstellen auf einen Hash mit Salt, Prüfung im Workflow vergleicht nur den Hash, kein Klartext mehr in Sheets oder Logs.
   - Teil von Schritt C, Umsetzung im n8n-Workflow, nicht im Backend-Code.
-  - Stand 01.12.2026: Im Live-Workflow wurden die Nodes `Merge Data`, `Validate OTP`, `Prepare OTP Store` und `Clear OTP (single-use)` geändert. Maßgeblich ist n8n, die lokale `n8n-workflows/000-complete-workflow.json` ist gitignored. Ob das Hashing damit umgesetzt ist, ist unbestätigt.
+  - Stand 15.12.2026: erledigt. Der n8n-Workflow speichert seit 02.12.2026 nur noch `codeHash` und `otp_attempts`, Sperre nach fünf Fehlversuchen. Umgesetzt und geprüft per n8n-MCP. Backend-seitig ergänzt durch das HMAC-SHA256-Modul (Backend PR #6, `39729d6` und `2f24bf0`) und die Plaintext-Entfernung (PR #7, `d7745b8`). `OTP_HASH_PEPPER` liegt in Vercel Production.
   - Akzeptanz: Sheet enthält nur noch Hashwerte, Login mit gültigem Code funktioniert, abgelaufene Codes bleiben ungültig.
   - Aufwand: S.
 - [ ] **T28 Account-Anlage nur über `/api/account`, n8n-Secret ausschließlich serverseitig**
+  - Teilweise erledigt (Stand 15.12.2026): Der Codeteil ist erledigt, der Browser ruft n8n nicht mehr direkt auf. Offen ist die Rotation des n8n-Header-Secrets.
   - Befund: Der Browser ruft n8n für die Konto-Anlage direkt auf. `src/stores/accountStore.js:618-639` sendet an `WEBHOOKS.ACCOUNT.SECURE_CREATE`, das über `buildN8NUrl('/xn--moji-pb73c-account')` aus `src/config/api.js:219-221` auf den n8n-Host zeigt. Mitgeschickt werden nur `Content-Type` und `X-Requested-With` (Zeilen 620-623), kein Auth-Header.
   - Der eingecheckte Workflow verlangt auf denselben Webhooks `headerAuth` mit der Credential `Keymoji Webhook Secret`, Beispiele in `n8n-workflows/000-complete-workflow.json:282`, `:485`, `:1068`. Serverseitig setzt `keymoji-backend/utils/n8n.js:4,69,77` den Header `x-webhook-secret` aus `N8N_WEBHOOK_SECRET`.
   - Live-Bundle-Prüfung am 25.11.2026, 22 JS-Dateien von `https://keymoji.wtf/en/`: Der Header-Name `x-webhook-secret` kommt nicht vor, ebenso keine Variable mit `webhook_secret`. Der Pfad `xn--moji-pb73c-account` ist im Bundle enthalten, der direkte n8n-Aufruf ist also ausgeliefert. Der Header-Wert steht nicht im Bundle.
@@ -255,6 +266,7 @@ Regeln für Code-Aufgaben:
 ### Setup und Abschluss
 
 - [ ] **T20 Tooling** (Branch `chore/claude-setup`)
+  - Teilweise erledigt (Stand 15.12.2026): `.claude/settings.json` blockiert `.env`-Reads und gefährliche SSH-Befehle, der PreToolUse-Hook `guard-bash.mjs` läuft. Graphify steht noch aus.
   - Ponytail ist installiert. Graphify-Projektinstallation, Graph bauen, `graphify-out/` in `.gitignore`.
   - `CLAUDE.md`, `.claude/settings.json`, `.claude/hooks/guard-bash.mjs` und `.claude/commands/security-review.md` prüfen.
   - Akzeptanz: `/graphify .` erzeugt einen Graphen, Settings blockieren `.env`-Reads und gefährliche SSH-Befehle.
