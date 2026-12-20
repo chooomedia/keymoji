@@ -75,29 +75,14 @@ Set environment variables in your deployment platform:
 
 ## Available Variables
 
-### `VITE_N8N_APERTUS_TOKEN`
+### Apertus Token (Server-Side Only)
 
-**Description:** Token for authenticating with the Apertus n8n webhook
+The Apertus n8n token is kept server-side only. The frontend calls
+`/api/story` on the Vercel backend, which authenticates against n8n using
+`N8N_APERTUS_TOKEN` (Vercel Environment Variable, Production/Preview).
 
-**Required:** Yes (for Apertus AI provider)
-
-**Generate:**
-
-```bash
-npm run generate:token:dev   # For development
-npm run generate:token:prod  # For production
-```
-
-**Usage in code:**
-
-```javascript
-const token = import.meta.env.VITE_N8N_APERTUS_TOKEN;
-```
-
-**Production Setup:**
-
--   Set in Vercel Environment Variables as `VITE_N8N_APERTUS_TOKEN`
--   Environment: Production, Preview, Development
+The frontend does **not** need an Apertus token. The old
+`VITE_N8N_APERTUS_TOKEN` has been removed.
 
 ### Optional Variables
 
@@ -185,7 +170,7 @@ The project uses Webpack with custom environment variable handling:
 -   `webpack/utils/environment.js` - Environment loader
 -   `webpack/utils/plugins.js` - Variable injection
 -   `src/config/api.js` - API configuration
--   `src/utils/storyModeAI.js` - Uses `VITE_N8N_APERTUS_TOKEN`
+-   `src/utils/storyModeAI.ts` - Calls `/api/story` proxy (no client-side token needed)
 -   `tests/test-n8n-webhook.sh` - Reads token from `.env.local`
 
 ## Additional Resources
