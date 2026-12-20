@@ -24,6 +24,7 @@
     import { translations, currentLanguage } from '../../stores/contentStore.js';
     import { getCurrentUserSettings, userSettings, effectiveSettings, updateSetting } from '../../stores/userSettingsStore.js';
     import { STORAGE_KEYS, storageHelpers } from '../../config/storage.js';
+    import { secureRandomInt } from '../../utils/secureRandom';
     import emojisData from '../../../public/emojisArray.json';
     import { WEBHOOKS } from '../../../src/config/api.js';
     import { getDailyLimitForUser, validateUserLimits } from '../../config/limits.js';
@@ -659,13 +660,11 @@
         console.error('Emojis array is not properly loaded');
         return [];
       }
-      // Fisher-Yates shuffle using crypto random + timestamp entropy
+      // Fisher-Yates shuffle with crypto-random, uniformly distributed indices
+      // (secureRandomInt uses rejection sampling - no modulo bias, no timestamp XOR).
       const pool = [...emojis];
-      const ts = Date.now();
       for (let i = pool.length - 1; i > 0; i--) {
-        const arr = new Uint32Array(1);
-        crypto.getRandomValues(arr);
-        const j = ((arr[0] ^ (ts >>> (i % 16))) >>> 0) % (i + 1);
+        const j = secureRandomInt(i + 1);
         [pool[i], pool[j]] = [pool[j], pool[i]];
       }
       return pool.slice(0, count);
