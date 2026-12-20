@@ -551,7 +551,7 @@ async function callApertus(
         : (typeof window !== 'undefined' && window.location.hostname !== 'localhost'
             ? 'https://its.keymoji.wtf/api'
             : window.location.origin);
-    const proxyUrl = `${apiBase}/api/story`;
+    const proxyUrl = `${apiBase}/story`;
 
     console.log('🔗 [Apertus] Calling proxy:', proxyUrl);
 
