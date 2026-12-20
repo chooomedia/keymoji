@@ -13,6 +13,7 @@
 import emojisData from '../../public/emojisArray.json';
 import { storageHelpers } from '../config/storage.js';
 import { isDevelopment } from './environment';
+import { secureRandomInt } from './secureRandom';
 
 // Type definitions
 export type AIProvider =
@@ -295,8 +296,7 @@ function validateGeneratedEmojis(
     if (validEmojis.length < emojiCount) {
         // Pad with random emojis if needed
         while (validEmojis.length < emojiCount) {
-            const randomEmoji =
-                emojis[Math.floor(Math.random() * emojis.length)];
+            const randomEmoji = emojis[secureRandomInt(emojis.length)];
             if (!validEmojis.includes(randomEmoji)) {
                 validEmojis.push(randomEmoji);
             }

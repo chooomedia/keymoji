@@ -167,13 +167,22 @@ export function clearAccountToken(): boolean {
 }
 
 /**
- * Session-ID generieren
+ * Session-ID generieren (kryptografisch sicher).
+ *
+ * Session-IDs müssen unvorhersagbar sein. Web Crypto ist in allen unterstützten
+ * Browsern (und Node 19+) verfügbar, daher gibt es keinen schwachen Fallback:
+ * ohne crypto wird laut abgebrochen statt eine predictabare ID zu erzeugen.
  */
 export function generateSessionId(): string {
-    return (
-        Math.random().toString(36).substring(2, 15) +
-        Math.random().toString(36).substring(2, 15)
-    );
+    if (
+        typeof crypto === 'undefined' ||
+        typeof crypto.getRandomValues !== 'function'
+    ) {
+        throw new Error('generateSessionId requires the Web Crypto API');
+    }
+    const bytes = new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+    return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
 /**
