@@ -256,6 +256,15 @@ export async function refreshUserCounter(): Promise<void> {
                     isLoading: false
                 }));
             }
+        } else if (response.status === 429) {
+            // Rate limited: the counter is non-critical, so silently keep the
+            // cached value instead of surfacing an error state. Retrying now
+            // would only hit the limit again.
+            console.warn('⚠️ Counter rate-limited (429), keeping cached value');
+            userCounter.update((state: UserCounterState) => ({
+                ...state,
+                isLoading: false
+            }));
         } else {
             console.error(
                 '❌ Counter fetch failed with status:',
