@@ -129,21 +129,9 @@ Copy the example file:
 cp .env.example .env.local
 ```
 
-The most important variable for Apertus/n8n integration is:
-
-```text
-VITE_N8N_APERTUS_TOKEN=your_apertus_n8n_token_here
-```
-
-Generate a token when needed:
-
-```bash
-npm run generate:token:dev
-npm run generate:token:prod
-```
-
-Use the same token in the related n8n workflow node that validates incoming
-requests. See `docs/ENVIRONMENT_VARIABLES.md` for the full setup details.
+The Apertus n8n token is kept server-side only (`N8N_APERTUS_TOKEN` in Vercel).
+The frontend does not need an Apertus token. See `docs/ENVIRONMENT_VARIABLES.md`
+for the full setup details.
 
 ### Local API proxy
 
@@ -237,8 +225,8 @@ Supported provider types include:
 - Mistral
 - Claude/custom provider flows where configured
 
-The built-in Apertus path requires `VITE_N8N_APERTUS_TOKEN` and the matching
-n8n workflow configuration.
+The built-in Apertus path uses the server-side proxy (`/api/story`), which
+authenticates against n8n via `N8N_APERTUS_TOKEN` in Vercel.
 
 ## Privacy and Security
 
@@ -265,8 +253,6 @@ Review the live privacy policy at
 | `npm run build` | Build the production web app and generate static SEO assets |
 | `npm run build:extension` | Build the unpacked browser extension into `build-extension/` |
 | `npm run package:extension` | Create Chromium and Firefox extension ZIP packages |
-| `npm run generate:token:dev` | Generate a development n8n token |
-| `npm run generate:token:prod` | Generate a production n8n token |
 | `npm run check:apertus-token` | Check Apertus token setup |
 | `npm run validate:schema` | Validate structured data |
 | `npm run version:patch` | Bump the patch version |
