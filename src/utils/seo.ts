@@ -380,6 +380,34 @@ export function generateBlogPostStructuredData(
 }
 
 /**
+ * Breadcrumb items for BreadcrumbList structured data (Paket C der
+ * Blog-Neuaufstellung). Die URLs müssen absolut sein (https://...).
+ */
+export interface BreadcrumbItem {
+    name: string;
+    url: string;
+}
+
+/**
+ * Generate BreadcrumbList structured data.
+ * @param items - Hierarchie von außen nach innen (Home zuerst)
+ */
+export function generateBreadcrumbListStructuredData(
+    items: BreadcrumbItem[]
+): StructuredDataBase {
+    return {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: items.map((item, index) => ({
+            '@type': 'ListItem',
+            position: index + 1,
+            name: item.name,
+            item: item.url
+        }))
+    };
+}
+
+/**
  * Blog Post Interface
  */
 export interface BlogPost {
@@ -799,9 +827,10 @@ export function updateMetaTags(seoData: SEOConfig, currentLanguage: string): voi
 
 /**
  * Inject structured data into document head
- * @param structuredData - Structured data object
+ * @param structuredData - Structured data object (single entity with @type or
+ *   a @graph container; @graph entries inherit the @context)
  */
-export function injectStructuredData(structuredData: StructuredDataBase): void {
+export function injectStructuredData(structuredData: StructuredDataBase | { '@context': string; '@graph': unknown[] }): void {
     if (typeof document === 'undefined') return;
     
     // Remove existing structured data

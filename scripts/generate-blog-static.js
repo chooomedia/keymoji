@@ -3,9 +3,9 @@
 //
 // Ablauf in npm run build: webpack → generate-static-routes.js →
 // generate-blog-static.js → optimize-build.js. Die Shells liegen unter
-// build/blog/<slug>/ (Englisch, unprefixed) und build/<lang>/blog/<slug>/
-// und werden von der .htaccess als echte Verzeichnisse mit index.html
-// ausgeliefert (DirectoryIndex), sonst greifen die 404-Rewrites.
+// build/blog/<slug>/ (Englisch-only, unprefixed; Kuratierungs-Entscheidung
+// 21.12.2026) und werden von der .htaccess als echte Verzeichnisse mit
+// index.html ausgeliefert (DirectoryIndex), sonst greifen die 404-Rewrites.
 //
 // Datenquelle: der öffentliche Backend-Endpoint GET /api/blog
 // (keymoji-backend/api/blog.js), der den n8n-Blog-Posts-Webhook serverseitig
@@ -37,6 +37,42 @@ const BASE_URL = 'https://keymoji.wtf';
 const DEFAULT_API_URL = 'https://its.keymoji.wtf/api';
 // Pfad des öffentlichen Lese-Endpoints (keymoji-backend/api/blog.js).
 const BLOG_ENDPOINT_PATH = '/blog';
+
+// Pillar-Daten (Paket C) für den Related-Articles-Fallback in den Shells.
+// Gleiche Datei wie die Runtime (src/components/Features/ClusterPage.svelte)
+// und scripts/generate-static-routes.js; gemeinsamer Reader in
+// scripts/lib/pillar-data.js.
+const { loadBlogPillars } = require('./lib/pillar-data');
+const blogPillars = loadBlogPillars();
+
+// Related-Articles-Auswahl zur Build-Zeit (Paket C): gleiches Scoring wie die
+// Runtime-Komponente src/components/Features/BlogPost.svelte (Kategorie +2,
+// je gemeinsamem Tag +1, dann neueste zuerst), damit Shell und App dieselbe
+// Reihenfolge liefern.
+function selectRelatedPosts(post, enPosts) {
+    if (!post) return [];
+    const myTags = new Set(Array.isArray(post.tags) ? post.tags : []);
+    return enPosts
+        .filter(p => p && p.slug && p.slug !== post.slug)
+        .map(p => {
+            let score = 0;
+            if (post.category && p.category === post.category) score += 2;
+            const pTags = Array.isArray(p.tags) ? p.tags : [];
+            for (const tag of pTags) {
+                if (myTags.has(tag)) score += 1;
+            }
+            return { post: p, score };
+        })
+        .filter(entry => entry.score > 0)
+        .sort((a, b) => {
+            if (b.score !== a.score) return b.score - a.score;
+            const dateA = String(a.post.isodate || a.post.date || '');
+            const dateB = String(b.post.isodate || b.post.date || '');
+            return dateB.localeCompare(dateA);
+        })
+        .slice(0, 5)
+        .map(entry => entry.post);
+}
 
 // Unterstützte Sprachen: gleiche Liste wie generate-static-routes.js.
 const supportedLanguages = [
@@ -654,13 +690,53 @@ ${items}
     return injected;
 }
 
-function generateShellHtml({ post, slug, lang, variants, canonicalUrl, description, buildAssets }) {
+function generateShellHtml({ post, slug, lang, variants, canonicalUrl, description, buildAssets, relatedPosts, pillarLinks }) {
     const title = escapeHtml(String(post.title || '').trim());
     const safeDescription = escapeHtml(description);
     const imageUrl = escapeHtml(absoluteUrl(post.image) || `${BASE_URL}${DEFAULT_IMAGE}`);
     const jsonLd = stringifyJsonLd(
         buildBlogPostingJsonLd(post, lang, canonicalUrl, description)
     );
+
+    // BreadcrumbList (Paket C): echte Hierarchie Home > Blog > Artikel,
+    // passend zum sichtbaren Nav unten und zur Runtime-Injection in
+    // src/components/Features/BlogPost.svelte.
+    const breadcrumbJsonLd = stringifyJsonLd({
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${BASE_URL}/` },
+            { '@type': 'ListItem', position: 2, name: 'Blog', item: `${BASE_URL}/blog/` },
+            {
+                '@type': 'ListItem',
+                position: 3,
+                name: String(post.title || '').trim(),
+                item: canonicalUrl
+            }
+        ]
+    });
+
+    // Related Articles (Paket C): bei 2+ Treffern thematisch verwandte
+    // Artikel, sonst Fallback auf die vier Pillar-Seiten (keine Waisen).
+    const relatedItems =
+        relatedPosts && relatedPosts.length >= 2
+            ? relatedPosts
+                  .map(
+                      p =>
+                          `                <li style="margin-bottom: 0.5rem; list-style: none;"><a href="${escapeHtml(
+                              variantPath(p.slug, 'en')
+                          )}" style="color: #253852;">${escapeHtml(String(p.title || '').trim())}</a></li>`
+                  )
+                  .join('\n')
+            : (pillarLinks || [])
+                  .map(
+                      p =>
+                          `                <li style="margin-bottom: 0.5rem; list-style: none;"><a href="${escapeHtml(
+                              p.url
+                          )}" style="color: #253852;">${escapeHtml(p.title)}</a></li>`
+                  )
+                  .join('\n');
+    const relatedHeading = relatedPosts && relatedPosts.length >= 2 ? 'Related articles' : 'More topics';
 
     // hreflang-Block nur bei 2+ indexierbaren Varianten desselben Slugs.
     // x-default = englische Variante, sonst erste Variante in
@@ -742,6 +818,11 @@ function generateShellHtml({ post, slug, lang, variants, canonicalUrl, descripti
     ${jsonLd}
     </script>
 
+    <!-- BreadcrumbList structured data (Paket C) -->
+    <script type="application/ld+json">
+    ${breadcrumbJsonLd}
+    </script>
+
     <!-- Preload critical resources -->
     ${preloadTags}
 
@@ -763,16 +844,26 @@ function generateShellHtml({ post, slug, lang, variants, canonicalUrl, descripti
              #static-seo-content nach dem Svelte-Mount, damit JS-Nutzer keine
              Doppelinhalte sehen. -->
         <article id="static-seo-content" style="max-width: 800px; margin: 0 auto; padding: 2rem; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+            <nav aria-label="Breadcrumb" style="font-size: 0.95rem; margin-bottom: 1.5rem;">
+                <a href="${escapeHtml(nav.homeUrl)}" style="color: #253852; font-weight: 600;">Home</a>
+                <span aria-hidden="true"> › </span>
+                <a href="${escapeHtml(nav.blogUrl)}" style="color: #253852; font-weight: 600;">Blog</a>
+                <span aria-hidden="true"> › </span>
+                <span aria-current="page" style="color: #666;">${title}</span>
+            </nav>
             <h1 style="color: #253852; font-size: 2rem; margin-bottom: 0.5rem;">${title}</h1>
             ${body}
+            <p style="margin-top: 2.5rem; padding: 1.25rem; background: #f5f5f5; border-radius: 8px;">
+                <a href="${escapeHtml(nav.homeUrl)}" style="color: #253852; font-weight: 600;">Generate a memorable emoji password</a>
+            </p>
+            <nav aria-label="Related articles" style="margin-top: 2rem;">
+                <h2 style="color: #253852; font-size: 1.2rem; margin-bottom: 0.75rem;">${relatedHeading}</h2>
+                <ul style="padding: 0; margin: 0;">
+${relatedItems}
+                </ul>
+            </nav>
         </article>
     </div>
-
-    <nav aria-label="Breadcrumb" style="max-width: 800px; margin: 0 auto; padding: 0 2rem 2rem; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 0.95rem;">
-        <a href="${escapeHtml(nav.blogUrl)}" style="color: #253852; font-weight: 600;">${nav.blogLabel}</a>
-        <span aria-hidden="true"> · </span>
-        <a href="${escapeHtml(nav.homeUrl)}" style="color: #253852; font-weight: 600;">${nav.homeLabel}</a>
-    </nav>
 
     <!-- JavaScript bundles (interaktive Blog-Seite für JS-Nutzer) -->
     ${jsFiles.map(js => `<script src="${escapeHtml(js)}"></script>`).join('\n    ')}
@@ -943,6 +1034,18 @@ async function generateBlogStatic() {
     const manifest = [];
     let generated = 0;
 
+    // Englische Posts für die Related-Auswahl (Build-Zeit, Paket C).
+    const enPosts = [];
+    for (const variantsMap of bySlug.values()) {
+        const enVariant = variantsMap.get('en');
+        if (enVariant) enPosts.push(enVariant);
+    }
+    // Pillar-Links als Related-Fallback (unter 2 Treffern).
+    const pillarLinks = Object.values(blogPillars).map(p => ({
+        title: p.title,
+        url: `/blog/${p.slug}/`
+    }));
+
     for (const [slug, variantsMap] of bySlug) {
         const variants = [...variantsMap.entries()].map(([lang, post]) => ({ lang, post }));
 
@@ -956,7 +1059,9 @@ async function generateBlogStatic() {
                 variants,
                 canonicalUrl,
                 description,
-                buildAssets
+                buildAssets,
+                relatedPosts: selectRelatedPosts(post, enPosts),
+                pillarLinks
             });
 
             const filePath = variantFile(buildDir, slug, lang);

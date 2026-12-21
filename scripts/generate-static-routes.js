@@ -68,33 +68,16 @@ const staticPagesSrc = fs.readFileSync(
     path.join(__dirname, '..', 'src', 'data', 'staticPages.json.js'),
     'utf8'
 );
-// Extrahiert das Objekt-Literal per Klammerton-Matching: die Datei hat
-// mehrere Exports (staticPagesData, privacyContent, legalContent, default),
-// die alle nach dem Literal stehen.
-function extractStaticPages(src) {
-    const marker = 'export const staticPagesData = ';
-    const start = src.indexOf(marker);
-    if (start === -1) throw new Error('staticPagesData nicht gefunden');
-    const braceStart = src.indexOf('{', start + marker.length - 1);
-    let depth = 0;
-    let inStr = null;
-    for (let i = braceStart; i < src.length; i++) {
-        const c = src[i];
-        if (inStr) {
-            if (c === '\\') { i++; continue; }
-            if (c === inStr) inStr = null;
-            continue;
-        }
-        if (c === "'" || c === '"' || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') {
-            depth--;
-            if (depth === 0) return src.slice(braceStart, i + 1);
-        }
-    }
-    throw new Error('staticPagesData: schließende Klammer nicht gefunden');
-}
-const staticPages = eval('(' + extractStaticPages(staticPagesSrc) + ')');
+// Extrahiert ein Objekt-Literal per Klammer-Matching (gemeinsames Helper für
+// staticPagesData und blogPillarData): scripts/lib/pillar-data.js.
+const { extractObjectLiteral, loadBlogPillars } = require('./lib/pillar-data');
+const staticPages = eval('(' + extractObjectLiteral(staticPagesSrc, 'export const staticPagesData = ', 'staticPagesData') + ')');
+
+// Pillar-Seiten (Themen-Cluster) unter /blog/<cluster>/ (Paket C der
+// Blog-Neuaufstellung). Gleiche Datei wie die Runtime
+// (src/components/Features/ClusterPage.svelte); das Objekt-Literal muss frei
+// von TypeScript-Syntax bleiben (siehe Kopf von src/data/blogPillars.ts).
+const blogPillars = loadBlogPillars();
 
 function escapeHtml(value) {
     return String(value)
@@ -728,6 +711,175 @@ function findBuildAssets(buildDir) {
     return assets;
 }
 
+// ---------------------------------------------------------------------------
+// Pillar-Seiten (Paket C): statische Shells für /blog/<cluster>/, Englisch-only
+// (Blog-Entscheidung 21.12.2026). Inhalte kommen aus src/data/blogPillars.ts;
+// die Laufzeit-Gegenstelle ist src/components/Features/ClusterPage.svelte.
+// #static-seo-content wird von src/index.js nach dem Svelte-Mount entfernt,
+// damit JS-Nutzer keine Doppelinhalte sehen.
+// ---------------------------------------------------------------------------
+function generatePillarShell(pillar, buildAssets) {
+    const baseUrl = 'https://keymoji.wtf';
+    const canonicalUrl = `${baseUrl}/blog/${pillar.slug}/`;
+    const title = escapeHtml(pillar.title);
+    const description = escapeHtml(pillar.description);
+    const image = escapeHtml(`${baseUrl}${routeImage}`);
+
+    // BreadcrumbList als JSON-LD. Kein escapeHtml: JSON darf in einem
+    // <script>-Block rohe Anführungszeichen enthalten; die Inhalte stammen
+    // aus einer gepflegten Datei, kein User-Input.
+    const breadcrumbJsonLd = JSON.stringify(
+        {
+            '@context': 'https://schema.org',
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+                { '@type': 'ListItem', position: 1, name: 'Home', item: `${baseUrl}/` },
+                { '@type': 'ListItem', position: 2, name: 'Blog', item: `${baseUrl}/blog/` },
+                { '@type': 'ListItem', position: 3, name: pillar.title, item: canonicalUrl }
+            ]
+        },
+        null,
+        2
+    );
+
+    const cssFiles = buildAssets.css.length > 0 ? buildAssets.css : ['/static/css/styles.css'];
+    const jsFiles = buildAssets.js.length > 0 ? buildAssets.js : ['/static/js/app.js'];
+    const cssLinks = cssFiles
+        .map(css => `<link rel="stylesheet" href="${escapeHtml(css)}">`)
+        .join('\n    ');
+    const preloadTags = [
+        ...cssFiles.map(css => `<link rel="preload" href="${escapeHtml(css)}" as="style">`),
+        ...jsFiles.slice(0, 2).map(js => `<link rel="preload" href="${escapeHtml(js)}" as="script">`)
+    ].join('\n    ');
+
+    const otherPillars = Object.values(blogPillars).filter(p => p.slug !== pillar.slug);
+    const sectionsHtml = pillar.sections
+        .map(section => {
+            const paragraphs = section.paragraphs
+                .map(
+                    p =>
+                        `<p style="color: #444; line-height: 1.7; margin: 0 0 0.75rem 0;">${escapeHtml(p)}</p>`
+                )
+                .join('\n                    ');
+            const sources =
+                section.sources && section.sources.length > 0
+                    ? `\n                    <p style="color: #888; font-size: 0.875rem; margin-top: 0.5rem;">Sources: ${escapeHtml(
+                          section.sources.join(', ')
+                      )}</p>`
+                    : '';
+            return `                <section style="margin-top: 2rem;">
+                    <h2 style="color: #253852; font-size: 1.4rem; margin-bottom: 0.75rem;">${escapeHtml(
+                        section.heading
+                    )}</h2>
+                    ${paragraphs}${sources}
+                </section>`;
+        })
+        .join('\n');
+
+    const otherTopicsHtml = otherPillars
+        .map(
+            p =>
+                `                    <li style="margin-bottom: 0.5rem; list-style: none;"><a href="/blog/${escapeHtml(
+                    p.slug
+                )}/" style="color: #253852; font-weight: 600;">${escapeHtml(p.title)}</a></li>`
+        )
+        .join('\n');
+
+    return `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+    <!-- Primary Meta Tags -->
+    <title>${title}</title>
+    <meta name="description" content="${description}">
+    <meta name="author" content="Christopher Matt">
+    <meta name="robots" content="index, follow">
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="${escapeHtml(canonicalUrl)}">
+    <meta property="og:title" content="${title}">
+    <meta property="og:description" content="${description}">
+    <meta property="og:image" content="${image}">
+    <meta property="og:image:alt" content="Keymoji - Create secure emoji passwords">
+    <meta property="og:site_name" content="Keymoji">
+    <meta property="og:locale" content="en_US">
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="${escapeHtml(canonicalUrl)}">
+    <meta property="twitter:title" content="${title}">
+    <meta property="twitter:description" content="${description}">
+    <meta property="twitter:image" content="${image}">
+
+    <!-- Canonical (Englisch-only: keine hreflang-Varianten) -->
+    <link rel="canonical" href="${escapeHtml(canonicalUrl)}">
+
+    <!-- BreadcrumbList structured data (Paket C) -->
+    <script type="application/ld+json">
+    ${breadcrumbJsonLd}
+    </script>
+
+    <!-- Preload critical resources -->
+    ${preloadTags}
+
+    <!-- Stylesheets -->
+    ${cssLinks}
+
+    <!-- Favicons -->
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+    <!-- Manifest for PWA -->
+    <link rel="manifest" href="/manifest.json">
+
+    <!-- Preconnect to external domains -->
+    <link rel="preconnect" href="https://its.keymoji.wtf" crossorigin>
+    <link rel="dns-prefetch" href="https://its.keymoji.wtf">
+</head>
+<body>
+    <div id="app">
+        <!-- Visible pillar content for crawlers and no-JS (removed after mount) -->
+        <article id="static-seo-content" style="max-width: 800px; margin: 0 auto; padding: 2rem; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+            <nav aria-label="Breadcrumb" style="font-size: 0.95rem; margin-bottom: 1.5rem;">
+                <a href="/" style="color: #253852; font-weight: 600;">Home</a>
+                <span aria-hidden="true"> › </span>
+                <a href="/blog/" style="color: #253852; font-weight: 600;">Blog</a>
+                <span aria-hidden="true"> › </span>
+                <span aria-current="page" style="color: #666;">${title}</span>
+            </nav>
+            <h1 style="color: #253852; font-size: 2rem; margin-bottom: 1rem;">${title}</h1>
+            ${pillar.intro
+                .map(
+                    p =>
+                        `<p style="color: #444; line-height: 1.7; margin: 0 0 0.75rem 0;">${escapeHtml(p)}</p>`
+                )
+                .join('\n            ')}
+${sectionsHtml}
+            <p style="margin-top: 2.5rem; padding: 1.25rem; background: #f5f5f5; border-radius: 8px;">
+                Ready to put this into practice?
+                <a href="/" style="color: #253852; font-weight: 600;">Generate a memorable emoji password</a>
+            </p>
+            <nav aria-label="More topics" style="margin-top: 2rem;">
+                <h2 style="color: #253852; font-size: 1.2rem; margin-bottom: 0.75rem;">More topics</h2>
+                <ul style="padding: 0; margin: 0;">
+${otherTopicsHtml}
+                    <li style="margin-bottom: 0.5rem; list-style: none;"><a href="/blog/" style="color: #666;">All articles</a></li>
+                </ul>
+            </nav>
+        </article>
+    </div>
+
+    <!-- JavaScript bundles (interaktive Seite für JS-Nutzer) -->
+    ${jsFiles.map(js => `<script src="${escapeHtml(js)}"></script>`).join('\n    ')}
+</body>
+</html>`;
+}
+
 // Statische 404-Seite (zweisprachig en/de). Wird von der .htaccess über
 // ErrorDocument 404 /404.html ausgeliefert. Kein Canonical, noindex:
 // 404-Antworten sind per Definition nicht indexierbar.
@@ -829,6 +981,17 @@ function generateStaticRoutes() {
             fs.writeFileSync(filePath, html);
             console.log(`✅ Generated: ${lang}${route.path}/index.html`);
         });
+    });
+
+    // Paket C: Pillar-Seiten (Themen-Cluster) unter /blog/<cluster>/,
+    // Englisch-only. generate-blog-static.js läuft danach und fasst nur
+    // build/blog/index.html und build/blog/<artikel>/ an, nicht diese Ordner.
+    Object.values(blogPillars).forEach(pillar => {
+        const dir = path.join(buildDir, 'blog', pillar.slug);
+        fs.mkdirSync(dir, { recursive: true });
+        const html = generatePillarShell(pillar, buildAssets);
+        fs.writeFileSync(path.join(dir, 'index.html'), html);
+        console.log(`✅ Generated: /blog/${pillar.slug}/index.html (pillar, en-only)`);
     });
 
     // Statische 404-Seite für ErrorDocument 404 (siehe deploy/htaccess.conf)

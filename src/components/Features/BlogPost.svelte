@@ -44,7 +44,8 @@
     import BlogPostMeta from './BlogPostMeta.svelte';
     import HeartAnimation from './HeartAnimation.svelte';
     import ShareButtons from './ShareButtons.svelte';
-    import { generateBlogPostStructuredData, formatCanonicalUrl, injectStructuredData } from '../../utils/seo';
+    import { generateBlogPostStructuredData, generateBreadcrumbListStructuredData, formatCanonicalUrl, injectStructuredData } from '../../utils/seo';
+    import { BLOG_CATEGORIES, pillarUrl } from '../../data/blogCategories';
     import BlogPostSkeleton from './BlogPostSkeleton.svelte';
     import { navigateToBlogPost } from '../../utils/blogNavigation';
   
@@ -65,6 +66,35 @@
     $: sanitizedContent = post?.content
         ? DOMPurify.sanitize(post.content, { USE_PROFILES: { html: true } })
         : '';
+
+    // Related Articles (Paket C): 2 bis 5 Treffer nach Kategorie (+2) und
+    // gemeinsamen Tags (+1 je Tag), absteigend nach Score, dann Neu-zu-Alt.
+    // Unter zwei Treffern greift im Template der Fallback auf die vier
+    // Pillar-Seiten (seo-cluster-Regel: keine Waisen, bidirektionale Links).
+    $: relatedPosts = (() => {
+        if (!post) return [];
+        const myTags = new Set(Array.isArray(post.tags) ? post.tags : []);
+        return allPosts
+            .filter((p) => p && p.slug && p.slug !== post.slug)
+            .map((p) => {
+                let score = 0;
+                if (post.category && p.category === post.category) score += 2;
+                const pTags = Array.isArray(p.tags) ? p.tags : [];
+                for (const tag of pTags) {
+                    if (myTags.has(tag)) score += 1;
+                }
+                return { post: p, score };
+            })
+            .filter((entry) => entry.score > 0)
+            .sort((a, b) => {
+                if (b.score !== a.score) return b.score - a.score;
+                const dateA = String(a.post.isodate || a.post.date || '');
+                const dateB = String(b.post.isodate || b.post.date || '');
+                return dateB.localeCompare(dateA);
+            })
+            .slice(0, 5)
+            .map((entry) => entry.post);
+    })();
   
     // Translations for 404 page
     $: backToPostsText = (() => {
@@ -159,9 +189,18 @@
             canonical: canonicalUrl
           });
           
-          // Inject BlogPosting structured data (E-E-A-T-S optimized)
+          // Inject BlogPosting + BreadcrumbList structured data (E-E-A-T-S
+          // optimized). Beide als @graph: eine Injection, eine Quelle.
           const structuredData = generateBlogPostStructuredData(post, $currentLanguage, canonicalUrl);
-          injectStructuredData(structuredData);
+          const breadcrumbs = generateBreadcrumbListStructuredData([
+              { name: 'Home', url: 'https://keymoji.wtf/' },
+              { name: 'Blog', url: 'https://keymoji.wtf/blog/' },
+              { name: post.title, url: `https://keymoji.wtf${getBlogUrl(post.slug || slug)}` }
+          ]);
+          injectStructuredData({
+              '@context': 'https://schema.org',
+              '@graph': [structuredData, breadcrumbs]
+          });
         } else {
           // Post nicht gefunden - 404
           post = null;
@@ -324,6 +363,16 @@
         <!-- Content Container - Filigranes Spacing oben -->
         <div class="container mx-auto py-4">
             <div class="max-w-4xl mx-auto">
+                <!-- Breadcrumbs (Paket C): Home > Blog > Article, sichtbares Markup
+                     passend zur BreadcrumbList in der JSON-LD -->
+                <nav aria-label="Breadcrumb" class="text-sm text-gray-500 dark:text-gray-400 mb-4">
+                    <Link to={getHomeUrl()} class="hover:text-yellow-500">Home</Link>
+                    <span aria-hidden="true"> / </span>
+                    <Link to={getBlogUrl()} class="hover:text-yellow-500">Blog</Link>
+                    <span aria-hidden="true"> / </span>
+                    <span aria-current="page" class="text-gray-700 dark:text-gray-200">{post.title}</span>
+                </nav>
+
                 <!-- Post Meta Information (Date, Creator, Reading Time) - In Content Area with proper spacing -->
                 <BlogPostMeta
                     isodate={post.isodate}
@@ -366,13 +415,38 @@
                 <Link 
                     to={getHomeUrl()}
                     class="inline-block bg-yellow-500 hover:bg-yellow-600 text-black px-8 py-3 rounded-full font-medium hover:scale-105 focus:scale-105 active:scale-95 transition-all transform focus:ring-2 focus:ring-yellow-400 focus:ring-offset-2"
-          aria-label="Try Keymoji now"
-          title="Try Keymoji - Emoji Password Generator"
+          aria-label="Generate a memorable emoji password with Keymoji"
+          title="Keymoji - Emoji Password Generator"
         >
-          Try Keymoji Now
+          Generate a memorable emoji password
                 </Link>
       </section>
-            
+
+            <!-- Related Articles (Paket C): 2 bis 5 Treffer nach Kategorie/Tags;
+                 Fallback: die vier Pillar-Seiten, damit nie ohne interne
+                 Verlinkung dasteht (seo-cluster: keine Waisen). -->
+            <section class="mt-8" aria-label="Related articles">
+                {#if relatedPosts.length >= 2}
+                    <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-3">Related articles</h2>
+                    <ul class="space-y-2">
+                        {#each relatedPosts as related (related.slug)}
+                            <li>
+                                <Link to={getBlogUrl(related.slug)} class="text-yellow-500 hover:underline">{related.title}</Link>
+                            </li>
+                        {/each}
+                    </ul>
+                {:else}
+                    <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-3">More topics</h2>
+                    <ul class="space-y-2">
+                        {#each BLOG_CATEGORIES as category (category.slug)}
+                            <li>
+                                <Link to={pillarUrl(category)} class="text-yellow-500 hover:underline">{category.label}</Link>
+                            </li>
+                        {/each}
+                    </ul>
+                {/if}
+            </section>
+
             <!-- Like and Share Buttons as Chips - Same Style as BlogGrid -->
             {#if !loading && !error && post}
                 {@const shareText = `${post.title} - ${shareUrl}`}
