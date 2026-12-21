@@ -17,7 +17,7 @@ echo "════════════════════════�
 
 # Token und URL aus .env.local lesen
 if [ -f .env.local ]; then
-    TOKEN=$(grep VITE_N8N_APERTUS_TOKEN .env.local | cut -d '=' -f2 | tr -d '"' | tr -d "'")
+    TOKEN=$(grep N8N_APERTUS_TOKEN .env.local | cut -d '=' -f2 | tr -d '"' | tr -d "'")
     if [ -z "$TOKEN" ]; then
         echo -e "${RED}❌ Token nicht in .env.local gefunden${NC}"
         echo "Führe aus: npm run generate:token:dev"

@@ -11,7 +11,9 @@ const plugins = {
 
 // Hilft dabei, Umgebungsvariablen korrekt in den Browser zu bringen
 // Unterstützt sowohl process.env.* als auch import.meta.env.* (Vite-Stil)
-function createEnvForDefinePlugin(env) {
+// mode ist optional und liefert import.meta.env.MODE/PROD/DEV (Vite-Stil),
+// damit der einzige DefinePlugin-Owner alle Build-Flags abdeckt.
+function createEnvForDefinePlugin(env, mode) {
     const processEnv = {};
     const importMetaEnv = {};
 
@@ -45,6 +47,13 @@ function createEnvForDefinePlugin(env) {
         }
     }
 
+    // Build-Flags im Vite-Stil (MODE/PROD/DEV), sofern eine Mode angegeben ist
+    if (mode) {
+        importMetaEnv.MODE = JSON.stringify(mode);
+        importMetaEnv.PROD = JSON.stringify(mode === 'production');
+        importMetaEnv.DEV = JSON.stringify(mode === 'development');
+    }
+
     // Erstelle DefinePlugin-Konfiguration
     const defineConfig = {
         'process.env': processEnv
@@ -67,7 +76,7 @@ function createEnvForDefinePlugin(env) {
 module.exports = {
     common: [],
     start: [
-        new plugins.Define(createEnvForDefinePlugin(environment.development)),
+        new plugins.Define(createEnvForDefinePlugin(environment.development, 'development')),
         new plugins.Html({
             inject: true,
             template: paths.APP_HTML,
@@ -100,7 +109,7 @@ module.exports = {
                 minifyJS: true
             }
         }),
-        new plugins.Define(createEnvForDefinePlugin(environment.production)),
+        new plugins.Define(createEnvForDefinePlugin(environment.production, 'production')),
         new plugins.CopyWebpack({
             patterns: [
                 {

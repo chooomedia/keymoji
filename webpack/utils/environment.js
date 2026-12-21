@@ -63,9 +63,6 @@ function loadEnv(mode) {
     return loadedEnv;
 }
 
-// utils
-const packageJSON = JSON.parse(fs.readFileSync('./package.json'));
-
 // Sichere Methode um Werte zu stringifizieren
 const stringify = data => {
     try {
@@ -76,21 +73,27 @@ const stringify = data => {
     }
 };
 
-// Common variables
-const common = {
-    APP_VERSION: stringify(packageJSON.version),
-    APP_NAME: stringify(packageJSON.name)
-};
-
 // Lade die Umgebungsvariablen
 const developmentEnv = loadEnv('development');
 const productionEnv = loadEnv('production');
+
+// Schlüssel, die niemals in das Client-Bundle dürfen (Env-Inventur, Zielbild):
+// der n8n-Host und das Apertus-Token gehören ausschließlich in den
+// Build-Kontext (Node-Schritt) bzw. das Backend. Sie bleiben process.env des
+// Builds erhalten, werden aber nicht per DefinePlugin injiziert.
+const CLIENT_DENYLIST = new Set([
+    'VITE_N8N_URL',
+    'N8N_URL',
+    'VITE_N8N_APERTUS_TOKEN',
+    'N8N_APERTUS_TOKEN'
+]);
 
 // Konvertiere Umgebungsvariablen in das richtige Format
 function convertEnvValues(env) {
     const result = {};
 
     for (const key in env) {
+        if (CLIENT_DENYLIST.has(key.toUpperCase())) continue;
         // Schlüssel in Großbuchstaben zu process.env-Schlüsseln umwandeln
         result[key.toUpperCase()] = stringify(env[key]);
     }
@@ -101,7 +104,6 @@ function convertEnvValues(env) {
 // WICHTIG: Wir entfernen NODE_ENV aus dem result Objekt, da es durch Webpack selbst gesetzt wird
 module.exports = {
     development: {
-        ...common,
         // NODE_ENV wird nicht hier definiert, sondern durch mode: 'development' in webpack/start.js
         ...convertEnvValues(developmentEnv),
         // VITE_ variables werden für import.meta.env verfügbar gemacht
@@ -109,28 +111,7 @@ module.exports = {
         VITE_API_URL: stringify(
             developmentEnv.VITE_API_URL || developmentEnv.API_URL || ''
         ),
-        VITE_N8N_URL: (() => {
-            const url = developmentEnv.VITE_N8N_URL || developmentEnv.N8N_URL;
-            // Only stringify if URL exists and is not empty
-            if (url && url.trim() && url.trim() !== '""' && url.trim() !== "''") {
-                return stringify(url.trim());
-            }
-            // Return empty string (will be handled by getN8NUrl fallback)
-            return stringify('');
-        })(),
-        // Apertus n8n token (explicitly handled for security)
-        VITE_N8N_APERTUS_TOKEN: (() => {
-            const token = developmentEnv.VITE_N8N_APERTUS_TOKEN;
-            // Only stringify if token exists and is not empty/placeholder
-            if (token && token.trim() && 
-                token.trim() !== '""' && token.trim() !== "''" &&
-                !token.includes('your_apertus_n8n_token_here')) {
-                return stringify(token.trim());
-            }
-            // Return empty string if not set (will be handled by callApertus)
-            return stringify('');
-        })(),
-        // SECURITY: Apertus webhook URL as secret (full URL: https://n8n.chooomedia.com/webhook/apertus-test)
+        // SECURITY: Apertus webhook URL as secret (full URL)
         VITE_WEBHOOK_APERTUS_TEST: (() => {
             const url = developmentEnv.VITE_WEBHOOK_APERTUS_TEST || developmentEnv.WEBHOOK_APERTUS_TEST;
             // Only stringify if URL exists and is not empty
@@ -142,7 +123,6 @@ module.exports = {
         })()
     },
     production: {
-        ...common,
         // NODE_ENV wird nicht hier definiert, sondern durch mode: 'production' in webpack/build.js
         ...convertEnvValues(productionEnv),
         // VITE_ variables werden für import.meta.env verfügbar gemacht
@@ -150,28 +130,7 @@ module.exports = {
         VITE_API_URL: stringify(
             productionEnv.VITE_API_URL || productionEnv.API_URL || ''
         ),
-        VITE_N8N_URL: (() => {
-            const url = productionEnv.VITE_N8N_URL || productionEnv.N8N_URL;
-            // Only stringify if URL exists and is not empty
-            if (url && url.trim() && url.trim() !== '""' && url.trim() !== "''") {
-                return stringify(url.trim());
-            }
-            // Return empty string (will be handled by getN8NUrl fallback)
-            return stringify('');
-        })(),
-        // Apertus n8n token (explicitly handled for security)
-        VITE_N8N_APERTUS_TOKEN: (() => {
-            const token = productionEnv.VITE_N8N_APERTUS_TOKEN;
-            // Only stringify if token exists and is not empty/placeholder
-            if (token && token.trim() && 
-                token.trim() !== '""' && token.trim() !== "''" &&
-                !token.includes('your_apertus_n8n_token_here')) {
-                return stringify(token.trim());
-            }
-            // Return empty string if not set (will be handled by callApertus)
-            return stringify('');
-        })(),
-        // SECURITY: Apertus webhook URL as secret (full URL: https://n8n.chooomedia.com/webhook/apertus-test)
+        // SECURITY: Apertus webhook URL as secret (full URL)
         VITE_WEBHOOK_APERTUS_TEST: (() => {
             const url = productionEnv.VITE_WEBHOOK_APERTUS_TEST || productionEnv.WEBHOOK_APERTUS_TEST;
             // Only stringify if URL exists and is not empty
