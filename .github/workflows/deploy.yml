@@ -42,9 +42,11 @@ jobs:
 
             - name: Generate .env.production with secrets
               run: |
-                  # N8N_BLOG_WEBHOOK_URL (Secret WEBHOOK_BASE) läuft nur als env
-                  # des Build-Schritts, nicht über .env.production (nie ins
-                  # Client-Bundle). WEBHOOK_TEST_BASE entfällt: nirgends gelesen.
+                  # Das Blog-Build-Skript liest VITE_API_URL aus
+                  # .env.production und ruft den öffentlichen Backend-Endpoint
+                  # /api/blog auf; ohne Eintrag greift der öffentliche Default
+                  # https://its.keymoji.wtf/api. WEBHOOK_TEST_BASE entfällt:
+                  # nirgends gelesen.
                   if [ -n "${{ secrets.WEBHOOK_APERTUS_TEST }}" ]; then
                     echo "VITE_WEBHOOK_APERTUS_TEST=${{ secrets.WEBHOOK_APERTUS_TEST }}" >> .env.production
                   fi
@@ -52,11 +54,6 @@ jobs:
                   echo "✅ Apertus token is handled server-side via Vercel — no client-side secret needed."
 
             - name: Build project
-              env:
-                  # Nur Build-Zeit: scripts/generate-blog-static.js liest die
-                  # Variable aus process.env; bei Credentials im Wert bleibt
-                  # der Wert serverseitig (Secret, nie im Bundle).
-                  N8N_BLOG_WEBHOOK_URL: ${{ secrets.WEBHOOK_BASE }}
               run: npm run build
 
             - name: Create .htaccess file

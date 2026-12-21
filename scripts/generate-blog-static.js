@@ -7,15 +7,15 @@
 // und werden von der .htaccess als echte Verzeichnisse mit index.html
 // ausgeliefert (DirectoryIndex), sonst greifen die 404-Rewrites.
 //
-// Datenquelle: n8n-Webhook der Blog-Posts. Die URL kommt ausschließlich aus
-// Build-Zeit-Kontext, nie aus dem Client (Env-Inventur, Zielbild):
-//   1. Umgebungsvariable N8N_BLOG_WEBHOOK_URL des Node-Schritts (CI: Secret
-//      WEBHOOK_BASE als env des Build-Schritts; bei Credentials im Wert bleibt
-//      der Wert serverseitig und verlässt den Build nie)
-//   2. .env.production (nur der Schlüssel N8N_BLOG_WEBHOOK_URL wird ausgewertet,
-//      Werte nie geloggt; bewusst ohne VITE_-Präfix)
-//   3. Öffentlicher Fallback https://n8n.chooomedia.com/webhook (identisch zu
-//      tests/test-backend.js und docs/test-blog-frontend.md)
+// Datenquelle: der öffentliche Backend-Endpoint GET /api/blog
+// (keymoji-backend/api/blog.js), der den n8n-Blog-Posts-Webhook serverseitig
+// proxyt und N8N_WEBHOOK_SECRET selbst mitführt. Weder das Skript noch der
+// Client brauchen einen n8n-Host oder Credentials. Die URL kommt aus:
+//   1. Umgebungsvariable VITE_API_URL des Node-Schritts
+//   2. .env.production (nur der Schlüssel VITE_API_URL wird ausgewertet,
+//      Werte nie geloggt)
+//   3. Öffentlicher Fallback https://its.keymoji.wtf/api (identisch zum
+//      Default in src/config/api.js)
 // Zusätzlich schreibt das Skript build/blog-data/posts.json: die statische
 // Laufzeit-Datenquelle für src/utils/blogApi.ts (gleicher Origin, kein
 // n8n-Host im Client-Bundle).
@@ -32,12 +32,11 @@ const path = require('path');
 const sanitizeHtml = require('sanitize-html');
 
 const BASE_URL = 'https://keymoji.wtf';
-// Öffentlicher n8n-Basis-URL (steht so in tests/test-backend.js und den Docs,
-// nicht geheim). Override immer über VITE_N8N_URL / N8N_URL.
-const DEFAULT_N8N_URL = 'https://n8n.chooomedia.com/webhook';
-// Pfad des Blog-Posts-Webhooks, identisch zu WEBHOOKS.BLOG.POSTS in
-// src/config/api.js (buildN8NUrl('/xn--moji-pb73c-blog-posts')).
-const BLOG_POSTS_PATH = '/xn--moji-pb73c-blog-posts';
+// Öffentliche Backend-URL (identisch zum Default in src/config/api.js, nicht
+// geheim). Override über VITE_API_URL.
+const DEFAULT_API_URL = 'https://its.keymoji.wtf/api';
+// Pfad des öffentlichen Lese-Endpoints (keymoji-backend/api/blog.js).
+const BLOG_ENDPOINT_PATH = '/blog';
 
 // Unterstützte Sprachen: gleiche Liste wie generate-static-routes.js.
 const supportedLanguages = [
@@ -74,9 +73,9 @@ const MAX_ATTEMPTS = 3;
 // URL-Auflösung (spiegelt src/config/api.js: Env-Override, sonst Fallback)
 // ---------------------------------------------------------------------------
 
-// Bereinigt eine URL wie getN8NUrl() in api.js: Quotes/Whitespace weg,
+// Bereinigt eine URL wie getApiUrl() in api.js: Quotes/Whitespace weg,
 // http(s)-Prüfung, trailing slash ab. Gibt '' zurück, wenn ungültig.
-function cleanN8NUrl(value) {
+function cleanApiUrl(value) {
     if (!value || typeof value !== 'string') return '';
     let cleaned = value.trim();
     cleaned = cleaned.replace(/^["']|["']$/g, '');
@@ -89,18 +88,16 @@ function cleanN8NUrl(value) {
     return cleaned.replace(/\/$/, '');
 }
 
-// Liest N8N_BLOG_WEBHOOK_URL aus .env.production, ohne weitere Variablen
-// überhaupt auszulesen und ohne Werte zu loggen.
-function readN8NUrlFromEnvFile() {
+// Liest VITE_API_URL aus .env.production, ohne weitere Variablen überhaupt
+// auszulesen und ohne Werte zu loggen.
+function readApiUrlFromEnvFile() {
     const envPath = path.join(__dirname, '..', '.env.production');
     if (!fs.existsSync(envPath)) return '';
     try {
         // dotenv.parse liest nur die Datei, ohne process.env zu verändern.
-        // Bewusst ohne VITE_-Präfix: die URL darf nur in den Build und nie
-        // in das Client-Bundle wandern (Env-Inventur, Zielbild).
         const dotenv = require('dotenv');
         const parsed = dotenv.parse(fs.readFileSync(envPath));
-        return cleanN8NUrl(parsed.N8N_BLOG_WEBHOOK_URL);
+        return cleanApiUrl(parsed.VITE_API_URL);
     } catch (error) {
         console.warn(
             '⚠️ [blog-static] Konnte .env.production nicht lesen:',
@@ -110,17 +107,16 @@ function readN8NUrlFromEnvFile() {
     }
 }
 
-function resolveN8NUrl() {
+function resolveApiUrl() {
     // Nur Build-Zeit: process.env des Node-Schritts (CI) oder die
-    // lokale .env.production. Kein VITE_-Präfix, damit die URL nie
-    // über DefinePlugin im Client-Bundle landet.
-    const fromProcessEnv = cleanN8NUrl(process.env.N8N_BLOG_WEBHOOK_URL);
+    // lokale .env.production.
+    const fromProcessEnv = cleanApiUrl(process.env.VITE_API_URL);
     if (fromProcessEnv) return fromProcessEnv;
 
-    const fromEnvFile = readN8NUrlFromEnvFile();
+    const fromEnvFile = readApiUrlFromEnvFile();
     if (fromEnvFile) return fromEnvFile;
 
-    return DEFAULT_N8N_URL;
+    return DEFAULT_API_URL;
 }
 
 // ---------------------------------------------------------------------------
@@ -131,11 +127,11 @@ function sleep(ms) {
     return new Promise(resolve => setTimeout(resolve, ms));
 }
 
-// Holt die Posts vom n8n-Webhook. Bis zu MAX_ATTEMPTS Versuche mit Backoff
-// (1s, 2s). Wirft nur bei endgültigem Fehler; der Aufrufer fängt ab und
-// beendet das Skript mit Exit 0.
-async function fetchBlogPosts(n8nUrl) {
-    const url = `${n8nUrl}${BLOG_POSTS_PATH}`;
+// Holt die Posts vom öffentlichen Backend-Endpoint /api/blog. Bis zu
+// MAX_ATTEMPTS Versuche mit Backoff (1s, 2s). Wirft nur bei endgültigem
+// Fehler; der Aufrufer fängt ab und beendet das Skript mit Exit 0.
+async function fetchBlogPosts(apiUrl) {
+    const url = `${apiUrl}${BLOG_ENDPOINT_PATH}`;
     let lastError = null;
 
     for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
@@ -197,6 +193,59 @@ function sanitizeSlug(slug) {
         .replace(/-+/g, '-')
         .replace(/^-+|-+$/g, '')
         .substring(0, 100);
+}
+
+// ---------------------------------------------------------------------------
+// Sprache und Autoren-Felder normalisieren
+// ---------------------------------------------------------------------------
+
+// Der n8n-Workflow "Clean Post Data" liefert kein language-Feld (die Google
+// Sheets "blog"-Tabelle hat keine Sprachspalte). Fehlende Sprache heißt also:
+// Standard en, wie der restliche Webauftritt. Ein nicht-leerer, aber nicht
+// unterstützter Wert bleibt eine explicit gemeldete Ausnahme.
+const DEFAULT_LANGUAGE = 'en';
+
+function normalizeLanguage(value) {
+    const raw = typeof value === 'string' ? value.trim() : '';
+    if (!raw) return DEFAULT_LANGUAGE;
+    const match = supportedLanguages.find(
+        l => l.toLowerCase() === raw.toLowerCase()
+    );
+    return match || null;
+}
+
+const EMAIL_RE = /[\w.+-]+@[\w-]+(\.[\w-]+)+/;
+
+// Aus einem Autoren-Feld nur den Namensteil gewinnen (E-Mail-Adressen und
+// spitze Klammern fallen weg). Bleibt nichts Übrig, fehlt das Feld. Der
+// Backend-Endpoint stripspt bereits; hier sitzt die zweite Sicherheitsstufe,
+// damit auch eine direkte Webhook-Quelle keine E-Mails in Shells oder
+// posts.json schreibt.
+function nameOnly(value) {
+    if (typeof value !== 'string') return undefined;
+    const cleaned = value
+        .replace(EMAIL_RE, '')
+        .replace(/[<>]/g, ' ')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+    return cleaned || undefined;
+}
+
+function stripContactEmails(posts) {
+    return posts.map(post => {
+        if (!post || typeof post !== 'object') return post;
+        const next = { ...post };
+        for (const field of ['author', 'creator']) {
+            if (!(field in next)) continue;
+            const name = nameOnly(next[field]);
+            if (name === undefined) {
+                delete next[field];
+            } else {
+                next[field] = name;
+            }
+        }
+        return next;
+    });
 }
 
 // ---------------------------------------------------------------------------
@@ -616,20 +665,20 @@ async function generateBlogStatic() {
                 console.warn(`⚠️ [blog-static] Fixture ${fixturePath} enthält kein Posts-Array (erwartet: Array oder {posts|data|items}). Überspringe Blog-Static.`);
                 return;
             }
-            posts = parsed;
+            posts = stripContactEmails(parsed);
             console.log(`📄 [blog-static] Fixture-Modus: ${posts.length} Posts aus ${fixturePath}`);
         } catch (error) {
             console.warn(`⚠️ [blog-static] Fixture ${fixturePath} nicht lesbar: ${error.message}. Überspringe Blog-Static.`);
             return;
         }
     } else {
-        const n8nUrl = resolveN8NUrl();
-        if (!n8nUrl) {
-            console.warn('⚠️ [blog-static] Keine n8n-URL verfügbar (N8N_BLOG_WEBHOOK_URL nicht gesetzt). Überspringe Blog-Static-Generierung.');
+        const apiUrl = resolveApiUrl();
+        if (!apiUrl) {
+            console.warn('⚠️ [blog-static] Keine Backend-URL verfügbar (VITE_API_URL ungültig). Überspringe Blog-Static-Generierung.');
             return;
         }
         try {
-            posts = extractPostsArray(await fetchBlogPosts(n8nUrl));
+            posts = extractPostsArray(await fetchBlogPosts(apiUrl));
         } catch (error) {
             console.warn(`⚠️ [blog-static] Blog-API nicht erreichbar (${error.message}). Überspringe Blog-Static-Generierung — der Build läuft trotzdem durch.`);
             return;
@@ -638,6 +687,7 @@ async function generateBlogStatic() {
             console.warn('⚠️ [blog-static] Unerwartetes Antwortformat (kein Array und auch kein posts/data/items-Feld). Überspringe Blog-Static-Generierung.');
             return;
         }
+        posts = stripContactEmails(posts);
     }
 
     // Statische Laufzeit-Daten für den Client: src/utils/blogApi.ts liest
@@ -682,8 +732,7 @@ async function generateBlogStatic() {
         .filter(post => !isUnpublished(post))
         .filter(post => {
             if (!sanitizeSlug(post.slug)) return false;
-            const rawLang = typeof post.language === 'string' ? post.language.trim() : '';
-            return supportedLanguages.some(l => l.toLowerCase() === rawLang.toLowerCase());
+            return Boolean(normalizeLanguage(post.language));
         })
         .map(post => {
             const row = {};
@@ -719,15 +768,13 @@ async function generateBlogStatic() {
             console.warn(`⚠️ [blog-static] Post ohne gültigen Slug übersprungen: ${String(post.title || '(kein Titel)').substring(0, 60)}`);
             continue;
         }
-        // Sprache normalisieren: Case-insensitive Match gegen supportedLanguages.
+        // Sprache normalisieren: fehlende Sprache => Default en (der n8n-
+        // Workflow liefert kein language-Feld); nicht unterstützte Werte
+        // bleiben eine gemeldete Ausnahme.
         const rawLang = typeof post.language === 'string' ? post.language.trim() : '';
-        const lang = supportedLanguages.find(
-            l => l.toLowerCase() === rawLang.toLowerCase()
-        );
+        const lang = normalizeLanguage(post.language);
         if (!lang) {
-            if (rawLang) {
-                console.warn(`⚠️ [blog-static] Slug "${slug}": Sprache "${rawLang}" nicht unterstützt, Variante übersprungen.`);
-            }
+            console.warn(`⚠️ [blog-static] Slug "${slug}": Sprache "${rawLang}" nicht unterstützt, Variante übersprungen.`);
             continue;
         }
         allSlugs.add(slug);

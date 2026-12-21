@@ -89,6 +89,22 @@ const STORAGE_KEYS_BLOG = {
 } as const;
 
 /**
+ * Extrahiert die Posts-Liste aus einer API-Antwort: direktes Array oder
+ * Wrapper-Objekt mit posts/data/items (der Backend-Endpoint liefert
+ * { success, count, posts }).
+ */
+function extractPostsList(payload: unknown): unknown {
+    if (Array.isArray(payload)) return payload;
+    if (payload && typeof payload === 'object') {
+        const obj = payload as Record<string, unknown>;
+        for (const key of ['posts', 'data', 'items']) {
+            if (Array.isArray(obj[key])) return obj[key];
+        }
+    }
+    return payload;
+}
+
+/**
  * Berechnet Lesezeit basierend auf Content
  * @param content - HTML oder Text-Content
  * @returns Geschätzte Lesezeit in Minuten
@@ -183,10 +199,11 @@ export async function fetchBlogPosts(options: BlogPostOptions = {}): Promise<Blo
         }
         
         // Fetch von API mit Caching (oder ohne Cache wenn forceRefresh)
-        // Statische Build-Datei statt n8n-Webhook: der Browser kennt keinen
-        // n8n-Host und keine Credentials (Zielbild Env-Inventur). Das Skript
-        // scripts/generate-blog-static.js schreibt die Datei zur Build-Zeit.
-        const url = '/blog-data/posts.json';
+        // Öffentlicher Backend-Endpoint /api/blog (Vercel-Proxy → n8n):
+        // der Browser kennt keinen n8n-Host und keine Credentials, das
+        // Backend führt N8N_WEBHOOK_SECRET serverseitig. Die Antwort ist
+        // { success, count, posts } oder ein Array; extractPostsList beides.
+        const url = WEBHOOKS.BLOG.POSTS;
         console.log('🔗 [blogApi] Fetching blog posts from:', url);
         let posts: unknown;
         
@@ -223,7 +240,7 @@ export async function fetchBlogPosts(options: BlogPostOptions = {}): Promise<Blo
             
             // Parse JSON
             try {
-                posts = JSON.parse(responseText);
+                posts = extractPostsList(JSON.parse(responseText));
             } catch (parseError) {
                 const error = parseError instanceof Error ? parseError : new Error(String(parseError));
                 console.error('❌ [blogApi] Failed to parse JSON response:', error);
@@ -237,11 +254,13 @@ export async function fetchBlogPosts(options: BlogPostOptions = {}): Promise<Blo
         } else {
             // Use cached fetch
             try {
-            posts = await cachedFetch(
-                url,
-                { method: 'GET' },
-                CACHE_TTL.POSTS_LIST,
-                true // stale-while-revalidate
+            posts = extractPostsList(
+                await cachedFetch(
+                    url,
+                    { method: 'GET' },
+                    CACHE_TTL.POSTS_LIST,
+                    true // stale-while-revalidate
+                )
             );
             } catch (fetchError) {
                 console.error('❌ [blogApi] Error fetching posts:', fetchError);

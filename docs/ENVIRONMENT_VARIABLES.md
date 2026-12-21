@@ -102,11 +102,13 @@ lists them.
 
 ### Build-Time Variables (Node Steps Only, Never Bundled)
 
--   `N8N_BLOG_WEBHOOK_URL` - Blog-posts webhook URL for `scripts/generate-blog-static.js`.
-    In CI it comes from the GitHub Secret `WEBHOOK_BASE`, passed as `env` of the build
-    step (`.github/workflows/build.yml`, `deploy.yml`). If the value contains credentials,
-    they stay server-side and never leave the build. Without the variable the script uses
-    the public fallback host and skips blog shells on failure.
+-   `VITE_API_URL` - Backend base URL, also read by `scripts/generate-blog-static.js`
+    (process.env of the build step, then `.env.production`). The script calls the public
+    backend endpoint `GET {VITE_API_URL}/blog` (keymoji-backend `api/blog.js`), which
+    proxies the n8n blog-posts webhook server-side and carries `N8N_WEBHOOK_SECRET`
+    itself. Without a valid value the script falls back to `https://its.keymoji.wtf/api`
+    and skips blog shells on failure. The former `N8N_BLOG_WEBHOOK_URL` (GitHub Secret
+    `WEBHOOK_BASE`) is gone: the build needs no n8n host and no credentials anymore.
 -   `BLOG_STATIC_FIXTURE` - Local JSON fixture path for offline testing of the blog
     generator (no network call).
 -   `DEV_API_PROXY_TARGET` / `VERCEL_AUTOMATION_BYPASS_SECRET` - Dev-server proxy only
@@ -115,9 +117,11 @@ lists them.
 
 ### Runtime Blog Data
 
-`scripts/generate-blog-static.js` writes `build/blog-data/posts.json` (sanitized content,
-all supported language variants). `src/utils/blogApi.ts` fetches `/blog-data/posts.json`
-from the same origin at runtime - no n8n webhook, no host in the client.
+`src/utils/blogApi.ts` fetches `WEBHOOKS.BLOG.POSTS` (`{VITE_API_URL}/blog`) at runtime
+with a 10-minute cache and a localStorage fallback. The backend endpoint returns only
+allowlisted fields, no drafts, and name-only `author`/`creator`.
+`scripts/generate-blog-static.js` still writes `build/blog-data/posts.json` as a build
+artifact (sanitized content, all supported language variants).
 
 ## Webpack Configuration
 

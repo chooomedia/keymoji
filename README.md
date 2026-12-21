@@ -134,10 +134,10 @@ The frontend does not need an Apertus token. See `docs/ENVIRONMENT_VARIABLES.md`
 for the full setup details.
 
 The client bundle contains no n8n host and no credentials: blog content is
-fetched at runtime from the static build file `/blog-data/posts.json`, and the
-blog generator (`scripts/generate-blog-static.js`) reads its webhook URL from
-the build-time variable `N8N_BLOG_WEBHOOK_URL` (CI: GitHub Secret `WEBHOOK_BASE`
-as env of the build step).
+fetched at runtime from the public backend endpoint `GET /api/blog`
+(`keymoji-backend/api/blog.js`, which proxies the n8n webhook server-side), and
+the blog generator (`scripts/generate-blog-static.js`) reads the same endpoint
+at build time via `VITE_API_URL`.
 
 ### Local API proxy
 
