@@ -224,7 +224,14 @@
             // SEO: Phantom-URL-Schutz
             // Ungültige Multi-Segment-URLs (z.B. /qya/fr/de) → redirect zu /
             // Ungültige Single-Segment-URLs (z.B. /qya) → noindex setzen
-            if (potentialLang && !supportedLanguages.includes(potentialLang)) {
+            //
+            // WICHTIG: Statische Routen-Präfixe (blog, author, etc.) sind KEINE
+            // Phantom-URLs, auch wenn sie nicht mit einem Sprachcode starten.
+            // Diese haben echte Routes im Router unten.
+            const staticRoutePrefixes = ['blog', 'author', 'account', 'contact', 'impressum', 'legal', 'privacy', 'versions'];
+            const isStaticPrefix = staticRoutePrefixes.includes(potentialLang);
+
+            if (potentialLang && !supportedLanguages.includes(potentialLang) && !isStaticPrefix) {
                 if (pathSegments.length > 1) {
                     devLog('🚫 LanguageRouter: Invalid multi-segment URL, redirecting to /', currentPath);
                     isInvalidRoute = true;
@@ -535,7 +542,21 @@
                 <LoadingScreen message="Loading blog post..." showDebugInfo={false} loadingStartTime={loadingStartTime} />
             {/if}
         </Route>
+        <Route path="/blog/:slug/" let:params>
+            {#if BlogPost}
+                <svelte:component this={BlogPost} slug={params.slug} />
+            {:else}
+                <LoadingScreen message="Loading blog post..." showDebugInfo={false} loadingStartTime={loadingStartTime} />
+            {/if}
+        </Route>
         <Route path="/:lang/blog/:slug" let:params>
+            {#if BlogPost}
+                <svelte:component this={BlogPost} slug={params.slug} />
+            {:else}
+                <LoadingScreen message="Loading blog post..." showDebugInfo={false} loadingStartTime={loadingStartTime} />
+            {/if}
+        </Route>
+        <Route path="/:lang/blog/:slug/" let:params>
             {#if BlogPost}
                 <svelte:component this={BlogPost} slug={params.slug} />
             {:else}
