@@ -61,6 +61,150 @@ function getRouteMeta(routeType, lang) {
     };
 }
 
+// Volle privacy/legal-Texte: gleiche Datei wie die Runtime
+// (src/routes/StaticPage.svelte, src/routes/LegalPage.svelte). Die Datei ist
+// ein ES-Modul; für das Node-Skript wird der Export-Wrapper entfernt.
+const staticPagesSrc = fs.readFileSync(
+    path.join(__dirname, '..', 'src', 'data', 'staticPages.json.js'),
+    'utf8'
+);
+// Extrahiert das Objekt-Literal per Klammerton-Matching: die Datei hat
+// mehrere Exports (staticPagesData, privacyContent, legalContent, default),
+// die alle nach dem Literal stehen.
+function extractStaticPages(src) {
+    const marker = 'export const staticPagesData = ';
+    const start = src.indexOf(marker);
+    if (start === -1) throw new Error('staticPagesData nicht gefunden');
+    const braceStart = src.indexOf('{', start + marker.length - 1);
+    let depth = 0;
+    let inStr = null;
+    for (let i = braceStart; i < src.length; i++) {
+        const c = src[i];
+        if (inStr) {
+            if (c === '\\') { i++; continue; }
+            if (c === inStr) inStr = null;
+            continue;
+        }
+        if (c === "'" || c === '"' || c === '`') { inStr = c; continue; }
+        if (c === '{') depth++;
+        else if (c === '}') {
+            depth--;
+            if (depth === 0) return src.slice(braceStart, i + 1);
+        }
+    }
+    throw new Error('staticPagesData: schließende Klammer nicht gefunden');
+}
+const staticPages = eval('(' + extractStaticPages(staticPagesSrc) + ')');
+
+function escapeHtml(value) {
+    return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+}
+
+const staticSectionStyle =
+    'max-width: 800px; margin: 0 auto; padding: 2rem; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;';
+
+// Sichtbare lokalisierte Inhalte für Crawler und No-JS-Besucher (P1.1).
+// Svelte 3 hängt an #app statt es zu ersetzen, src/index.js entfernt das
+// Section-Element nach dem Mount wieder, damit JS-Nutzer keine Doppelinhalte
+// sehen. FAQPage-JSON-LD bleibt dauerhaft im <head>.
+function buildStaticSeoSection(routeType, lang) {
+    if (routeType === 'home') {
+        const content = seoMeta.content && seoMeta.content[lang];
+        if (!content) return '';
+        const faqItems = (content.faq || [])
+            .map(
+                item =>
+                    `<dt style="color: #253852; font-weight: 600; margin-top: 1.25rem;">${escapeHtml(
+                        item.question
+                    )}</dt>\n                <dd style="color: #555; line-height: 1.7; margin: 0.35rem 0 0 0;">${escapeHtml(
+                        item.answer
+                    )}</dd>`
+            )
+            .join('\n                ');
+        return `
+        <!-- Visible localized content for crawlers and no-JS (removed after Svelte mount) -->
+        <section id="static-seo-content" style="${staticSectionStyle}">
+            <p style="color: #444; line-height: 1.7;">${escapeHtml(content.homeIntro)}</p>
+            <h2 style="color: #253852; font-size: 1.5rem; margin: 2.5rem 0 0.5rem;">FAQ</h2>
+            <dl style="margin: 0;">
+                ${faqItems}
+            </dl>
+        </section>`;
+    }
+    if (routeType === 'privacy' || routeType === 'legal') {
+        const page = staticPages[routeType];
+        if (!page) return '';
+        const pageData = page[lang] || page.en;
+        if (!pageData) return '';
+        const heading = (
+            (seoMeta.pages[routeType] && seoMeta.pages[routeType][lang]) ||
+            (seoMeta.pages[routeType] && seoMeta.pages[routeType].en) ||
+            {}
+        ).title;
+        const sections = (pageData.sections || [])
+            .map(section => {
+                const paragraphs = (section.content || [])
+                    .filter(item => item.type === 'text')
+                    .map(
+                        item =>
+                            `<p style="color: #555; line-height: 1.8; margin: 0.75rem 0;">${escapeHtml(
+                                item.value
+                            )}</p>`
+                    )
+                    .join('');
+                return `<h2 style="color: #253852; font-size: 1.25rem; margin: 1.75rem 0 0.5rem;">${escapeHtml(
+                    section.title
+                )}</h2>${paragraphs}`;
+            })
+            .join('');
+        return `
+        <!-- Visible localized content for crawlers and no-JS (removed after Svelte mount) -->
+        <section id="static-seo-content" style="${staticSectionStyle}">
+            <h1 style="color: #253852; font-size: 2rem; margin-bottom: 0.5rem;">🔒 ${escapeHtml(
+                heading
+            )}</h1>
+            ${
+                pageData.lastUpdated
+                    ? `<p style="color: #999; font-size: 0.875rem; margin-bottom: 1.5rem;">${escapeHtml(
+                          pageData.lastUpdated
+                      )}</p>`
+                    : ''
+            }
+            ${sections}
+        </section>`;
+    }
+    return '';
+}
+
+// Lokalisiertes FAQPage-JSON-LD für die Startseite (eine Instanz pro Sprache).
+function buildFaqJsonLd(lang) {
+    const content = seoMeta.content && seoMeta.content[lang];
+    if (!content || !content.faq || content.faq.length === 0) return '';
+    const json = JSON.stringify(
+        {
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            inLanguage: lang,
+            mainEntity: content.faq.map(item => ({
+                '@type': 'Question',
+                name: item.question,
+                acceptedAnswer: { '@type': 'Answer', text: item.answer }
+            }))
+        },
+        null,
+        4
+    );
+    return `
+    <!-- Localized FAQPage structured data -->
+    <script type="application/ld+json">
+    ${json}
+    </script>`;
+}
+
 // Generiere HTML für eine Route
 function generateRouteHTML(route, lang = 'en', buildAssets = { css: [], js: [] }) {
     const baseUrl = 'https://keymoji.wtf';
@@ -69,6 +213,8 @@ function generateRouteHTML(route, lang = 'en', buildAssets = { css: [], js: [] }
     const canonicalPath = lang === 'en' ? routePath : `/${lang}${routePath}`;
     const canonicalUrl = `${baseUrl}${canonicalPath}/`;
     const data = getRouteMeta(route.type, lang);
+    const seoSection = buildStaticSeoSection(route.type, lang);
+    const faqJsonLd = route.type === 'home' ? buildFaqJsonLd(lang) : '';
     // Account pages are usable without search results; keep them out of the index.
     // tlh/sjn shells stay functional as app routes but are not indexable
     // (invalid ISO 639-1 codes for hreflang).
@@ -467,7 +613,8 @@ function generateRouteHTML(route, lang = 'en', buildAssets = { css: [], js: [] }
         ]
     }
     </script>
-    
+    ${faqJsonLd}
+
     <!-- Preload critical resources -->
     ${preloadTags}
     
@@ -495,7 +642,7 @@ function generateRouteHTML(route, lang = 'en', buildAssets = { css: [], js: [] }
 </head>
 <body>
     <div id="app">
-        ${generateFallbackContent(route.type, lang)}
+        ${generateFallbackContent(route.type, lang)}${seoSection}
     </div>
     
     <!-- Hide static loading screen immediately when JavaScript loads (before Svelte initializes) -->
