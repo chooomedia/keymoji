@@ -115,9 +115,16 @@ function generateSitemap(buildDir) {
     const routePath = route => (route.path === '/' ? '' : route.path);
     const localize = (path, lang) => (lang === 'en' ? path : `/${lang}${path}`);
 
+    // Blog ist Englisch-only (Kuratierungs-Entscheidung 21.12.2026):
+    // /blog/ existiert nur ohne Sprachpräfix, es gibt keine /<lang>/blog/-
+    // Seiten. Deshalb nur die englische URL und keine hreflang-Alternates
+    // für den Blog (die anderen Routen bleiben wie bisher).
+    const blogIsEnglishOnly = route => route.path === '/blog';
+
     // Generiere URLs für jede Route und Sprache
     routes.forEach(route => {
-        supportedLanguages.forEach(lang => {
+        const langs = blogIsEnglishOnly(route) ? ['en'] : supportedLanguages;
+        langs.forEach(lang => {
             const url = `${baseUrl}${localize(routePath(route), lang)}/`;
 
             // Ehrlicher lastmod-Wert aus den Quelldateien der Route
@@ -129,21 +136,23 @@ function generateSitemap(buildDir) {
     <changefreq>${route.changefreq}</changefreq>
     <priority>${route.priority}</priority>`;
 
-            // Füge hreflang-Links hinzu
-            supportedLanguages.forEach(altLang => {
-                const altUrl = `${baseUrl}${localize(
-                    routePath(route),
-                    altLang
-                )}/`;
+            if (!blogIsEnglishOnly(route)) {
+                // Füge hreflang-Links hinzu
+                supportedLanguages.forEach(altLang => {
+                    const altUrl = `${baseUrl}${localize(
+                        routePath(route),
+                        altLang
+                    )}/`;
 
-                sitemap += `
+                    sitemap += `
     <xhtml:link rel="alternate" hreflang="${altLang}" href="${altUrl}" />`;
-            });
+                });
 
-            // Füge x-default hinzu
-            const defaultUrl = `${baseUrl}${routePath(route)}/`;
-            sitemap += `
+                // Füge x-default hinzu
+                const defaultUrl = `${baseUrl}${routePath(route)}/`;
+                sitemap += `
     <xhtml:link rel="alternate" hreflang="x-default" href="${defaultUrl}" />`;
+            }
 
             sitemap += `
   </url>
@@ -327,11 +336,10 @@ function generateSitemapAndRobots() {
     console.log('✅ Generated: sitemap-index.xml');
 
     console.log('🎉 Sitemap and robots.txt generation completed!');
-    console.log(
-        `📊 Generated ${routes.length * supportedLanguages.length} URLs for ${
-            supportedLanguages.length
-        } languages`
-    );
+    // Echtheit statt Formel: /blog ist Englisch-only (1 statt 13 Sprachen),
+    // Artikel-URLs kommen zusätzlich aus dem Manifest.
+    const urlCount = (sitemap.match(/<url>/g) || []).length;
+    console.log(`📊 Generated ${urlCount} URLs in sitemap.xml`);
 }
 
 // Script ausführen

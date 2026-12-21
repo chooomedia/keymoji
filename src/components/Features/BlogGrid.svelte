@@ -491,70 +491,14 @@
                 
                 // Reaktivität: Posts-Array wird aktualisiert
                 posts = posts;
+            } else if (Array.isArray(fetchedPosts)) {
+                // Leerer Blog ist der Normalfall: die Kuratierungs-Allowlist
+                // beginnt leer (Paket A+B, 21.12.2026). Frühere Demo-Posts mit
+                // fingierten Autoren wurden entfernt. posts bleibt [] und der
+                // Leer-Zustand unten wird angezeigt.
+                posts = [];
             } else {
-                // Demo-Daten für Entwicklung
-                    const demoPosts = [
-                    {
-                        id: 1,
-                        row_number: 1,
-                        title: 'Willkommen zu Keymoji - Sichere Passwörter mit Emojis',
-                        slug: 'willkommen-zu-keymoji',
-                        content: '<p>Keymoji revolutioniert die Passwort-Sicherheit durch die Verwendung von Emojis. Erfahren Sie, wie Sie starke, einprägsame Passwörter erstellen können, die sowohl sicher als auch benutzerfreundlich sind.</p><p>Unsere innovative Technologie kombiniert die Stärke von alphanumerischen Zeichen mit der visuellen Einprägsamkeit von Emojis, um Passwörter zu erstellen, die schwer zu knacken, aber einfach zu merken sind.</p>',
-                        excerpt: 'Erfahren Sie, wie Keymoji die Passwort-Sicherheit durch Emojis revolutioniert.',
-                        image: null, // Kein Bild - Placeholder wird angezeigt
-                        isodate: '2025-11-10T10:00:00Z',
-                        date: '2025-11-10',
-                        creator: 'Keymoji Team',
-                        category: 'Security',
-                        likes: 5,
-                        liked: false
-                    },
-                    {
-                        id: 2,
-                        row_number: 2,
-                        title: 'Die Wissenschaft hinter Emoji-Passwörtern',
-                        slug: 'wissenschaft-emoji-passwoerter',
-                        content: '<p>Emoji-Passwörter nutzen die kognitive Psychologie, um sowohl Sicherheit als auch Benutzerfreundlichkeit zu gewährleisten. Studien zeigen, dass visuelle Elemente wie Emojis besser im Gedächtnis bleiben als reine Textzeichen.</p><p>Durch die Kombination von Unicode-Zeichen mit traditionellen Passwort-Elementen schaffen wir eine neue Generation von Passwörtern, die sowohl sicher als auch benutzerfreundlich sind.</p>',
-                        excerpt: 'Entdecken Sie die wissenschaftlichen Grundlagen von Emoji-Passwörtern und wie sie die Sicherheit verbessern.',
-                        image: null, // Kein Bild - Placeholder wird angezeigt
-                        isodate: '2025-11-08T14:30:00Z',
-                        date: '2025-11-08',
-                        creator: 'Dr. Security Expert',
-                        category: 'Technology',
-                        likes: 12,
-                        liked: false
-                    },
-                    {
-                        id: 3,
-                        row_number: 3,
-                        title: 'Best Practices für sichere Passwörter im Jahr 2025',
-                        slug: 'best-practices-sichere-passwoerter-2025',
-                        content: '<p>In einer Zeit zunehmender Cyber-Bedrohungen ist es wichtiger denn je, starke Passwörter zu verwenden. Dieser Artikel zeigt Ihnen die besten Praktiken für die Erstellung und Verwaltung sicherer Passwörter.</p><p>Wir behandeln Themen wie Passwort-Länge, Komplexität, Einzigartigkeit und die Verwendung von Passwort-Managern. Erfahren Sie, wie Sie Ihre Online-Sicherheit maximieren können.</p>',
-                        excerpt: 'Lernen Sie die wichtigsten Best Practices für sichere Passwörter im Jahr 2025 kennen.',
-                        image: null, // Kein Bild - Placeholder wird angezeigt
-                        isodate: '2025-11-05T09:15:00Z',
-                        date: '2025-11-05',
-                        creator: 'Security Team',
-                        category: 'Security',
-                        likes: 8,
-                        liked: false
-                    }
-                ];
-                
-                // Sync demo posts with store
-                posts = demoPosts.map(post => {
-                    const postId = post.id || post.row_number;
-                    const likeStatus = blogLikesStore.getLikeStatus(postId);
-                    return {
-                        ...post,
-                        likes: likeStatus.likes,
-                        liked: likeStatus.liked
-                    };
-                });
-                
-                if (!Array.isArray(fetchedPosts)) {
-                    error = `Failed to load blog posts. (Invalid response: ${typeof fetchedPosts})`;
-                }
+                error = `Failed to load blog posts. (Invalid response: ${typeof fetchedPosts})`;
             }
             
             const canonicalUrl = formatCanonicalUrl(window.location.pathname);
@@ -604,8 +548,17 @@
             </button>
         </div>
     {:else if posts.length === 0}
-        <div class="flex justify-center items-center py-12">
-            <p class="text-gray-500 dark:text-gray-400">No blog posts available yet.</p>
+        <!-- Kuratierung (Paket A+B): Die Allowlist beginnt leer, der leere
+             Blog ist der Normalfall bis echte Artikel freigegeben werden.
+             Englischer Text: der Blog ist Englisch-only. -->
+        <div class="flex flex-col justify-center items-center py-12 text-center">
+            <p class="text-gray-500 dark:text-gray-400 mb-4">No articles published yet.</p>
+            <a
+                href="/"
+                class="px-4 py-2 bg-yellow text-black rounded-full hover:scale-105 transition-transform"
+            >
+                Generate a memorable emoji password
+            </a>
         </div>
 {:else}
         {#if totalPages > 1}

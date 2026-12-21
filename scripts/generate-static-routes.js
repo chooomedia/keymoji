@@ -803,6 +803,15 @@ function generateStaticRoutes() {
             console.log(`✅ Generated: ${route.path}/index.html`);
         }
 
+        // Blog ist Englisch-only (Kuratierungs-Entscheidung 21.12.2026):
+        // Es gibt keine /<lang>/blog/-Seiten mehr. Der Blog-Index existiert
+        // nur als /blog/ (ohne Sprachpräfix); Sprachbesucher werden über den
+        // SPA-Route-Support und den Link auf den englischen Blog geführt.
+        if (route.path === '/blog') {
+            console.log('ℹ️ [/blog] Englisch-only: keine Sprach-Varianten erzeugt.');
+            return;
+        }
+
         // Generiere HTML für jede Sprache
         supportedLanguages.forEach(lang => {
             const routePath = route.path === '/' ? '' : route.path;
