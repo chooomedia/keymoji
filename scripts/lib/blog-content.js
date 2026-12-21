@@ -157,7 +157,7 @@ function toDate(value) {
     return '';
 }
 
-// Felder wie tags/keywords/sources: Array beibehalten, Einzel-String wrappen.
+// Felder wie tags/keywords: Array beibehalten, Einzel-String wrappen.
 function toArray(value) {
     if (Array.isArray(value)) {
         return value.map((v) => String(v).trim()).filter(Boolean);
@@ -166,6 +166,54 @@ function toArray(value) {
         return [value.trim()];
     }
     return [];
+}
+
+/**
+ * Quellen nach Content-Vertrag normalisieren. Erlaubt sind Strings
+ * ("Name - URL") und Objekte {title, url, publisher, accessed}; Objekte
+ * werden zu "Titel - URL (Publisher, accessed DATE)" zusammengefasst. Leere
+ * Einträge fallen raus, wie bei toArray.
+ */
+function normalizeSources(value) {
+    const entries = Array.isArray(value) ? value : value ? [value] : [];
+    return entries
+        .map((entry) => {
+            if (entry && typeof entry === 'object') {
+                const title = String(entry.title || '').trim();
+                const url = String(entry.url || '').trim();
+                const publisher = String(entry.publisher || '').trim();
+                const accessed = String(entry.accessed || '').trim();
+                if (!title && !url) return '';
+                let out = title && url ? `${title} - ${url}` : title || url;
+                if (publisher) out += ` (${publisher})`;
+                if (accessed) out += `, accessed ${accessed}`;
+                return out;
+            }
+            return String(entry || '').trim();
+        })
+        .filter(Boolean);
+}
+
+/**
+ * Bild nach Content-Vertrag normalisieren: Objekt {src, alt, width, height}
+ * oder flacher String plus image_alt/imageAlt. Leerer String oder ein
+ * Anderes wird zu {} - ein Artikel ohne Bild darf den Build nicht brechen.
+ */
+function normalizeImage(value, altFallback) {
+    let src = '';
+    let alt = '';
+    let width = 0;
+    let height = 0;
+    if (typeof value === 'string') {
+        src = value.trim();
+        alt = String(altFallback == null ? '' : altFallback).trim();
+    } else if (value && typeof value === 'object') {
+        src = String(value.src || '').trim();
+        alt = String(value.alt || (altFallback == null ? '' : altFallback)).trim();
+        width = Number(value.width) || 0;
+        height = Number(value.height) || 0;
+    }
+    return { src, alt, width, height };
 }
 
 // Text der '## TL;DR'-Sektion (erste Sektion, wenn ihr Name TL;DR ist).
@@ -219,8 +267,10 @@ function loadPosts({ postsDir = POSTS_DIR } = {}) {
         const raw = fs.readFileSync(path.join(postsDir, file), 'utf8');
         const { data, content } = matter(raw);
         const { html, headings } = renderMarkdown(content);
-        const image =
-            data.image && typeof data.image === 'object' ? data.image : {};
+        const image = normalizeImage(
+            data.image,
+            data.image_alt != null ? data.image_alt : data.imageAlt
+        );
 
         return {
             file,
@@ -238,7 +288,7 @@ function loadPosts({ postsDir = POSTS_DIR } = {}) {
             type: String(data.type || '').trim(),
             tags: toArray(data.tags),
             keywords: toArray(data.keywords),
-            sources: toArray(data.sources),
+            sources: normalizeSources(data.sources),
             image: {
                 src: String(image.src || '').trim(),
                 alt: String(image.alt || '').trim(),
@@ -402,6 +452,8 @@ module.exports = {
     renderMarkdown,
     sanitizeContent,
     extractTldr,
+    normalizeSources,
+    normalizeImage,
     loadPosts,
     loadBuildablePosts,
     validatePost,

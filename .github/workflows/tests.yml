@@ -47,3 +47,23 @@ jobs:
 
             - name: Audit production dependencies
               run: npm audit --omit=dev --audit-level=high
+
+    unit-tests:
+        name: Unit Tests
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@v4
+
+            - name: Setup Node.js
+              uses: actions/setup-node@v4
+              with:
+                  node-version: '20.x'
+                  cache: 'npm'
+
+            - name: Install dependencies
+              run: npm ci --legacy-peer-deps
+
+            - name: Run blog content contract tests
+              run: node --test scripts/lib/*.test.js

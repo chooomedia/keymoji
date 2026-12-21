@@ -21,8 +21,9 @@ Stand: 21.12.2026. Geltungsbereich: alle Blog-Artikel und Pillar-Seiten unter
   HackerNews-Artikeln. Die 685 importierten Fremdinhalte sind entfernt und dürfen
   nicht zurückkommen.
 - **Freigabe vor Veröffentlichung.** Kein Artikel geht ohne explizite Freigabe von
-  Christopher Matt live. Im Content-Sheet steht der Status erst auf `published`,
-  wenn die Freigabe erteilt ist (siehe `docs/BLOG-CONTENT-PIPELINE.md`).
+  Christopher Matt live. Der Entwurf steht als Draft-PR in `content/posts/<slug>.md`
+  mit `status: draft`; erst nach Freigabe setzt der Nutzer `status: published` und
+  merged den PR (siehe `docs/BLOG-CONTENT-PIPELINE.md`).
 
 ## 2. Themenwahl und Information-Gain-Gate
 
@@ -39,7 +40,8 @@ Artikel nicht geschrieben.
   Experimente. Startwert, kein Gesetz; ein junger Blog darf suchlastig über das
   Ziel hinausgehen, um eine Basis aufzubauen.
 - **Hub zuerst.** Erst der Pillar, dann die Spoke-Artikel. Die Pillars liegen unter
-  `/blog/<cluster>/` (Entwürfe in `src/data/blogPillars.ts`, freizugeben).
+  `/blog/<cluster>/` und sind selbst Artikel mit `type: pillar` in
+  `content/posts/<slug>.md`.
 - **Kein Ziel vor dem Inhalt.** Wortzahl ist Abdeckungs-Hinweis, kein Ranking-
   Faktor und kein Selbstzweck. Google belohnt keine Länge, sondern vollständige
   Antwort auf die Suchintention.
@@ -91,9 +93,13 @@ Artikel nicht geschrieben.
 - **Schema:** BlogPosting mit Autor aus `src/data/author.ts`, `image` als Array mit
   echten Maßen (Regeln in `docs/BLOG-IMAGE-PROMPTS.md`), BreadcrumbList. Keine
   Platzhalter in Schema-Daten.
-- **FAQPage-Markup** nur bei echten Q&A-Abschnitten. Google hat FAQ-Rich-Results
-  zum 07.05.2026 für alle Seiten abgeschaltet; das Markup bleibt für AI-Zitate,
-  bringt aber keinen SERP-Vorteil. QAPage nur bei echten Nutzer-Q&A-Seiten.
+- **FAQPage-Markup** nur bei echten Q&A-Abschnitten. FAQ-Rich-Results erscheinen
+  seit dem 07.05.2026 nicht mehr in der Google-Suche (Quelle: Google Search
+  Central Changelog, Eintrag vom 08.05.2026,
+  https://developers.google.com/search/docs/changelog; die frühere FAQPage-
+  Dokumentation wurde am 15.06.2026 entfernt); das FAQPage-Markup bleibt nur für
+  AI-Antwortmaschinen, bringt keinen SERP-Vorteil. QAPage nur bei echten
+  Nutzer-Q&A-Seiten. Stand: 21.12.2026.
 - **AI-Zitate (GEO):** zitierfähige Ein-Satz-Aussagen mit Zahlen, klare
   Antwortstruktur, Tabellen für Vergleiche, saubere Quellenangaben. Eigene Daten
   und originäre Beispiele werden am häufigsten zitiert.
@@ -115,7 +121,9 @@ Regeln und Prompt-Vorlagen in `docs/BLOG-IMAGE-PROMPTS.md`:
 
 - Mindestbreite 1200 px, Seitenverhältnisse 16:9, 4:3 und 1:1.
 - Dateinamen sprechend (`<slug>-<ratio>.<ext>`), Ablage
-  `public/images/blog/<slug>/`, Alt-Text immer gesetzt.
+  `content/images/<slug>/` (der Build erzeugt daraus WebP/AVIF + srcset unter
+  `build/images/`), Alt-Text immer gesetzt. Externe Bild-URLs sind im Frontmatter
+  verboten (`scripts/lib/blog-content.js`).
 - Keine echten Personen, keine Markenlogos Dritter, keine urheberrechtlich
   geschützten Figuren, kein Text im Bild.
 - WebP mit Fallback; `max-image-preview: large` in Shell und `public/index.html`.
@@ -123,15 +131,18 @@ Regeln und Prompt-Vorlagen in `docs/BLOG-IMAGE-PROMPTS.md`:
 
 ## 8. Review und Veröffentlichung
 
-1. Draft entsteht im Content-Sheet (Zeile mit `type: article`, Cluster, Tags,
-   `source_url` falls recherchiert).
-2. Freigabe des Themas und der Information-Gain-Aussage.
+1. Thema und Information-Gain-Aussage freigeben.
+2. Entwurf als Markdown nach `content/posts/<slug>.md` (Template:
+   `content/_template.md`), Bilder nach `content/images/<slug>/`.
 3. Draft schreiben, fünf Durchgänge, Faktencheck der Quellenangaben.
-4. Review durch Christopher Matt; Status im Sheet auf `published` erst nach
-   Freigabe.
-5. Veröffentlichung erst nach Freigabe; die Allowlist im Backend
-   (`PUBLISHED_SLUGS` in `keymoji-backend/api/blog.js`) wird nur mit freigegebenen
-   Slugs befüllt, bis das Feld-Konzept aus Paket F läuft.
+4. Draft-PR (`content/draft-<slug>`) öffnen; CI prüft den Content-Vertrag
+   (`scripts/validate-content.js`) plus Build, Tests, TypeScript und Security Audit.
+5. Review durch Christopher Matt; erst nach Freigabe `status: published` setzen
+   und den PR mergen. Der Deploy läuft danach automatisch (GitHub Actions FTP).
+
+Der alte Weg über das Google Sheet "blog" und die Backend-Allowlist
+(`PUBLISHED_SLUGS`) ist abgeschaltet; `keymoji-backend/api/blog.js` existiert
+nicht mehr.
 
 ## 9. Ton und Sprache
 
@@ -148,9 +159,10 @@ Regeln und Prompt-Vorlagen in `docs/BLOG-IMAGE-PROMPTS.md`:
 
 ## 10. Offene Punkte
 
-- Pillar-Inhalte in `src/data/blogPillars.ts` sind Entwürfe und brauchen vor der
-  ersten Veröffentlichung die Freigabe (Quellen-Platzhalter füllen).
-- Die Bild-Prompts aus `docs/BLOG-IMAGE-PROMPTS.md` sind Vorlagen; generierte
-  Bilder vor Einsatz prüfen (Rechte, Stil, keine Marken).
-- Erste echte Artikel fehlen noch; der Blog bleibt bis zur ersten Freigabe leer
-  (gewollt).
+- Hero-Bilder für die vier Pillars fehlen (`content/images/` ist leer); bis dahin
+  bauen die Artikel ohne Bild. Bild-Prompts: `docs/BLOG-IMAGE-PROMPTS.md`,
+  generierte Bilder vor Einsatz prüfen (Rechte, Stil, keine Marken).
+- `emoji-passwords` hat nur eine Quelle; der Vertrag verlangt für veröffentlichte
+  Artikel mindestens zwei (CI-Check).
+- Cluster-Artikel (Spokes) je Pillar stehen noch aus; Themen- und Reihenfolge-
+  plan folgt aus den SE-Ranking-Daten.
