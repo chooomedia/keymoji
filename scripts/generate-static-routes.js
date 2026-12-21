@@ -68,17 +68,15 @@ const staticPagesSrc = fs.readFileSync(
     path.join(__dirname, '..', 'src', 'data', 'staticPages.json.js'),
     'utf8'
 );
-// Extrahiert ein Objekt-Literal per Klammer-Matching (gemeinsames Helper für
-// staticPagesData und blogPillarData): scripts/lib/pillar-data.js.
-const { extractObjectLiteral, loadBlogPillars } = require('./lib/pillar-data');
+// Extrahiert ein Objekt-Literal per Klammer-Matching: scripts/lib/ts-literal.js.
+const { extractObjectLiteral } = require('./lib/ts-literal');
 const { loadAuthor } = require('./lib/author-data');
+const schema = require('./lib/schema');
 const staticPages = eval('(' + extractObjectLiteral(staticPagesSrc, 'export const staticPagesData = ', 'staticPagesData') + ')');
 
-// Pillar-Seiten (Themen-Cluster) unter /blog/<cluster>/ (Paket C der
-// Blog-Neuaufstellung). Gleiche Datei wie die Runtime
-// (src/components/Features/ClusterPage.svelte); das Objekt-Literal muss frei
-// von TypeScript-Syntax bleiben (siehe Kopf von src/data/blogPillars.ts).
-const blogPillars = loadBlogPillars();
+// Pillar- und Artikel-Shells kommen seit P1 aus content/posts/*.md und werden
+// von scripts/generate-blog-static.js geschrieben; dieses Skript erzeugt nur
+// noch die Nicht-Blog-Routen, die Autorenseite, 404/410 und die Startseite.
 
 function escapeHtml(value) {
     return String(value)
@@ -173,25 +171,9 @@ function buildStaticSeoSection(routeType, lang) {
 function buildFaqJsonLd(lang) {
     const content = seoMeta.content && seoMeta.content[lang];
     if (!content || !content.faq || content.faq.length === 0) return '';
-    const json = JSON.stringify(
-        {
-            '@context': 'https://schema.org',
-            '@type': 'FAQPage',
-            inLanguage: lang,
-            mainEntity: content.faq.map(item => ({
-                '@type': 'Question',
-                name: item.question,
-                acceptedAnswer: { '@type': 'Answer', text: item.answer }
-            }))
-        },
-        null,
-        4
-    );
     return `
-    <!-- Localized FAQPage structured data -->
-    <script type="application/ld+json">
-    ${json}
-    </script>`;
+    <!-- Localized FAQPage structured data (scripts/lib/schema.js) -->
+    ${schema.ldJsonScript(schema.faqPage(content.faq, lang))}`;
 }
 
 // Generiere HTML für eine Route
@@ -569,39 +551,24 @@ function generateRouteHTML(route, lang = 'en', buildAssets = { css: [], js: [] }
         .join('\n    ')}
     <link rel="alternate" hreflang="x-default" href="${baseUrl}${routePath}/" data-static="true">
     
-    <!-- Structured Data -->
-    <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "WebApplication",
-        "name": "Keymoji",
-        "url": "${canonicalUrl}",
-        "description": "${data.description}",
-        "applicationCategory": "SecurityApplication",
-        "operatingSystem": "Web Browser",
-        "offers": [
-            {
-                "@type": "Offer",
-                "name": "Free",
-                "price": "0",
-                "priceCurrency": "CHF",
-                "description": "Free tier with daily generation limit"
-            },
-            {
-                "@type": "Offer",
-                "name": "Pro",
-                "description": "Unlimited generations + AI Story Mode + advanced security"
-            }
-        ],
-        "screenshot": "${baseUrl}${data.image}",
-        "featureList": [
-            "AI-resistant password generation",
-            "15+ language support",
-            "Dark mode",
-            "PWA support"
-        ]
-    }
-    </script>
+    <!-- Structured Data (scripts/lib/schema.js) -->
+    ${route.type === 'blog'
+        ? schema.ldJsonScript(
+              schema.collectionPage({
+                  title: data.title,
+                  description: data.description,
+                  canonicalUrl,
+                  lang
+              })
+          )
+        : schema.ldJsonScript(
+              schema.webApplication({
+                  canonicalUrl,
+                  description: data.description,
+                  image: data.image,
+                  inLanguage: lang
+              })
+          )}
     ${faqJsonLd}
 
     <!-- Preload critical resources -->
@@ -633,25 +600,6 @@ function generateRouteHTML(route, lang = 'en', buildAssets = { css: [], js: [] }
     <div id="app">
         ${generateFallbackContent(route.type, lang)}${seoSection}
     </div>
-    
-    <!-- Hide static loading screen immediately when JavaScript loads (before Svelte initializes) -->
-    <script>
-        // CRITICAL: Hide static loading screen BEFORE Svelte initializes
-        // This ensures only ONE loading screen is visible (the Svelte LoadingScreen component)
-        (function() {
-            const staticLoading = document.getElementById('static-loading-screen');
-            if (staticLoading) {
-                staticLoading.style.display = 'none';
-            }
-        })();
-        
-        // Preload critical data
-        window.__PRELOADED_STATE__ = {
-            route: "${route.path}",
-            language: "${lang}",
-            seoData: ${JSON.stringify(data)}
-        };
-    </script>
     
     <!-- JavaScript bundles -->
     ${jsFiles.map(js => `<script src="${js}"></script>`).join('\n    ')}
@@ -718,178 +666,6 @@ function findBuildAssets(buildDir) {
 }
 
 // ---------------------------------------------------------------------------
-// Pillar-Seiten (Paket C): statische Shells für /blog/<cluster>/, Englisch-only
-// (Blog-Entscheidung 21.12.2026). Inhalte kommen aus src/data/blogPillars.ts;
-// die Laufzeit-Gegenstelle ist src/components/Features/ClusterPage.svelte.
-// #static-seo-content wird von src/index.js nach dem Svelte-Mount entfernt,
-// damit JS-Nutzer keine Doppelinhalte sehen.
-// ---------------------------------------------------------------------------
-function generatePillarShell(pillar, buildAssets) {
-    const baseUrl = 'https://keymoji.wtf';
-    const canonicalUrl = `${baseUrl}/blog/${pillar.slug}/`;
-    const title = escapeHtml(pillar.title);
-    const description = escapeHtml(pillar.description);
-    const image = escapeHtml(`${baseUrl}${routeImage}`);
-
-    // BreadcrumbList als JSON-LD. Kein escapeHtml: JSON darf in einem
-    // <script>-Block rohe Anführungszeichen enthalten; die Inhalte stammen
-    // aus einer gepflegten Datei, kein User-Input.
-    const breadcrumbJsonLd = JSON.stringify(
-        {
-            '@context': 'https://schema.org',
-            '@type': 'BreadcrumbList',
-            itemListElement: [
-                { '@type': 'ListItem', position: 1, name: 'Home', item: `${baseUrl}/` },
-                { '@type': 'ListItem', position: 2, name: 'Blog', item: `${baseUrl}/blog/` },
-                { '@type': 'ListItem', position: 3, name: pillar.title, item: canonicalUrl }
-            ]
-        },
-        null,
-        2
-    );
-
-    const cssFiles = buildAssets.css.length > 0 ? buildAssets.css : ['/static/css/styles.css'];
-    const jsFiles = buildAssets.js.length > 0 ? buildAssets.js : ['/static/js/app.js'];
-    const cssLinks = cssFiles
-        .map(css => `<link rel="stylesheet" href="${escapeHtml(css)}">`)
-        .join('\n    ');
-    const preloadTags = [
-        ...cssFiles.map(css => `<link rel="preload" href="${escapeHtml(css)}" as="style">`),
-        ...jsFiles.slice(0, 2).map(js => `<link rel="preload" href="${escapeHtml(js)}" as="script">`)
-    ].join('\n    ');
-
-    const otherPillars = Object.values(blogPillars).filter(p => p.slug !== pillar.slug);
-    const sectionsHtml = pillar.sections
-        .map(section => {
-            const paragraphs = section.paragraphs
-                .map(
-                    p =>
-                        `<p style="color: #444; line-height: 1.7; margin: 0 0 0.75rem 0;">${escapeHtml(p)}</p>`
-                )
-                .join('\n                    ');
-            const sources =
-                section.sources && section.sources.length > 0
-                    ? `\n                    <p style="color: #888; font-size: 0.875rem; margin-top: 0.5rem;">Sources: ${escapeHtml(
-                          section.sources.join(', ')
-                      )}</p>`
-                    : '';
-            return `                <section style="margin-top: 2rem;">
-                    <h2 style="color: #253852; font-size: 1.4rem; margin-bottom: 0.75rem;">${escapeHtml(
-                        section.heading
-                    )}</h2>
-                    ${paragraphs}${sources}
-                </section>`;
-        })
-        .join('\n');
-
-    const otherTopicsHtml = otherPillars
-        .map(
-            p =>
-                `                    <li style="margin-bottom: 0.5rem; list-style: none;"><a href="/blog/${escapeHtml(
-                    p.slug
-                )}/" style="color: #253852; font-weight: 600;">${escapeHtml(p.title)}</a></li>`
-        )
-        .join('\n');
-
-    return `<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-
-    <!-- Primary Meta Tags -->
-    <title>${title}</title>
-    <meta name="description" content="${description}">
-    <meta name="author" content="Christopher Matt">
-    <!-- Pillar-Inhalte mit echten Quellen (Stand 21.12.2026, PR #52). Der
-         noindex-Hotfix (PR #51) ist zurückgedreht, da die [SOURCE: ...]-
-         Platzhalter ersetzt sind. -->
-    <meta name="robots" content="index, follow">
-
-    <!-- Open Graph / Facebook -->
-    <meta property="og:type" content="article">
-    <meta property="og:url" content="${escapeHtml(canonicalUrl)}">
-    <meta property="og:title" content="${title}">
-    <meta property="og:description" content="${description}">
-    <meta property="og:image" content="${image}">
-    <meta property="og:image:alt" content="Keymoji - Create secure emoji passwords">
-    <meta property="og:site_name" content="Keymoji">
-    <meta property="og:locale" content="en_US">
-
-    <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image">
-    <meta property="twitter:url" content="${escapeHtml(canonicalUrl)}">
-    <meta property="twitter:title" content="${title}">
-    <meta property="twitter:description" content="${description}">
-    <meta property="twitter:image" content="${image}">
-
-    <!-- Canonical (Englisch-only: keine hreflang-Varianten) -->
-    <link rel="canonical" href="${escapeHtml(canonicalUrl)}">
-
-    <!-- BreadcrumbList structured data (Paket C) -->
-    <script type="application/ld+json">
-    ${breadcrumbJsonLd}
-    </script>
-
-    <!-- Preload critical resources -->
-    ${preloadTags}
-
-    <!-- Stylesheets -->
-    ${cssLinks}
-
-    <!-- Favicons -->
-    <link rel="icon" type="image/x-icon" href="/favicon.ico">
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-
-    <!-- Manifest for PWA -->
-    <link rel="manifest" href="/manifest.json">
-
-    <!-- Preconnect to external domains -->
-    <link rel="preconnect" href="https://its.keymoji.wtf" crossorigin>
-    <link rel="dns-prefetch" href="https://its.keymoji.wtf">
-</head>
-<body>
-    <div id="app">
-        <!-- Visible pillar content for crawlers and no-JS (removed after mount) -->
-        <article id="static-seo-content" style="max-width: 800px; margin: 0 auto; padding: 2rem; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
-            <nav aria-label="Breadcrumb" style="font-size: 0.95rem; margin-bottom: 1.5rem;">
-                <a href="/" style="color: #253852; font-weight: 600;">Home</a>
-                <span aria-hidden="true"> › </span>
-                <a href="/blog/" style="color: #253852; font-weight: 600;">Blog</a>
-                <span aria-hidden="true"> › </span>
-                <span aria-current="page" style="color: #666;">${title}</span>
-            </nav>
-            <h1 style="color: #253852; font-size: 2rem; margin-bottom: 1rem;">${title}</h1>
-            ${pillar.intro
-                .map(
-                    p =>
-                        `<p style="color: #444; line-height: 1.7; margin: 0 0 0.75rem 0;">${escapeHtml(p)}</p>`
-                )
-                .join('\n            ')}
-${sectionsHtml}
-            <p style="margin-top: 2.5rem; padding: 1.25rem; background: #f5f5f5; border-radius: 8px;">
-                Ready to put this into practice?
-                <a href="/" style="color: #253852; font-weight: 600;">Generate a memorable emoji password</a>
-            </p>
-            <nav aria-label="More topics" style="margin-top: 2rem;">
-                <h2 style="color: #253852; font-size: 1.2rem; margin-bottom: 0.75rem;">More topics</h2>
-                <ul style="padding: 0; margin: 0;">
-${otherTopicsHtml}
-                    <li style="margin-bottom: 0.5rem; list-style: none;"><a href="/blog/" style="color: #666;">All articles</a></li>
-                </ul>
-            </nav>
-        </article>
-    </div>
-
-    <!-- JavaScript bundles (interaktive Seite für JS-Nutzer) -->
-    ${jsFiles.map(js => `<script src="${escapeHtml(js)}"></script>`).join('\n    ')}
-</body>
-</html>`;
-}
-
-// ---------------------------------------------------------------------------
 // Autorenseite (Paket D): statische Shell für /author/christopher-matt/,
 // Englisch-only wie der Blog. Inhalte aus src/data/author.ts (zentrale
 // Quelle); die Laufzeit-Gegenstelle ist src/components/Features/AuthorPage.svelte.
@@ -903,37 +679,18 @@ function generateAuthorShell(buildAssets) {
     const title = escapeHtml(`${author.name} - ${author.jobTitle}`);
     const description = escapeHtml(author.bio[0]);
 
-    // Person + BreadcrumbList als @graph (eine JSON-LD-Quelle, wie zur
-    // Laufzeit in AuthorPage.svelte).
-    const jsonLd = JSON.stringify(
-        {
-            '@context': 'https://schema.org',
-            '@graph': [
-                {
-                    '@type': 'Person',
-                    name: author.name,
-                    jobTitle: author.jobTitle,
-                    url: canonicalUrl,
-                    image: imageUrl,
-                    sameAs: author.sameAs,
-                    worksFor: {
-                        '@type': 'Organization',
-                        name: 'Keymoji',
-                        url: baseUrl
-                    }
-                },
-                {
-                    '@type': 'BreadcrumbList',
-                    itemListElement: [
-                        { '@type': 'ListItem', position: 1, name: 'Home', item: `${baseUrl}/` },
-                        { '@type': 'ListItem', position: 2, name: author.name, item: canonicalUrl }
-                    ]
-                }
-            ]
-        },
-        null,
-        2
-    );
+    // Person + BreadcrumbList als @graph (scripts/lib/schema.js, einzige
+    // Schema-Quelle seit P1).
+    const jsonLd = schema.stringifyJsonLd({
+        '@context': 'https://schema.org',
+        '@graph': [
+            schema.personPage(canonicalUrl),
+            schema.breadcrumbList([
+                { name: 'Home', url: `${baseUrl}/` },
+                { name: author.name, url: canonicalUrl }
+            ])
+        ]
+    });
 
     const cssFiles = buildAssets.css.length > 0 ? buildAssets.css : ['/static/css/styles.css'];
     const jsFiles = buildAssets.js.length > 0 ? buildAssets.js : ['/static/js/app.js'];
@@ -1083,6 +840,156 @@ function generate404Page(buildDir) {
     console.log('✅ Generated: 404.html');
 }
 
+// Statische 410-Seite (Gone). Wird von der .htaccess über ErrorDocument 410
+// /410.html ausgeliefert (Einbinden der Rewrite-Regeln: deploy/htaccess-410.conf,
+// Paket P6). noindex: 410-Antworten sind endgültig entfernt und nicht
+// indexierbar.
+function generateGonePage(buildDir) {
+    const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Page Removed - Keymoji</title>
+    <meta name="robots" content="noindex, follow">
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; color: #253852; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .box { max-width: 640px; padding: 2rem; text-align: center; }
+        h1 { font-size: 2rem; margin-bottom: 1rem; }
+        p { color: #555; line-height: 1.6; }
+        a { color: #253852; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h1>🔑 410 - Page Removed</h1>
+        <p>This page has been permanently removed. Head back to the emoji password generator or browse the remaining articles.</p>
+        <p><a href="/">Keymoji - Emoji Password Generator</a> · <a href="/blog/">Blog</a></p>
+    </div>
+</body>
+</html>`;
+
+    fs.writeFileSync(path.join(buildDir, '410.html'), html);
+    console.log('✅ Generated: 410.html');
+}
+
+// Minimal-CSV-Parser (quoted fields, escaped double quotes). Nur für
+// docs/blog-curation.csv nötig (Titel/Felder können Kommas enthalten).
+function parseCsvRows(text) {
+    const rows = [];
+    let row = [];
+    let field = '';
+    let inQuotes = false;
+    for (let i = 0; i < text.length; i++) {
+        const c = text[i];
+        if (inQuotes) {
+            if (c === '"') {
+                if (text[i + 1] === '"') {
+                    field += '"';
+                    i++;
+                } else {
+                    inQuotes = false;
+                }
+            } else {
+                field += c;
+            }
+        } else if (c === '"') {
+            inQuotes = true;
+        } else if (c === ',') {
+            row.push(field);
+            field = '';
+        } else if (c === '\n' || c === '\r') {
+            if (c === '\r' && text[i + 1] === '\n') i++;
+            row.push(field);
+            field = '';
+            if (row.some((v) => v !== '')) rows.push(row);
+            row = [];
+        } else {
+            field += c;
+        }
+    }
+    if (field !== '' || row.length) {
+        row.push(field);
+        if (row.some((v) => v !== '')) rows.push(row);
+    }
+    return rows;
+}
+
+// Entfernte Import-Slugs aus docs/blog-curation.csv (type=import,
+// status=entfernen). Diese URLs bekommen 410 Gone statt 404: sie wurden
+// nachweislich entfernt (Kuratierung 21.12.2026), existieren aber nicht wieder.
+function readGoneSlugs() {
+    const csvPath = path.join(__dirname, '..', 'docs', 'blog-curation.csv');
+    if (!fs.existsSync(csvPath)) {
+        console.warn('⚠️ [routes] docs/blog-curation.csv fehlt — keine 410-Slugs.');
+        return [];
+    }
+    const rows = parseCsvRows(fs.readFileSync(csvPath, 'utf8'));
+    const header = rows.shift() || [];
+    const idx = (name) => header.indexOf(name);
+    const slugIdx = idx('slug');
+    const typeIdx = idx('type');
+    const statusIdx = idx('status');
+    if ([slugIdx, typeIdx, statusIdx].some((i) => i === -1)) {
+        console.warn('⚠️ [routes] blog-curation.csv Spalten unklar — keine 410-Slugs.');
+        return [];
+    }
+    const slugs = [];
+    for (const row of rows) {
+        if (row[typeIdx] === 'import' && row[statusIdx] === 'entfernen') {
+            const slug = (row[slugIdx] || '').trim();
+            if (slug && !slugs.includes(slug)) slugs.push(slug);
+        }
+    }
+    return slugs;
+}
+
+// Rewrite-Regeln für die 410-Slugs. Erzeugte Datei (nicht von Hand pflegen);
+// Einbinden in deploy/htaccess.conf erfolgt in Paket P6.
+function generate410Rules(buildDir, slugs) {
+    const lines = [
+        '# Generated by scripts/generate-static-routes.js from docs/blog-curation.csv',
+        '# (type=import, status=entfernen). Nicht von Hand editieren.',
+        '# Einbinden in deploy/htaccess.conf vor den 404-Rewrites (Paket P6).',
+        '<IfModule mod_rewrite.c>',
+        'RewriteEngine On'
+    ];
+    for (const slug of slugs) {
+        lines.push(`RewriteRule ^blog/${slug}/$ - [R=410,L]`);
+    }
+    lines.push('</IfModule>', 'ErrorDocument 410 /410.html', '');
+    fs.writeFileSync(
+        path.join(__dirname, '..', 'deploy', 'htaccess-410.conf'),
+        lines.join('\n')
+    );
+    console.log(`✅ Generated: deploy/htaccess-410.conf (${slugs.length} Slugs).`);
+}
+
+// Startseite: build/index.html (Webpack-Template public/index.html) bekommt
+// das @graph aus scripts/lib/schema.js an der Stelle des Markers
+// <!-- SCHEMA:HOME --> (ersetzt den früheren statischen JSON-LD-Block).
+function injectHomeSchema(buildDir) {
+    const indexPath = path.join(buildDir, 'index.html');
+    if (!fs.existsSync(indexPath)) {
+        console.warn('⚠️ [routes] build/index.html fehlt — Home-Schema übersprungen.');
+        return;
+    }
+    const html = fs.readFileSync(indexPath, 'utf8');
+    // Marker: leeres JSON-LD-Script-Tag aus public/index.html (überlebt das
+    // html-minify, HTML-Kommentare nicht).
+    const markerRe = /<script[^>]*id="keymoji-home-schema"[^>]*>[\s\S]*?<\/script>/;
+    if (!markerRe.test(html)) {
+        console.warn(
+            '⚠️ [routes] Marker keymoji-home-schema fehlt in build/index.html — Home-Schema übersprungen.'
+        );
+        return;
+    }
+    const faq = (seoMeta.content && seoMeta.content.en && seoMeta.content.en.faq) || [];
+    const script = schema.ldJsonScript(schema.homepageGraph(faq, 'en'));
+    fs.writeFileSync(indexPath, html.replace(markerRe, script));
+    console.log('✅ Generated: home schema in index.html');
+}
+
 // Hauptfunktion
 function generateStaticRoutes() {
     const buildDir = path.join(__dirname, '../build');
@@ -1149,16 +1056,6 @@ function generateStaticRoutes() {
         });
     });
 
-    // Paket C: Pillar-Seiten (Themen-Cluster) unter /blog/<cluster>/,
-    // Englisch-only. generate-blog-static.js läuft danach und fasst nur
-    // build/blog/index.html und build/blog/<artikel>/ an, nicht diese Ordner.
-    Object.values(blogPillars).forEach(pillar => {
-        const dir = path.join(buildDir, 'blog', pillar.slug);
-        fs.mkdirSync(dir, { recursive: true });
-        const html = generatePillarShell(pillar, buildAssets);
-        fs.writeFileSync(path.join(dir, 'index.html'), html);
-        console.log(`✅ Generated: /blog/${pillar.slug}/index.html (pillar, en-only)`);
-    });
 
     // Paket D: Autorenseite /author/christopher-matt/ (Englisch-only wie der
     // Blog). Gleiche Shell-Struktur wie die Pillar-Seiten.
@@ -1169,6 +1066,15 @@ function generateStaticRoutes() {
 
     // Statische 404-Seite für ErrorDocument 404 (siehe deploy/htaccess.conf)
     generate404Page(buildDir);
+
+    // P1: 410 (Gone) für nachweislich entfernte Import-Slugs und Home-Schema
+    // aus scripts/lib/schema.js (Marker in public/index.html).
+    const goneSlugs = readGoneSlugs();
+    generateGonePage(buildDir);
+    if (goneSlugs.length > 0) {
+        generate410Rules(buildDir, goneSlugs);
+    }
+    injectHomeSchema(buildDir);
 
     // robots.txt wird ausschließlich von scripts/generate-sitemap.js
     // geschrieben (postbuild). Ein zweiter Schreiber hier erzeugte eine

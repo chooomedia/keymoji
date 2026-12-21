@@ -5,9 +5,8 @@
 //
 // Quelle der Wahrheit für:
 // - BlogGrid-Kategorie-Filter (src/components/Features/BlogGrid.svelte)
-// - Cluster-Zuordnung und Pillar-Links (src/data/blogPillars.ts)
-// - Build-Zeit: verwandte Artikel-Auswahl (scripts/generate-blog-static.js)
-// - Künftige Sheet-Spalten "category"/"cluster"/"tags" (Paket F, Docs)
+// - Pillar-Links (pillarUrl) in BlogPost und Shell-Verlinkung
+// - Frontmatter-Felder "category"/"cluster"/"tags" in content/posts/*.md
 //
 // Die Blog-Inhalte sind Englisch-only (Kuratierungs-Entscheidung 21.12.2026);
 // Labels und Tags sind deshalb Englisch.
@@ -65,15 +64,7 @@ export const BLOG_TAGS: readonly string[] = [
     'swiss-ai'
 ] as const;
 
-const CATEGORY_SLUGS = new Set(BLOG_CATEGORIES.map((category) => category.slug));
-const PILLAR_SLUGS = new Set(BLOG_CATEGORIES.map((category) => category.pillarSlug));
 const TAG_SET = new Set(BLOG_TAGS);
-
-/** True, wenn der Slug einer der vier Cluster/Pillar-Slugs ist. Der Router
- *  damit /blog/<cluster>/ die Pillar-Seite statt der Artikel-Ansicht rendert. */
-export function isClusterSlug(slug: string): boolean {
-    return CATEGORY_SLUGS.has(slug) || PILLAR_SLUGS.has(slug);
-}
 
 /** Kategorie zum Slug oder undefined (ungültige Freitexte werden abgelehnt). */
 export function getCategory(slug: string): BlogCategory | undefined {

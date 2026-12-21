@@ -1,0 +1,47 @@
+---
+title: "Passkeys and Two-Factor Authentication"
+slug: "passkeys-2fa"
+description: "What passkeys are, how they differ from passwords, and when two-factor authentication still matters."
+status: published
+author: christopher-matt
+datePublished: 2026-12-21
+dateModified: 2026-12-21
+category: "passkeys-2fa"
+cluster: "passkeys-2fa"
+type: pillar
+tags: []
+keywords: []
+sources: ["W3C WebAuthn Level 2 (W3C Recommendation, 8 April 2021) - https://www.w3.org/TR/webauthn-2/", "FIDO Alliance, Passkeys - https://fidoalliance.org/passkeys/", "OWASP Authentication Cheat Sheet - https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html"]
+image:
+  src: ""
+  alt: ""
+---
+Passkeys replace the shared secret of a password with a cryptographic key pair. That makes phishing and server-side leaks much harder to exploit. Two-factor authentication remains the pragmatic fallback for services that do not support passkeys yet.
+
+This cluster explains both approaches and how they fit together.
+
+## TL;DR
+
+Passkeys replace shared secrets with per-service cryptographic key pairs, which makes phishing and credential stuffing much harder. Where a service does not support passkeys, two-factor authentication with a unique, memorable password is the pragmatic fallback.
+
+## What a passkey is
+
+A passkey is a key pair: the private key stays on your device (or in a synced keychain), the public key is registered with the service. During login, the service sends a challenge that only your private key can solve. Nothing shared travels that an attacker could reuse. This is the WebAuthn model: public-key credentials scoped to one service, proven by a signed challenge.
+
+**Sources:** W3C WebAuthn Level 2 (W3C Recommendation, 8 April 2021) - https://www.w3.org/TR/webauthn-2/
+
+## Why passkeys beat passwords
+
+Because no secret is typed or stored server-side in a reusable form, passkeys resist phishing (there is no password to type on a fake site) and credential stuffing (leaked databases contain no usable passkey material). The FIDO Alliance describes passkeys as phishing-resistant by design: there are no shared secrets and no passwords to steal.
+
+**Sources:** FIDO Alliance, Passkeys - https://fidoalliance.org/passkeys/
+
+## When 2FA still matters
+
+Not every service supports passkeys. Where it does not, two-factor authentication adds a second factor: something you have (a time-based code or a hardware key) on top of something you know. Keymoji uses a 7-digit OTP code sent by email as its passwordless login - no password to phish.
+
+## Practical guidance
+
+Prefer passkeys where offered. Where only passwords and 2FA exist, enable 2FA and use a unique, memorable password. Hardware keys are the strongest option for high-risk accounts: OWASP calls multi-factor authentication the best defense against password-related attacks, and the FIDO Alliance notes that device-bound, hardware-backed passkeys offer the highest security assurance.
+
+**Sources:** OWASP Authentication Cheat Sheet - https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html; FIDO Alliance, Passkeys - https://fidoalliance.org/passkeys/

@@ -62,7 +62,6 @@
     import { getDaysSinceAccountCreation, formatAccountAge, getTierBadgeText } from '../utils/accountHelpers';
     // REMOVED: getUsageHistory, calculateUsageStats - now using usageHistory store from userDataStore.js
     import { DEMO_USAGE_HISTORY_4W, getDemoDataForPeriod, isDemoData } from '../utils/demoChartData';
-    import { generateBenefitsStructuredData, injectStructuredData, formatCanonicalUrl } from '../utils/seo';
 
     // Only real names reach the headline. The email prefix and generic
     // placeholders are not display names.
@@ -249,21 +248,6 @@
     // Reactive calculation for days since account creation
     // Übergebe $currentAccount damit API-Daten (Google Sheets) bevorzugt werden!
     $: daysSinceCreation = getDaysSinceAccountCreation($currentAccount);
-    
-    // Generate and inject structured data for benefits (Rich Elements for SEO)
-    $: if ($translations?.accountManager?.benefits && !$isLoggedIn && accountCreationStep === 'benefits') {
-        try {
-            const canonicalUrl = formatCanonicalUrl(window.location.pathname);
-            const benefitsStructuredData = generateBenefitsStructuredData(
-                $translations.accountManager.benefits,
-                $currentLanguage,
-                canonicalUrl
-            );
-            injectStructuredData(benefitsStructuredData);
-        } catch (error) {
-            console.warn('⚠️ Failed to inject benefits structured data:', error);
-        }
-    }
     
     // Debug: Log when daysSinceCreation changes
     $: if (daysSinceCreation !== undefined) {

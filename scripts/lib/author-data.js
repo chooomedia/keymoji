@@ -5,7 +5,7 @@
 // Objekt-Literal per Klammer-Matching (Helper aus scripts/lib/pillar-data.js).
 const fs = require('fs');
 const path = require('path');
-const { extractObjectLiteral } = require('./pillar-data');
+const { extractObjectLiteral } = require('./ts-literal');
 
 /**
  * Lädt die Autor-Daten (AUTHOR-Objekt aus src/data/author.ts).
