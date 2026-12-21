@@ -642,16 +642,57 @@ async function generateBlogStatic() {
 
     // Statische Laufzeit-Daten für den Client: src/utils/blogApi.ts liest
     // /blog-data/posts.json (gleicher Origin, kein n8n-Host im Bundle).
-    // Alle gültigen Sprachvarianten inkl. tlh/sjn, damit die App sie rendern
-    // kann; nur der HTML-Content ist sanitisiert, der Rest bleibt roh.
+    //
+    // Allowlist: nur öffentliche Darstellungsfelder plus die Like-Keys
+    // (id/row_number - der Like-Endpoint brauch sie und gibt postId ohnehin
+    // an den Client zurück). Alles andere der Webhook-Antwort (Entwurfs-Flag,
+    // E-Mail-Felder, interne Verwaltungsfelder) fällt beim Mappen weg.
+    const RUNTIME_POST_FIELDS = [
+        'id',
+        'row_number',
+        'slug',
+        'title',
+        'content',
+        'excerpt',
+        'author',
+        'creator',
+        'isodate',
+        'date',
+        'publishedAt',
+        'updatedAt',
+        'tags',
+        'language',
+        'image',
+        'likes',
+        'readingTime',
+        'category'
+    ];
+
+    // Entwürfe und unveröffentlichte Einträge gehören nicht in die statische
+    // Datei; das Flag kann im Webhook-Response unterschiedlich heißen.
+    function isUnpublished(post) {
+        if (post.draft === true || post.published === false) return true;
+        const status =
+            typeof post.status === 'string' ? post.status.trim().toLowerCase() : '';
+        return status === 'draft' || status === 'unpublished';
+    }
+
     const runtimePosts = posts
         .filter(post => post && typeof post === 'object')
+        .filter(post => !isUnpublished(post))
         .filter(post => {
             if (!sanitizeSlug(post.slug)) return false;
             const rawLang = typeof post.language === 'string' ? post.language.trim() : '';
             return supportedLanguages.some(l => l.toLowerCase() === rawLang.toLowerCase());
         })
-        .map(post => ({ ...post, content: sanitizeContent(post.content) }));
+        .map(post => {
+            const row = {};
+            for (const field of RUNTIME_POST_FIELDS) {
+                if (post[field] !== undefined) row[field] = post[field];
+            }
+            row.content = sanitizeContent(post.content);
+            return row;
+        });
     const blogDataDir = path.join(buildDir, 'blog-data');
     fs.mkdirSync(blogDataDir, { recursive: true });
     fs.writeFileSync(
@@ -667,6 +708,12 @@ async function generateBlogStatic() {
     const allSlugs = new Set();
     for (const post of posts) {
         if (!post || typeof post !== 'object') continue;
+        // Entwürfe bekommen keine statische Shell: kein Entwurf darf als
+        // öffentliches HTML im Deploy landen.
+        if (isUnpublished(post)) {
+            console.warn(`⚠️ [blog-static] Unveröffentlichter Post übersprungen (keine Shell, kein posts.json): ${String(post.title || '(kein Titel)').substring(0, 60)}`);
+            continue;
+        }
         const slug = sanitizeSlug(post.slug);
         if (!slug) {
             console.warn(`⚠️ [blog-static] Post ohne gültigen Slug übersprungen: ${String(post.title || '(kein Titel)').substring(0, 60)}`);
