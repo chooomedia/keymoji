@@ -33,8 +33,6 @@ const supportedLanguages = [
 ];
 
 // Pillar-Daten (Paket C): gleicher Reader wie generate-static-routes.js und
-// generate-blog-static.js (scripts/lib/pillar-data.js).
-const { loadBlogPillars } = require('./lib/pillar-data');
 const { loadAuthor } = require('./lib/author-data');
 
 // Quelldateien pro Route für ehrliche lastmod-Werte (max.mtime).
@@ -164,25 +162,6 @@ function generateSitemap(buildDir) {
 `;
         });
     });
-
-    // Pillar-Seiten (Paket C): /blog/<cluster>/, Englisch-only, keine
-    // hreflang-Alternates (Blog ist Englisch-only). lastmod aus der
-    // Quelldatei der Pillar-Inhalte. Die [SOURCE: ...]-Platzhalter sind
-    // ersetzt (PR #52), die Pillars sind wieder indexierbar - der
-    // noindex-Hotfix (PR #51) ist zurückgedreht.
-    const blogPillars = loadBlogPillars();
-    const pillarLastmod = (sourceMtime('src/data/blogPillars.ts') || new Date()).toISOString();
-    Object.values(blogPillars).forEach(pillar => {
-        const url = `${baseUrl}/blog/${pillar.slug}/`;
-        sitemap += `  <url>
-    <loc>${url}</loc>
-    <lastmod>${pillarLastmod}</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-`;
-    });
-    console.log(`📝 [sitemap] ${Object.keys(blogPillars).length} Pillar-URLs ergänzt`);
 
     // Autorenseite (Paket D): /author/christopher-matt/, Englisch-only wie der
     // Blog. URL und lastmod aus der zentralen Autor-Quelle.

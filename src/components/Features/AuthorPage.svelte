@@ -9,11 +9,7 @@
     import { updateSeo } from '../../stores/seoStore';
     import PageLayout from '../Layout/PageLayout.svelte';
     import { AUTHOR, AUTHOR_PAGE_URL, AUTHOR_IMAGE_URL } from '../../data/author';
-    import {
-        generateBreadcrumbListStructuredData,
-        formatCanonicalUrl,
-        injectStructuredData
-    } from '../../utils/seo';
+    import { formatCanonicalUrl } from '../../utils/seo';
 
     onMount(() => {
         updateSeo({
@@ -24,29 +20,8 @@
             canonical: formatCanonicalUrl(window.location.pathname)
         });
 
-        // Person + BreadcrumbList als @graph (eine Injection, eine Quelle).
-        injectStructuredData({
-            '@context': 'https://schema.org',
-            '@graph': [
-                {
-                    '@type': 'Person',
-                    name: AUTHOR.name,
-                    jobTitle: AUTHOR.jobTitle,
-                    url: AUTHOR_PAGE_URL,
-                    image: AUTHOR_IMAGE_URL,
-                    sameAs: [...AUTHOR.sameAs],
-                    worksFor: {
-                        '@type': 'Organization',
-                        name: 'Keymoji',
-                        url: 'https://keymoji.wtf'
-                    }
-                },
-                generateBreadcrumbListStructuredData([
-                    { name: 'Home', url: 'https://keymoji.wtf/' },
-                    { name: AUTHOR.name, url: AUTHOR_PAGE_URL }
-                ])
-            ]
-        });
+        // Person + BreadcrumbList (JSON-LD) stehen im statischen Shell-HTML
+        // (scripts/generate-static-routes.js über scripts/lib/schema.js).
     });
 </script>
 

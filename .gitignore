@@ -157,3 +157,7 @@ keymoji.wtf-Performance-on-Search-*/
 .agents/campaign/
 .vercel
 .env*.local
+
+# Build-Zeit-generiert (scripts/generate-static-routes.js), wird in P6 in
+# deploy/htaccess.conf eingehängt; nicht versionieren.
+deploy/htaccess-410.conf

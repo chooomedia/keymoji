@@ -1,0 +1,410 @@
+// scripts/lib/blog-content.js
+// Einziger Loader und Validator für content/posts/*.md (Paket P1, Variante A).
+//
+// Vorher gab es keinen zentralen Content-Filter: die einzige Filterlogik sass
+// im Backend (keymoji-backend/api/blog.js) und wurde hierher portiert
+// (Status-Gate, Feld-Normalisierung). Der Build liest ausschließlich über
+// dieses Modul; n8n und das Backend haben keinen Blog-Lesepfad mehr.
+//
+// Öffentliche API:
+//   loadPosts()            -> alle Posts (Entwürfe included), normalisiert
+//   loadBuildablePosts()   -> nur status:published, validiert, dedupliziert;
+//                             wirft bei Duplikaten oder Validierungsfehlern
+//   validatePost(post)     -> Fehlerliste für einen Post
+//   isPublished(post)      -> Status-Gate (Semantik aus api/blog.js:96-101)
+//   slugify(text)          -> URL-Slug (gleiche Regeln wie src/utils/slug.ts)
+//   renderMarkdown(md)     -> { html, headings } mit Heading-IDs und Sanitierung
+const fs = require('fs');
+const path = require('path');
+const matter = require('gray-matter');
+const { Marked, Parser } = require('marked');
+const sanitizeHtml = require('sanitize-html');
+
+const REPO_ROOT = path.join(__dirname, '..', '..');
+const CONTENT_DIR = path.join(REPO_ROOT, 'content');
+const POSTS_DIR = path.join(CONTENT_DIR, 'posts');
+const IMAGES_DIR = path.join(CONTENT_DIR, 'images');
+
+// Slug-Format wie src/utils/slug.ts isValidSlug: Kleinbuchstaben, Ziffern,
+// Bindestriche, kein führender/abschliessender Bindestrich, max. 100 Zeichen.
+const SLUG_RE = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/;
+
+// Platzhalter, die einen Build abbrechen müssen (Quelle eingesetzt, nicht
+// nur markiert). Deckungsgleich mit docs/CONTENT-GUIDELINES.md.
+const PLACEHOLDER_RE = /\[SOURCE:|TODO:|TBD\b|Lorem ipsum|PLACEHOLDER/i;
+
+/**
+ * URL-Slug aus Text. Gleiche Regeln wie generateSlug in src/utils/slug.ts
+ * (Kleinbuchstaben, nur Wortzeichen und Bindestriche, max. 100 Zeichen).
+ */
+function slugify(text) {
+    if (!text || typeof text !== 'string') return '';
+    return text
+        .toLowerCase()
+        .trim()
+        .replace(/[^\w\s-]/g, '')
+        .replace(/[\s_]+/g, '-')
+        .replace(/-+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .substring(0, 100)
+        .replace(/-+$/, '');
+}
+
+// Erlaubt nur article-taugliche Tags (wie SANITIZE_OPTIONS in
+// generate-blog-static.js) plus die Bausteine aus Paket P8 (aside für
+// Callouts, nav/dl für TOC und FAQ) und id-Attribute für Anker-Links.
+// Script/Style/Iframe und alle on*-Attribute entfallen, weil sanitize-html
+// alles verwirft, was nicht in der Liste steht.
+const SANITIZE_OPTIONS = {
+    allowedTags: [
+        'p',
+        'br',
+        'hr',
+        'h1',
+        'h2',
+        'h3',
+        'h4',
+        'ul',
+        'ol',
+        'li',
+        'strong',
+        'em',
+        'b',
+        'i',
+        'a',
+        'code',
+        'pre',
+        'blockquote',
+        'img',
+        'picture',
+        'source',
+        'table',
+        'thead',
+        'tbody',
+        'tr',
+        'th',
+        'td',
+        'figure',
+        'figcaption',
+        'section',
+        'aside',
+        'nav',
+        'dl',
+        'dt',
+        'dd'
+    ],
+    allowedAttributes: {
+        a: ['href', 'title'],
+        img: ['src', 'alt', 'title', 'width', 'height'],
+        source: ['srcset', 'sizes', 'type', 'media', 'width', 'height'],
+        h1: ['id'],
+        h2: ['id'],
+        h3: ['id'],
+        h4: ['id'],
+        section: ['id', 'class'],
+        aside: ['role', 'aria-label', 'class'],
+        nav: ['aria-label', 'class']
+    },
+    allowedSchemes: ['http', 'https'],
+    allowProtocolRelative: false,
+    disallowedTagsMode: 'discard'
+};
+
+function sanitizeContent(html) {
+    if (!html || typeof html !== 'string') return '';
+    return sanitizeHtml(html, SANITIZE_OPTIONS);
+}
+
+/**
+ * Rendert Markdown zu sanitize-html-bereinigtem HTML und liefert die
+ * Überschriften mit generierten IDs (für Inhaltsverzeichnisse und
+ * Anker-Links). IDs sind pro Dokument eindeutig (-2, -3, … bei Dubletten).
+ */
+function renderMarkdown(markdown) {
+    const headings = [];
+    const usedIds = new Set();
+    const md = new Marked({ gfm: true });
+    md.use({
+        renderer: {
+            heading(token) {
+                const inline = this.parser.parseInline(token.tokens);
+                const plain = inline.replace(/<[^>]+>/g, '').trim();
+                let id = slugify(plain) || 'section';
+                let candidate = id;
+                let n = 2;
+                while (usedIds.has(candidate)) {
+                    candidate = `${id}-${n}`;
+                    n += 1;
+                }
+                usedIds.add(candidate);
+                headings.push({ depth: token.depth, text: plain, id: candidate });
+                return `<h${token.depth} id="${candidate}">${inline}</h${token.depth}>\n`;
+            }
+        }
+    });
+    const raw = md.parse(markdown || '');
+    return { html: sanitizeContent(raw), headings };
+}
+
+// YAML-Datum (gray-matter liefert Date-Objekte) auf 'YYYY-MM-DD' normalisieren.
+function toDate(value) {
+    if (value instanceof Date && !Number.isNaN(value.getTime())) {
+        return value.toISOString().slice(0, 10);
+    }
+    if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}/.test(value)) {
+        return value.slice(0, 10);
+    }
+    return '';
+}
+
+// Felder wie tags/keywords/sources: Array beibehalten, Einzel-String wrappen.
+function toArray(value) {
+    if (Array.isArray(value)) {
+        return value.map((v) => String(v).trim()).filter(Boolean);
+    }
+    if (typeof value === 'string' && value.trim()) {
+        return [value.trim()];
+    }
+    return [];
+}
+
+// Text der '## TL;DR'-Sektion (erste Sektion, wenn ihr Name TL;DR ist).
+// Wird für Schema abstract und GEO-Zitierfähigkeit genutzt.
+function extractTldr(markdown) {
+    const match = /^##\s*TL;?\s*DR\s*\n([\s\S]*?)(?=\n##\s|\n#\s|$)/im.exec(markdown || '');
+    if (!match) return '';
+    return match[1]
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
+// Kurzexcerpt aus dem ersten Absatz (für Karten und Schema abstract).
+// Markdown-Inline-Syntax wird entfernt, Länge bei ~220 Zeichen gekappt.
+function deriveExcerpt(markdown) {
+    try {
+        const md = new Marked({ gfm: true });
+        const parser = new Parser();
+        const tokens = md.lexer(markdown || '');
+        for (const token of tokens) {
+            if (token.type !== 'paragraph' || !token.tokens) continue;
+            const inline = parser.parseInline(token.tokens);
+            const text = inline
+                .replace(/<[^>]+>/g, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+            if (!text) continue;
+            return text.length > 220
+                ? `${text.slice(0, 217).replace(/\s+\S*$/, '')}…`
+                : text;
+        }
+    } catch (error) {
+        // Excerpt ist nur Komfort; ein Fehler darf den Build nicht stoppen.
+    }
+    return '';
+}
+
+/**
+ * Liest alle content/posts/*.md ein. _template.md wird übersprungen.
+ * Entwürfe sind enthalten; der Aufrufer filtert über isPublished().
+ */
+function loadPosts({ postsDir = POSTS_DIR } = {}) {
+    if (!fs.existsSync(postsDir)) return [];
+    const files = fs
+        .readdirSync(postsDir)
+        .filter((f) => f.endsWith('.md') && f !== '_template.md')
+        .sort();
+
+    return files.map((file) => {
+        const fileSlug = path.basename(file, '.md');
+        const raw = fs.readFileSync(path.join(postsDir, file), 'utf8');
+        const { data, content } = matter(raw);
+        const { html, headings } = renderMarkdown(content);
+        const image =
+            data.image && typeof data.image === 'object' ? data.image : {};
+
+        return {
+            file,
+            fileSlug,
+            rawContent: content,
+            slug: String(data.slug || '').trim() || fileSlug,
+            title: String(data.title || '').trim(),
+            description: String(data.description || '').trim(),
+            status: String(data.status || '').trim().toLowerCase(),
+            author: String(data.author || '').trim(),
+            datePublished: toDate(data.datePublished),
+            dateModified: toDate(data.dateModified),
+            category: String(data.category || '').trim(),
+            cluster: String(data.cluster || '').trim(),
+            type: String(data.type || '').trim(),
+            tags: toArray(data.tags),
+            keywords: toArray(data.keywords),
+            sources: toArray(data.sources),
+            image: {
+                src: String(image.src || '').trim(),
+                alt: String(image.alt || '').trim(),
+                width: Number(image.width) || 0,
+                height: Number(image.height) || 0
+            },
+            content: html,
+            headings,
+            excerpt: deriveExcerpt(content),
+            tldr: extractTldr(content)
+        };
+    });
+}
+
+/**
+ * Status-Gate. Semantik aus keymoji-backend/api/blog.js:96-101, verschärft:
+ * im Markdown-Layout muss status wörtlich 'published' sein. Alles andere
+ * (draft, unpublished, leer) wird nie gebaut.
+ */
+function isPublished(post) {
+    return post.status === 'published';
+}
+
+/**
+ * Validiert einen Post. Liefert eine Liste von Fehlermeldungen (leer = ok).
+ * requireTldr erzwingt eine '## TL;DR'-Sektion als erste Überschrift
+ * (ab dem zweiten veröffentlichten Artikel, Aufrufer entscheidet).
+ */
+function validatePost(post, { requireTldr = false, contentDir = CONTENT_DIR } = {}) {
+    const errors = [];
+    const fail = (msg) => errors.push(`${post.file}: ${msg}`);
+
+    // Slug: Format, Länge und Übereinstimmung mit dem Dateinamen.
+    if (!post.slug) {
+        fail('missing slug');
+    } else if (!SLUG_RE.test(post.slug)) {
+        fail(`slug "${post.slug}" is not a valid slug (lowercase letters, digits, hyphens, max 100)`);
+    }
+    if (post.slug && post.fileSlug && post.slug !== post.fileSlug) {
+        fail(`slug "${post.slug}" does not match file name "${post.fileSlug}.md"`);
+    }
+
+    if (!post.title || post.title.length < 3) fail('missing or too short title');
+    if (!post.description) fail('missing description');
+    else if (post.description.length > 155) {
+        fail(`description is ${post.description.length} characters (max 155)`);
+    }
+    if (!post.author) fail('missing author');
+    if (!post.datePublished) fail('missing or invalid datePublished');
+    if (!post.dateModified) fail('missing or invalid dateModified');
+    if (
+        post.datePublished &&
+        post.dateModified &&
+        post.dateModified < post.datePublished
+    ) {
+        fail('dateModified is before datePublished');
+    }
+    if (!post.category) fail('missing category');
+    if (!post.cluster) fail('missing cluster');
+    if (post.type !== 'pillar' && post.type !== 'article') {
+        fail(`type must be "pillar" or "article", got "${post.type || '(empty)'}"`);
+    }
+    if (post.sources.length === 0) fail('sources must not be empty');
+    else if (post.sources.some((s) => !s || !s.trim())) {
+        fail('sources entries must be non-empty strings');
+    }
+
+    // Bild: nur lokal unter content/images/, externe URLs verboten (CSP,
+    // Datenschutz, tote Hotlinks - siehe docs/BLOG-IMAGE-PROMPTS.md).
+    const imgSrc = post.image.src;
+    if (imgSrc) {
+        if (/^https?:\/\//i.test(imgSrc)) {
+            fail('image.src must be a local path under content/images/, external URLs are forbidden');
+        } else {
+            const abs = path.resolve(contentDir, imgSrc);
+            const imagesRoot = path.resolve(contentDir, 'images');
+            if (!abs.startsWith(imagesRoot + path.sep)) {
+                fail('image.src must point inside content/images/');
+            } else if (!fs.existsSync(abs)) {
+                fail(`image file missing: ${imgSrc}`);
+            }
+            if (!post.image.alt) fail('image.alt is required when image.src is set');
+        }
+    }
+
+    // Platzhalter brechen den Build, bis die Quelle eingesetzt ist.
+    if (PLACEHOLDER_RE.test(post.rawContent)) {
+        fail('body contains a placeholder ([SOURCE:, TODO:, TBD, Lorem ipsum, PLACEHOLDER)');
+    }
+
+    if (requireTldr) {
+        const first = post.headings[0];
+        const normalized = first ? first.text.replace(/[^a-z]/gi, '').toLowerCase() : '';
+        if (normalized !== 'tldr' && normalized !== 'tdr') {
+            fail('first section must be "## TL;DR" (required from the second published article onward)');
+        }
+    }
+
+    return errors;
+}
+
+/**
+ * Build-Abbruch bei doppelten Slugs: zwei Dateien mit gleichem Slug würden
+ * sonst still eine Seite überschreiben.
+ */
+function dedupeSlugs(posts) {
+    const seen = new Map();
+    const duplicates = [];
+    for (const post of posts) {
+        if (!post.slug) continue;
+        if (seen.has(post.slug)) {
+            duplicates.push(`"${post.slug}" (${seen.get(post.slug)} and ${post.file})`);
+        } else {
+            seen.set(post.slug, post.file);
+        }
+    }
+    if (duplicates.length > 0) {
+        throw new Error(
+            `Duplicate blog slugs found, build aborted:\n  - ${duplicates.join('\n  - ')}`
+        );
+    }
+}
+
+/**
+ * Alles, was der Build bauen darf: nur veröffentlichte Posts, nach Slug
+ * dedupliziert, einzeln validiert. Wirft bei Validierungsfehlern oder
+ * Duplikaten - der Build bricht absichtlich ab.
+ */
+function loadBuildablePosts({ postsDir = POSTS_DIR } = {}) {
+    const posts = loadPosts({ postsDir });
+    dedupeSlugs(posts);
+    const published = posts.filter(isPublished);
+    const errors = [];
+    published.forEach((post, index) => {
+        errors.push(...validatePost(post, { requireTldr: index >= 1 }));
+    });
+    if (errors.length > 0) {
+        throw new Error(
+            `Blog content validation failed, build aborted:\n  - ${errors.join('\n  - ')}`
+        );
+    }
+    return published;
+}
+
+// Geschätzte Lesezeit in Minuten für sanitisierten HTML-Content. Konvention
+// wie im bisherigen Runtime-Helper (200 Wörter/Minute, mindestens 1).
+function estimateReadTime(html, wordsPerMinute = 200) {
+    const text = String(html || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!text) return 1;
+    const words = text.split(' ').filter(Boolean).length;
+    return Math.max(1, Math.ceil(words / wordsPerMinute));
+}
+
+module.exports = {
+    CONTENT_DIR,
+    POSTS_DIR,
+    IMAGES_DIR,
+    SLUG_RE,
+    slugify,
+    estimateReadTime,
+    renderMarkdown,
+    sanitizeContent,
+    extractTldr,
+    loadPosts,
+    loadBuildablePosts,
+    validatePost,
+    isPublished,
+    dedupeSlugs
+};

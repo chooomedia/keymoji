@@ -1,15 +1,13 @@
 <!-- src/components/SEO.svelte -->
 <script>
-    import { onMount, onDestroy } from 'svelte';
+    import { onMount } from 'svelte';
     import { currentLanguage, t } from '../stores/contentStore.js';
     import { 
         DEFAULT_SEO,
         formatCanonicalUrl,
         getFullImageUrl,
-        generateStructuredData,
         generateAlternateUrls,
         updateMetaTags,
-        injectStructuredData,
         getPageTitle,
         getPageDescription,
         getPageKeywords
@@ -28,9 +26,7 @@
     let pageTitle = '';
     let pageDescription = '';
     let pageKeywords = '';
-    let structuredData = {};
     let alternateUrls = [];
-    let cleanup = null;
     
     // Get language-specific meta content with fallbacks
     $: {
@@ -43,18 +39,6 @@
     // Generate alternate URLs for each language
     $: {
         alternateUrls = generateAlternateUrls(url);
-    }
-  
-    // Generate structured data based on page type
-    $: {
-        const seoData = {
-            pageType,
-            title: pageTitle,
-            description: pageDescription,
-            canonical: canonical || formatCanonicalUrl(url),
-            image
-        };
-        structuredData = generateStructuredData(seoData, $currentLanguage);
     }
   
     onMount(() => {
@@ -70,21 +54,8 @@
         };
         
         updateMetaTags(seoData, $currentLanguage);
-        
-        // Inject structured data
-        injectStructuredData(structuredData);
-        
-        // Cleanup function
-        cleanup = () => {
-            const oldScript = document.querySelector('script[data-seo-structured="true"]');
-            if (oldScript && oldScript.parentNode) {
-                oldScript.parentNode.removeChild(oldScript);
-            }
-        };
-    });
-    
-    onDestroy(() => {
-        if (cleanup) cleanup();
+        // JSON-LD kommt aus dem statischen Build-HTML (scripts/lib/schema.js);
+        // die Runtime injiziert keine Structured Data mehr (P1, E5).
     });
     
     // React to language changes
@@ -100,7 +71,6 @@
         };
         
         updateMetaTags(seoData, $currentLanguage);
-        injectStructuredData(structuredData);
     }
 </script>
   

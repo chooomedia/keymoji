@@ -16,35 +16,16 @@
     import { cubicInOut } from 'svelte/easing';
     import { Link, navigate } from 'svelte-routing';
     import { updateSeo } from '../../stores/seoStore';
-    import { fetchBlogPost, likeBlogPost, fetchBlogPosts } from '../../utils/blogApi';
+    import { fetchBlogPost, fetchBlogPosts } from '../../utils/blogApi';
     import { getBlogUrl, getBlogShareUrl, getHomeUrl } from '../../utils/blogNavigation';
     import { blogLikesStore } from '../../stores/blogLikesStore';
-    import { get } from 'svelte/store';
-
-    const LIKED_POSTS_KEY = 'keymoji_blog_liked_posts';
-    
-    function hasUserLiked(postId) {
-        try {
-            const liked = JSON.parse(localStorage.getItem(LIKED_POSTS_KEY) || '{}');
-            return !!liked[String(postId)];
-        } catch {
-            return false;
-        }
-    }
-    
-    function markPostAsLiked(postId) {
-        try {
-            const liked = JSON.parse(localStorage.getItem(LIKED_POSTS_KEY) || '{}');
-            liked[String(postId)] = true;
-            localStorage.setItem(LIKED_POSTS_KEY, JSON.stringify(liked));
-        } catch {}
-    }
+    import BlogLikeButton from './BlogLikeButton.svelte';
     import PageLayout from '../Layout/PageLayout.svelte';
     import BlogPostImage from './BlogPostImage.svelte';
     import BlogPostMeta from './BlogPostMeta.svelte';
     import HeartAnimation from './HeartAnimation.svelte';
     import ShareButtons from './ShareButtons.svelte';
-    import { generateBlogPostStructuredData, generateBreadcrumbListStructuredData, formatCanonicalUrl, injectStructuredData } from '../../utils/seo';
+    import { formatCanonicalUrl } from '../../utils/seo';
     import { BLOG_CATEGORIES, pillarUrl } from '../../data/blogCategories';
     import BlogPostSkeleton from './BlogPostSkeleton.svelte';
     import { navigateToBlogPost } from '../../utils/blogNavigation';
@@ -56,7 +37,6 @@
     let error = null;
     let shareUrl = '';
     let showHeartAnimation = false;
-    let isLiking = false;
     let allPosts = [];
     let previousPost = null;
     let nextPost = null;
@@ -88,8 +68,8 @@
             .filter((entry) => entry.score > 0)
             .sort((a, b) => {
                 if (b.score !== a.score) return b.score - a.score;
-                const dateA = String(a.post.isodate || a.post.date || '');
-                const dateB = String(b.post.isodate || b.post.date || '');
+                const dateA = String(a.post.isodate || a.post.datePublished || '');
+                const dateB = String(b.post.isodate || b.post.datePublished || '');
                 return dateB.localeCompare(dateA);
             })
             .slice(0, 5)
@@ -117,8 +97,10 @@
         navigate(blogPath, { replace: true });
     }
   
-    onMount(() => {
+    onMount(async () => {
         isMounted = true;
+        // Likes aus dem localStorage-Cache laden (Slug-Keying).
+        await blogLikesStore.initialize();
         loadPost();
     });
     
@@ -155,21 +137,17 @@
         error = null;
             isTransitioning = false;
             
-            // Lade alle Posts für Navigation
-            allPosts = await fetchBlogPosts({ useCache: true });
-        
-        const fetchedPost = await fetchBlogPost(slug, { useCache: true });
+            // Statische Manifest-Datei für Previous/Next-Navigation.
+            allPosts = await fetchBlogPosts();
+
+        const fetchedPost = await fetchBlogPost(slug);
         
         if (fetchedPost) {
           post = fetchedPost;
           shareUrl = getBlogShareUrl(post.slug || slug);
                 
-                // Finde Previous/Next Post im Array
-                const currentIndex = allPosts.findIndex(p => 
-                    (p.slug && p.slug === post.slug) || 
-                    (p.id === post.id) || 
-                    (p.row_number === post.row_number)
-                );
+                // Finde Previous/Next Post im Array (Manifest ist nach Datum sortiert).
+                const currentIndex = allPosts.findIndex(p => p.slug === post.slug);
                 
                 if (currentIndex !== -1) {
                     // Previous Post (höherer Index = neuer)
@@ -189,31 +167,26 @@
             canonical: canonicalUrl
           });
           
-          // Inject BlogPosting + BreadcrumbList structured data (E-E-A-T-S
-          // optimized). Beide als @graph: eine Injection, eine Quelle.
-          const structuredData = generateBlogPostStructuredData(post, $currentLanguage, canonicalUrl);
-          const breadcrumbs = generateBreadcrumbListStructuredData([
-              { name: 'Home', url: 'https://keymoji.wtf/' },
-              { name: 'Blog', url: 'https://keymoji.wtf/blog/' },
-              { name: post.title, url: `https://keymoji.wtf${getBlogUrl(post.slug || slug)}` }
-          ]);
-          injectStructuredData({
-              '@context': 'https://schema.org',
-              '@graph': [structuredData, breadcrumbs]
-          });
+          // JSON-LD (BlogPosting + BreadcrumbList) steht bereits im statischen
+          // Shell-HTML (scripts/generate-blog-static.js, scripts/lib/schema.js);
+          // die Runtime injiziert keine Structured Data mehr (P1, E5).
         } else {
           // Post nicht gefunden - 404
           post = null;
           error = postNotFoundText; // Verwende übersetzten Text
           console.warn('⚠️ [BlogPost] Post not found with slug:', slug);
           
-          // Update SEO for 404 page
+          // Update SEO for 404 page. noindex als Defense in Depth: der
+          // Server liefert bei unbekannten Slugs 404/410, aber wenn die SPA
+          // diesen Zweig je mit HTTP 200 erreicht, darf die Seite nicht
+          // indexiert werden (E1).
           updateSeo({
             title: postNotFoundText,
             description: postNotFoundText,
             url: window.location.pathname,
             pageType: 'blog',
-            canonical: formatCanonicalUrl(window.location.pathname)
+            canonical: formatCanonicalUrl(window.location.pathname),
+            noindex: true
           });
         }
       } catch (err) {
@@ -225,102 +198,6 @@
       }
     }
   
-    let likeStatus = null; // 'success' | 'error' | null
-  
-    async function handleLike() {
-        const postId = post?.id || post?.row_number;
-        if (!post || !postId || isLiking) return;
-        
-        // Prüfen ob dieser Nutzer den Post bereits geliked hat (localStorage)
-        if (hasUserLiked(postId)) {
-            console.log('⚠️ [BlogPost] Post already liked by this user, skipping');
-            return;
-        }
-        
-        // Clear previous status
-        likeStatus = null;
-        
-        // Set loading state
-        isLiking = true;
-        
-        try {
-            // Use store to add like (no toggle)
-            const result = await blogLikesStore.addLike(postId, true);
-            
-            // Clear loading state
-            isLiking = false;
-            
-            if (result && result.success) {
-                // Nutzer als "hat geliked" markieren (localStorage)
-                markPostAsLiked(postId);
-                
-                // Erfolg: Grünes Häkchen
-                likeStatus = 'success';
-                
-                // PRIORITÄT: Backend-Wert (result.likes) hat immer höchste Priorität
-                const backendLikes = result.likes !== undefined && result.likes !== null 
-                    ? parseInt(result.likes, 10) 
-                    : 1;
-                
-                post = {
-                    ...post,
-                    likes: backendLikes,
-                    liked: true
-                };
-                
-                // Große fliegende Herzen
-                    showHeartAnimation = true;
-                    setTimeout(() => {
-                        showHeartAnimation = false;
-                }, 1200);
-                
-                // Clear success status after animation
-                setTimeout(() => {
-                    likeStatus = null;
-                }, 2000);
-            } else {
-                // Fehler: Rotes X
-                likeStatus = 'error';
-                
-                // Clear error status after animation
-                setTimeout(() => {
-                    likeStatus = null;
-                }, 2000);
-            }
-        } catch (error) {
-            console.error('❌ [BlogPost] Error liking post:', error);
-            isLiking = false;
-            
-            // Fehler: Rotes X
-            likeStatus = 'error';
-            
-            // Clear error status after animation
-            setTimeout(() => {
-                likeStatus = null;
-            }, 2000);
-        }
-    }
-    
-    async function refreshLikesFromBackend() {
-      // Fetch latest posts to get updated likes from backend
-      try {
-        const allPosts = await fetchBlogPosts({ useCache: false, forceRefresh: true }); // Force fresh fetch
-        const updatedPost = allPosts.find(p => 
-          (p.id === post.id || p.row_number === post.row_number) ||
-          (p.slug === post.slug)
-        );
-        
-        if (updatedPost && updatedPost.likes !== undefined) {
-          post = {
-            ...post,
-            likes: updatedPost.likes
-          };
-          console.log('✅ [BlogPost] Likes refreshed from backend:', updatedPost.likes);
-        }
-      } catch (error) {
-        console.warn('⚠️ [BlogPost] Error refreshing likes:', error);
-      }
-    }
 </script>
   
     <PageLayout pageTitle={post?.title || ''} pageDescription={post?.excerpt || ''}>
@@ -376,11 +253,9 @@
                 <!-- Post Meta Information (Date, Creator, Reading Time) - In Content Area with proper spacing -->
                 <BlogPostMeta
                     isodate={post.isodate}
-                    date={post.date}
                     creator={post.creator}
                     category=""
                     readingTime={post.readingTime}
-                    content={post.content}
                     showCreator={true}
                     variant="detail"
                 />
@@ -450,39 +325,16 @@
             <!-- Like and Share Buttons as Chips - Same Style as BlogGrid -->
             {#if !loading && !error && post}
                 {@const shareText = `${post.title} - ${shareUrl}`}
-                {@const displayLikes = post.likes || 0}
-                {@const userLiked = hasUserLiked(post.id || post.row_number)}
                 <div class="flex justify-between items-center border-t border-gray-100 dark:border-gray-800 pt-6 mt-8">
-                    <button 
-                        aria-label={userLiked ? 'You already liked this post' : 'Like the blog post'}
-                        on:click={handleLike}
-                        class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white dark:bg-aubergine-800 border border-gray-200 dark:border-gray-700 rounded-full text-xs font-medium hover:bg-gray-50 dark:hover:bg-aubergine-700 transition-all transform hover:scale-105 focus:scale-105 active:scale-95 focus:ring-2 focus:ring-red-300 focus:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed"
-                        title={userLiked ? 'Already liked' : 'Like'}
-                        disabled={isLiking || userLiked}
-                    >
-                        <span class="text-base">{userLiked ? '❤️' : '🤍'}</span>
-                        {#if isLiking}
-                            <!-- Loading Spinner -->
-                            <svg class="animate-spin h-4 w-4 text-gray-700 dark:text-gray-300" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                            </svg>
-                        {:else if likeStatus === 'success'}
-                            <!-- Success Checkmark -->
-                            <svg class="h-4 w-4 text-green-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-                            </svg>
-                        {:else if likeStatus === 'error'}
-                            <!-- Error X -->
-                            <svg class="h-4 w-4 text-red-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-                            </svg>
-                        {:else}
-                            <span class="text-gray-700 dark:text-gray-300">{displayLikes}</span>
-                        {/if}
-                    </button>
-                    
-                    <ShareButtons 
+                    <BlogLikeButton
+                        slug={post.slug}
+                        on:likeSuccess={() => {
+                            showHeartAnimation = true;
+                            setTimeout(() => { showHeartAnimation = false; }, 1200);
+                        }}
+                    />
+
+                    <ShareButtons
                         {shareUrl}
                         {shareText}
                         title={post.title}

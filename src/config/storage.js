@@ -18,7 +18,6 @@ export const STORAGE_KEYS = {
     DAILY_USAGE_HISTORY: 'keymoji_daily_usage_history', // Local history array for chart (last 90 days)
 
     // Blog-Daten
-    BLOG_POSTS: 'keymoji_blog_posts',
 
     // User-Präferenzen
     USER_PREFERENCES: 'keymoji_user_preferences',
