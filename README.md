@@ -17,7 +17,7 @@ inside password fields after explicit user confirmation.
 - Contact: [hello@keymoji.wtf](mailto:hello@keymoji.wtf)
 - Author: Christopher Matt
 
-![Keymoji Showcase - Story Mode, Random Mode, Contact Form and Version History](docs/keymoji-showcase.gif)
+![Keymoji - Emoji Password Generator with AI Story Mode](docs/keymoji-showcase.jpg)
 
 ## Table of Contents
 
