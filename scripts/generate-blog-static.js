@@ -516,6 +516,104 @@ function variantFile(buildDir, slug, lang) {
     return path.join(buildDir, relative, 'index.html');
 }
 
+// Lokalisierung der Listen-Überschrift für die Blog-Indizes.
+const INDEX_HEADINGS = {
+    en: 'All articles',
+    de: 'Alle Artikel',
+    'de-CH': 'Alle Artikel',
+    es: 'Todos los artículos',
+    nl: 'Alle artikelen',
+    it: 'Tutti gli articoli',
+    fr: 'Tous les articles',
+    pl: 'Wszystkie artykuły',
+    ru: 'Все статьи',
+    tr: 'Tüm makaleler',
+    af: 'Alle artikels',
+    ja: 'すべての記事',
+    ko: '모든 글'
+};
+
+// Statische Artikel-Liste für die Blog-Index-Seiten (/blog/ und /<lang>/blog/).
+//
+// Die Index-Seiten selbst erzeugt generate-static-routes.js; ihre Artikel-Liste
+// rendert erst die Svelte-App. Damit /blog/ auch ohne JavaScript echte
+// Artikel-Links enthält, wird hier nach der Shell-Generierung eine sichtbare
+// <ul> in die Index-Seiten injiziert. Die App entfernt #static-seo-content beim
+// Mount (src/index.js), JS-Nutzer sehen daher weiterhin nur die interaktive
+// Blog-Übersicht, Crawler und JavaScript-freie Aufrufe die statische Liste.
+// Die Funktion ist idempotent: ein vorhandenes #static-seo-content wird nicht
+// doppelt befüllt.
+function injectBlogIndexLists(buildDir, bySlug) {
+    const byLang = new Map();
+    for (const [slug, variants] of bySlug) {
+        for (const [lang, post] of variants) {
+            if (!byLang.has(lang)) byLang.set(lang, []);
+            byLang.get(lang).push({
+                slug,
+                title: String(post.title || slug).trim(),
+                date: String(post.date || post.isodate || post.updatedAt || '')
+            });
+        }
+    }
+
+    let injected = 0;
+    for (const [lang, entries] of byLang) {
+        const indexPath =
+            lang === 'en'
+                ? path.join(buildDir, 'blog', 'index.html')
+                : path.join(buildDir, lang, 'blog', 'index.html');
+        if (!fs.existsSync(indexPath)) {
+            console.warn(
+                `⚠️ [blog-static] Blog-Index für "${lang}" fehlt (${path.relative(path.join(__dirname, '..'), indexPath)}) — Artikel-Liste übersprungen.`
+            );
+            continue;
+        }
+        const html = fs.readFileSync(indexPath, 'utf8');
+        if (html.includes('id="static-seo-content"')) {
+            console.warn(
+                `⚠️ [blog-static] Blog-Index für "${lang}" enthält bereits statischen Content — Artikel-Liste übersprungen.`
+            );
+            continue;
+        }
+        const bodyMatch = html.match(/<body[^>]*>/);
+        if (!bodyMatch) {
+            console.warn(
+                `⚠️ [blog-static] Blog-Index für "${lang}" hat kein <body>-Tag — Artikel-Liste übersprungen.`
+            );
+            continue;
+        }
+
+        // Neueste zuerst; Sortierung über ISO-Datum (lexikografisch sortierbar),
+        // Einträge ohne Datum ans Ende.
+        entries.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+        const items = entries
+            .map(entry => {
+                const isoDate = entry.date.substring(0, 10);
+                const time = /^\d{4}-\d{2}-\d{2}$/.test(isoDate)
+                    ? ` <time datetime="${escapeHtml(isoDate)}" style="color: #666; font-size: 0.875rem;">${escapeHtml(isoDate)}</time>`
+                    : '';
+                return `                <li style="margin-bottom: 0.5rem; list-style: none;"><a href="${escapeHtml(entry.slug)}/" style="color: #253852;">${escapeHtml(entry.title)}</a>${time}</li>`;
+            })
+            .join('\n');
+        const heading = escapeHtml(INDEX_HEADINGS[lang] || INDEX_HEADINGS.en);
+        const section = `        <!-- Statische Artikel-Liste (Build-Zeitpunkt): für Crawler und ohne JavaScript sichtbar; die App entfernt sie beim Mount. -->
+        <section id="static-seo-content" style="max-width: 800px; margin: 0 auto; padding: 2rem; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+            <h2 style="color: #253852; font-size: 1.5rem; margin-bottom: 1rem;">${heading}</h2>
+            <ul style="padding: 0; margin: 0;">
+${items}
+            </ul>
+        </section>
+`;
+        const updated = html.replace(bodyMatch[0], `${bodyMatch[0]}\n${section}`);
+        fs.writeFileSync(indexPath, updated);
+        injected++;
+        console.log(
+            `✅ [blog-static] Artikel-Liste injiziert: ${path.relative(path.join(__dirname, '..'), indexPath)} (${entries.length} Artikel).`
+        );
+    }
+    return injected;
+}
+
 function generateShellHtml({ post, slug, lang, variants, canonicalUrl, description, buildAssets }) {
     const title = escapeHtml(String(post.title || '').trim());
     const safeDescription = escapeHtml(description);
@@ -833,6 +931,10 @@ async function generateBlogStatic() {
             });
         }
     }
+
+    // Statische Artikel-Liste in die Blog-Index-Seiten (/blog/, /<lang>/blog/)
+    // injizieren, damit die Übersicht auch ohne JavaScript Artikel-Links enthält.
+    injectBlogIndexLists(buildDir, bySlug);
 
     // Sidecar-Manifest für generate-sitemap.js (postbuild).
     fs.writeFileSync(
