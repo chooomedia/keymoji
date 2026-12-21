@@ -1,5 +1,7 @@
 const { merge } = require('webpack-merge');
-const common = require('./common');
+// Prod-Build: Svelte echter Prod-Modus (dev:false), mode-getrieben - unabhängig
+// von process.env.NODE_ENV und .env*-Dateien.
+const common = require('./common')({ svelteDev: false });
 const webpack = require('webpack');
 const MiniCssExtractPlugin = require('mini-css-extract-plugin');
 const { CleanWebpackPlugin } = require('clean-webpack-plugin');
@@ -11,7 +13,8 @@ const path = require('path');
 const { paths } = require('./utils');
 
 module.exports = merge(common, {
-    mode: 'production', // Webpack setzt process.env.NODE_ENV = 'production'
+    mode: 'production', // Webpack-Prod-Modus: Optimierungen + Client-Define (optimization.nodeEnv).
+    // ACHTUNG: setzt NICHT process.env.NODE_ENV des Node-Build-Prozesses.
     stats: 'errors-only',
     output: {
         filename: 'static/js/[name].[contenthash:8].js',
@@ -70,6 +73,14 @@ module.exports = merge(common, {
         moduleIds: 'deterministic',
         runtimeChunk: 'single',
         minimize: true,
+        // Fix (21.12.2026): Scope Hoisting verwirft bei Svelte dev=false drei
+        // geteilte Module (BlogPostImage, BlogPostMeta, BlogPostSkeleton) ohne
+        // Build-Fehler und erzeugt __webpack_require__(null) im BlogGrid-Chunk
+        // (Blog hängt auf "Loading blog..."). Isolation bewiesen:
+        // concatenateModules:false => 0 Null-Requires, Module mit echtem Code.
+        // webpack 5.102.1 erlaubt laut Schema kein Prädikat (nur boolean).
+        // CI-Guard in build.yml fängt Regressionen dieser Klasse ab.
+        concatenateModules: false,
         minimizer: [
             new TerserPlugin({
                 terserOptions: {
@@ -237,25 +248,39 @@ module.exports = merge(common, {
         }),
         // DefinePlugin läuft ausschließlich über webpack/utils/plugins.js
         // (einziger Owner für process.env und import.meta.env inkl.
-        // MODE/PROD/DEV). process.env.NODE_ENV setzt Webpack selbst über
-        // mode: 'production'. Tote Keys (BUILD_TIME, __SEO_ENABLED__,
-        // __PRELOAD_ENABLED__) und VITE_N8N_URL entfallen (Env-Inventur).
+        // MODE/PROD/DEV; NODE_ENV wird dort explizit ausgeschlossen).
+        // optimization.nodeEnv ('production' via mode) ersetzt process.env.NODE_ENV
+        // NUR im Client-Bundle-Code, nicht im Node-Build-Prozess.
+        // Tote Keys (BUILD_TIME, __SEO_ENABLED__, __PRELOAD_ENABLED__) und
+        // VITE_N8N_URL entfallen (Env-Inventur).
         // Webpack 5 native optimizations
         new webpack.optimize.MinChunkSizePlugin({
             minChunkSize: 10000
         }),
         // SEO-optimierte Performance-Plugins
-        new webpack.optimize.ModuleConcatenationPlugin()
+        // ModuleConcatenationPlugin entfernt: siehe optimization.concatenateModules
+        // (Scope Hoisting verwirft bei Svelte dev=false Module => __webpack_require__(null)).
     ],
 
     cache: {
         type: 'filesystem',
+        // Stabile Version + vollständige buildDependencies: der Cache trifft
+        // wieder über Builds hinweg (vorher: version=Date.now() => jeder Build
+        // lief kalt) und invalidiert bei jeder relevanten Config- oder
+        // Dependency-Änderung korrekt.
         buildDependencies: {
-            config: [__filename]
+            config: [
+                __filename,
+                path.resolve(__dirname, 'common.js'),
+                path.resolve(__dirname, 'utils', 'environment.js'),
+                path.resolve(__dirname, 'utils', 'plugins.js'),
+                path.resolve(__dirname, '..', 'package.json'),
+                path.resolve(__dirname, '..', 'package-lock.json')
+            ]
         },
         compression: 'gzip',
         name: `production-cache`,
-        version: `${Date.now()}`
+        version: 'production-1'
     },
 
     // SEO-optimierte Performance-Einstellungen

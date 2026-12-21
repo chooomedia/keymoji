@@ -120,6 +120,28 @@ jobs:
                     exit 1
                   fi
 
+                  # Regression-Guard für den Concatenation-Bug (21.12.2026):
+                  # Scope Hoisting bei Svelte dev=false verwirft Module und
+                  # erzeugt __webpack_require__(null) (Blog hing auf
+                  # "Loading blog..."). Minifiziert erscheint der Langname im
+                  # Bundle nicht (Terser benennt ihn um) - daher zusätzlich das
+                  # Kurzform-Muster. Bekannte Library-Falschpositive sind
+                  # ausgeschlossen: DOMPurify- und Svelte-Scheduler-Internas
+                  # (npm.*-Chunks) sowie syncAccountData(null) im app-Chunk
+                  # (,B(null)). Neue Treffer = Build verwerfen und Quelle prüfen.
+                  if grep -rq '__webpack_require__(null)' build/static/js/; then
+                      echo "❌ __webpack_require__(null) im Build gefunden - Concatenation-Bug!"
+                      exit 1
+                  fi
+                  GUARD_HITS=$(grep -roE '[=,][A-Za-z_$]{1,3}\(null\)' build/static/js/*.js 2>/dev/null \
+                      | grep -vE 'npm\.dompurify|npm\.svelte\.' \
+                      | grep -v ',B(null)' | head -5 || true)
+                  if [ -n "$GUARD_HITS" ]; then
+                      echo "❌ Verdächtige null-Requires im Build (möglichlicher Concatenation-Bug):"
+                      echo "$GUARD_HITS"
+                      exit 1
+                  fi
+                  echo "✅ Kein __webpack_require__(null)-Muster im Build"
                   echo "✅ Build quality check passed"
 
     deploy:
