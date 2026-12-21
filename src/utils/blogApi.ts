@@ -175,8 +175,12 @@ export function formatDate(isodate: string | null | undefined, locale: string = 
     }
 }
 
-/** Manifest-Eintrag → BlogPost für das Listing (ohne Volltext). */
-function manifestEntryToPost(entry: Record<string, unknown>): BlogPost | null {
+/**
+ * Manifest-Eintrag → BlogPost für das Listing (ohne Volltext).
+ * Exportiert, damit der Prerender-Reader (getPrerenderedBlogPosts) exakt
+ * dieselbe Normalisierung wie der Manifest-Fetch nutzt.
+ */
+export function manifestEntryToPost(entry: Record<string, unknown>): BlogPost | null {
     if (!entry || typeof entry.slug !== 'string' || !entry.slug) return null;
     const image = entry.image as { src?: string } | null | undefined;
     return {
@@ -189,6 +193,31 @@ function manifestEntryToPost(entry: Record<string, unknown>): BlogPost | null {
         likes: 0,
         liked: false
     };
+}
+
+/**
+ * Liest die Prerender-Daten des Blog-Index (build-time von
+ * scripts/generate-blog-static.js injiziert, <script id="blog-prerender"
+ * type="application/json">). Erlaubt dem BlogGrid den sofortigen Start mit
+ * Inhalt statt Skeleton-flash.
+ * @returns Array von Blog-Posts, leer bei "kein Inhalt gebaut" oder null
+ *   wenn keine Prerender-Daten existieren (z. B. Dev-Server) oder defekt.
+ */
+export function getPrerenderedBlogPosts(): BlogPost[] | null {
+    if (typeof document === 'undefined') return null;
+    const el = document.getElementById('blog-prerender');
+    if (!el || !el.textContent) return null;
+    try {
+        const data: unknown = JSON.parse(el.textContent);
+        if (!Array.isArray(data)) return null;
+        const posts = data
+            .map(manifestEntryToPost)
+            .filter((post): post is BlogPost => post !== null);
+        return posts;
+    } catch (error) {
+        console.warn('⚠️ [blogApi] Prerender-Daten ungültig:', error);
+        return null;
+    }
 }
 
 /**

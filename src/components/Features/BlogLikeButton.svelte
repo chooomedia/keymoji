@@ -20,7 +20,13 @@
     let particlesShow = false;
     let buttonElement = null;
 
-    $: likeStatus = $getPostLikes(slug);
+    // Hotfix 21.12.2026: getPostLikes ist eine Store-Factory, kein Store selbst.
+    // $ darf nur auf Store-Variablen, nie direkt aufrufe ($getPostLikes(slug)
+    // warf "'getPostLikes' is not a store with a 'subscribe' method" und riss
+    // den gesamten Blog-Grid-Baum). Erst den Readable in eine Variable
+    // speichern, dann abonnieren; Defensive-default gegen leere Emissionen.
+    $: likeStore = getPostLikes(slug);
+    $: likeStatus = $likeStore || { liked: false, likes: 0 };
     $: displayLikes = likeStatus.likes;
     $: userLiked = likeStatus.liked;
 
