@@ -7,14 +7,18 @@
 // und werden von der .htaccess als echte Verzeichnisse mit index.html
 // ausgeliefert (DirectoryIndex), sonst greifen die 404-Rewrites.
 //
-// Datenquelle: derselbe n8n-Webhook wie src/config/api.js (WEBHOOKS.BLOG.POSTS).
-// Die URL wird genauso aufgelöst wie im App-Build:
-//   1. Umgebungsvariable VITE_N8N_URL (alternativ N8N_URL)
-//   2. .env.production (gleiche Quelle wie webpack/utils/environment.js;
-//      nur die zwei Variablenamen werden ausgewertet, Werte nie geloggt)
+// Datenquelle: n8n-Webhook der Blog-Posts. Die URL kommt ausschließlich aus
+// Build-Zeit-Kontext, nie aus dem Client (Env-Inventur, Zielbild):
+//   1. Umgebungsvariable N8N_BLOG_WEBHOOK_URL des Node-Schritts (CI: Secret
+//      WEBHOOK_BASE als env des Build-Schritts; bei Credentials im Wert bleibt
+//      der Wert serverseitig und verlässt den Build nie)
+//   2. .env.production (nur der Schlüssel N8N_BLOG_WEBHOOK_URL wird ausgewertet,
+//      Werte nie geloggt; bewusst ohne VITE_-Präfix)
 //   3. Öffentlicher Fallback https://n8n.chooomedia.com/webhook (identisch zu
-//      tests/test-backend.js und docs/test-blog-frontend.md; api.js selbst
-//      fällt auf '' zurück, was nur als relative URL im Browser funktioniert)
+//      tests/test-backend.js und docs/test-blog-frontend.md)
+// Zusätzlich schreibt das Skript build/blog-data/posts.json: die statische
+// Laufzeit-Datenquelle für src/utils/blogApi.ts (gleicher Origin, kein
+// n8n-Host im Client-Bundle).
 //
 // Fehlertoleranz: Der Build darf NIEMALS scheitern, weil die Blog-API down ist.
 // Jede Fehlerquelle (keine URL, HTTP-Fehler, kaputtes JSON) führt zu
@@ -85,16 +89,18 @@ function cleanN8NUrl(value) {
     return cleaned.replace(/\/$/, '');
 }
 
-// Liest VITE_N8N_URL / N8N_URL aus .env.production, ohne weitere Variablen
+// Liest N8N_BLOG_WEBHOOK_URL aus .env.production, ohne weitere Variablen
 // überhaupt auszulesen und ohne Werte zu loggen.
 function readN8NUrlFromEnvFile() {
     const envPath = path.join(__dirname, '..', '.env.production');
     if (!fs.existsSync(envPath)) return '';
     try {
-        // dotenv.parse liest nur die Datei, ohne process.env zu verändern
+        // dotenv.parse liest nur die Datei, ohne process.env zu verändern.
+        // Bewusst ohne VITE_-Präfix: die URL darf nur in den Build und nie
+        // in das Client-Bundle wandern (Env-Inventur, Zielbild).
         const dotenv = require('dotenv');
         const parsed = dotenv.parse(fs.readFileSync(envPath));
-        return cleanN8NUrl(parsed.VITE_N8N_URL || parsed.N8N_URL);
+        return cleanN8NUrl(parsed.N8N_BLOG_WEBHOOK_URL);
     } catch (error) {
         console.warn(
             '⚠️ [blog-static] Konnte .env.production nicht lesen:',
@@ -105,9 +111,10 @@ function readN8NUrlFromEnvFile() {
 }
 
 function resolveN8NUrl() {
-    const fromProcessEnv =
-        cleanN8NUrl(process.env.VITE_N8N_URL) ||
-        cleanN8NUrl(process.env.N8N_URL);
+    // Nur Build-Zeit: process.env des Node-Schritts (CI) oder die
+    // lokale .env.production. Kein VITE_-Präfix, damit die URL nie
+    // über DefinePlugin im Client-Bundle landet.
+    const fromProcessEnv = cleanN8NUrl(process.env.N8N_BLOG_WEBHOOK_URL);
     if (fromProcessEnv) return fromProcessEnv;
 
     const fromEnvFile = readN8NUrlFromEnvFile();
@@ -618,7 +625,7 @@ async function generateBlogStatic() {
     } else {
         const n8nUrl = resolveN8NUrl();
         if (!n8nUrl) {
-            console.warn('⚠️ [blog-static] Keine n8n-URL verfügbar (VITE_N8N_URL/N8N_URL nicht gesetzt). Überspringe Blog-Static-Generierung.');
+            console.warn('⚠️ [blog-static] Keine n8n-URL verfügbar (N8N_BLOG_WEBHOOK_URL nicht gesetzt). Überspringe Blog-Static-Generierung.');
             return;
         }
         try {
@@ -632,6 +639,26 @@ async function generateBlogStatic() {
             return;
         }
     }
+
+    // Statische Laufzeit-Daten für den Client: src/utils/blogApi.ts liest
+    // /blog-data/posts.json (gleicher Origin, kein n8n-Host im Bundle).
+    // Alle gültigen Sprachvarianten inkl. tlh/sjn, damit die App sie rendern
+    // kann; nur der HTML-Content ist sanitisiert, der Rest bleibt roh.
+    const runtimePosts = posts
+        .filter(post => post && typeof post === 'object')
+        .filter(post => {
+            if (!sanitizeSlug(post.slug)) return false;
+            const rawLang = typeof post.language === 'string' ? post.language.trim() : '';
+            return supportedLanguages.some(l => l.toLowerCase() === rawLang.toLowerCase());
+        })
+        .map(post => ({ ...post, content: sanitizeContent(post.content) }));
+    const blogDataDir = path.join(buildDir, 'blog-data');
+    fs.mkdirSync(blogDataDir, { recursive: true });
+    fs.writeFileSync(
+        path.join(blogDataDir, 'posts.json'),
+        JSON.stringify(runtimePosts)
+    );
+    console.log(`📄 [blog-static] build/blog-data/posts.json geschrieben (${runtimePosts.length} Posts).`);
 
     // Posts nach Slug gruppieren; nicht indexierbare Sprachen aussortieren.
     // allSlugs sammelt jeden gültigen Slug (auch wenn nur tlh/sjn-Varianten

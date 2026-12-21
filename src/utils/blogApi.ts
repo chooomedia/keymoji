@@ -183,7 +183,10 @@ export async function fetchBlogPosts(options: BlogPostOptions = {}): Promise<Blo
         }
         
         // Fetch von API mit Caching (oder ohne Cache wenn forceRefresh)
-        const url = WEBHOOKS.BLOG.POSTS;
+        // Statische Build-Datei statt n8n-Webhook: der Browser kennt keinen
+        // n8n-Host und keine Credentials (Zielbild Env-Inventur). Das Skript
+        // scripts/generate-blog-static.js schreibt die Datei zur Build-Zeit.
+        const url = '/blog-data/posts.json';
         console.log('🔗 [blogApi] Fetching blog posts from:', url);
         let posts: unknown;
         
