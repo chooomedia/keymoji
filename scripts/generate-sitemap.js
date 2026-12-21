@@ -266,76 +266,6 @@ function generateSitemap(buildDir) {
     return sitemap;
 }
 
-// Generiere robots.txt
-function generateRobotsTxt() {
-    return `User-agent: *
-Allow: /
-
-# Sitemap
-Sitemap: https://keymoji.wtf/sitemap.xml
-
-# Crawl-delay for respectful crawling
-Crawl-delay: 1
-
-# Block unnecessary files
-Disallow: /api/
-Disallow: /admin/
-Disallow: /static/js/
-Disallow: /static/css/
-
-# Allow important files for SEO
-Allow: /sitemap.xml
-Allow: /sitemap-index.xml
-Allow: /manifest.json
-Allow: /service-worker.js
-Allow: /favicon.ico
-Allow: /images/
-Allow: /fonts/
-
-# Social Media Bot Optimization
-User-agent: facebookexternalhit
-Allow: /
-
-User-agent: Twitterbot
-Allow: /
-
-User-agent: LinkedInBot
-Allow: /
-
-User-agent: WhatsApp
-Allow: /
-
-User-agent: TelegramBot
-Allow: /
-
-User-agent: Slackbot
-Allow: /
-
-User-agent: Discordbot
-Allow: /
-
-User-agent: Signal
-Allow: /
-
-User-agent: embedly
-Allow: /
-
-User-agent: quora
-Allow: /
-
-User-agent: outbrain
-Allow: /
-
-User-agent: pinterest
-Allow: /
-
-User-agent: vkShare
-Allow: /
-
-User-agent: W3C_Validator
-Allow: /`;
-}
-
 // Hauptfunktion
 function generateSitemapAndRobots() {
     const buildDir = path.join(__dirname, '../build');
@@ -345,7 +275,7 @@ function generateSitemapAndRobots() {
         return;
     }
 
-    console.log('🚀 Generating sitemap.xml and robots.txt...');
+    console.log('🚀 Generating sitemap.xml...');
 
     // Generiere sitemap.xml
     const sitemap = generateSitemap(buildDir);
@@ -353,11 +283,10 @@ function generateSitemapAndRobots() {
     fs.writeFileSync(sitemapPath, sitemap);
     console.log('✅ Generated: sitemap.xml');
 
-    // Generiere robots.txt
-    const robots = generateRobotsTxt();
-    const robotsPath = path.join(buildDir, 'robots.txt');
-    fs.writeFileSync(robotsPath, robots);
-    console.log('✅ Generated: robots.txt');
+    // robots.txt: keine Generierung mehr. Einzige Quelle ist public/robots.txt,
+    // das Webpack per CopyWebpackPlugin unverändert nach build/ kopiert.
+    // (Stand 21.12.2026: vorher schrieb dieses Skript build/robots.txt und
+    // hat damit die AI-Bot-Regeln aus public/robots.txt überschrieben.)
 
     // Generiere sitemap-index.xml für bessere Organisation
     const sitemapIndex = `<?xml version="1.0" encoding="UTF-8"?>
@@ -372,7 +301,7 @@ function generateSitemapAndRobots() {
     fs.writeFileSync(sitemapIndexPath, sitemapIndex);
     console.log('✅ Generated: sitemap-index.xml');
 
-    console.log('🎉 Sitemap and robots.txt generation completed!');
+    console.log('🎉 Sitemap generation completed!');
     // Echtheit statt Formel: /blog ist Englisch-only (1 statt 13 Sprachen),
     // Artikel-URLs kommen zusätzlich aus dem Manifest.
     const urlCount = (sitemap.match(/<url>/g) || []).length;

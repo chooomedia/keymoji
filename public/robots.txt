@@ -1,30 +1,45 @@
-User-agent: *
-Allow: /
+# robots.txt - einzige Quelle für Crawl-Regeln.
+# Der Build überschreibt diese Datei nicht mehr (scripts/generate-sitemap.js
+# schreibt kein build/robots.txt mehr; public/ wird per CopyWebpackPlugin
+# unverändert nach build/ kopiert).
+#
+# Regeln (Stand 21.12.2026):
+# - Suchmaschinen und KI-Suchen erlaubt (Googlebot, Bingbot, OAI-SearchBot,
+#   PerplexityBot, ChatGPT-User)
+# - Trainings-Crawler gesperrt (GPTBot, Google-Extended, CCBot)
+# - ClaudeBot/anthropic-ai bleiben erlaubt (nicht Teil der Sperr-Liste)
 
-# AI Search Bots — allow citation/indexing
-User-agent: GPTBot
-Allow: /
+# --- Suchmaschinen und KI-Suchen: erlaubt ---
 
-User-agent: ChatGPT-User
-Allow: /
-
-User-agent: PerplexityBot
-Allow: /
-
-User-agent: ClaudeBot
-Allow: /
-
-User-agent: anthropic-ai
-Allow: /
-
-User-agent: Google-Extended
+User-agent: Googlebot
 Allow: /
 
 User-agent: Bingbot
 Allow: /
 
-# Block only training-only crawlers (Common Crawl)
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+# --- Trainings-Crawler: gesperrt ---
+
+User-agent: GPTBot
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /
+
 User-agent: CCBot
 Disallow: /
+
+# --- Alles andere: erlaubt ---
+
+User-agent: *
+Allow: /
 
 Sitemap: https://keymoji.wtf/sitemap.xml
