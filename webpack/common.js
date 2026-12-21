@@ -5,7 +5,13 @@ const setupFonts = require('./utils/setup-fonts');
 // Setup the font directories before webpack runs
 setupFonts();
 
-module.exports = {
+// Factory: das Svelte-Dev-Flag wird mode-getrieben übergeben und liest KEIN
+// process.env.NODE_ENV. Hintergrund: dotenv() in utils/environment.js schrieb
+// NODE_ENV aus .env* Dateien als Side Effect in process.env, bevor diese
+// Option ausgewertet wurde - lokale Prod-Builds kompilierten dadurch mit
+// dev=false, CI/Live mit dev=true (zwei verschiedene Bundle-Semantiken).
+// build.js ruft die Factory mit svelteDev:false, start.js mit svelteDev:true.
+module.exports = ({ svelteDev = true } = {}) => ({
     entry: {
         app: paths.APP_ENTRY_POINT
     },
@@ -17,9 +23,9 @@ module.exports = {
                     loader: 'svelte-loader',
                     options: {
                         emitCss: true,
-                        hotReload: true,
+                        hotReload: svelteDev,
                         compilerOptions: {
-                            dev: process.env.NODE_ENV !== 'production',
+                            dev: svelteDev,
                             generate: 'dom',
                             // Ensure we're using Svelte 3 APIs
                             format: 'esm'
@@ -132,4 +138,4 @@ module.exports = {
         // Ensure TypeScript files are resolved correctly
         fullySpecified: false
     }
-};
+});

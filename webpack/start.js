@@ -1,5 +1,7 @@
 const { merge } = require('webpack-merge');
-const common = require('./common');
+// Dev-Server: Svelte Dev-Mode (dev:true) + HMR, mode-getrieben - unabhängig
+// von process.env.NODE_ENV und .env*-Dateien.
+const common = require('./common')({ svelteDev: true });
 const { paths, plugins } = require('./utils');
 
 // Optional local API proxy. Only active when DEV_API_PROXY_TARGET is set in

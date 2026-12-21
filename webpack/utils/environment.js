@@ -30,13 +30,28 @@ function loadEnv(mode) {
 
         if (fs.existsSync(envPath)) {
             try {
-                const config = dotenv.config({ path: envPath });
-                if (config.parsed) {
+                // dotenv.parse statt dotenv.config: kein ungewollter Side Effect
+                // auf process.env. Der bewusst nachgebildete Side Effect unten
+                // filtert NODE_ENV - die Build-Modus-Semantik darf nicht aus
+                // .env*-Dateien stammen (vorher: .env.local mit
+                // NODE_ENV=production schrieb diese Variable in process.env und
+                // schaltete lokale Prod-Builds auf Svelte dev=false, CI/Live
+                // auf dev=true - zwei verschiedene Bundle-Semantiken).
+                const parsed = dotenv.parse(fs.readFileSync(envPath));
+                delete parsed.NODE_ENV;
+                // Side Effect wie dotenv.config: Werte nur setzen, wenn in
+                // process.env noch nichts steht (bestehende Variablen gehen vor).
+                for (const [key, value] of Object.entries(parsed)) {
+                    if (process.env[key] === undefined) {
+                        process.env[key] = value;
+                    }
+                }
+                if (parsed) {
                     // For .env.example: only add variables that don't already exist
                     // This prevents .env.example from overriding .env.local values
                     if (envFile === '.env.example') {
                         const existingKeys = Object.keys(loadedEnv);
-                        const newKeys = Object.keys(config.parsed).filter(
+                        const newKeys = Object.keys(parsed).filter(
                             key => !existingKeys.includes(key)
                         );
                         
@@ -46,12 +61,12 @@ function loadEnv(mode) {
             );
                             // Only add missing keys from .env.example
                             for (const key of newKeys) {
-                                loadedEnv[key] = config.parsed[key];
+                                loadedEnv[key] = parsed[key];
                             }
                         }
                     } else {
                         // For all other files: merge normally (later files override earlier ones)
-                        loadedEnv = { ...loadedEnv, ...config.parsed };
+                        loadedEnv = { ...loadedEnv, ...parsed };
                     }
                 }
     } catch (error) {
