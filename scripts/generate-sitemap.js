@@ -35,6 +35,7 @@ const supportedLanguages = [
 // Pillar-Daten (Paket C): gleicher Reader wie generate-static-routes.js und
 // generate-blog-static.js (scripts/lib/pillar-data.js).
 const { loadBlogPillars } = require('./lib/pillar-data');
+const { loadAuthor } = require('./lib/author-data');
 
 // Quelldateien pro Route für ehrliche lastmod-Werte (max.mtime).
 // Build-Zeitstempel als Fallback, wenn keine Quelle gefunden wird.
@@ -180,6 +181,19 @@ function generateSitemap(buildDir) {
 `;
     });
     console.log(`📝 [sitemap] ${Object.keys(blogPillars).length} Pillar-URLs ergänzt`);
+
+    // Autorenseite (Paket D): /author/christopher-matt/, Englisch-only wie der
+    // Blog. URL und lastmod aus der zentralen Autor-Quelle.
+    const author = loadAuthor();
+    const authorLastmod = (sourceMtime('src/data/author.ts') || new Date()).toISOString();
+    sitemap += `  <url>
+    <loc>${baseUrl}${author.url}</loc>
+    <lastmod>${authorLastmod}</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+`;
+    console.log(`📝 [sitemap] Autoren-URL ergänzt: ${author.url}`);
 
     // Blog-Artikel aus dem Manifest (P1.2). Ein <url> pro Variante; bei
     // mehrsprachigen Slugs dieselben hreflang-Alternates + x-default wie in

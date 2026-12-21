@@ -44,6 +44,10 @@ const BLOG_ENDPOINT_PATH = '/blog';
 // scripts/lib/pillar-data.js.
 const { loadBlogPillars } = require('./lib/pillar-data');
 const blogPillars = loadBlogPillars();
+// Autor-Quelle (Paket D): gleiche Datei wie die Runtime (src/utils/seo.ts,
+// AuthorPage.svelte, FooterInfo.svelte).
+const { loadAuthor } = require('./lib/author-data');
+const authorData = loadAuthor();
 
 // Related-Articles-Auswahl zur Build-Zeit (Paket C): gleiches Scoring wie die
 // Runtime-Komponente src/components/Features/BlogPost.svelte (Kategorie +2,
@@ -479,6 +483,20 @@ function buildBlogPostingJsonLd(post, lang, canonicalUrl, description) {
 
     const imageUrl = absoluteUrl(post.image) || `${BASE_URL}${DEFAULT_IMAGE}`;
 
+    // Bild als Array (Google empfiehlt ImageObject-Liste für Article). Maße nur
+    // mit echten Werten: das Default-Banner ist 1640x924 px; für Post-Bilder
+    // ohne bekannte Maße wird nichts erfunden. Spiegel von
+    // src/utils/seo.ts (generateBlogPostStructuredData). Sobald die Bilder aus
+    // docs/BLOG-IMAGE-PROMPTS.md (Paket J) existieren, die drei Seitenverhältnisse
+    // (16:9, 4:3, 1:1) hier und in seo.ts ergänzen.
+    const postImages = [
+        {
+            '@type': 'ImageObject',
+            url: imageUrl,
+            ...(post.image ? {} : { width: 1640, height: 924 })
+        }
+    ];
+
     return {
         '@context': 'https://schema.org',
         '@type': 'BlogPosting',
@@ -487,20 +505,18 @@ function buildBlogPostingJsonLd(post, lang, canonicalUrl, description) {
             plainText.substring(0, 200) ||
             description ||
             'Blog post about password security and emoji technology',
-        image: {
-            '@type': 'ImageObject',
-            url: imageUrl,
-            width: 1200,
-            height: 630
-        },
+        image: postImages,
         datePublished,
         dateModified,
+        // Autor aus der zentralen Quelle (src/data/author.ts); creator/author aus
+        // den Daten sind nur Alt-Daten-Fallback, Standard ist der eigene Autor.
         author: {
             '@type': 'Person',
-            name: post.author || post.creator || 'Christopher Matt',
-            url: 'https://www.linkedin.com/in/chooomedia/',
-            jobTitle: 'Security Expert & Developer',
-            sameAs: ['https://www.linkedin.com/in/chooomedia/', 'https://keymoji.wtf']
+            name: post.author || post.creator || authorData.name,
+            url: `${BASE_URL}${authorData.url}`,
+            jobTitle: authorData.jobTitle,
+            image: `${BASE_URL}${authorData.image}`,
+            sameAs: authorData.sameAs
         },
         publisher: {
             '@type': 'Organization',
@@ -738,6 +754,15 @@ function generateShellHtml({ post, slug, lang, variants, canonicalUrl, descripti
                   .join('\n');
     const relatedHeading = relatedPosts && relatedPosts.length >= 2 ? 'Related articles' : 'More topics';
 
+    // Sichtbares Datum + Autor-Link (Paket D): <time datetime> für Crawler und
+    // E-E-A-T; Link auf die Autorenseite (interne Verlinkung, keine Waise).
+    const publishedIso = String(post.isodate || post.date || post.publishedAt || '').substring(0, 10);
+    const authorLine = `                <p style="color: #666; font-size: 0.9rem; margin-bottom: 1.5rem;">${
+        /^\d{4}-\d{2}-\d{2}$/.test(publishedIso)
+            ? `<time datetime="${escapeHtml(publishedIso)}">${escapeHtml(publishedIso)}</time> · `
+            : ''
+    }Written by <a href="${escapeHtml(authorData.url)}" style="color: #253852; font-weight: 600;">${escapeHtml(authorData.name)}</a></p>`;
+
     // hreflang-Block nur bei 2+ indexierbaren Varianten desselben Slugs.
     // x-default = englische Variante, sonst erste Variante in
     // supportedLanguages-Reihenfolge. data-static="true" verhindert, dass
@@ -852,6 +877,7 @@ function generateShellHtml({ post, slug, lang, variants, canonicalUrl, descripti
                 <span aria-current="page" style="color: #666;">${title}</span>
             </nav>
             <h1 style="color: #253852; font-size: 2rem; margin-bottom: 0.5rem;">${title}</h1>
+${authorLine}
             ${body}
             <p style="margin-top: 2.5rem; padding: 1.25rem; background: #f5f5f5; border-radius: 8px;">
                 <a href="${escapeHtml(nav.homeUrl)}" style="color: #253852; font-weight: 600;">Generate a memorable emoji password</a>
