@@ -42,65 +42,24 @@ const indexedLanguages = supportedLanguages.filter(
     lang => lang !== 'tlh' && lang !== 'sjn'
 );
 
-// SEO-Meta-Daten für jede Route
-const seoData = {
-    home: {
-        title: 'Keymoji - Emoji Password Generator',
-        description:
-            'Generate secure, AI-resistant emoji passwords. Create memorable passwords with emojis in 15+ languages.',
-        keywords:
-            'emoji password, password generator, secure passwords, AI resistant, keymoji, password security, online security',
-        image: '/images/keymoji-social-media-banner-10-2024-min.png'
-    },
-    versions: {
-        title: 'Keymoji Version History & Updates',
-        description:
-            'Track the development and updates of Keymoji. See new features, improvements, and bug fixes in each version.',
-        keywords:
-            'keymoji updates, version history, changelog, new features, emoji password updates',
-        image: '/images/keymoji-social-media-banner-10-2024-min.png'
-    },
-    contact: {
-        title: 'Contact Keymoji - Get in Touch',
-        description:
-            'Have questions or feedback about Keymoji? Contact us for support, suggestions, or collaboration.',
-        keywords:
-            'contact keymoji, support, feedback, get in touch, emoji password help',
-        image: '/images/keymoji-social-media-banner-10-2024-min.png'
-    },
-    blog: {
-        title: 'Keymoji Blog - Password Security & Tips',
-        description:
-            'Learn about emoji passwords, security tips, and updates from Keymoji. Stay informed about the latest in password security.',
-        keywords:
-            'password security, emoji passwords, security blog, keymoji blog, password tips',
-        image: '/images/keymoji-social-media-banner-10-2024-min.png'
-    },
-    account: {
-        title: 'Keymoji Account - Manage Your Account',
-        description:
-            'Manage your Keymoji account, view your password history, and access premium features. Secure emoji password management.',
-        keywords:
-            'keymoji account, account management, password history, premium features, user account',
-        image: '/images/keymoji-social-media-banner-10-2024-min.png'
-    },
-    privacy: {
-        title: 'Keymoji Privacy Policy - Your Data Protection',
-        description:
-            "Read Keymoji's privacy policy to understand how we protect your data and ensure your privacy when using our emoji password generator.",
-        keywords:
-            'keymoji privacy, privacy policy, data protection, GDPR, user privacy',
-        image: '/images/keymoji-social-media-banner-10-2024-min.png'
-    },
-    legal: {
-        title: 'Keymoji Legal Information - Terms & Conditions',
-        description:
-            "Read Keymoji's terms and conditions, legal information, and usage guidelines for our emoji password generator service.",
-        keywords:
-            'keymoji legal, terms and conditions, legal information, usage guidelines',
-        image: '/images/keymoji-social-media-banner-10-2024-min.png'
-    }
-};
+// Lokalisierte SEO-Metadaten. Single Source of Truth ist
+// src/data/seoMeta.json (15 Sprachen x 8 Seitentypen); dieselbe Datei lesen
+// src/utils/seo.ts zur Laufzeit und scripts/generate-sitemap.js.
+// Vorher stand hier eine englisch-only-Map: /de/, /fr/ etc. erhielten
+// englische Titel und Descriptions in den statischen Shells.
+const seoMeta = require('../src/data/seoMeta.json');
+const routeImage = '/images/keymoji-social-media-banner-10-2024-min.png';
+
+function getRouteMeta(routeType, lang) {
+    const page = seoMeta.pages[routeType] || seoMeta.pages.home;
+    const entry = page[lang] || page.en;
+    return {
+        title: entry.title,
+        description: entry.description,
+        keywords: entry.keywords,
+        image: routeImage
+    };
+}
 
 // Generiere HTML für eine Route
 function generateRouteHTML(route, lang = 'en', buildAssets = { css: [], js: [] }) {
@@ -109,7 +68,7 @@ function generateRouteHTML(route, lang = 'en', buildAssets = { css: [], js: [] }
     // English is the unprefixed default. Every language uses a trailing slash.
     const canonicalPath = lang === 'en' ? routePath : `/${lang}${routePath}`;
     const canonicalUrl = `${baseUrl}${canonicalPath}/`;
-    const data = seoData[route.type];
+    const data = getRouteMeta(route.type, lang);
     // Account pages are usable without search results; keep them out of the index.
     // tlh/sjn shells stay functional as app routes but are not indexable
     // (invalid ISO 639-1 codes for hreflang).
@@ -485,11 +444,20 @@ function generateRouteHTML(route, lang = 'en', buildAssets = { css: [], js: [] }
         "description": "${data.description}",
         "applicationCategory": "SecurityApplication",
         "operatingSystem": "Web Browser",
-        "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "USD"
-        },
+        "offers": [
+            {
+                "@type": "Offer",
+                "name": "Free",
+                "price": "0",
+                "priceCurrency": "CHF",
+                "description": "Free tier with daily generation limit"
+            },
+            {
+                "@type": "Offer",
+                "name": "Pro",
+                "description": "Unlimited generations + AI Story Mode + advanced security"
+            }
+        ],
         "screenshot": "${baseUrl}${data.image}",
         "featureList": [
             "AI-resistant password generation",
