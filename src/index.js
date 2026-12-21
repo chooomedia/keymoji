@@ -3,6 +3,7 @@ import './index.css'; // Essential: Import Tailwind CSS
 import { polyfillCountryFlagEmojis } from './utils/polyfillCountryFlags';
 import LanguageRouter from './routes/LanguageRouter.svelte';
 import { isProduction } from './utils/environment';
+import { appVersion } from './utils/version';
 import { get } from 'svelte/store';
 import { closeModal, isModalVisible } from './stores/modalStore';
 
@@ -49,7 +50,7 @@ function displayKeymojiConsoleArt() {
 
     // Additional styled credits
     console.log(
-        '%c🔑 KEYMOJI %c v0.7.7',
+        '%c🔑 KEYMOJI %c v' + appVersion,
         'color: #fbbf24; font-weight: bold; font-size: 16px;',
         'color: #ef4444; font-weight: bold; font-size: 14px;'
     );
