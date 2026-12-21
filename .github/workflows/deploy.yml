@@ -56,11 +56,6 @@ jobs:
 
             - name: Build project
               run: npm run build
-              env:
-                  # n8n-Basis-URL für die statische Blog-Generierung
-                  # (scripts/generate-blog-static.js). Gleiche Quelle wie
-                  # der App-Build: WEBHOOK_BASE Secret.
-                  VITE_N8N_URL: ${{ secrets.WEBHOOK_BASE }}
 
             - name: Create .htaccess file
               run: cp deploy/htaccess.conf build/.htaccess

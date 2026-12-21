@@ -75,12 +75,6 @@ jobs:
 
             - name: Build project
               run: npm run build
-              env:
-                  # n8n-Basis-URL für die statische Blog-Generierung
-                  # (scripts/generate-blog-static.js). Gleiche Quelle wie
-                  # der App-Build: WEBHOOK_BASE Secret. Leer => Skript fällt
-                  # auf .env.production / öffentlichen Default zurück.
-                  VITE_N8N_URL: ${{ secrets.WEBHOOK_BASE }}
 
             - name: Upload build artifacts
               uses: actions/upload-artifact@v4
