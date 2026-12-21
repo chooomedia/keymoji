@@ -36,4 +36,39 @@ function extractObjectLiteral(src, marker, label) {
     throw new Error(`${label}: schließende Klammer nicht gefunden`);
 }
 
-module.exports = { extractObjectLiteral };
+/**
+ * Extrahiert das Array-Literal hinter `marker` per Klammer-Matching (für
+ * `export const X: readonly T[] = [...]` in TS-Quelldateien; die Typ-
+ * Annotation enthält Klammern, deshalb Suche erst ab dem '=').
+ * @param {string} src Dateiinhalt
+ * @param {string} marker z. B. 'export const BLOG_CATEGORIES'
+ * @param {string} label nur für die Fehlermeldung
+ * @returns {string} das Array-Literal als String
+ */
+function extractArrayLiteral(src, marker, label) {
+    const start = src.indexOf(marker);
+    if (start === -1) throw new Error(`${label} nicht gefunden`);
+    const equals = src.indexOf('=', start + marker.length - 1);
+    if (equals === -1) throw new Error(`${label}: '=' nicht gefunden`);
+    const bracketStart = src.indexOf('[', equals);
+    if (bracketStart === -1) throw new Error(`${label}: '[' nicht gefunden`);
+    let depth = 0;
+    let inStr = null;
+    for (let i = bracketStart; i < src.length; i++) {
+        const c = src[i];
+        if (inStr) {
+            if (c === '\\') { i++; continue; }
+            if (c === inStr) inStr = null;
+            continue;
+        }
+        if (c === "'" || c === '"' || c === '`') { inStr = c; continue; }
+        if (c === '[') depth++;
+        else if (c === ']') {
+            depth--;
+            if (depth === 0) return src.slice(bracketStart, i + 1);
+        }
+    }
+    throw new Error(`${label}: schließende Klammer nicht gefunden`);
+}
+
+module.exports = { extractObjectLiteral, extractArrayLiteral };

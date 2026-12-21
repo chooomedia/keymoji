@@ -1,0 +1,104 @@
+// Unit-Tests für den Content-Vertrag (n8n-Pipeline <-> Markdown-Blog).
+// Lauf: node --test scripts/lib/blog-content.test.js (CI: tests.yml Job unit-tests).
+// Fixtures liegen unter tests/fixtures/content/ und werden vom echten Build
+// nicht gelesen (der liest nur content/posts/).
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const path = require('path');
+
+const {
+    loadPosts,
+    loadBuildablePosts,
+    validatePost,
+    isPublished,
+    normalizeSources,
+    normalizeImage
+} = require('./blog-content');
+
+const CONTRACT_DIR = path.join(__dirname, '..', '..', 'tests', 'fixtures', 'content', 'contract');
+const DUPLICATES_DIR = path.join(__dirname, '..', '..', 'tests', 'fixtures', 'content', 'duplicates');
+
+test('normalizeSources: Objekt wird zu "Titel - URL (Publisher, accessed DATE)"', () => {
+    const out = normalizeSources([
+        { title: 'NIST SP 800-63B', url: 'https://pages.nist.gov/800-63-4/sp800-63b.html', publisher: 'NIST', accessed: '2026-12-01' }
+    ]);
+    assert.deepEqual(out, ['NIST SP 800-63B - https://pages.nist.gov/800-63-4/sp800-63b.html (NIST), accessed 2026-12-01']);
+});
+
+test('normalizeSources: Strings bleiben unverändert, Mischmodel erlaubt', () => {
+    const out = normalizeSources(['NIST SP 800-63B - https://pages.nist.gov/', { title: 'BSI', url: 'https://www.bsi.bund.de/' }]);
+    assert.equal(out.length, 2);
+    assert.equal(out[0], 'NIST SP 800-63B - https://pages.nist.gov/');
+    assert.equal(out[1], 'BSI - https://www.bsi.bund.de/');
+});
+
+test('normalizeSources: leere Einträge fallen raus', () => {
+    assert.deepEqual(normalizeSources(['', { title: '', url: '' }, null]), []);
+});
+
+test('normalizeImage: flacher String + image_alt', () => {
+    assert.deepEqual(
+        normalizeImage('images/demo/hero.webp', 'Ein Hero'),
+        { src: 'images/demo/hero.webp', alt: 'Ein Hero', width: 0, height: 0 }
+    );
+});
+
+test('normalizeImage: Objekt bleibt wie bisher', () => {
+    assert.deepEqual(
+        normalizeImage({ src: 'images/demo/hero.webp', alt: 'Hero', width: 1920, height: 1080 }),
+        { src: 'images/demo/hero.webp', alt: 'Hero', width: 1920, height: 1080 }
+    );
+});
+
+test('normalizeImage: leerer String und sonstiges wird zu {}', () => {
+    assert.deepEqual(normalizeImage(''), { src: '', alt: '', width: 0, height: 0 });
+    assert.deepEqual(normalizeImage(null), { src: '', alt: '', width: 0, height: 0 });
+    assert.deepEqual(normalizeImage(42), { src: '', alt: '', width: 0, height: 0 });
+});
+
+test('loadPosts: Objekt-sources werden als Strings geliefert (kein [object Object])', () => {
+    const posts = loadPosts({ postsDir: CONTRACT_DIR });
+    const published = posts.find((p) => p.slug === 'valid-published');
+    assert.ok(published, 'valid-published Fixture fehlt');
+    assert.equal(published.sources.length, 1);
+    assert.equal(typeof published.sources[0], 'string');
+    assert.ok(!published.sources[0].includes('[object Object]'));
+    assert.ok(published.sources[0].startsWith('NIST SP 800-63B - https://'));
+    assert.deepEqual(published.tags, ['passkeys', 'privacy']);
+});
+
+test('loadPosts: image "" und flaches image-alt werden normalisiert', () => {
+    const posts = loadPosts({ postsDir: CONTRACT_DIR });
+    const draft = posts.find((p) => p.slug === 'draft-post');
+    assert.ok(draft, 'draft-post Fixture fehlt');
+    assert.deepEqual(draft.image, { src: '', alt: '', width: 0, height: 0 });
+});
+
+test('status-Gate: nur wörtliches "published" wird gebaut', () => {
+    const posts = loadPosts({ postsDir: CONTRACT_DIR });
+    const draft = posts.find((p) => p.slug === 'draft-post');
+    assert.equal(isPublished(draft), false);
+    // Streng wörtlich: Normalisierung (trim+lowercase) passiert beim Laden.
+    assert.equal(isPublished({ status: 'published' }), true);
+    assert.equal(isPublished({ status: 'Published' }), false);
+    assert.equal(isPublished({ status: '' }), false);
+});
+
+test('loadBuildablePosts: Drafts kommen nicht in den Build-Output', () => {
+    const posts = loadBuildablePosts({ postsDir: CONTRACT_DIR });
+    assert.equal(posts.length, 1);
+    assert.equal(posts[0].slug, 'valid-published');
+});
+
+test('doppelte Slugs brechen den Build ab', () => {
+    assert.throws(() => loadBuildablePosts({ postsDir: DUPLICATES_DIR }), /Duplicate blog slugs/);
+});
+
+test('description: 155 Zeichen passen, 156 scheitern mit klarer Meldung', () => {
+    const base = loadPosts({ postsDir: CONTRACT_DIR }).find((p) => p.slug === 'valid-published');
+    const ok = validatePost({ ...base, description: 'a'.repeat(155) });
+    assert.deepEqual(ok, []);
+    const tooLong = validatePost({ ...base, description: 'a'.repeat(156) });
+    assert.ok(tooLong.some((m) => m.includes('max 155')), tooLong.join('\n'));
+});

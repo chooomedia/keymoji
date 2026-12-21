@@ -20,28 +20,37 @@ Keep answer blocks self-contained. A reader or AI system should understand the a
 
 ## Required Blog Fields
 
-Generated blog drafts should carry these fields whenever the destination supports them:
+Generated blog drafts carry these frontmatter keys (contract: `content/_template.md`,
+rules: `docs/BLOG-CONTENT-PIPELINE.md`; the build parser reads exactly these):
 
 ```text
-target_query
-search_intent
-faq_questions
-sources
-last_updated
-author
-schema_type
-internal_links
-cta
+title
+slug            # must equal the file name <slug>.md
+description     # max 155 chars
+status          # draft until Christopher Matt approves, then published
+author          # christopher-matt
+datePublished   # YYYY-MM-DD
+dateModified    # YYYY-MM-DD, not before datePublished
+category        # password-security | emoji-passwords | passkeys-2fa | data-breaches
+cluster         # same values as category
+type            # pillar | article
+tags            # string array from BLOG_TAGS
+keywords        # string array
+sources         # array of {title, url, publisher, accessed}; https URLs; >= 2 when published
+image           # {src, alt, width, height} under content/images/; required when published
 ```
 
 Recommended defaults:
 
 ```text
-author = Keymoji Security Team
-schema_type = BlogPosting or Article
-last_updated = current ISO date
-cta = Try Keymoji at https://keymoji.wtf/
+author = christopher-matt
+status = draft            # never publish without explicit approval
+dateModified = current ISO date
 ```
+
+Body-level GEO signals (not frontmatter): answer the query in the first paragraph,
+`## TL;DR` as the first heading from the second published article onward, concise
+definition blocks, citable one-sentence statements with numbers, real sources.
 
 ## Definition Blocks
 

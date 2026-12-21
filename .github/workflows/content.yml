@@ -1,0 +1,45 @@
+name: Content Validation
+
+on:
+    pull_request:
+        branches: [main]
+    workflow_dispatch:
+
+jobs:
+    content-validation:
+        name: Content Contract
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@v4
+              with:
+                  fetch-depth: 0
+
+            - name: Setup Node.js
+              uses: actions/setup-node@v4
+              with:
+                  node-version: '20.x'
+                  cache: 'npm'
+
+            - name: Install dependencies
+              run: npm ci --legacy-peer-deps
+
+            - name: Collect changed content files (PR)
+              id: changed
+              if: github.event_name == 'pull_request'
+              run: |
+                  git fetch -q origin "${{ github.base_ref }}"
+                  files=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD" -- 'content/posts/*.md' | tr '\n' ' ')
+                  echo "files=$files" >> "$GITHUB_OUTPUT"
+
+            - name: Validate content contract
+              run: |
+                  if [ "${{ github.event_name }}" = "pull_request" ]; then
+                      # PR-Modus: allgemeine Regeln für alle Posts, Publizierungsregeln
+                      # nur für die im PR geänderten Artikel (leere Liste = nur allgemeine).
+                      node scripts/validate-content.js --files ${{ steps.changed.outputs.files }}
+                  else
+                      # Volldurchlauf (manuell): alle Regeln für alle Posts.
+                      node scripts/validate-content.js
+                  fi
