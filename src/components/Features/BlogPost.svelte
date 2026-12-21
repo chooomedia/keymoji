@@ -99,9 +99,12 @@
   
     onMount(async () => {
         isMounted = true;
-        // Likes aus dem localStorage-Cache laden (Slug-Keying).
-        await blogLikesStore.initialize();
+        // Inhalt zuerst; Likes asynchron initialisieren (localStorage-Cache,
+        // Slug-Keying), damit ein Fehler die Seite nie stoppt.
         loadPost();
+        blogLikesStore.initialize().catch((err) => {
+            console.warn('⚠️ [BlogPost] Likes-Initialisierung fehlgeschlagen:', err);
+        });
     });
     
     function navigateToPrevious() {

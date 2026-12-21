@@ -1,7 +1,7 @@
 <script>
     import { onMount, onDestroy } from 'svelte';
     import { Link } from 'svelte-routing';
-    import { fetchBlogPosts } from '../../utils/blogApi';
+    import { fetchBlogPosts, getPrerenderedBlogPosts } from '../../utils/blogApi';
     import { getBlogUrl, getBlogShareUrl } from '../../utils/blogNavigation';
     import { translations } from '../../stores/contentStore.js';
     import { BLOG_CATEGORIES } from '../../data/blogCategories';
@@ -21,9 +21,15 @@
     import { slide, fade } from 'svelte/transition';
     import { cubicInOut } from 'svelte/easing';
     
-    let posts = [];
+    // Prerender-Startpunkt (Hotfix 21.12.2026): Der Build injiziert die
+    // Manifest-Einträge als <script type="application/json" id="blog-prerender">
+    // in build/blog/index.html. Existieren die Daten, rendert die Liste sofort
+    // statt erst nach dem Manifest-Fetch (Hydration statt Ersetzen). Ohne
+    // Prerender-Daten (z. B. Dev-Server) gilt der bisherige Async-Pfad.
+    const prerenderedPosts = getPrerenderedBlogPosts();
+    let posts = prerenderedPosts !== null ? prerenderedPosts : [];
     let showHeartAnimation = false;
-    let loading = true;
+    let loading = prerenderedPosts === null;
     let error = null;
     let selectedCategory = 'all';
     let currentPage = 1;
@@ -180,21 +186,45 @@
     }
     
     onMount(async () => {
+        error = null;
+
+        // 1. Inhalt zuerst (kritischer Pfad): Der Manifest-Fetch gleicht die
+        //    Liste mit den Builds-Daten ab. Ein Fehler wird nur gesetzt, wenn
+        //    kein Inhalt verfügbar ist (Prerender oder alter Fetch) - dann
+        //    bleibt die statische Liste stehen, die Seite wird nie leer.
         try {
-            loading = true;
-            error = null;
-
-            // Likes aus dem localStorage-Cache laden (Slug-Keying).
-            await blogLikesStore.initialize();
-
-            // Statische Manifest-Datei des Builds (P1): gleiche Origin, kein
-            // Backend-Read. Leere Liste ist der Fehlerfall, nicht der Normalfall.
             const fetchedPosts = await fetchBlogPosts();
-            posts = Array.isArray(fetchedPosts) ? fetchedPosts : [];
-            if (!Array.isArray(fetchedPosts)) {
+            if (Array.isArray(fetchedPosts)) {
+                posts = fetchedPosts;
+            } else if (posts.length === 0) {
                 error = 'Failed to load blog posts.';
             }
+        } catch (err) {
+            console.error('❌ [BlogGrid] Error loading posts:', err);
+            if (posts.length === 0) {
+                error = err.message || 'Failed to load blog posts';
+            }
+        }
 
+        loading = false;
+
+        // 2. Handoff: Die statische Build-Liste wird nur entfernt, wenn die
+        //    interaktive Liste bereit ist (kein Fehler). Bei einem Fehler
+        //    bleibt der statische Inhalt sichtbar.
+        if (!error) {
+            const staticSeoContent = document.getElementById('static-seo-content');
+            if (staticSeoContent) staticSeoContent.remove();
+        }
+
+        // 3. Likes asynchron initialisieren (localStorage-Cache, Slug-Keying).
+        //    Ein Fehler darf die Liste nie stoppen - der Like-Button zeigt in
+        //    dem Fall 0 und funktioniert trotzdem (addLike hat eigenen Fehler-
+        //    pfad).
+        blogLikesStore.initialize().catch((err) => {
+            console.warn('⚠️ [BlogGrid] Likes-Initialisierung fehlgeschlagen:', err);
+        });
+
+        try {
             const canonicalUrl = formatCanonicalUrl(window.location.pathname);
             updateSeo({
                 title: $translations?.blog?.title || 'Blog',
@@ -206,12 +236,8 @@
 
             document.addEventListener('click', handleClickOutside);
             document.addEventListener('keydown', handleKeydown);
-        } catch (err) {
-            console.error('❌ [BlogGrid] Error loading posts:', err);
-            error = err.message || 'Failed to load blog posts';
-            posts = [];
-        } finally {
-            loading = false;
+        } catch (seoError) {
+            console.warn('⚠️ [BlogGrid] SEO-Update fehlgeschlagen:', seoError);
         }
     });
 

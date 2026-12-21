@@ -353,8 +353,13 @@ function initializeApp() {
             // crawler and no-JS artifact generated at build time. Svelte 3
             // appends to #app instead of replacing it, so remove it once the
             // app is running to avoid duplicated content for JS users.
+            // Exception (Hotfix 21.12.2026): the blog index. There BlogGrid
+            // owns the removal - it only removes the static list once the
+            // interactive list is ready, so a crashed or failing app never
+            // leaves a blank page behind the static content.
+            const isBlogIndex = /^\/blog\/?$/.test(window.location.pathname);
             const staticSeoContent = document.getElementById('static-seo-content');
-            if (staticSeoContent) {
+            if (staticSeoContent && !isBlogIndex) {
                 staticSeoContent.remove();
             }
         }

@@ -144,7 +144,7 @@ function findBuildAssets(buildDir) {
 // Englisch-only (Kuratierungs-Entscheidung 21.12.2026): Es gibt nur /blog/
 // ohne Sprachpräfix. Sind keine Artikel freigegeben, wird statt einer Liste ein
 // ehrlicher Hinweistext injiziert.
-function injectBlogIndexLists(buildDir, posts) {
+function injectBlogIndexLists(buildDir, posts, prerenderManifest) {
     const indexPath = path.join(buildDir, 'blog', 'index.html');
     if (!fs.existsSync(indexPath)) {
         console.warn(
@@ -211,7 +211,31 @@ ${items}
 `;
     }
 
-    const updated = html.replace(bodyMatch[0], `${bodyMatch[0]}\n${section}`);
+    // Prerender-Daten (Hotfix 21.12.2026): Manifest-Einträge als reines
+    // JSON-Datenblock (type="application/json" wird vom Browser nicht
+    // ausgeführt und ist damit von script-src/CSP nicht betroffen). Das
+    // BlogGrid liest sie beim Mount und rendert die Liste sofort (Hydration
+    // statt Skeleton-Flash). "<" zu < escapen verhindert jedes
+    // </script>-Breakout aus Titel/Exzerpten.
+    const prerenderJson = JSON.stringify(prerenderManifest || []).replace(/</g, '\\u003c');
+    const prerenderScript =
+        `        <script type="application/json" id="blog-prerender">${prerenderJson}</script>\n`;
+
+    let updated = html.replace(bodyMatch[0], `${bodyMatch[0]}\n${section}${prerenderScript}`);
+
+    // Hotfix 21.12.2026: Solange die statische Liste steht, darf die Seite
+    // weder "Loading Blog..." noch "Please enable JavaScript" zeigen - die
+    // Liste IST der Inhalt. Loading-Screen ausblenden (Build-Zeitpunkt, für
+    // alle Besucher) und den Blog-noscript-Fallback entfernen. Andere
+    // noscript-Blöcke (andere Seiten) bleiben unangetastet.
+    updated = updated.replace(
+        '<div id="static-loading-screen" style="display: flex;',
+        '<div id="static-loading-screen" style="display: none;'
+    );
+    updated = updated.replace(/<noscript>[\s\S]*?<\/noscript>/g, match =>
+        /view the blog|den Blog/i.test(match) ? '' : match
+    );
+
     fs.writeFileSync(indexPath, updated);
     console.log(
         `✅ [blog-static] Artikel-Liste injiziert: ${path.relative(path.join(__dirname, '..'), indexPath)} (${posts.length} Artikel).`
@@ -488,8 +512,9 @@ async function generateBlogStatic() {
     }
 
     // Statische Artikel-Liste in den Blog-Index (/blog/) injizieren, damit die
-    // Seite auch ohne JavaScript Inhalt enthält.
-    injectBlogIndexLists(buildDir, posts);
+    // Seite auch ohne JavaScript Inhalt enthält; dieselben Manifest-Einträge
+    // gehen als Prerender-Daten an das BlogGrid (Hydration ohne Skeleton).
+    injectBlogIndexLists(buildDir, posts, manifest);
 
     // Manifest für generate-sitemap.js (postbuild) und die Runtime.
     fs.writeFileSync(
@@ -502,8 +527,14 @@ async function generateBlogStatic() {
     );
 }
 
-generateBlogStatic().catch(error => {
-    // Content-Fehler und Bild-Fehler sollen den Build stoppen, nicht überspielen.
-    console.error(`❌ [blog-static] ${error.message}`);
-    process.exit(1);
-});
+// Export für Tests (node:test); der Buildpfad läuft unverändert über
+// require.main === module.
+module.exports = { injectBlogIndexLists };
+
+if (require.main === module) {
+    generateBlogStatic().catch(error => {
+        // Content-Fehler und Bild-Fehler sollen den Build stoppen, nicht überspielen.
+        console.error(`❌ [blog-static] ${error.message}`);
+        process.exit(1);
+    });
+}

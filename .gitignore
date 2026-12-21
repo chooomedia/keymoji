@@ -143,6 +143,7 @@ scripts/*
 !scripts/generate-extension-store-assets.js
 !scripts/validate-publer-analytics-export.js
 !scripts/validate-content.js
+!scripts/inject-csp-hashes.js
 !scripts/check-types.js
 !scripts/ts-baseline.json
 # Gemeinsame Build-Helper (Paket C der Blog-Neuaufstellung)

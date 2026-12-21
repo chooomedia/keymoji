@@ -141,6 +141,9 @@ jobs:
             - name: Create .htaccess file
               run: cp deploy/htaccess.conf build/.htaccess
 
+            - name: Inject CSP inline-script hashes
+              run: node scripts/inject-csp-hashes.js build/.htaccess build
+
             - name: Verify build before deploy
               run: |
                   if [ ! -f "build/index.html" ]; then
