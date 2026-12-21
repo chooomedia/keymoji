@@ -473,6 +473,10 @@ export interface AlternateUrl {
  */
 export function generateAlternateUrls(url: string): AlternateUrl[] {
     const baseUrl = 'https://keymoji.wtf';
+    // hreflang-Sprachliste für indexierte Varianten. tlh (Klingonisch) und
+    // sjn (Sindarin) fehlen bewusst: keine gültigen ISO-639-1-Codes,
+    // Google ignoriert sie in hreflang-Gruppen. Sie bleiben als App-Sprachen
+    // in src/utils/languages.ts erhalten, sind aber nicht indexierbar.
     const supportedLanguages: readonly string[] = [
         'en',
         'de',
@@ -486,9 +490,7 @@ export function generateAlternateUrls(url: string): AlternateUrl[] {
         'tr',
         'af',
         'ja',
-        'ko',
-        'tlh',
-        'sjn'
+        'ko'
     ] as const;
 
     // Extract path from URL (remove domain if present, remove language prefix)

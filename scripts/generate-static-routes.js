@@ -14,7 +14,9 @@ const routes = [
     { path: '/legal', type: 'legal' }
 ];
 
-// Unterstützte Sprachen
+// Unterstützte Sprachen. Für alle werden Shells erzeugt (tlh/sjn bleiben als
+// App-Sprachen funktional), aber nur indexedLanguages nehmen an hreflang und
+// Sitemap teil.
 const supportedLanguages = [
     'en',
     'de',
@@ -32,6 +34,13 @@ const supportedLanguages = [
     'tlh',
     'sjn'
 ];
+
+// Indexierbare Sprachen: tlh (Klingonisch) und sjn (Sindarin) sind keine
+// gültigen ISO-639-1-Codes, Google ignoriert sie in hreflang-Gruppen.
+// Deren Shells bekommen noindex, follow.
+const indexedLanguages = supportedLanguages.filter(
+    lang => lang !== 'tlh' && lang !== 'sjn'
+);
 
 // SEO-Meta-Daten für jede Route
 const seoData = {
@@ -102,8 +111,12 @@ function generateRouteHTML(route, lang = 'en', buildAssets = { css: [], js: [] }
     const canonicalUrl = `${baseUrl}${canonicalPath}/`;
     const data = seoData[route.type];
     // Account pages are usable without search results; keep them out of the index.
+    // tlh/sjn shells stay functional as app routes but are not indexable
+    // (invalid ISO 639-1 codes for hreflang).
     const robotsContent =
-        route.type === 'account' ? 'noindex, follow' : 'index, follow';
+        route.type === 'account' || !indexedLanguages.includes(lang)
+            ? 'noindex, follow'
+            : 'index, follow';
     
     // Verwende tatsächliche Asset-Pfade oder Fallbacks
     const cssFiles = buildAssets.css.length > 0 ? buildAssets.css : ['/static/css/styles.css'];
@@ -453,7 +466,7 @@ function generateRouteHTML(route, lang = 'en', buildAssets = { css: [], js: [] }
     
     <!-- Language Alternates (hreflang) - Required for SEO -->
     <!-- data-static="true" prevents updateMetaTags() from removing/duplicating these -->
-    ${supportedLanguages
+    ${indexedLanguages
         .map(l => {
             const altPath = l === 'en' ? routePath : `/${l}${routePath}`;
             const altUrl = `${baseUrl}${altPath}/`;
@@ -600,6 +613,43 @@ function findBuildAssets(buildDir) {
     return assets;
 }
 
+// Statische 404-Seite (zweisprachig en/de). Wird von der .htaccess über
+// ErrorDocument 404 /404.html ausgeliefert. Kein Canonical, noindex:
+// 404-Antworten sind per Definition nicht indexierbar.
+function generate404Page(buildDir) {
+    const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Page Not Found - Keymoji</title>
+    <meta name="robots" content="noindex, follow">
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; color: #253852; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .box { max-width: 640px; padding: 2rem; text-align: center; }
+        h1 { font-size: 2rem; margin-bottom: 1rem; }
+        p { color: #555; line-height: 1.6; }
+        a { color: #253852; font-weight: 600; }
+        .lang-switch { margin-top: 2rem; font-size: 0.9rem; color: #777; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h1>🔑 404 - Page Not Found</h1>
+        <p>This page does not exist or has been moved. Head back to the emoji password generator.</p>
+        <p><a href="/">Keymoji - Emoji Password Generator</a></p>
+        <div class="lang-switch">
+            <p><strong>Deutsch:</strong> Diese Seite existiert nicht oder wurde verschoben.</p>
+            <p><a href="/de/">Zurück zu Keymoji - Emoji-Passwort-Generator</a></p>
+        </div>
+    </div>
+</body>
+</html>`;
+
+    fs.writeFileSync(path.join(buildDir, '404.html'), html);
+    console.log('✅ Generated: 404.html');
+}
+
 // Hauptfunktion
 function generateStaticRoutes() {
     const buildDir = path.join(__dirname, '../build');
@@ -657,26 +707,12 @@ function generateStaticRoutes() {
         });
     });
 
-    // Generiere robots.txt
-    const robotsContent = `User-agent: *
-Allow: /
+    // Statische 404-Seite für ErrorDocument 404 (siehe deploy/htaccess.conf)
+    generate404Page(buildDir);
 
-# Sitemap
-Sitemap: https://keymoji.wtf/sitemap.xml
-
-# Crawl-delay for respectful crawling
-Crawl-delay: 1
-
-# Block unnecessary files
-Disallow: /api/
-Disallow: /admin/
-Disallow: /*.json$
-Disallow: /*.xml$
-Disallow: /static/js/
-Disallow: /static/css/`;
-
-    fs.writeFileSync(path.join(buildDir, 'robots.txt'), robotsContent);
-    console.log('✅ Generated: robots.txt');
+    // robots.txt wird ausschließlich von scripts/generate-sitemap.js
+    // geschrieben (postbuild). Ein zweiter Schreiber hier erzeugte eine
+    // Version mit "Disallow: /*.xml$", die sitemap.xml blockiert hätte.
 
     console.log('🎉 Static routes generation completed!');
 }

@@ -425,10 +425,9 @@ export function isLanguageSupported(lang) {
 export async function initializeLanguage() {
     devLog('🔄 initializeLanguage: Starting...');
 
-    const storedLang = storageHelpers.get(STORAGE_KEYS.LANGUAGE);
-    const browserLang = navigator.language?.split('-')[0] || 'en';
-
-    // Prüfe URL-Pfad für Sprachcode
+    // Sprache kommt strikt aus dem URL-Pfad (URL > en).
+    // Gespeicherte und Browser-Sprache bestimmen die gerenderte Sprache nicht
+    // und schreiben die URL nie um (SEO: eine URL = eine Sprache).
     let urlLang = null;
     if (typeof window !== 'undefined') {
         const pathSegments = window.location.pathname
@@ -439,28 +438,9 @@ export async function initializeLanguage() {
         }
     }
 
-    devLog('🔍 initializeLanguage: Language detection:', {
-        stored: storedLang,
-        browser: browserLang,
-        url: urlLang,
-        supported: isLanguageSupported(browserLang)
-    });
-
-    // Priorität: URL > stored > browser > default
-    let langToLoad = 'en'; // Konsistenter Default
-
-    if (urlLang && isLanguageSupported(urlLang)) {
-        langToLoad = urlLang;
-        devLog('�� initializeLanguage: Using URL language:', urlLang);
-    } else if (storedLang && isLanguageSupported(storedLang)) {
-        langToLoad = storedLang;
-        devLog('🔍 initializeLanguage: Using stored language:', storedLang);
-    } else if (isLanguageSupported(browserLang)) {
-        langToLoad = browserLang;
-        devLog('🔍 initializeLanguage: Using browser language:', browserLang);
-    } else {
-        devLog('🔍 initializeLanguage: Using default language: en');
-    }
+    const langToLoad =
+        urlLang && isLanguageSupported(urlLang) ? urlLang : 'en';
+    devLog('🔍 initializeLanguage: Language from URL:', langToLoad);
 
     // Sofort die Sprache setzen für UI-Reaktivität
     currentLanguage.set(langToLoad);
@@ -469,9 +449,6 @@ export async function initializeLanguage() {
     devLog('🔄 initializeLanguage: Loading language:', langToLoad);
     await loadLanguage(langToLoad);
     devLog('✅ initializeLanguage: Language loaded:', langToLoad);
-
-    // URL synchronisieren nach erfolgreichem Laden
-    syncUrlWithLanguage();
 }
 
 /**
@@ -517,10 +494,9 @@ export async function changeLanguage(lang) {
                 : 'no contactForm'
         });
 
-        // URL synchronisieren (nur wenn nötig, nicht bei Sprachwechsel durch LanguageSwitcher)
-        // LanguageSwitcher kümmert sich selbst um die Navigation
-        // syncUrlWithLanguage() wird nur für automatische Synchronisation verwendet
-        // (z.B. beim initialen Laden oder wenn Sprache von außen geändert wird)
+        // Kein URL-Sync: die Sprache kommt ausschließlich aus dem URL-Pfad.
+        // LanguageSwitcher navigiert selbst auf die präfixierte URL;
+        // automatische Umschreibungen (history.replaceState) gibt es nicht mehr.
 
         devLog(`✅ contentStore: Language changed to ${lang} successfully`);
     } catch (error) {
@@ -549,83 +525,6 @@ export function getContentStatus() {
     };
 }
 
-/**
- * Synchronisiert URL mit aktueller Sprache
- */
-export function syncUrlWithLanguage() {
-    if (typeof window === 'undefined') return;
-
-    const currentLang = get(currentLanguage);
-    const pathSegments = window.location.pathname
-        .split('/')
-        .filter(segment => segment !== '');
-
-    const languageCodes = [
-        'en',
-        'de',
-        'de-CH',
-        'es',
-        'nl',
-        'it',
-        'fr',
-        'pl',
-        'ru',
-        'tr',
-        'af',
-        'ja',
-        'ko',
-        'tlh',
-        'sjn'
-    ];
-
-    // Remove ALL language codes from the path
-    const nonLanguageSegments = pathSegments.filter(
-        segment => !languageCodes.includes(segment)
-    );
-
-    // Wenn URL-Sprache nicht mit Store-Sprache übereinstimmt
-    if (pathSegments[0] !== currentLang) {
-        if (currentLang && currentLang !== 'en') {
-            // Store hat eine Sprache - URL anpassen
-            const newPath = `/${currentLang}${
-                nonLanguageSegments.length > 0
-                    ? '/' + nonLanguageSegments.join('/')
-                    : ''
-            }`;
-            // Preserve query parameters for magic link verification
-            const queryString = window.location.search;
-            const fullPath = queryString ? `${newPath}${queryString}` : newPath;
-            if (window.location.pathname !== newPath) {
-                window.history.replaceState(null, '', fullPath);
-                devLog('🔄 contentStore: URL synchronized to:', fullPath);
-            }
-        } else if (currentLang === 'en') {
-            // Store hat 'en' - URL ohne Sprachpräfix
-            const newPath =
-                nonLanguageSegments.length > 0
-                    ? '/' + nonLanguageSegments.join('/')
-                    : '/';
-            // Preserve query parameters for magic link verification
-            const queryString = window.location.search;
-            const fullPath = queryString ? `${newPath}${queryString}` : newPath;
-            if (window.location.pathname !== newPath) {
-                window.history.replaceState(null, '', fullPath);
-                devLog('🔄 contentStore: URL synchronized to root:', fullPath);
-            }
-        } else if (pathSegments[0] && languageCodes.includes(pathSegments[0])) {
-            // URL hat eine gültige Sprache - Store anpassen (nur wenn nicht bereits gesetzt)
-            if (currentLang !== pathSegments[0]) {
-                currentLanguage.set(pathSegments[0]);
-                storageHelpers.set(STORAGE_KEYS.LANGUAGE, pathSegments[0]);
-                devLog(
-                    '🔄 contentStore: Store synchronized to URL language:',
-                    pathSegments[0]
-                );
-            }
-        }
-    }
-}
-
 // Initialisiere beim Import und setze Fallback-Content
 if (typeof window !== 'undefined') {
     // Warte auf DOM-Load
@@ -639,11 +538,9 @@ if (typeof window !== 'undefined') {
 function initializeStore() {
     devLog('🚀 contentStore: Initializing...');
 
-    // Sofort die gespeicherte Sprache setzen für UI-Reaktivität
-    const storedLang = storageHelpers.get(STORAGE_KEYS.LANGUAGE);
-    const browserLang = navigator.language?.split('-')[0] || 'en';
-
-    // Prüfe URL-Pfad für Sprachcode
+    // Sprache kommt strikt aus dem URL-Pfad (URL > en).
+    // Gespeicherte und Browser-Sprache bestimmen die gerenderte Sprache nicht
+    // und schreiben die URL nie um (SEO: eine URL = eine Sprache).
     let urlLang = null;
     const pathSegments = window.location.pathname
         .split('/')
@@ -652,27 +549,13 @@ function initializeStore() {
         urlLang = pathSegments[0];
     }
 
-    // Priorität: URL > stored > browser > default
-    let initialLang = 'en'; // Konsistenter Default
-    if (urlLang && isLanguageSupported(urlLang)) {
-        initialLang = urlLang;
-        devLog('🚀 contentStore: Using URL language:', urlLang);
-    } else if (storedLang && isLanguageSupported(storedLang)) {
-        initialLang = storedLang;
-        devLog('🚀 contentStore: Using stored language:', storedLang);
-    } else if (isLanguageSupported(browserLang)) {
-        initialLang = browserLang;
-        devLog('🚀 contentStore: Using browser language:', browserLang);
-    } else {
-        devLog('🚀 contentStore: Using default language: en');
-    }
+    const initialLang =
+        urlLang && isLanguageSupported(urlLang) ? urlLang : 'en';
+    devLog('🚀 contentStore: Language from URL:', initialLang);
 
     // Sofort die Sprache setzen
     currentLanguage.set(initialLang);
     storageHelpers.set(STORAGE_KEYS.LANGUAGE, initialLang);
-
-    // URL synchronisieren
-    syncUrlWithLanguage();
 
     // Asynchron Content laden
     loadLanguage(initialLang).catch(error => {

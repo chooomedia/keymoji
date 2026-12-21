@@ -13,7 +13,9 @@ const routes = [
     { path: '/legal', priority: '0.5', changefreq: 'monthly' }
 ];
 
-// Unterstützte Sprachen
+// Indexierbare Sprachen. tlh (Klingonisch) und sjn (Sindarin) fehlen bewusst:
+// keine gültigen ISO-639-1-Codes, Google ignoriert sie in hreflang-Gruppen.
+// Ihre Shells tragen noindex (generate-static-routes.js).
 const supportedLanguages = [
     'en',
     'de',
@@ -27,10 +29,46 @@ const supportedLanguages = [
     'tr',
     'af',
     'ja',
-    'ko',
-    'tlh',
-    'sjn'
+    'ko'
 ];
+
+// Quelldateien pro Route für ehrliche lastmod-Werte (max.mtime).
+// Build-Zeitstempel als Fallback, wenn keine Quelle gefunden wird.
+const routeSources = {
+    '/': ['src/index.svelte'],
+    '/versions': ['src/data/versions.js', 'src/routes/VersionHistory.svelte'],
+    '/contact': ['src/routes/ContactForm.svelte'],
+    '/blog': [
+        'src/components/Features/BlogGrid.svelte',
+        'src/components/Features/BlogPost.svelte',
+        'src/utils/blogApi.ts'
+    ],
+    '/privacy': ['src/data/staticPages.json.js'],
+    '/legal': ['src/data/staticPages.json.js']
+};
+
+function sourceMtime(relativePath) {
+    try {
+        return fs.statSync(path.join(__dirname, '..', relativePath)).mtime;
+    } catch (error) {
+        return null;
+    }
+}
+
+// lastmod = jüngste Änderung an den Quelldateien der Route (inkl. Sprachdatei)
+function lastmodFor(routePath, lang) {
+    const sources = (routeSources[routePath] || []).concat([
+        `src/data/languages/${lang}.js`
+    ]);
+    let newest = null;
+    for (const source of sources) {
+        const mtime = sourceMtime(source);
+        if (mtime && (!newest || mtime > newest)) {
+            newest = mtime;
+        }
+    }
+    return (newest || new Date()).toISOString();
+}
 
 // Generiere XML-Sitemap
 function generateSitemap() {
@@ -51,7 +89,8 @@ function generateSitemap() {
         supportedLanguages.forEach(lang => {
             const url = `${baseUrl}${localize(routePath(route), lang)}/`;
 
-            const lastmod = currentDate;
+            // Ehrlicher lastmod-Wert aus den Quelldateien der Route
+            const lastmod = lastmodFor(route.path, lang);
 
             sitemap += `  <url>
     <loc>${url}</loc>
