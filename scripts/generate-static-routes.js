@@ -801,11 +801,10 @@ function generatePillarShell(pillar, buildAssets) {
     <title>${title}</title>
     <meta name="description" content="${description}">
     <meta name="author" content="Christopher Matt">
-    <!-- HOTFIX (21.12.2026): Pillar-Inhalte enthalten noch
-         [SOURCE: ...]-Platzhalter (src/data/blogPillars.ts). Bis die Quellen
-         ersetzt und die Inhalte freigegeben sind, bleiben die Pillar-Seiten
-         noindex, damit keine Platzhalter-Inhalt in den Index kommen. -->
-    <meta name="robots" content="noindex, follow">
+    <!-- Pillar-Inhalte mit echten Quellen (Stand 21.12.2026, PR #52). Der
+         noindex-Hotfix (PR #51) ist zurückgedreht, da die [SOURCE: ...]-
+         Platzhalter ersetzt sind. -->
+    <meta name="robots" content="index, follow">
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="article">

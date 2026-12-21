@@ -29,11 +29,7 @@
             description: pillar.description,
             url: window.location.pathname,
             pageType: 'blog',
-            canonical: canonicalUrl,
-            // HOTFIX (21.12.2026): [SOURCE: ...]-Platzhalter in den Pillar-
-            // Inhalten (src/data/blogPillars.ts). Runtime noindex, bis die
-            // Quellen ersetzt und die Inhalte freigegeben sind.
-            noindex: true
+            canonical: canonicalUrl
         });
 
         // BreadcrumbList: Home > Blog > Pillar (gleiche Hierarchie wie in
