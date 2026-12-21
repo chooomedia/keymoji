@@ -71,6 +71,7 @@ const staticPagesSrc = fs.readFileSync(
 // Extrahiert ein Objekt-Literal per Klammer-Matching (gemeinsames Helper für
 // staticPagesData und blogPillarData): scripts/lib/pillar-data.js.
 const { extractObjectLiteral, loadBlogPillars } = require('./lib/pillar-data');
+const { loadAuthor } = require('./lib/author-data');
 const staticPages = eval('(' + extractObjectLiteral(staticPagesSrc, 'export const staticPagesData = ', 'staticPagesData') + ')');
 
 // Pillar-Seiten (Themen-Cluster) unter /blog/<cluster>/ (Paket C der
@@ -164,6 +165,11 @@ function buildStaticSeoSection(routeType, lang) {
 }
 
 // Lokalisiertes FAQPage-JSON-LD für die Startseite (eine Instanz pro Sprache).
+// Hinweis (Paket D, Stand 12/2026): Google hat FAQ-Rich-Results für alle Sites
+// am 07.05.2026 abgeschaltet. Das Markup bleibt, weil es echte Q&A-Inhalte
+// sind und AI-Suche/Assistenten daraus zitieren können (GEO); ein SERP-Vorteil
+// wird damit NICHT versprochen. Nur für echte Q&A-Abschnitte verwenden, keine
+// dekorativen FAQ-Blöcke.
 function buildFaqJsonLd(lang) {
     const content = seoMeta.content && seoMeta.content[lang];
     if (!content || !content.faq || content.faq.length === 0) return '';
@@ -880,6 +886,163 @@ ${otherTopicsHtml}
 </html>`;
 }
 
+// ---------------------------------------------------------------------------
+// Autorenseite (Paket D): statische Shell für /author/christopher-matt/,
+// Englisch-only wie der Blog. Inhalte aus src/data/author.ts (zentrale
+// Quelle); die Laufzeit-Gegenstelle ist src/components/Features/AuthorPage.svelte.
+// Person-JSON-LD gibt Crawlern die Autorität hinter den Blog-Beiträgen.
+// ---------------------------------------------------------------------------
+function generateAuthorShell(buildAssets) {
+    const author = loadAuthor();
+    const baseUrl = 'https://keymoji.wtf';
+    const canonicalUrl = `${baseUrl}${author.url}`;
+    const imageUrl = `${baseUrl}${author.image}`;
+    const title = escapeHtml(`${author.name} - ${author.jobTitle}`);
+    const description = escapeHtml(author.bio[0]);
+
+    // Person + BreadcrumbList als @graph (eine JSON-LD-Quelle, wie zur
+    // Laufzeit in AuthorPage.svelte).
+    const jsonLd = JSON.stringify(
+        {
+            '@context': 'https://schema.org',
+            '@graph': [
+                {
+                    '@type': 'Person',
+                    name: author.name,
+                    jobTitle: author.jobTitle,
+                    url: canonicalUrl,
+                    image: imageUrl,
+                    sameAs: author.sameAs,
+                    worksFor: {
+                        '@type': 'Organization',
+                        name: 'Keymoji',
+                        url: baseUrl
+                    }
+                },
+                {
+                    '@type': 'BreadcrumbList',
+                    itemListElement: [
+                        { '@type': 'ListItem', position: 1, name: 'Home', item: `${baseUrl}/` },
+                        { '@type': 'ListItem', position: 2, name: author.name, item: canonicalUrl }
+                    ]
+                }
+            ]
+        },
+        null,
+        2
+    );
+
+    const cssFiles = buildAssets.css.length > 0 ? buildAssets.css : ['/static/css/styles.css'];
+    const jsFiles = buildAssets.js.length > 0 ? buildAssets.js : ['/static/js/app.js'];
+    const cssLinks = cssFiles
+        .map(css => `<link rel="stylesheet" href="${escapeHtml(css)}">`)
+        .join('\n    ');
+    const preloadTags = [
+        ...cssFiles.map(css => `<link rel="preload" href="${escapeHtml(css)}" as="style">`),
+        ...jsFiles.slice(0, 2).map(js => `<link rel="preload" href="${escapeHtml(js)}" as="script">`)
+    ].join('\n    ');
+
+    const bioHtml = author.bio
+        .map(
+            p =>
+                `<p style="color: #444; line-height: 1.7; margin: 0 0 0.75rem 0;">${escapeHtml(p)}</p>`
+        )
+        .join('\n            ');
+
+    return `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+    <!-- Primary Meta Tags -->
+    <title>${title}</title>
+    <meta name="description" content="${description}">
+    <meta name="author" content="${escapeHtml(author.name)}">
+    <meta name="robots" content="index, follow">
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="profile">
+    <meta property="og:url" content="${escapeHtml(canonicalUrl)}">
+    <meta property="og:title" content="${title}">
+    <meta property="og:description" content="${description}">
+    <meta property="og:image" content="${escapeHtml(imageUrl)}">
+    <meta property="og:site_name" content="Keymoji">
+    <meta property="og:locale" content="en_US">
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary">
+    <meta property="twitter:url" content="${escapeHtml(canonicalUrl)}">
+    <meta property="twitter:title" content="${title}">
+    <meta property="twitter:description" content="${description}">
+    <meta property="twitter:image" content="${escapeHtml(imageUrl)}">
+
+    <!-- Canonical (Englisch-only: keine hreflang-Varianten) -->
+    <link rel="canonical" href="${escapeHtml(canonicalUrl)}">
+
+    <!-- Person + BreadcrumbList structured data (Paket D) -->
+    <script type="application/ld+json">
+    ${jsonLd}
+    </script>
+
+    <!-- Preload critical resources -->
+    ${preloadTags}
+
+    <!-- Stylesheets -->
+    ${cssLinks}
+
+    <!-- Favicons -->
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+    <!-- Manifest for PWA -->
+    <link rel="manifest" href="/manifest.json">
+
+    <!-- Preconnect to external domains -->
+    <link rel="preconnect" href="https://its.keymoji.wtf" crossorigin>
+    <link rel="dns-prefetch" href="https://its.keymoji.wtf">
+</head>
+<body>
+    <div id="app">
+        <!-- Visible author content for crawlers and no-JS (removed after mount) -->
+        <article id="static-seo-content" style="max-width: 800px; margin: 0 auto; padding: 2rem; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+            <nav aria-label="Breadcrumb" style="font-size: 0.95rem; margin-bottom: 1.5rem;">
+                <a href="/" style="color: #253852; font-weight: 600;">Home</a>
+                <span aria-hidden="true"> › </span>
+                <span aria-current="page" style="color: #666;">${escapeHtml(author.name)}</span>
+            </nav>
+            <h1 style="color: #253852; font-size: 2rem; margin-bottom: 0.5rem;">${escapeHtml(author.name)}</h1>
+            <p style="color: #666; margin-bottom: 1.5rem;">${escapeHtml(author.jobTitle)}</p>
+            <img
+                src="${escapeHtml(author.image)}"
+                alt="${escapeHtml(author.imageAlt)}"
+                width="500"
+                height="500"
+                style="width: 96px; height: 96px; border-radius: 50%; object-fit: cover; margin-bottom: 1.5rem;"
+            />
+            ${bioHtml}
+            <p style="margin-top: 1.5rem;">
+                <a href="/legal/" style="color: #253852; font-weight: 600;">Legal Notice (Impressum)</a>
+                ·
+                <a href="/blog/" style="color: #253852; font-weight: 600;">Read the blog</a>
+                ·
+                <a href="${escapeHtml(author.linkedin)}" rel="noopener noreferrer" style="color: #253852; font-weight: 600;">LinkedIn profile</a>
+            </p>
+            <p style="margin-top: 2.5rem; padding: 1.25rem; background: #f5f5f5; border-radius: 8px;">
+                Try what I built:
+                <a href="/" style="color: #253852; font-weight: 600;">Generate a memorable emoji password</a>
+            </p>
+        </article>
+    </div>
+
+    <!-- JavaScript bundles (interaktive Seite für JS-Nutzer) -->
+    ${jsFiles.map(js => `<script src="${escapeHtml(js)}"></script>`).join('\n    ')}
+</body>
+</html>`;
+}
+
 // Statische 404-Seite (zweisprachig en/de). Wird von der .htaccess über
 // ErrorDocument 404 /404.html ausgeliefert. Kein Canonical, noindex:
 // 404-Antworten sind per Definition nicht indexierbar.
@@ -993,6 +1156,13 @@ function generateStaticRoutes() {
         fs.writeFileSync(path.join(dir, 'index.html'), html);
         console.log(`✅ Generated: /blog/${pillar.slug}/index.html (pillar, en-only)`);
     });
+
+    // Paket D: Autorenseite /author/christopher-matt/ (Englisch-only wie der
+    // Blog). Gleiche Shell-Struktur wie die Pillar-Seiten.
+    const authorDir = path.join(buildDir, 'author', 'christopher-matt');
+    fs.mkdirSync(authorDir, { recursive: true });
+    fs.writeFileSync(path.join(authorDir, 'index.html'), generateAuthorShell(buildAssets));
+    console.log('✅ Generated: /author/christopher-matt/index.html (author, en-only)');
 
     // Statische 404-Seite für ErrorDocument 404 (siehe deploy/htaccess.conf)
     generate404Page(buildDir);

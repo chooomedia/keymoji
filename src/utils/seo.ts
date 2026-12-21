@@ -11,6 +11,9 @@
 import { updatedTime } from './timestamp';
 import { appVersion } from './version';
 import seoMeta from '../data/seoMeta.json';
+// Zentrale Autor-Quelle (Paket D): gleiche Datei lesen auch FooterInfo,
+// AuthorPage und die Build-Skripte (scripts/lib/author-data.js).
+import { AUTHOR, AUTHOR_PAGE_URL, AUTHOR_IMAGE_URL } from '../data/author';
 
 /**
  * SEO Configuration Interface
@@ -89,6 +92,7 @@ export interface Author {
     name: string;
     url: string;
     jobTitle?: string;
+    image?: string;
     sameAs?: string[];
 }
 
@@ -141,10 +145,15 @@ export function generateStructuredData(
         url: canonical,
         inLanguage: currentLanguage,
         dateModified: updatedTime,
+        // Autor aus der zentralen Quelle (src/data/author.ts); URL zeigt auf
+        // die interne Autorenseite, LinkedIn steht in sameAs.
         author: {
             '@type': 'Person',
-            name: 'Christopher Matt',
-            url: 'https://www.linkedin.com/in/chooomedia/'
+            name: AUTHOR.name,
+            url: AUTHOR_PAGE_URL,
+            jobTitle: AUTHOR.jobTitle,
+            image: AUTHOR_IMAGE_URL,
+            sameAs: [...AUTHOR.sameAs]
         }
     };
 
@@ -314,16 +323,16 @@ export function generateBlogPostStructuredData(
     const publishedDate = isodate || date || new Date().toISOString();
     const modifiedDate = isodate || date || publishedDate;
 
-    // Author information (E-E-A-T-S: Expertise & Authoritativeness)
+    // Author information (E-E-A-T-S: Expertise & Authoritativeness).
+    // Zentrale Quelle src/data/author.ts; der creator-Fallback bleibt nur für
+    // Alt-Daten, Standard ist immer der eigene Autor (keine Fremdinhalte mehr).
     const author: Author = {
         '@type': 'Person',
-        name: creator || 'Christopher Matt',
-        url: 'https://www.linkedin.com/in/chooomedia/',
-        jobTitle: 'Security Expert & Developer',
-        sameAs: [
-            'https://www.linkedin.com/in/chooomedia/',
-            'https://keymoji.wtf'
-        ]
+        name: creator || AUTHOR.name,
+        url: AUTHOR_PAGE_URL,
+        jobTitle: AUTHOR.jobTitle,
+        image: AUTHOR_IMAGE_URL,
+        sameAs: [...AUTHOR.sameAs]
     };
 
     // Publisher information (E-E-A-T-S: Trustworthiness)
@@ -339,8 +348,23 @@ export function generateBlogPostStructuredData(
         }
     };
 
-    // Main image for the post
+    // Main image for the post. Google empfiehlt für Article-Bilder ein Array
+    // aus ImageObject. Maße nur angeben, wenn sie bekannt sind: das
+    // Default-Banner ist 1640x924 px (echt, siehe public/images/); für
+    // Post-Bilder ohne bekannte Maße werden KEINE erfunden. Sobald die
+    // Pillar-/Artikel-Bilder aus docs/BLOG-IMAGE-PROMPTS.md (Paket J)
+    // existieren, die drei Seitenverhältnisse (16:9, 4:3, 1:1) hier ergänzen.
     const mainImage = image || publisher.logo.url;
+    const mainImageUrl = mainImage.startsWith('http')
+        ? mainImage
+        : `https://keymoji.wtf${mainImage}`;
+    const postImages: Array<Record<string, unknown>> = [
+        {
+            '@type': 'ImageObject',
+            url: mainImageUrl,
+            ...(image ? {} : { width: 1640, height: 924 })
+        }
+    ];
 
     // BlogPosting schema (E-E-A-T-S optimized)
     return {
@@ -348,12 +372,7 @@ export function generateBlogPostStructuredData(
         '@type': 'BlogPosting',
         headline: title,
         description: plainTextContent.substring(0, 200) || excerpt || 'Blog post about password security and emoji technology',
-        image: {
-            '@type': 'ImageObject',
-            url: mainImage.startsWith('http') ? mainImage : `https://keymoji.wtf${mainImage}`,
-            width: 1200,
-            height: 630
-        },
+        image: postImages,
         datePublished: publishedDate,
         dateModified: modifiedDate,
         author: author,

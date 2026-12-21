@@ -17,7 +17,7 @@
     
     // PERFORMANCE: Lazy Loading für Routes (Code Splitting)
     // Diese Komponenten werden nur geladen, wenn die Route besucht wird
-    let BlogGrid, BlogPost, ClusterPage, VersionHistory, ContactForm, AccountManager, StaticPage, LegalPage, NotFound;
+    let BlogGrid, BlogPost, ClusterPage, AuthorPage, VersionHistory, ContactForm, AccountManager, StaticPage, LegalPage, NotFound;
     let routesLoaded = false;
     let loadingTimeout = null;
     let loadingStartTime = Date.now();
@@ -46,6 +46,11 @@
                 name: 'ClusterPage',
                 loader: () => import('../components/Features/ClusterPage.svelte'),
                 setter: (module) => { ClusterPage = module.default; }
+            },
+            {
+                name: 'AuthorPage',
+                loader: () => import('../components/Features/AuthorPage.svelte'),
+                setter: (module) => { AuthorPage = module.default; }
             },
             {
                 name: 'VersionHistory',
@@ -513,6 +518,17 @@
                 <svelte:component this={BlogGrid} />
             {:else}
                 <LoadingScreen message="Loading blog..." showDebugInfo={false} loadingStartTime={loadingStartTime} />
+            {/if}
+        </Route>
+
+        <!-- Autorenseite (Paket D): /author/christopher-matt/ (Englisch-only wie
+             der Blog, deshalb keine /:lang/-Variante). Statische Shell:
+             scripts/generate-static-routes.js (generateAuthorShell). -->
+        <Route path="/author/christopher-matt">
+            {#if AuthorPage}
+                <svelte:component this={AuthorPage} />
+            {:else}
+                <LoadingScreen message="Loading author page..." showDebugInfo={false} loadingStartTime={loadingStartTime} />
             {/if}
         </Route>
         

@@ -4,6 +4,8 @@
     import { navigateToVersions } from '../utils/navigation';
     import UserCounter from '../components/Core/UserCounter.svelte';
     import { linkedinIcon } from '../assets/shapes.js';
+    // Zentrale Autor-Quelle (Paket D).
+    import { AUTHOR } from '../data/author';
 
     function navigateToVersion() {
         navigateToVersions(false);
@@ -35,32 +37,39 @@
     <!-- Separator nach Version -->
     <span class="px-1 md:px-2 shrink-0 md:order-2" aria-hidden="true">·</span>
     
-    <!-- Creator Attribution - Desktop: Mitte (md:order-3) -->
-    <div class="flex items-center justify-center shrink-0 md:order-3">
+    <!-- Creator Attribution - Desktop: Mitte (md:order-3)
+         Paket D: Name verlinkt auf die interne Autorenseite
+         (/author/christopher-matt/), das Icon bleibt der externe LinkedIn-Link.
+         Werte aus src/data/author.ts (zentrale Quelle). -->
+    <div
+        class="flex items-center justify-center shrink-0 md:order-3"
+        itemprop="author"
+        itemscope
+        itemtype="https://schema.org/Person">
         <span class="whitespace-nowrap">Created by</span>
-        <a 
-            href="https://www.linkedin.com/in/chooomedia/" 
+        <a
+            href={AUTHOR.url}
+            class="hover:text-yellow-500 transition-colors duration-200 ml-1 whitespace-nowrap shrink-0"
+            itemprop="url">
+            <span itemprop="name" class="whitespace-nowrap">{AUTHOR.name}</span>
+        </a>
+        <a
+            href={AUTHOR.linkedin}
             target="_blank"
-            rel="noopener noreferrer author"
-            class="inline-flex items-center gap-1 hover:text-yellow-500 transition-colors duration-200 ml-1 whitespace-nowrap shrink-0"
-            itemprop="author"
-            itemscope
-            itemtype="https://schema.org/Person">
-            
-            <svg 
-                class="w-3 h-3 md:w-4 md:h-4 transform translate-y-[0.5px] shrink-0" 
-                viewBox="0 0 24 24" 
+            rel="noopener noreferrer"
+            class="inline-flex items-center ml-1 whitespace-nowrap shrink-0 hover:text-yellow-500 transition-colors duration-200"
+            aria-label="LinkedIn profile of Christopher Matt">
+            <svg
+                class="w-3 h-3 md:w-4 md:h-4 transform translate-y-[0.5px] shrink-0"
+                viewBox="0 0 24 24"
                 fill="currentColor"
                 aria-hidden="true">
                 {@html linkedinIcon}
             </svg>
-            
-            <span itemprop="name" class="whitespace-nowrap">Christopher Matt</span>
-            <meta itemprop="url" content="https://www.linkedin.com/in/chooomedia/" />
-            <meta itemprop="sameAs" content="https://keymoji.wtf" />
-            <meta itemprop="jobTitle" content="Frontend Developer & Creator" />
-            <meta itemprop="knowsAbout" content="JavaScript, Svelte, Frontend Development, UI/UX Design" />
         </a>
+        <meta itemprop="sameAs" content={AUTHOR.linkedin} />
+        <meta itemprop="jobTitle" content={AUTHOR.jobTitle} />
+        <meta itemprop="knowsAbout" content="JavaScript, Svelte, Frontend Development, UI/UX Design" />
     </div>
     
     <!-- Separator nach Creator -->
@@ -87,12 +96,12 @@
             <meta itemprop="operatingSystem" content="Web Browser" />
             <meta itemprop="browserRequirements" content="Requires JavaScript" />
             <div itemprop="author" itemscope itemtype="https://schema.org/Person">
-                <meta itemprop="name" content="Christopher Matt" />
-                <meta itemprop="url" content="https://www.linkedin.com/in/chooomedia/" />
+                <meta itemprop="name" content={AUTHOR.name} />
+                <meta itemprop="url" content={`https://keymoji.wtf${AUTHOR.url}`} />
             </div>
             <div itemprop="creator" itemscope itemtype="https://schema.org/Person">
-                <meta itemprop="name" content="Christopher Matt" />
-                <meta itemprop="jobTitle" content="Frontend Developer" />
+                <meta itemprop="name" content={AUTHOR.name} />
+                <meta itemprop="jobTitle" content={AUTHOR.jobTitle} />
             </div>
             <meta itemprop="dateCreated" content="2023-11-01" />
             <meta itemprop="dateModified" content="2024-12-01" />

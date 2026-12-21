@@ -4,6 +4,10 @@
 <script>
     import { formatDate, calculateReadTime } from '../../utils/blogApi';
     import { currentLanguage } from '../../stores/contentStore.js';
+    import { Link } from 'svelte-routing';
+    // Autoren-Link (Paket D): zentrale Autor-Quelle; nur verlinken, wenn der
+    // Post wirklich von unserem Autor ist (kein Freitext-Fremdname).
+    import { AUTHOR } from '../../data/author';
     
     /**
      * Props:
@@ -66,9 +70,19 @@
     {/if}
     
     {#if showCreator && creator}
-        <span class="flex items-center whitespace-nowrap" title={creator || 'Unknown'}>
-            👤 {displayCreator}
-        </span>
+        {#if !creator || creator === AUTHOR.name}
+            <Link
+                to={AUTHOR.url}
+                class="flex items-center whitespace-nowrap hover:text-yellow-500 transition-colors"
+                title={creator || 'Unknown'}
+            >
+                👤 {displayCreator}
+            </Link>
+        {:else}
+            <span class="flex items-center whitespace-nowrap" title={creator || 'Unknown'}>
+                👤 {displayCreator}
+            </span>
+        {/if}
         {#if (showCategory && category) || finalReadingTime}
             <span class="text-gray-400 dark:text-gray-500">·</span>
         {/if}
