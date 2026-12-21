@@ -801,7 +801,11 @@ function generatePillarShell(pillar, buildAssets) {
     <title>${title}</title>
     <meta name="description" content="${description}">
     <meta name="author" content="Christopher Matt">
-    <meta name="robots" content="index, follow">
+    <!-- HOTFIX (21.12.2026): Pillar-Inhalte enthalten noch
+         [SOURCE: ...]-Platzhalter (src/data/blogPillars.ts). Bis die Quellen
+         ersetzt und die Inhalte freigegeben sind, bleiben die Pillar-Seiten
+         noindex, damit keine Platzhalter-Inhalt in den Index kommen. -->
+    <meta name="robots" content="noindex, follow">
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="article">
