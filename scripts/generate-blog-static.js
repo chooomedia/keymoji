@@ -286,10 +286,11 @@ function stripHtml(html) {
 }
 
 // Meta-Description: Excerpt (HTML-frei), max. ~155 Zeichen, an Wortgrenze.
+// Der Blog ist Englisch-only; der Fallback-Text ist deshalb Englisch.
 function buildDescription(post) {
     let text = stripHtml(post.excerpt) || stripHtml(post.content);
     if (!text) {
-        text = 'Blog-Beitrag über Emoji-Passwörter und Sicherheit bei Keymoji.';
+        text = 'A Keymoji blog post about emoji passwords and security.';
     }
     if (text.length <= 155) return text;
     const cut = text.substring(0, 155);
@@ -533,16 +534,20 @@ const INDEX_HEADINGS = {
     ko: '모든 글'
 };
 
-// Statische Artikel-Liste für die Blog-Index-Seiten (/blog/ und /<lang>/blog/).
+// Statische Artikel-Liste für den Blog-Index (/blog/).
 //
-// Die Index-Seiten selbst erzeugt generate-static-routes.js; ihre Artikel-Liste
+// Die Index-Seite selbst erzeugt generate-static-routes.js; ihre Artikel-Liste
 // rendert erst die Svelte-App. Damit /blog/ auch ohne JavaScript echte
 // Artikel-Links enthält, wird hier nach der Shell-Generierung eine sichtbare
-// <ul> in die Index-Seiten injiziert. Die App entfernt #static-seo-content beim
+// <ul> in die Index-Seite injiziert. Die App entfernt #static-seo-content beim
 // Mount (src/index.js), JS-Nutzer sehen daher weiterhin nur die interaktive
 // Blog-Übersicht, Crawler und JavaScript-freie Aufrufe die statische Liste.
 // Die Funktion ist idempotent: ein vorhandenes #static-seo-content wird nicht
 // doppelt befüllt.
+//
+// Englisch-only (Kuratierungs-Entscheidung 21.12.2026): Es gibt nur /blog/
+// ohne Sprachpräfix. Sind keine Artikel freigegeben (leere Allowlist), wird
+// statt einer Liste ein ehrlicher Hinweistext injiziert.
 function injectBlogIndexLists(buildDir, bySlug) {
     const byLang = new Map();
     for (const [slug, variants] of bySlug) {
@@ -556,12 +561,47 @@ function injectBlogIndexLists(buildDir, bySlug) {
         }
     }
 
+    // Leere Allowlist: kein Artikel freigegeben => Hinweistext statt Liste.
+    if (!byLang.has('en')) {
+        const indexPath = path.join(buildDir, 'blog', 'index.html');
+        if (!fs.existsSync(indexPath)) {
+            console.warn(
+                `⚠️ [blog-static] Blog-Index fehlt (${path.relative(path.join(__dirname, '..'), indexPath)}) — Hinweis übersprungen.`
+            );
+            return 0;
+        }
+        const html = fs.readFileSync(indexPath, 'utf8');
+        if (html.includes('id="static-seo-content"')) {
+            console.warn(
+                '⚠️ [blog-static] Blog-Index enthält bereits statischen Content — Hinweis übersprungen.'
+            );
+            return 0;
+        }
+        const bodyMatch = html.match(/<body[^>]*>/);
+        if (!bodyMatch) {
+            console.warn(
+                '⚠️ [blog-static] Blog-Index hat kein <body>-Tag — Hinweis übersprungen.'
+            );
+            return 0;
+        }
+        const section = `        <!-- Kuratierungs-Hinweis (Build-Zeitpunkt): für Crawler und ohne JavaScript sichtbar; die App ersetzt ihn beim Mount durch die interaktive Ansicht. -->
+        <section id="static-seo-content" style="max-width: 800px; margin: 0 auto; padding: 2rem; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+            <h2 style="color: #253852; font-size: 1.5rem; margin-bottom: 1rem;">Blog</h2>
+            <p style="color: #444; line-height: 1.6;">No articles published yet.</p>
+            <p style="color: #444; line-height: 1.6;"><a href="/" style="color: #253852; font-weight: 600;">Generate a memorable emoji password</a> in the meantime — free, no account needed.</p>
+        </section>
+`;
+        const updated = html.replace(bodyMatch[0], `${bodyMatch[0]}\n${section}`);
+        fs.writeFileSync(indexPath, updated);
+        console.log(
+            `✅ [blog-static] Hinweistext injiziert: ${path.relative(path.join(__dirname, '..'), indexPath)} (keine Artikel freigegeben).`
+        );
+        return 1;
+    }
+
     let injected = 0;
     for (const [lang, entries] of byLang) {
-        const indexPath =
-            lang === 'en'
-                ? path.join(buildDir, 'blog', 'index.html')
-                : path.join(buildDir, lang, 'blog', 'index.html');
+        const indexPath = path.join(buildDir, 'blog', 'index.html');
         if (!fs.existsSync(indexPath)) {
             console.warn(
                 `⚠️ [blog-static] Blog-Index für "${lang}" fehlt (${path.relative(path.join(__dirname, '..'), indexPath)}) — Artikel-Liste übersprungen.`
@@ -830,7 +870,9 @@ async function generateBlogStatic() {
         .filter(post => !isUnpublished(post))
         .filter(post => {
             if (!sanitizeSlug(post.slug)) return false;
-            return Boolean(normalizeLanguage(post.language));
+            // Englisch-only: posts.json soll genau die Artikel enthalten,
+            // für die auch Shells existieren (fehlende Sprache => en).
+            return normalizeLanguage(post.language) === 'en';
         })
         .map(post => {
             const row = {};
@@ -848,9 +890,9 @@ async function generateBlogStatic() {
     );
     console.log(`📄 [blog-static] build/blog-data/posts.json geschrieben (${runtimePosts.length} Posts).`);
 
-    // Posts nach Slug gruppieren; nicht indexierbare Sprachen aussortieren.
-    // allSlugs sammelt jeden gültigen Slug (auch wenn nur tlh/sjn-Varianten
-    // existieren), damit am Ende pro Slug gewarnt werden kann.
+    // Posts nach Slug gruppieren (Englisch-only: nur 'en'-Varianten).
+    // allSlugs sammelt jeden gültigen Slug, damit am Ende pro Slug ohne
+    // englische Variante gewarnt werden kann.
     const bySlug = new Map();
     const allSlugs = new Set();
     for (const post of posts) {
@@ -866,20 +908,21 @@ async function generateBlogStatic() {
             console.warn(`⚠️ [blog-static] Post ohne gültigen Slug übersprungen: ${String(post.title || '(kein Titel)').substring(0, 60)}`);
             continue;
         }
-        // Sprache normalisieren: fehlende Sprache => Default en (der n8n-
-        // Workflow liefert kein language-Feld); nicht unterstützte Werte
-        // bleiben eine gemeldete Ausnahme.
+        // Blog ist Englisch-only (Kuratierungs-Entscheidung 21.12.2026):
+        // fehlende Sprache => Default en (der n8n-Workflow liefert kein
+        // language-Feld); jede andere Sprachangabe wird übersprungen und
+        // gemeldet, weil es keine /<lang>/blog/-Shells mehr gibt.
         const rawLang = typeof post.language === 'string' ? post.language.trim() : '';
         const lang = normalizeLanguage(post.language);
         if (!lang) {
             console.warn(`⚠️ [blog-static] Slug "${slug}": Sprache "${rawLang}" nicht unterstützt, Variante übersprungen.`);
             continue;
         }
-        allSlugs.add(slug);
-        if (!indexedLanguages.includes(lang)) {
-            console.warn(`⚠️ [blog-static] Slug "${slug}": Sprache "${lang}" ist nicht indexierbar (tlh/sjn), Variante übersprungen.`);
+        if (lang !== 'en') {
+            console.warn(`⚠️ [blog-static] Slug "${slug}": Sprache "${lang}" übersprungen — Blog ist Englisch-only (nur /blog/).`);
             continue;
         }
+        allSlugs.add(slug);
         if (!bySlug.has(slug)) bySlug.set(slug, new Map());
         const variants = bySlug.get(slug);
         if (variants.has(lang)) {
@@ -889,11 +932,11 @@ async function generateBlogStatic() {
         variants.set(lang, post);
     }
 
-    // Slugs, für die keine indexierbare Sprachvariante existiert (z.B. nur
-    // tlh/sjn), komplett verwerfen und melden.
+    // Slugs ohne englische Variante (z.B. nur mit language != en) komplett
+    // verwerfen und melden.
     const skippedSlugs = [...allSlugs].filter(slug => !bySlug.has(slug));
     for (const slug of skippedSlugs) {
-        console.warn(`⚠️ [blog-static] Slug "${slug}" hat keine indexierbare Sprachvariante — übersprungen.`);
+        console.warn(`⚠️ [blog-static] Slug "${slug}" hat keine englische Variante — übersprungen.`);
     }
 
     const buildAssets = findBuildAssets(buildDir);
@@ -932,8 +975,9 @@ async function generateBlogStatic() {
         }
     }
 
-    // Statische Artikel-Liste in die Blog-Index-Seiten (/blog/, /<lang>/blog/)
-    // injizieren, damit die Übersicht auch ohne JavaScript Artikel-Links enthält.
+    // Statische Artikel-Liste (oder Hinweistext bei leerer Allowlist) in den
+    // Blog-Index (/blog/) injizieren, damit die Seite auch ohne JavaScript
+    // Inhalt enthält.
     injectBlogIndexLists(buildDir, bySlug);
 
     // Sidecar-Manifest für generate-sitemap.js (postbuild).
