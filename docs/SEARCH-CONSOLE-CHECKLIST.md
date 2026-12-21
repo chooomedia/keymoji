@@ -87,9 +87,10 @@ Sobald der erste freigegebene Artikel live ist (Allowlist-Eintrag im Backend):
 
 ## Offene Punkte (keine GSC-Aufgaben, aber Related)
 
-- **`build/robots.txt` überschreibt `public/robots.txt`:** Der Build verwirft die
-  AI-Bot-Regeln aus `public/robots.txt`. Mini-Fix offen, nicht Teil dieses
-  Pakets.
+- **`build/robots.txt` überschrieb `public/robots.txt`:** Erledigt (PR
+  `fix/robots-single-source`). Der Build schreibt keine robots.txt mehr;
+  einzige Quelle ist `public/robots.txt` (Suchmaschinen und KI-Suchen
+  erlaubt, Trainings-Crawler GPTBot, Google-Extended, CCBot gesperrt).
 - **`/account` fehlt in der Sitemap:** Bewusst nicht in der Routes-Liste; falls
   `/account` indexiert werden soll, separater Mini-Fix.
 - **Pillar-Inhalte sind Entwürfe:** Bis zur Freigabe der Pillar-Texte in
