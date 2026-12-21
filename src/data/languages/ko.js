@@ -571,8 +571,22 @@ export default {
             submitCode: '✅ 코드 확인',
             verifying: '확인 중...',
             codeError: '7자리 코드를 입력하세요.',
-            codeInvalid: '유효하지 않거나 만료된 코드입니다. 새 코드를 요청하세요.'
+            codeInvalid: '유효하지 않거나 만료된 코드입니다. 새 코드를 요청하세요.',
+        
+            codeExpired: '이 코드의 유효 기간이 만료되었습니다. 새 코드를 요청하세요.',
+            serviceUnavailable: '인증 서비스를 사용할 수 없습니다. 잠시 후 다시 시도하세요.'
         },
+
+        // Login error messages (mapped from server errorCode)
+        login: {
+            rateLimitExceeded: '시도 횟수가 너무 많습니다. 10분 기다려 주세요.',
+            invalidEmail: '유효한 이메일 주소를 입력하세요.',
+            emailServiceError:
+                '이메일 서비스를 현재 사용할 수 없습니다. 잠시 후 다시 시도하세요.'
+        },
+
+        // Privacy link in account footer
+        privacyLink: '개인정보 보호정책 및 데이터 권리',
 
         help: {
             title: '💡 도움이 필요하신가요?',
@@ -644,7 +658,12 @@ export default {
             magicLinkVerificationFailed: '코드 인증 실패',
             chartDataRefreshed: '차트 데이터가 새로고침되었습니다!',
             refreshFailed: '데이터 새로고침 실패',
-            noNewData: '새 데이터가 없습니다'
+            noNewData: '새 데이터가 없습니다',
+        
+            logoutSuccess: '성공적으로 로그아웃되었습니다',
+            magicLinkSent: '코드를 전송했습니다. 이메일의 7자리 코드를 입력하세요.',
+            accountFound: '계정을 찾았습니다',
+            newAccountCreated: '계정이 생성되었습니다! {name}님, 환영합니다! 🎉',
         },
 
         // Apertus Info

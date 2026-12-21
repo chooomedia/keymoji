@@ -573,8 +573,22 @@ export default {
             submitCode: '✅ コードを確認',
             verifying: '確認中...',
             codeError: '7桁のコードを入力してください。',
-            codeInvalid: '無効または期限切れのコードです。新しいコードをリクエストしてください。'
+            codeInvalid: '無効または期限切れのコードです。新しいコードをリクエストしてください。',
+        
+            codeExpired: 'このコードの有効期限が切れました。新しいコードをリクエストしてください。',
+            serviceUnavailable: '確認サービスを利用できません。しばらくしてもう一度お試しください。'
         },
+
+        // Login error messages (mapped from server errorCode)
+        login: {
+            rateLimitExceeded: '試行回数が多すぎます。10分お待ちください。',
+            invalidEmail: '有効なメールアドレスを入力してください。',
+            emailServiceError:
+                '現在メールサービスを利用できません。しばらくしてもう一度お試しください。'
+        },
+
+        // Privacy link in account footer
+        privacyLink: 'プライバシーポリシーとデータ権利',
 
         help: {
             title: '💡 ヘルプが必要ですか？',
@@ -646,7 +660,12 @@ export default {
             magicLinkVerificationFailed: 'コードの確認に失敗しました',
             chartDataRefreshed: 'チャートデータが更新されました！',
             refreshFailed: 'データの更新に失敗しました',
-            noNewData: '新しいデータはありません'
+            noNewData: '新しいデータはありません',
+        
+            logoutSuccess: 'ログアウトしました',
+            magicLinkSent: 'コードを送信しました。メールが届いた7桁のコードを入力してください。',
+            accountFound: 'アカウントが見つかりました',
+            newAccountCreated: 'アカウントを作成しました。{name}さん、ようこそ！🎉',
         },
 
         // Apertus Info

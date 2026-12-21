@@ -581,8 +581,22 @@ export default {
             codeError: 'Voer asseblief die 7-syferkode in.',
             codeInvalid: "Ongeldige of verouderde kode. Versoek 'n nuwe een.",
             codeExpiry: '• Die kode is 15 minute geldig',
-            noLink: '• Geen skakelklik nodig nie — voer net die kode in'
+            noLink: '• Geen skakelklik nodig nie — voer net die kode in',
+        
+            codeExpired: 'Hierdie code het verval. Vra asseblief een nuwe aan.',
+            serviceUnavailable: 'Verifikasiediens nie beskikbaar nie. Probeer asseblief later weer.'
         },
+
+        // Login error messages (mapped from server errorCode)
+        login: {
+            rateLimitExceeded: 'Te veel pogings. Wag asseblief 10 minute.',
+            invalidEmail: "Voer asseblief 'n geldige e-posadres in.",
+            emailServiceError:
+                'E-posdiens is tans nie beskikbaar nie. Probeer asseblief later weer.'
+        },
+
+        // Privacy link in account footer
+        privacyLink: 'Privaatheidsbeleid & Dataregte',
 
         // Hulp afdeling
         help: {
@@ -591,7 +605,10 @@ export default {
                 '• Kontroleer jou spam gids as jy nie die e-pos sien nie',
             magicLinkExpiry: '• Magic skakels verval na 15 minute',
             requestNewLink: "• Jy kan enige tyd 'n nuwe skakel aanvra",
-            noPassword: '• Geen wagwoord benodig nie - klik net die skakel'
+            noPassword: '• Geen wagwoord benodig nie - klik net die skakel',
+        
+            codeExpiry: '• Die kode is 15 minute geldig',
+            noLink: '• Geen linkskliek nodig nie — voer net die kode in',
         },
 
         // Voetstuk
@@ -654,7 +671,12 @@ export default {
             magicLinkVerificationFailed: 'Verifikasie van kode het misluk',
             chartDataRefreshed: 'Grafiekdata suksesvol verfris!',
             refreshFailed: 'Verfris van data het misluk',
-            noNewData: 'Geen nuwe data beskikbaar nie'
+            noNewData: 'Geen nuwe data beskikbaar nie',
+        
+            logoutSuccess: 'Suksesvol afgemeld',
+            magicLinkSent: 'Kode gestuur! Voer die 7-syfer kode uit jou e-pos in.',
+            accountFound: 'Rekening gevind',
+            newAccountCreated: 'Rekening geskep! Welkom, {name}! 🎉',
         },
 
         // Demo Chart

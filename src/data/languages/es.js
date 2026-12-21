@@ -592,8 +592,22 @@ export default {
             magicLinkSendFailed: 'Error al enviar el código. Por favor inténtalo de nuevo.',
             otpVerified: '¡Código confirmado — has iniciado sesión!',
             magicLinkVerified: '¡Código verificado exitosamente!',
-            magicLinkVerificationFailed: 'Verificación del código fallida'
+            magicLinkVerificationFailed: 'Verificación del código fallida',
+        
+            codeExpired: 'Este código ha caducado. Solicita uno nuevo.',
+            serviceUnavailable: 'Servicio de verificación no disponible. Inténtalo de nuevo más tarde.'
         },
+
+        // Login error messages (mapped from server errorCode)
+        login: {
+            rateLimitExceeded: 'Demasiados intentos. Espera 10 minutos.',
+            invalidEmail: 'Introduce una dirección de correo válida.',
+            emailServiceError:
+                'El servicio de correo no está disponible en este momento. Inténtalo de nuevo más tarde.'
+        },
+
+        // Privacy link in account footer
+        privacyLink: 'Política de privacidad y derechos de datos',
 
         // Sección de ayuda
         help: {
@@ -676,7 +690,12 @@ export default {
             magicLinkVerificationFailed: 'Error en la verificación del código',
             chartDataRefreshed: '¡Datos del gráfico actualizados!',
             refreshFailed: 'Error al actualizar los datos',
-            noNewData: 'No hay nuevos datos disponibles'
+            noNewData: 'No hay nuevos datos disponibles',
+        
+            logoutSuccess: 'Sesión cerrada con éxito',
+            magicLinkSent: '¡Código enviado! Introduce el código de 7 dígitos de tu correo.',
+            accountFound: 'Cuenta encontrada',
+            newAccountCreated: '¡Cuenta creada! Te damos la bienvenida, {name}! 🎉',
         },
         
         // Apertus Info
