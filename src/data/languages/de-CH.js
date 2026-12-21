@@ -585,8 +585,22 @@ export default {
             verifying: 'Wird überprüft...',
             codeError: 'Bitte gib de 7-stellige Code ii.',
             codeInvalid:
-                'Ungültige oder abglaufene Code. Bitte neue Code aafroge.'
+                'Ungültige oder abglaufene Code. Bitte neue Code aafroge.',
+        
+            codeExpired: 'De Code isch abglaufe. Bitte neue Code aafroge.',
+            serviceUnavailable: 'Verifizierbarigsdienst nöd verfüegbar. Bitte versuech es später nomol.'
         },
+
+        // Login error messages (mapped from server errorCode)
+        login: {
+            rateLimitExceeded: 'Z vil Versuech. Bitte wart 10 Minute.',
+            invalidEmail: 'Bitte gib e gültigi E-Mail-Adässe ii.',
+            emailServiceError:
+                'E-Mail-Dienst isch derzimi nöd verfüegbar. Bitte versuech es später nomol.'
+        },
+
+        // Privacy link in account footer
+        privacyLink: 'Datenschutzerklärung & Daterächt',
 
         // Hilf-Sektion
         help: {
@@ -664,7 +678,10 @@ export default {
             magicLinkVerificationFailed: 'Code-Verifikation fehlgschlage',
             chartDataRefreshed: 'Diagramm-Date erfolgreich aktualisiert!',
             refreshFailed: 'Aktualisierig vo Date fehlgschlage',
-            noNewData: 'Kei neui Date verfügbar'
+            noNewData: 'Kei neui Date verfügbar',
+        
+            logoutSuccess: 'Erfolgreich abgmäldet',
+            magicLinkSent: 'Code gsendet! Gib de 7-stellig Code use dimä E-Mail ii.',
         },
 
         // Apertus Info

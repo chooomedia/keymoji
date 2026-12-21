@@ -10,6 +10,7 @@
 
 import { updatedTime } from './timestamp';
 import { appVersion } from './version';
+import seoMeta from '../data/seoMeta.json';
 
 /**
  * SEO Configuration Interface
@@ -473,6 +474,10 @@ export interface AlternateUrl {
  */
 export function generateAlternateUrls(url: string): AlternateUrl[] {
     const baseUrl = 'https://keymoji.wtf';
+    // hreflang-Sprachliste für indexierte Varianten. tlh (Klingonisch) und
+    // sjn (Sindarin) fehlen bewusst: keine gültigen ISO-639-1-Codes,
+    // Google ignoriert sie in hreflang-Gruppen. Sie bleiben als App-Sprachen
+    // in src/utils/languages.ts erhalten, sind aber nicht indexierbar.
     const supportedLanguages: readonly string[] = [
         'en',
         'de',
@@ -486,9 +491,7 @@ export function generateAlternateUrls(url: string): AlternateUrl[] {
         'tr',
         'af',
         'ja',
-        'ko',
-        'tlh',
-        'sjn'
+        'ko'
     ] as const;
 
     // Extract path from URL (remove domain if present, remove language prefix)
@@ -575,7 +578,28 @@ export function getLocale(lang: string): string {
 /**
  * Page Titles Type
  */
-type PageTitles = Record<string, Record<string, string>>;
+type SeoMetaEntry = { title: string; description: string; keywords: string };
+type SeoMetaPages = Record<string, Record<string, SeoMetaEntry>>;
+
+// Single Source of Truth: src/data/seoMeta.json (15 Sprachen x 8 Seitentypen).
+// Wird auch von scripts/generate-static-routes.js gelesen, damit statische
+// Shells und Laufzeit identische Meta-Daten ausliefern.
+const seoPages = (seoMeta as { pages: SeoMetaPages }).pages;
+
+/**
+ * Feld-Lookup in seoMeta.json mit Fallback-Kette
+ * Sprache -> en, Seitentyp -> home.
+ */
+function getSeoField(
+    pageType: string,
+    currentLanguage: string,
+    field: 'title' | 'description' | 'keywords'
+): string {
+    const page = seoPages[pageType] || seoPages.home;
+    if (!page) return '';
+    const entry = page[currentLanguage] || page.en;
+    return entry ? entry[field] : '';
+}
 
 /**
  * Get page title based on page type and language
@@ -583,103 +607,12 @@ type PageTitles = Record<string, Record<string, string>>;
  * @param currentLanguage - Current language
  * @returns Page title
  */
-export function getPageTitle(pageType: string, currentLanguage: string = 'en'): string {
-    const titles: PageTitles = {
-        home: {
-            en: 'Keymoji – Secure Emoji Passwords You\'ll Never Forget',
-            de: 'Keymoji – Sichere Emoji-Passwörter, die du nie vergisst',
-            dech: 'Keymoji – Sichere Emoji-Passwörter, wo du nie vergisst',
-            es: 'Keymoji – Contraseñas emoji seguras que nunca olvidarás',
-            nl: 'Keymoji – Veilige emoji-wachtwoorden die je nooit vergeet',
-            it: 'Keymoji – Password emoji sicure che non dimenticherai mai',
-            fr: 'Keymoji – Mots de passe emoji sécurisés, inoubliables',
-            pl: 'Keymoji – Bezpieczne hasła emoji, których nigdy nie zapomnisz',
-            ru: 'Keymoji – Безопасные пароли с эмодзи, которые ты не забудешь',
-            tr: 'Keymoji – Asla Unutmayacağın Güvenli Emoji Şifreleri',
-            af: 'Keymoji – Veilige emoji-wagwoorde wat jy nooit sal vergeet',
-            ja: 'Keymoji – 絶対忘れない、安全な絵文字パスワード',
-            ko: 'Keymoji – 절대 잊지 않는 안전한 이모지 비밀번호',
-            tlh: 'Keymoji – Secure Emoji Passwords You\'ll Never Forget',
-            sjn: 'Keymoji – Secure Emoji Passwords You\'ll Never Forget'
-        },
-        contact: {
-            en: 'Contact - Keymoji',
-            de: 'Kontakt - Keymoji',
-            dech: 'Kontakt - Keymoji',
-            es: 'Contacto - Keymoji',
-            nl: 'Contact - Keymoji',
-            it: 'Contatto - Keymoji',
-            fr: 'Contact - Keymoji',
-            pl: 'Kontakt - Keymoji',
-            ru: 'Контакты - Keymoji',
-            tr: 'İletişim - Keymoji',
-            af: 'Kontak - Keymoji',
-            ja: 'お問い合わせ - Keymoji',
-            ko: '연락처 - Keymoji',
-            tlh: 'Contact - Keymoji',
-            sjn: 'Contact - Keymoji'
-        },
-        versions: {
-            en: 'Version History - Keymoji',
-            de: 'Versionsverlauf - Keymoji',
-            dech: 'Versionsverlauf - Keymoji',
-            es: 'Historial de Versiones - Keymoji',
-            nl: 'Versiegeschiedenis - Keymoji',
-            it: 'Cronologia Versioni - Keymoji',
-            fr: 'Historique des Versions - Keymoji',
-            pl: 'Historia Wersji - Keymoji',
-            ru: 'История Версий - Keymoji',
-            tr: 'Sürüm Geçmişi - Keymoji',
-            af: 'Weergawe Geskiedenis - Keymoji',
-            ja: 'バージョン履歴 - Keymoji',
-            ko: '버전 기록 - Keymoji',
-            tlh: 'Version History - Keymoji',
-            sjn: 'Version History - Keymoji'
-        },
-        blog: {
-            en: 'Blog - Keymoji',
-            de: 'Blog - Keymoji',
-            dech: 'Blog - Keymoji',
-            es: 'Blog - Keymoji',
-            nl: 'Blog - Keymoji',
-            it: 'Blog - Keymoji',
-            fr: 'Blog - Keymoji',
-            pl: 'Blog - Keymoji',
-            ru: 'Блог - Keymoji',
-            tr: 'Blog - Keymoji',
-            af: 'Blog - Keymoji',
-            ja: 'ブログ - Keymoji',
-            ko: '블로그 - Keymoji',
-            tlh: 'Blog - Keymoji',
-            sjn: 'Blog - Keymoji'
-        },
-        notFound: {
-            en: 'Page Not Found - Keymoji',
-            de: 'Seite Nicht Gefunden - Keymoji',
-            dech: 'Seite Nicht Gefunden - Keymoji',
-            es: 'Página No Encontrada - Keymoji',
-            nl: 'Pagina Niet Gevonden - Keymoji',
-            it: 'Pagina Non Trovata - Keymoji',
-            fr: 'Page Non Trouvée - Keymoji',
-            pl: 'Strona Nie Znaleziona - Keymoji',
-            ru: 'Страница Не Найдена - Keymoji',
-            tr: 'Sayfa Bulunamadı - Keymoji',
-            af: 'Bladsy Nie Gevind - Keymoji',
-            ja: 'ページが見つかりません - Keymoji',
-            ko: '페이지를 찾을 수 없습니다 - Keymoji',
-            tlh: 'Page Not Found - Keymoji',
-            sjn: 'Page Not Found - Keymoji'
-        }
-    };
-
-    const pageTitles = titles[pageType] || titles.home;
-    return pageTitles[currentLanguage] || pageTitles.en;
+export function getPageTitle(
+    pageType: string,
+    currentLanguage: string = 'en'
+): string {
+    return getSeoField(pageType, currentLanguage, 'title');
 }
-
-/**
- * Page Descriptions Type
- */
-type PageDescriptions = Record<string, Record<string, string>>;
 
 /**
  * Get page description based on page type and language
@@ -687,103 +620,12 @@ type PageDescriptions = Record<string, Record<string, string>>;
  * @param currentLanguage - Current language
  * @returns Page description
  */
-export function getPageDescription(pageType: string, currentLanguage: string = 'en'): string {
-    const descriptions: PageDescriptions = {
-        home: {
-            en: 'Secure emoji passwords you\'ll actually remember. No app, no setup — generate yours free in seconds.',
-            de: 'Sichere Emoji-Passwörter, die du dir wirklich merkst. Kein Setup, keine App — kostenlos in Sekunden erstellen.',
-            dech: 'Sichere Emoji-Passwörter, wo du dir wirklich merksch. Kei Setup, kei App — gratis in Sekunde erstelle.',
-            es: 'Contraseñas emoji seguras que realmente recordarás. Sin app, sin configuración — genera la tuya gratis en segundos.',
-            nl: 'Veilige emoji-wachtwoorden die je echt onthoudt. Geen app, geen setup — genereer gratis in seconden.',
-            it: 'Password emoji sicure che ricorderai davvero. Nessuna app, nessuna configurazione — generala gratis in secondi.',
-            fr: 'Des mots de passe emoji sécurisés dont vous vous souviendrez vraiment. Sans app, sans configuration — générez gratuitement en secondes.',
-            pl: 'Bezpieczne hasła emoji, które naprawdę zapamiętasz. Bez aplikacji, bez konfiguracji — wygeneruj za darmo w sekundy.',
-            ru: 'Безопасные пароли с эмодзи, которые ты действительно запомнишь. Без приложения — создай бесплатно за секунды.',
-            tr: 'Gerçekten hatırlayacağın güvenli emoji şifreleri. Uygulama yok, kurulum yok — saniyeler içinde ücretsiz oluştur.',
-            af: 'Veilige emoji-wagwoorde wat jy regtig sal onthou. Geen app, geen opstelling — genereer gratis in sekondes.',
-            ja: '本当に覚えられる安全な絵文字パスワード。アプリ不要・設定不要 — 今すぐ無料で生成。',
-            ko: '진짜로 기억할 수 있는 안전한 이모지 비밀번호. 앱 없이, 설정 없이 — 지금 바로 무료로 생성하세요.',
-            tlh: 'Secure emoji passwords you\'ll actually remember. No app, no setup — generate yours free in seconds.',
-            sjn: 'Secure emoji passwords you\'ll actually remember. No app, no setup — generate yours free in seconds.'
-        },
-        contact: {
-            en: 'Get in touch with Christopher Matt, Frontend Developer. Send a message for questions or suggestions about Keymoji.',
-            de: 'Kontaktiere Christopher Matt, Frontend Developer. Sende eine Nachricht für Fragen oder Vorschläge zu Keymoji.',
-            dech: 'Kontaktiere Christopher Matt, Frontend Developer. Sende eine Nachricht für Fragen oder Vorschläge zu Keymoji.',
-            es: 'Ponte en contacto con Christopher Matt, Desarrollador Frontend. Envía un mensaje para preguntas o sugerencias sobre Keymoji.',
-            nl: 'Neem contact op met Christopher Matt, Frontend Developer. Stuur een bericht voor vragen of suggesties over Keymoji.',
-            it: 'Metti in contatto con Christopher Matt, Sviluppatore Frontend. Invia un messaggio per domande o suggerimenti su Keymoji.',
-            fr: 'Contactez Christopher Matt, Développeur Frontend. Envoyez un message pour des questions ou suggestions sur Keymoji.',
-            pl: 'Skontaktuj się z Christopher Matt, Frontend Developer. Wyślij wiadomość z pytaniami lub sugestiami dotyczącymi Keymoji.',
-            ru: 'Свяжитесь с Christopher Matt, Frontend Developer. Отправьте сообщение с вопросами или предложениями о Keymoji.',
-            tr: 'Christopher Matt, Frontend Developer ile iletişime geçin. Keymoji hakkında sorular veya öneriler için mesaj gönderin.',
-            af: "Kontak Christopher Matt, Frontend Developer. Stuur 'n boodskap vir vrae of voorstelle oor Keymoji.",
-            ja: 'フロントエンド開発者Christopher Mattにお問い合わせください。Keymojiについての質問や提案のメッセージをお送りください。',
-            ko: '프론트엔드 개발자 Christopher Matt에게 연락하세요. Keymoji에 대한 질문이나 제안을 위한 메시지를 보내주세요.',
-            tlh: 'Get in touch with Christopher Matt, Frontend Developer. Send a message for questions or suggestions about Keymoji.',
-            sjn: 'Get in touch with Christopher Matt, Frontend Developer. Send a message for questions or suggestions about Keymoji.'
-        },
-        versions: {
-            en: 'Check out the development history and changelog of Keymoji. See all versions and improvements.',
-            de: 'Schau dir die Entwicklungsgeschichte und das Changelog von Keymoji an. Sieh alle Versionen und Verbesserungen.',
-            dech: 'Schau dir die Entwicklungsgeschichte und das Changelog von Keymoji an. Sieh alle Versionen und Verbesserungen.',
-            es: 'Consulta el historial de desarrollo y changelog de Keymoji. Ve todas las versiones y mejoras.',
-            nl: 'Bekijk de ontwikkelingsgeschiedenis en changelog van Keymoji. Zie alle versies en verbeteringen.',
-            it: 'Controlla la cronologia di sviluppo e il changelog di Keymoji. Vedi tutte le versioni e i miglioramenti.',
-            fr: "Consultez l'historique de développement et le changelog de Keymoji. Voir toutes les versions et améliorations.",
-            pl: 'Sprawdź historię rozwoju i changelog Keymoji. Zobacz wszystkie wersje i ulepszenia.',
-            ru: 'Ознакомьтесь с историей разработки и changelog Keymoji. Посмотрите все версии и улучшения.',
-            tr: "Keymoji'nin geliştirme geçmişini ve changelog'unu inceleyin. Tüm sürümleri ve iyileştirmeleri görün.",
-            af: 'Kyk na die ontwikkelingsgeskiedenis en changelog van Keymoji. Sien alle weergawes en verbeterings.',
-            ja: 'Keymojiの開発履歴とchangelogをご確認ください。すべてのバージョンと改善点をご覧ください。',
-            ko: 'Keymoji의 개발 역사와 changelog를 확인하세요. 모든 버전과 개선사항을 보세요.',
-            tlh: 'Check out the development history and changelog of Keymoji. See all versions and improvements.',
-            sjn: 'Check out the development history and changelog of Keymoji. See all versions and improvements.'
-        },
-        blog: {
-            en: 'Read the latest blog posts and articles about Keymoji, password security, and emoji technology.',
-            de: 'Lies die neuesten Blog-Posts und Artikel über Keymoji, Passwort-Sicherheit und Emoji-Technologie.',
-            dech: 'Lies die neuesten Blog-Posts und Artikel über Keymoji, Passwort-Sicherheit und Emoji-Technologie.',
-            es: 'Lee las últimas publicaciones del blog y artículos sobre Keymoji, seguridad de contraseñas y tecnología de emojis.',
-            nl: 'Lees de nieuwste blogposts en artikelen over Keymoji, wachtwoordbeveiliging en emoji-technologie.',
-            it: 'Leggi gli ultimi post del blog e articoli su Keymoji, sicurezza delle password e tecnologia emoji.',
-            fr: 'Lisez les derniers articles de blog sur Keymoji, la sécurité des mots de passe et la technologie emoji.',
-            pl: 'Przeczytaj najnowsze posty na blogu i artykuły o Keymoji, bezpieczeństwie haseł i technologii emoji.',
-            ru: 'Читайте последние посты в блоге и статьи о Keymoji, безопасности паролей и технологии эмодзи.',
-            tr: 'Keymoji, şifre güvenliği ve emoji teknolojisi hakkındaki en son blog yazılarını ve makaleleri okuyun.',
-            af: 'Lees die nuutste blogplase en artikels oor Keymoji, wagwoord sekuriteit en emoji tegnologie.',
-            ja: 'Keymoji、パスワードセキュリティ、絵文字技術に関する最新のブログ投稿と記事をお読みください。',
-            ko: 'Keymoji, 비밀번호 보안, 이모지 기술에 대한 최신 블로그 포스트와 기사를 읽어보세요.',
-            tlh: 'Read the latest blog posts and articles about Keymoji, password security, and emoji technology.',
-            sjn: 'Read the latest blog posts and articles about Keymoji, password security, and emoji technology.'
-        },
-        notFound: {
-            en: 'The page you are looking for does not exist. Return to the Keymoji homepage.',
-            de: 'Die gesuchte Seite existiert nicht. Kehre zur Keymoji-Startseite zurück.',
-            dech: 'Die gesuchte Seite existiert nicht. Kehre zur Keymoji-Startseite zurück.',
-            es: 'La página que buscas no existe. Regresa a la página principal de Keymoji.',
-            nl: 'De pagina die je zoekt bestaat niet. Ga terug naar de Keymoji homepage.',
-            it: 'La pagina che stai cercando non esiste. Torna alla homepage di Keymoji.',
-            fr: "La page que vous recherchez n'existe pas. Retournez à la page d'accueil de Keymoji.",
-            pl: 'Strona, której szukasz, nie istnieje. Wróć do strony głównej Keymoji.',
-            ru: 'Страница, которую вы ищете, не существует. Вернитесь на главную страницу Keymoji.',
-            tr: 'Aradığınız sayfa mevcut değil. Keymoji ana sayfasına dönün.',
-            af: 'Die bladsy wat jy soek bestaan nie. Gaan terug na die Keymoji tuisblad.',
-            ja: 'お探しのページは存在しません。Keymojiのホームページに戻ってください。',
-            ko: '찾고 계신 페이지가 존재하지 않습니다. Keymoji 홈페이지로 돌아가세요.',
-            tlh: 'The page you are looking for does not exist. Return to the Keymoji homepage.',
-            sjn: 'The page you are looking for does not exist. Return to the Keymoji homepage.'
-        }
-    };
-
-    const pageDescriptions = descriptions[pageType] || descriptions.home;
-    return pageDescriptions[currentLanguage] || pageDescriptions.en;
+export function getPageDescription(
+    pageType: string,
+    currentLanguage: string = 'en'
+): string {
+    return getSeoField(pageType, currentLanguage, 'description');
 }
-
-/**
- * Page Keywords Type
- */
-type PageKeywords = Record<string, Record<string, string>>;
 
 /**
  * Get page keywords based on page type and language
@@ -791,97 +633,11 @@ type PageKeywords = Record<string, Record<string, string>>;
  * @param currentLanguage - Current language
  * @returns Page keywords
  */
-export function getPageKeywords(pageType: string, currentLanguage: string = 'en'): string {
-    const keywords: PageKeywords = {
-        home: {
-            en: 'emoji password, password generator, secure passwords, AI resistant, keymoji, emoji security',
-            de: 'emoji passwort, passwort generator, sichere passwörter, KI resistent, keymoji, emoji sicherheit',
-            dech: 'emoji passwort, passwort generator, sichere passwörter, KI resistent, keymoji, emoji sicherheit',
-            es: 'contraseña emoji, generador de contraseñas, contraseñas seguras, resistente a IA, keymoji, seguridad emoji',
-            nl: 'emoji wachtwoord, wachtwoord generator, veilige wachtwoorden, AI resistent, keymoji, emoji beveiliging',
-            it: "password emoji, generatore password, password sicure, resistente all'IA, keymoji, sicurezza emoji",
-            fr: "mot de passe emoji, générateur de mots de passe, mots de passe sécurisés, résistant à l'IA, keymoji, sécurité emoji",
-            pl: 'hasło emoji, generator haseł, bezpieczne hasła, odporne na AI, keymoji, bezpieczeństwo emoji',
-            ru: 'пароль эмодзи, генератор паролей, безопасные пароли, устойчивые к ИИ, keymoji, безопасность эмодзи',
-            tr: 'emoji şifre, şifre oluşturucu, güvenli şifreler, yapay zeka dirençli, keymoji, emoji güvenliği',
-            af: 'emoji wagwoord, wagwoord generator, veilige wagwoorde, AI weerstandig, keymoji, emoji sekuriteit',
-            ja: '絵文字パスワード、パスワードジェネレーター、安全なパスワード、AI耐性、keymoji、絵文字セキュリティ',
-            ko: '이모지 비밀번호, 비밀번호 생성기, 안전한 비밀번호, AI 저항, keymoji, 이모지 보안',
-            tlh: 'emoji password, password generator, secure passwords, AI resistant, keymoji, emoji security',
-            sjn: 'emoji password, password generator, secure passwords, AI resistant, keymoji, emoji security'
-        },
-        contact: {
-            en: 'contact, keymoji, christopher matt, frontend developer, message, support',
-            de: 'kontakt, keymoji, christopher matt, frontend entwickler, nachricht, support',
-            dech: 'kontakt, keymoji, christopher matt, frontend entwickler, nachricht, support',
-            es: 'contacto, keymoji, christopher matt, desarrollador frontend, mensaje, soporte',
-            nl: 'contact, keymoji, christopher matt, frontend developer, bericht, ondersteuning',
-            it: 'contatto, keymoji, christopher matt, sviluppatore frontend, messaggio, supporto',
-            fr: 'contact, keymoji, christopher matt, développeur frontend, message, support',
-            pl: 'kontakt, keymoji, christopher matt, programista frontend, wiadomość, wsparcie',
-            ru: 'контакты, keymoji, christopher matt, фронтенд разработчик, сообщение, поддержка',
-            tr: 'iletişim, keymoji, christopher matt, frontend geliştirici, mesaj, destek',
-            af: 'kontak, keymoji, christopher matt, frontend ontwikkelaar, boodskap, ondersteuning',
-            ja: 'お問い合わせ、keymoji、christopher matt、フロントエンド開発者、メッセージ、サポート',
-            ko: '연락처, keymoji, christopher matt, 프론트엔드 개발자, 메시지, 지원',
-            tlh: 'contact, keymoji, christopher matt, frontend developer, message, support',
-            sjn: 'contact, keymoji, christopher matt, frontend developer, message, support'
-        },
-        versions: {
-            en: 'version history, changelog, keymoji versions, development history, updates',
-            de: 'versionsverlauf, changelog, keymoji versionen, entwicklungsgeschichte, updates',
-            dech: 'versionsverlauf, changelog, keymoji versionen, entwicklungsgeschichte, updates',
-            es: 'historial de versiones, changelog, versiones keymoji, historial de desarrollo, actualizaciones',
-            nl: 'versiegeschiedenis, changelog, keymoji versies, ontwikkelingsgeschiedenis, updates',
-            it: 'cronologia versioni, changelog, versioni keymoji, cronologia sviluppo, aggiornamenti',
-            fr: 'historique des versions, changelog, versions keymoji, historique de développement, mises à jour',
-            pl: 'historia wersji, changelog, wersje keymoji, historia rozwoju, aktualizacje',
-            ru: 'история версий, changelog, версии keymoji, история разработки, обновления',
-            tr: 'sürüm geçmişi, changelog, keymoji sürümleri, geliştirme geçmişi, güncellemeler',
-            af: 'weergawe geskiedenis, changelog, keymoji weergawes, ontwikkelingsgeskiedenis, opdaterings',
-            ja: 'バージョン履歴、changelog、keymojiバージョン、開発履歴、アップデート',
-            ko: '버전 기록, changelog, keymoji 버전, 개발 역사, 업데이트',
-            tlh: 'version history, changelog, keymoji versions, development history, updates',
-            sjn: 'version history, changelog, keymoji versions, development history, updates'
-        },
-        blog: {
-            en: 'blog, articles, keymoji blog, password security, emoji technology, development',
-            de: 'blog, artikel, keymoji blog, passwort sicherheit, emoji technologie, entwicklung',
-            dech: 'blog, artikel, keymoji blog, passwort sicherheit, emoji technologie, entwicklung',
-            es: 'blog, artículos, blog keymoji, seguridad de contraseñas, tecnología de emojis, desarrollo',
-            nl: 'blog, artikelen, keymoji blog, wachtwoordbeveiliging, emoji technologie, ontwikkeling',
-            it: 'blog, articoli, blog keymoji, sicurezza password, tecnologia emoji, sviluppo',
-            fr: 'blog, articles, blog keymoji, sécurité des mots de passe, technologie emoji, développement',
-            pl: 'blog, artykuły, blog keymoji, bezpieczeństwo haseł, technologia emoji, rozwój',
-            ru: 'блог, статьи, блог keymoji, безопасность паролей, технология эмодзи, разработка',
-            tr: 'blog, makaleler, keymoji blog, şifre güvenliği, emoji teknolojisi, geliştirme',
-            af: 'blog, artikels, keymoji blog, wagwoord sekuriteit, emoji tegnologie, ontwikkeling',
-            ja: 'ブログ、記事、keymojiブログ、パスワードセキュリティ、絵文字技術、開発',
-            ko: '블로그, 기사, keymoji 블로그, 비밀번호 보안, 이모지 기술, 개발',
-            tlh: 'blog, articles, keymoji blog, password security, emoji technology, development',
-            sjn: 'blog, articles, keymoji blog, password security, emoji technology, development'
-        },
-        notFound: {
-            en: 'page not found, 404, keymoji, error page',
-            de: 'seite nicht gefunden, 404, keymoji, fehlerseite',
-            dech: 'seite nicht gefunden, 404, keymoji, fehlerseite',
-            es: 'página no encontrada, 404, keymoji, página de error',
-            nl: 'pagina niet gevonden, 404, keymoji, foutpagina',
-            it: 'pagina non trovata, 404, keymoji, pagina di errore',
-            fr: "page non trouvée, 404, keymoji, page d'erreur",
-            pl: 'strona nie znaleziona, 404, keymoji, strona błędu',
-            ru: 'страница не найдена, 404, keymoji, страница ошибки',
-            tr: 'sayfa bulunamadı, 404, keymoji, hata sayfası',
-            af: 'bladsy nie gevind, 404, keymoji, fout bladsy',
-            ja: 'ページが見つかりません、404、keymoji、エラーページ',
-            ko: '페이지를 찾을 수 없습니다, 404, keymoji, 오류 페이지',
-            tlh: 'page not found, 404, keymoji, error page',
-            sjn: 'page not found, 404, keymoji, error page'
-        }
-    };
-
-    const pageKeywords = keywords[pageType] || keywords.home;
-    return pageKeywords[currentLanguage] || pageKeywords.en;
+export function getPageKeywords(
+    pageType: string,
+    currentLanguage: string = 'en'
+): string {
+    return getSeoField(pageType, currentLanguage, 'keywords');
 }
 
 /**

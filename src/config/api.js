@@ -306,13 +306,10 @@ export const WEBHOOKS = {
     },
 
     // Blog Posts
+    // POSTS/POST entfernt: der Browser liest Blog-Inhalte aus der statischen
+    // Build-Datei /blog-data/posts.json (scripts/generate-blog-static.js),
+    // nicht direkt vom n8n-Webhook. LIKE läuft weiter über den Vercel-Proxy.
     BLOG: {
-        get POSTS() {
-            return buildN8NUrl('/xn--moji-pb73c-blog-posts');
-        },
-        get POST() {
-            return buildN8NUrl('/xn--moji-pb73c-blog-post');
-        },
         LIKE: `${API_URL}/blog/like` // Vercel API → n8n webhook
     }
 };

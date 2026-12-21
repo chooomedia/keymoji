@@ -578,8 +578,22 @@ export default {
             submitCode: '✅ Kodu Onayla',
             verifying: 'Doğrulanıyor...',
             codeError: 'Lütfen 7 haneli kodu girin.',
-            codeInvalid: 'Geçersiz veya süresi dolmuş kod. Lütfen yeni bir tane isteyin.'
+            codeInvalid: 'Geçersiz veya süresi dolmuş kod. Lütfen yeni bir tane isteyin.',
+        
+            codeExpired: 'Bu kodun süresi doldu. Lütfen yenisini talep edin.',
+            serviceUnavailable: 'Doğrulama hizmeti kullanılamıyor. Lütfen daha sonra tekrar deneyin.'
         },
+
+        // Login error messages (mapped from server errorCode)
+        login: {
+            rateLimitExceeded: 'Çok fazla deneme. Lütfen 10 dakika bekleyin.',
+            invalidEmail: 'Lütfen geçerli bir e-posta adresi girin.',
+            emailServiceError:
+                'E-posta hizmeti şu anda kullanılamıyor. Lütfen daha sonra tekrar deneyin.'
+        },
+
+        // Privacy link in account footer
+        privacyLink: 'Gizlilik Politikası ve Veri Hakları',
 
         help: {
             title: '💡 Yardıma mı ihtiyacınız var?',
@@ -653,7 +667,10 @@ export default {
             magicLinkVerificationFailed: 'Kod doğrulaması başarısız',
             chartDataRefreshed: 'Grafik verileri başarıyla yenilendi!',
             refreshFailed: 'Veri yenileme başarısız',
-            noNewData: 'Yeni veri yok'
+            noNewData: 'Yeni veri yok',
+        
+            logoutSuccess: 'Başarıyla çıkış yapıldı',
+            magicLinkSent: 'Kod gönderildi! E-postanızdaki 7 haneli kodu girin.',
         },
 
         // Apertus Info

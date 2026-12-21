@@ -42,12 +42,9 @@ jobs:
 
             - name: Generate .env.production with secrets
               run: |
-                  if [ -n "${{ secrets.WEBHOOK_BASE }}" ]; then
-                    echo "VITE_N8N_URL=${{ secrets.WEBHOOK_BASE }}" > .env.production
-                  fi
-                  if [ -n "${{ secrets.WEBHOOK_TEST_BASE }}" ]; then
-                    echo "WEBHOOK_TEST_BASE=${{ secrets.WEBHOOK_TEST_BASE }}" >> .env.production
-                  fi
+                  # N8N_BLOG_WEBHOOK_URL (Secret WEBHOOK_BASE) läuft nur als env
+                  # des Build-Schritts, nicht über .env.production (nie ins
+                  # Client-Bundle). WEBHOOK_TEST_BASE entfällt: nirgends gelesen.
                   if [ -n "${{ secrets.WEBHOOK_APERTUS_TEST }}" ]; then
                     echo "VITE_WEBHOOK_APERTUS_TEST=${{ secrets.WEBHOOK_APERTUS_TEST }}" >> .env.production
                   fi
@@ -55,6 +52,11 @@ jobs:
                   echo "✅ Apertus token is handled server-side via Vercel — no client-side secret needed."
 
             - name: Build project
+              env:
+                  # Nur Build-Zeit: scripts/generate-blog-static.js liest die
+                  # Variable aus process.env; bei Credentials im Wert bleibt
+                  # der Wert serverseitig (Secret, nie im Bundle).
+                  N8N_BLOG_WEBHOOK_URL: ${{ secrets.WEBHOOK_BASE }}
               run: npm run build
 
             - name: Create .htaccess file

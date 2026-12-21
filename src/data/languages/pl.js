@@ -585,8 +585,22 @@ export default {
             submitCode: '✅ Potwierdź kod',
             verifying: 'Weryfikacja...',
             codeError: 'Wprowadź 7-cyfrowy kod.',
-            codeInvalid: 'Nieprawidłowy lub wygasły kod. Poproś o nowy.'
+            codeInvalid: 'Nieprawidłowy lub wygasły kod. Poproś o nowy.',
+        
+            codeExpired: 'Ten kod wygasł. Zamów nowy.',
+            serviceUnavailable: 'Usługa weryfikacji niedostępna. Spróbuj ponownie później.'
         },
+
+        // Login error messages (mapped from server errorCode)
+        login: {
+            rateLimitExceeded: 'Zbyt wiele prób. Odczekaj 10 minut.',
+            invalidEmail: 'Wprowadź poprawny adres e-mail.',
+            emailServiceError:
+                'Usługa e-mail jest obecnie niedostępna. Spróbuj ponownie później.'
+        },
+
+        // Privacy link in account footer
+        privacyLink: 'Polityka prywatności i prawa do danych',
 
         help: {
             title: '💡 Potrzebujesz pomocy?',
@@ -662,7 +676,10 @@ export default {
             magicLinkVerificationFailed: 'Weryfikacja kodu nie powiodła się',
             chartDataRefreshed: 'Dane wykresu zostały odświeżone!',
             refreshFailed: 'Odświeżanie danych nie powiodło się',
-            noNewData: 'Brak nowych danych'
+            noNewData: 'Brak nowych danych',
+        
+            logoutSuccess: 'Pomyślnie wylogowano',
+            magicLinkSent: 'Kod wysłany! Wprowadź 7-cyfrowy kod z e-maila.',
         },
 
         // Apertus Info

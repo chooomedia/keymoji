@@ -14,10 +14,11 @@ import { navigate } from 'svelte-routing';
  */
 export function getBlogUrl(slug: string = ''): string {
     const lang = get(currentLanguage) || 'en';
+    // Englisch bleibt unprefixed (x-default), sonst 301 über /en/ auf /
     if (slug) {
-        return `/${lang}/blog/${slug}`;
+        return lang === 'en' ? `/blog/${slug}` : `/${lang}/blog/${slug}`;
     }
-    return `/${lang}/blog`;
+    return lang === 'en' ? '/blog' : `/${lang}/blog`;
 }
 
 /**
@@ -65,6 +66,9 @@ export function getBlogShareUrl(slug: string): string {
     }
     
     const lang = get(currentLanguage) || 'en';
-    return `${window.location.origin}/${lang}/blog/${slug}`;
+    // Englisch unprefixed teilen, sonst leiten Share-URLs über /en/ um
+    return lang === 'en'
+        ? `${window.location.origin}/blog/${slug}`
+        : `${window.location.origin}/${lang}/blog/${slug}`;
 }
 

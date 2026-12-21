@@ -347,6 +347,15 @@ function initializeApp() {
             if (noscriptContent) {
                 noscriptContent.style.display = 'none';
             }
+
+            // Visible SEO content (intro/FAQ, privacy/legal texts) is a
+            // crawler and no-JS artifact generated at build time. Svelte 3
+            // appends to #app instead of replacing it, so remove it once the
+            // app is running to avoid duplicated content for JS users.
+            const staticSeoContent = document.getElementById('static-seo-content');
+            if (staticSeoContent) {
+                staticSeoContent.remove();
+            }
         }
     });
 

@@ -1,0 +1,955 @@
+{
+  "$comment": "Single Source of Truth für lokalisierte SEO-Metadaten. Wird von scripts/generate-static-routes.js (statische Shells) und src/utils/seo.ts (Laufzeit) gelesen. tlh/sjn sind ungültige ISO-639-1-Codes und nur für die App-Runtime relevant; indexierte Sprachen siehe generate-static-routes.js.",
+  "languages": [
+    "en",
+    "de",
+    "de-CH",
+    "es",
+    "nl",
+    "it",
+    "fr",
+    "pl",
+    "ru",
+    "tr",
+    "af",
+    "ja",
+    "ko",
+    "tlh",
+    "sjn"
+  ],
+  "pages": {
+    "home": {
+      "en": {
+        "title": "Keymoji – Secure Emoji Passwords You'll Never Forget",
+        "description": "Secure emoji passwords you'll actually remember. No app, no setup — generate yours free in seconds.",
+        "keywords": "emoji password, password generator, secure passwords, AI resistant, keymoji, emoji security"
+      },
+      "de": {
+        "title": "Keymoji – Sichere Emoji-Passwörter, die du nie vergisst",
+        "description": "Sichere Emoji-Passwörter, die du dir wirklich merkst. Kein Setup, keine App — kostenlos in Sekunden erstellen.",
+        "keywords": "emoji passwort, passwort generator, sichere passwörter, KI resistent, keymoji, emoji sicherheit"
+      },
+      "de-CH": {
+        "title": "Keymoji – Sichere Emoji-Passwörter, wo du nie vergisst",
+        "description": "Sichere Emoji-Passwörter, wo du dir wirklich merksch. Kei Setup, kei App — gratis in Sekunde erstelle.",
+        "keywords": "emoji passwort, passwort generator, sichere passwörter, KI resistent, keymoji, emoji sicherheit"
+      },
+      "es": {
+        "title": "Keymoji – Contraseñas emoji seguras que nunca olvidarás",
+        "description": "Contraseñas emoji seguras que realmente recordarás. Sin app, sin configuración — genera la tuya gratis en segundos.",
+        "keywords": "contraseña emoji, generador de contraseñas, contraseñas seguras, resistente a IA, keymoji, seguridad emoji"
+      },
+      "nl": {
+        "title": "Keymoji – Veilige emoji-wachtwoorden die je nooit vergeet",
+        "description": "Veilige emoji-wachtwoorden die je echt onthoudt. Geen app, geen setup — genereer gratis in seconden.",
+        "keywords": "emoji wachtwoord, wachtwoord generator, veilige wachtwoorden, AI resistent, keymoji, emoji beveiliging"
+      },
+      "it": {
+        "title": "Keymoji – Password emoji sicure che non dimenticherai mai",
+        "description": "Password emoji sicure che ricorderai davvero. Nessuna app, nessuna configurazione — generala gratis in secondi.",
+        "keywords": "password emoji, generatore password, password sicure, resistente all'IA, keymoji, sicurezza emoji"
+      },
+      "fr": {
+        "title": "Keymoji – Mots de passe emoji sécurisés, inoubliables",
+        "description": "Des mots de passe emoji sécurisés dont vous vous souviendrez vraiment. Sans app, sans configuration — générez gratuitement en secondes.",
+        "keywords": "mot de passe emoji, générateur de mots de passe, mots de passe sécurisés, résistant à l'IA, keymoji, sécurité emoji"
+      },
+      "pl": {
+        "title": "Keymoji – Bezpieczne hasła emoji, których nigdy nie zapomnisz",
+        "description": "Bezpieczne hasła emoji, które naprawdę zapamiętasz. Bez aplikacji, bez konfiguracji — wygeneruj za darmo w sekundy.",
+        "keywords": "hasło emoji, generator haseł, bezpieczne hasła, odporne na AI, keymoji, bezpieczeństwo emoji"
+      },
+      "ru": {
+        "title": "Keymoji – Безопасные пароли с эмодзи, которые ты не забудешь",
+        "description": "Безопасные пароли с эмодзи, которые ты действительно запомнишь. Без приложения — создай бесплатно за секунды.",
+        "keywords": "пароль эмодзи, генератор паролей, безопасные пароли, устойчивые к ИИ, keymoji, безопасность эмодзи"
+      },
+      "tr": {
+        "title": "Keymoji – Asla Unutmayacağın Güvenli Emoji Şifreleri",
+        "description": "Gerçekten hatırlayacağın güvenli emoji şifreleri. Uygulama yok, kurulum yok — saniyeler içinde ücretsiz oluştur.",
+        "keywords": "emoji şifre, şifre oluşturucu, güvenli şifreler, yapay zeka dirençli, keymoji, emoji güvenliği"
+      },
+      "af": {
+        "title": "Keymoji – Veilige emoji-wagwoorde wat jy nooit sal vergeet",
+        "description": "Veilige emoji-wagwoorde wat jy regtig sal onthou. Geen app, geen opstelling — genereer gratis in sekondes.",
+        "keywords": "emoji wagwoord, wagwoord generator, veilige wagwoorde, AI weerstandig, keymoji, emoji sekuriteit"
+      },
+      "ja": {
+        "title": "Keymoji – 絶対忘れない、安全な絵文字パスワード",
+        "description": "本当に覚えられる安全な絵文字パスワード。アプリ不要・設定不要 — 今すぐ無料で生成。",
+        "keywords": "絵文字パスワード、パスワードジェネレーター、安全なパスワード、AI耐性、keymoji、絵文字セキュリティ"
+      },
+      "ko": {
+        "title": "Keymoji – 절대 잊지 않는 안전한 이모지 비밀번호",
+        "description": "진짜로 기억할 수 있는 안전한 이모지 비밀번호. 앱 없이, 설정 없이 — 지금 바로 무료로 생성하세요.",
+        "keywords": "이모지 비밀번호, 비밀번호 생성기, 안전한 비밀번호, AI 저항, keymoji, 이모지 보안"
+      },
+      "tlh": {
+        "title": "Keymoji – Secure Emoji Passwords You'll Never Forget",
+        "description": "Secure emoji passwords you'll actually remember. No app, no setup — generate yours free in seconds.",
+        "keywords": "emoji password, password generator, secure passwords, AI resistant, keymoji, emoji security"
+      },
+      "sjn": {
+        "title": "Keymoji – Secure Emoji Passwords You'll Never Forget",
+        "description": "Secure emoji passwords you'll actually remember. No app, no setup — generate yours free in seconds.",
+        "keywords": "emoji password, password generator, secure passwords, AI resistant, keymoji, emoji security"
+      }
+    },
+    "versions": {
+      "en": {
+        "title": "Version History - Keymoji",
+        "description": "Check out the development history and changelog of Keymoji. See all versions and improvements.",
+        "keywords": "version history, changelog, keymoji versions, development history, updates"
+      },
+      "de": {
+        "title": "Versionsverlauf - Keymoji",
+        "description": "Schau dir die Entwicklungsgeschichte und das Changelog von Keymoji an. Sieh alle Versionen und Verbesserungen.",
+        "keywords": "versionsverlauf, changelog, keymoji versionen, entwicklungsgeschichte, updates"
+      },
+      "de-CH": {
+        "title": "Versionsverlauf - Keymoji",
+        "description": "Schau dir die Entwicklungsgeschichte und das Changelog von Keymoji an. Sieh alle Versionen und Verbesserungen.",
+        "keywords": "versionsverlauf, changelog, keymoji versionen, entwicklungsgeschichte, updates"
+      },
+      "es": {
+        "title": "Historial de Versiones - Keymoji",
+        "description": "Consulta el historial de desarrollo y changelog de Keymoji. Ve todas las versiones y mejoras.",
+        "keywords": "historial de versiones, changelog, versiones keymoji, historial de desarrollo, actualizaciones"
+      },
+      "nl": {
+        "title": "Versiegeschiedenis - Keymoji",
+        "description": "Bekijk de ontwikkelingsgeschiedenis en changelog van Keymoji. Zie alle versies en verbeteringen.",
+        "keywords": "versiegeschiedenis, changelog, keymoji versies, ontwikkelingsgeschiedenis, updates"
+      },
+      "it": {
+        "title": "Cronologia Versioni - Keymoji",
+        "description": "Controlla la cronologia di sviluppo e il changelog di Keymoji. Vedi tutte le versioni e i miglioramenti.",
+        "keywords": "cronologia versioni, changelog, versioni keymoji, cronologia sviluppo, aggiornamenti"
+      },
+      "fr": {
+        "title": "Historique des Versions - Keymoji",
+        "description": "Consultez l'historique de développement et le changelog de Keymoji. Voir toutes les versions et améliorations.",
+        "keywords": "historique des versions, changelog, versions keymoji, historique de développement, mises à jour"
+      },
+      "pl": {
+        "title": "Historia Wersji - Keymoji",
+        "description": "Sprawdź historię rozwoju i changelog Keymoji. Zobacz wszystkie wersje i ulepszenia.",
+        "keywords": "historia wersji, changelog, wersje keymoji, historia rozwoju, aktualizacje"
+      },
+      "ru": {
+        "title": "История Версий - Keymoji",
+        "description": "Ознакомьтесь с историей разработки и changelog Keymoji. Посмотрите все версии и улучшения.",
+        "keywords": "история версий, changelog, версии keymoji, история разработки, обновления"
+      },
+      "tr": {
+        "title": "Sürüm Geçmişi - Keymoji",
+        "description": "Keymoji'nin geliştirme geçmişini ve changelog'unu inceleyin. Tüm sürümleri ve iyileştirmeleri görün.",
+        "keywords": "sürüm geçmişi, changelog, keymoji sürümleri, geliştirme geçmişi, güncellemeler"
+      },
+      "af": {
+        "title": "Weergawe Geskiedenis - Keymoji",
+        "description": "Kyk na die ontwikkelingsgeskiedenis en changelog van Keymoji. Sien alle weergawes en verbeterings.",
+        "keywords": "weergawe geskiedenis, changelog, keymoji weergawes, ontwikkelingsgeskiedenis, opdaterings"
+      },
+      "ja": {
+        "title": "バージョン履歴 - Keymoji",
+        "description": "Keymojiの開発履歴とchangelogをご確認ください。すべてのバージョンと改善点をご覧ください。",
+        "keywords": "バージョン履歴、changelog、keymojiバージョン、開発履歴、アップデート"
+      },
+      "ko": {
+        "title": "버전 기록 - Keymoji",
+        "description": "Keymoji의 개발 역사와 changelog를 확인하세요. 모든 버전과 개선사항을 보세요.",
+        "keywords": "버전 기록, changelog, keymoji 버전, 개발 역사, 업데이트"
+      },
+      "tlh": {
+        "title": "Version History - Keymoji",
+        "description": "Check out the development history and changelog of Keymoji. See all versions and improvements.",
+        "keywords": "version history, changelog, keymoji versions, development history, updates"
+      },
+      "sjn": {
+        "title": "Version History - Keymoji",
+        "description": "Check out the development history and changelog of Keymoji. See all versions and improvements.",
+        "keywords": "version history, changelog, keymoji versions, development history, updates"
+      }
+    },
+    "contact": {
+      "en": {
+        "title": "Contact - Keymoji",
+        "description": "Get in touch with Christopher Matt, Frontend Developer. Send a message for questions or suggestions about Keymoji.",
+        "keywords": "contact, keymoji, christopher matt, frontend developer, message, support"
+      },
+      "de": {
+        "title": "Kontakt - Keymoji",
+        "description": "Kontaktiere Christopher Matt, Frontend Developer. Sende eine Nachricht für Fragen oder Vorschläge zu Keymoji.",
+        "keywords": "kontakt, keymoji, christopher matt, frontend entwickler, nachricht, support"
+      },
+      "de-CH": {
+        "title": "Kontakt - Keymoji",
+        "description": "Kontaktiere Christopher Matt, Frontend Developer. Sende eine Nachricht für Fragen oder Vorschläge zu Keymoji.",
+        "keywords": "kontakt, keymoji, christopher matt, frontend entwickler, nachricht, support"
+      },
+      "es": {
+        "title": "Contacto - Keymoji",
+        "description": "Ponte en contacto con Christopher Matt, Desarrollador Frontend. Envía un mensaje para preguntas o sugerencias sobre Keymoji.",
+        "keywords": "contacto, keymoji, christopher matt, desarrollador frontend, mensaje, soporte"
+      },
+      "nl": {
+        "title": "Contact - Keymoji",
+        "description": "Neem contact op met Christopher Matt, Frontend Developer. Stuur een bericht voor vragen of suggesties over Keymoji.",
+        "keywords": "contact, keymoji, christopher matt, frontend developer, bericht, ondersteuning"
+      },
+      "it": {
+        "title": "Contatto - Keymoji",
+        "description": "Metti in contatto con Christopher Matt, Sviluppatore Frontend. Invia un messaggio per domande o suggerimenti su Keymoji.",
+        "keywords": "contatto, keymoji, christopher matt, sviluppatore frontend, messaggio, supporto"
+      },
+      "fr": {
+        "title": "Contact - Keymoji",
+        "description": "Contactez Christopher Matt, Développeur Frontend. Envoyez un message pour des questions ou suggestions sur Keymoji.",
+        "keywords": "contact, keymoji, christopher matt, développeur frontend, message, support"
+      },
+      "pl": {
+        "title": "Kontakt - Keymoji",
+        "description": "Skontaktuj się z Christopher Matt, Frontend Developer. Wyślij wiadomość z pytaniami lub sugestiami dotyczącymi Keymoji.",
+        "keywords": "kontakt, keymoji, christopher matt, programista frontend, wiadomość, wsparcie"
+      },
+      "ru": {
+        "title": "Контакты - Keymoji",
+        "description": "Свяжитесь с Christopher Matt, Frontend Developer. Отправьте сообщение с вопросами или предложениями о Keymoji.",
+        "keywords": "контакты, keymoji, christopher matt, фронтенд разработчик, сообщение, поддержка"
+      },
+      "tr": {
+        "title": "İletişim - Keymoji",
+        "description": "Christopher Matt, Frontend Developer ile iletişime geçin. Keymoji hakkında sorular veya öneriler için mesaj gönderin.",
+        "keywords": "iletişim, keymoji, christopher matt, frontend geliştirici, mesaj, destek"
+      },
+      "af": {
+        "title": "Kontak - Keymoji",
+        "description": "Kontak Christopher Matt, Frontend Developer. Stuur 'n boodskap vir vrae of voorstelle oor Keymoji.",
+        "keywords": "kontak, keymoji, christopher matt, frontend ontwikkelaar, boodskap, ondersteuning"
+      },
+      "ja": {
+        "title": "お問い合わせ - Keymoji",
+        "description": "フロントエンド開発者Christopher Mattにお問い合わせください。Keymojiについての質問や提案のメッセージをお送りください。",
+        "keywords": "お問い合わせ、keymoji、christopher matt、フロントエンド開発者、メッセージ、サポート"
+      },
+      "ko": {
+        "title": "연락처 - Keymoji",
+        "description": "프론트엔드 개발자 Christopher Matt에게 연락하세요. Keymoji에 대한 질문이나 제안을 위한 메시지를 보내주세요.",
+        "keywords": "연락처, keymoji, christopher matt, 프론트엔드 개발자, 메시지, 지원"
+      },
+      "tlh": {
+        "title": "Contact - Keymoji",
+        "description": "Get in touch with Christopher Matt, Frontend Developer. Send a message for questions or suggestions about Keymoji.",
+        "keywords": "contact, keymoji, christopher matt, frontend developer, message, support"
+      },
+      "sjn": {
+        "title": "Contact - Keymoji",
+        "description": "Get in touch with Christopher Matt, Frontend Developer. Send a message for questions or suggestions about Keymoji.",
+        "keywords": "contact, keymoji, christopher matt, frontend developer, message, support"
+      }
+    },
+    "blog": {
+      "en": {
+        "title": "Blog - Keymoji",
+        "description": "Read the latest blog posts and articles about Keymoji, password security, and emoji technology.",
+        "keywords": "blog, articles, keymoji blog, password security, emoji technology, development"
+      },
+      "de": {
+        "title": "Blog - Keymoji",
+        "description": "Lies die neuesten Blog-Posts und Artikel über Keymoji, Passwort-Sicherheit und Emoji-Technologie.",
+        "keywords": "blog, artikel, keymoji blog, passwort sicherheit, emoji technologie, entwicklung"
+      },
+      "de-CH": {
+        "title": "Blog - Keymoji",
+        "description": "Lies die neuesten Blog-Posts und Artikel über Keymoji, Passwort-Sicherheit und Emoji-Technologie.",
+        "keywords": "blog, artikel, keymoji blog, passwort sicherheit, emoji technologie, entwicklung"
+      },
+      "es": {
+        "title": "Blog - Keymoji",
+        "description": "Lee las últimas publicaciones del blog y artículos sobre Keymoji, seguridad de contraseñas y tecnología de emojis.",
+        "keywords": "blog, artículos, blog keymoji, seguridad de contraseñas, tecnología de emojis, desarrollo"
+      },
+      "nl": {
+        "title": "Blog - Keymoji",
+        "description": "Lees de nieuwste blogposts en artikelen over Keymoji, wachtwoordbeveiliging en emoji-technologie.",
+        "keywords": "blog, artikelen, keymoji blog, wachtwoordbeveiliging, emoji technologie, ontwikkeling"
+      },
+      "it": {
+        "title": "Blog - Keymoji",
+        "description": "Leggi gli ultimi post del blog e articoli su Keymoji, sicurezza delle password e tecnologia emoji.",
+        "keywords": "blog, articoli, blog keymoji, sicurezza password, tecnologia emoji, sviluppo"
+      },
+      "fr": {
+        "title": "Blog - Keymoji",
+        "description": "Lisez les derniers articles de blog sur Keymoji, la sécurité des mots de passe et la technologie emoji.",
+        "keywords": "blog, articles, blog keymoji, sécurité des mots de passe, technologie emoji, développement"
+      },
+      "pl": {
+        "title": "Blog - Keymoji",
+        "description": "Przeczytaj najnowsze posty na blogu i artykuły o Keymoji, bezpieczeństwie haseł i technologii emoji.",
+        "keywords": "blog, artykuły, blog keymoji, bezpieczeństwo haseł, technologia emoji, rozwój"
+      },
+      "ru": {
+        "title": "Блог - Keymoji",
+        "description": "Читайте последние посты в блоге и статьи о Keymoji, безопасности паролей и технологии эмодзи.",
+        "keywords": "блог, статьи, блог keymoji, безопасность паролей, технология эмодзи, разработка"
+      },
+      "tr": {
+        "title": "Blog - Keymoji",
+        "description": "Keymoji, şifre güvenliği ve emoji teknolojisi hakkındaki en son blog yazılarını ve makaleleri okuyun.",
+        "keywords": "blog, makaleler, keymoji blog, şifre güvenliği, emoji teknolojisi, geliştirme"
+      },
+      "af": {
+        "title": "Blog - Keymoji",
+        "description": "Lees die nuutste blogplase en artikels oor Keymoji, wagwoord sekuriteit en emoji tegnologie.",
+        "keywords": "blog, artikels, keymoji blog, wagwoord sekuriteit, emoji tegnologie, ontwikkeling"
+      },
+      "ja": {
+        "title": "ブログ - Keymoji",
+        "description": "Keymoji、パスワードセキュリティ、絵文字技術に関する最新のブログ投稿と記事をお読みください。",
+        "keywords": "ブログ、記事、keymojiブログ、パスワードセキュリティ、絵文字技術、開発"
+      },
+      "ko": {
+        "title": "블로그 - Keymoji",
+        "description": "Keymoji, 비밀번호 보안, 이모지 기술에 대한 최신 블로그 포스트와 기사를 읽어보세요.",
+        "keywords": "블로그, 기사, keymoji 블로그, 비밀번호 보안, 이모지 기술, 개발"
+      },
+      "tlh": {
+        "title": "Blog - Keymoji",
+        "description": "Read the latest blog posts and articles about Keymoji, password security, and emoji technology.",
+        "keywords": "blog, articles, keymoji blog, password security, emoji technology, development"
+      },
+      "sjn": {
+        "title": "Blog - Keymoji",
+        "description": "Read the latest blog posts and articles about Keymoji, password security, and emoji technology.",
+        "keywords": "blog, articles, keymoji blog, password security, emoji technology, development"
+      }
+    },
+    "account": {
+      "en": {
+        "title": "Keymoji Account - Manage Your Account",
+        "description": "Manage your Keymoji account, view your password history, and access premium features. Secure emoji password management.",
+        "keywords": "keymoji account, account management, password history, premium features, user account"
+      },
+      "de": {
+        "title": "Keymoji Konto - Konto verwalten",
+        "description": "Verwalten Sie Ihr Keymoji-Konto, sehen Sie Ihren Passwort-Verlauf und greifen Sie auf Premium-Features zu. Sichere Emoji-Passwort-Verwaltung.",
+        "keywords": "keymoji konto, kontoverwaltung, passwortverlauf, premium feature, benutzerkonto"
+      },
+      "de-CH": {
+        "title": "Keymoji Konto - Konto verwalten",
+        "description": "Verwalten Sie Ihr Keymoji-Konto, sehen Sie Ihren Passwort-Verlauf und greifen Sie auf Premium-Features zu. Sichere Emoji-Passwort-Verwaltung.",
+        "keywords": "keymoji konto, kontoverwaltung, passwortverlauf, premium feature, benutzerkonto"
+      },
+      "es": {
+        "title": "Cuenta de Keymoji - Gestiona tu cuenta",
+        "description": "Gestiona tu cuenta de Keymoji, consulta tu historial de contraseñas y accede a funciones premium. Gestión segura de contraseñas emoji.",
+        "keywords": "cuenta keymoji, gestión de cuenta, historial de contraseñas, funciones premium, cuenta de usuario"
+      },
+      "nl": {
+        "title": "Keymoji Account - Beheer je account",
+        "description": "Beheer je Keymoji-account, bekijk je wachtwoordgeschiedenis en krijg toegang tot premiumfuncties. Veilig emoji-wachtwoordbeheer.",
+        "keywords": "keymoji account, accountbeheer, wachtwoordgeschiedenis, premiumfuncties, gebruikersaccount"
+      },
+      "it": {
+        "title": "Account Keymoji - Gestisci il tuo account",
+        "description": "Gestisci il tuo account Keymoji, consulta la cronologia delle password e accedi alle funzioni premium. Gestione sicura delle password emoji.",
+        "keywords": "account keymoji, gestione account, cronologia password, funzioni premium, account utente"
+      },
+      "fr": {
+        "title": "Compte Keymoji - Gérez votre compte",
+        "description": "Gérez votre compte Keymoji, consultez votre historique de mots de passe et accédez aux fonctionnalités premium. Gestion sécurisée des mots de passe emoji.",
+        "keywords": "compte keymoji, gestion de compte, historique de mots de passe, fonctionnalités premium, compte utilisateur"
+      },
+      "pl": {
+        "title": "Konto Keymoji - Zarządzaj kontem",
+        "description": "Zarządzaj swoim kontem Keymoji, przeglądaj historię haseł i uzyskaj dostęp do funkcji premium. Bezpieczne zarządzanie hasłami emoji.",
+        "keywords": "keymoji konto, zarządzanie kontem, historia haseł, funkcje premium, konto użytkownika"
+      },
+      "ru": {
+        "title": "Аккаунт Keymoji - Управление аккаунтом",
+        "description": "Управляйте своим аккаунтом Keymoji, просматривайте историю паролей и получайте доступ к премиум-функциям. Безопасное управление паролями с эмодзи.",
+        "keywords": "keymoji аккаунт, управление аккаунтом, история паролей, премиум функции, пользовательский аккаунт"
+      },
+      "tr": {
+        "title": "Keymoji Hesap - Hesabınızı Yönetin",
+        "description": "Keymoji hesabınızı yönetin, şifre geçmişinizi görüntüleyin ve premium özelliklere erişin. Güvenli emoji şifre yönetimi.",
+        "keywords": "keymoji hesap, hesap yönetimi, şifre geçmişi, premium özellikler, kullanıcı hesabı"
+      },
+      "af": {
+        "title": "Keymoji Rekening - Bestuur jou rekening",
+        "description": "Bestuur jou Keymoji-rekening, kyk jou wagwoordgeskiedenis en kry toegang tot premium-funksies. Veilige emoji-wagwoordbestuur.",
+        "keywords": "keymoji rekening, rekeningbestuur, wagwoordgeskiedenis, premium-funksies, gebruikerrekening"
+      },
+      "ja": {
+        "title": "Keymojiアカウント - アカウントを管理",
+        "description": "Keymojiアカウントを管理し、パスワード履歴を確認し、プレミアム機能にアクセスできます。安全な絵文字パスワード管理。",
+        "keywords": "keymoji アカウント、アカウント管理、パスワード履歴、プレミアム機能、ユーザーアカウント"
+      },
+      "ko": {
+        "title": "Keymoji 계정 - 계정 관리",
+        "description": "Keymoji 계정을 관리하고, 비밀번호 기록을 확인하며, 프리미엄 기능에 액세스하세요. 안전한 이모지 비밀번호 관리.",
+        "keywords": "keymoji 계정, 계정 관리, 비밀번호 기록, 프리미엄 기능, 사용자 계정"
+      },
+      "tlh": {
+        "title": "Keymoji Account - Manage Your Account",
+        "description": "Manage your Keymoji account, view your password history, and access premium features. Secure emoji password management.",
+        "keywords": "keymoji account, account management, password history, premium features, user account"
+      },
+      "sjn": {
+        "title": "Keymoji Account - Manage Your Account",
+        "description": "Manage your Keymoji account, view your password history, and access premium features. Secure emoji password management.",
+        "keywords": "keymoji account, account management, password history, premium features, user account"
+      }
+    },
+    "privacy": {
+      "en": {
+        "title": "Privacy Policy",
+        "description": "Read Keymoji's privacy policy to understand how we protect your data and ensure your privacy when using our emoji password generator.",
+        "keywords": "keymoji privacy, privacy policy, data protection, GDPR, user privacy"
+      },
+      "de": {
+        "title": "Datenschutzerklärung",
+        "description": "Erfahren Sie, wie Keymoji Ihre Daten schützt und Ihre Privatsphäre beim Emoji-Passwort-Generator sicherstellt.",
+        "keywords": "keymoji datenschutz, datenschutzerklärung, dsgvo, schutz personenbezogener daten"
+      },
+      "de-CH": {
+        "title": "Datenschutzerklärung",
+        "description": "Erfahren Sie, wie Keymoji Ihre Daten schützt und Ihre Privatsphäre beim Emoji-Passwort-Generator sicherstellt.",
+        "keywords": "keymoji datenschutz, datenschutzerklärung, dsgvo, schutz personenbezogener daten"
+      },
+      "es": {
+        "title": "Política de Privacidad",
+        "description": "Lee la política de privacidad de Keymoji para entender cómo protegemos tus datos y aseguramos tu privacidad con nuestro generador de contraseñas emoji.",
+        "keywords": "keymoji privacidad, política de privacidad, protección de datos, rgpd, privacidad del usuario"
+      },
+      "nl": {
+        "title": "Privacybeleid",
+        "description": "Lees het privacybeleid van Keymoji om te begrijpen hoe we je gegevens beschermen en je privacy waarborgen bij onze emoji-wachtwoordgenerator.",
+        "keywords": "keymoji privacy, privacybeleid, gegevensbescherming, avg, gebruikersprivacy"
+      },
+      "it": {
+        "title": "Informativa sulla Privacy",
+        "description": "Leggi l'informativa sulla privacy di Keymoji per capire come proteggiamo i tuoi dati e garantiamo la tua privacy con il nostro generatore di password emoji.",
+        "keywords": "keymoji privacy, informativa sulla privacy, protezione dei dati, gdpr, privacy dell'utente"
+      },
+      "fr": {
+        "title": "Politique de Confidentialité",
+        "description": "Découvrez la politique de confidentialité de Keymoji pour comprendre comment nous protégeons vos données et assurons votre confidentialité avec notre générateur de mots de passe emoji.",
+        "keywords": "keymoji confidentialité, politique de confidentialité, protection des données, rgpd, confidentialité de l'utilisateur"
+      },
+      "pl": {
+        "title": "Polityka Prywatności",
+        "description": "Przeczytaj politykę prywatności Keymoji, aby zrozumieć, jak chronimy Twoje dane i zapewniamy prywatność podczas korzystania z generatora haseł emoji.",
+        "keywords": "keymoji prywatność, polityka prywatności, ochrona danych, rodo, prywatność użytkownika"
+      },
+      "ru": {
+        "title": "Политика Конфиденциальности",
+        "description": "Прочитайте политику конфиденциальности Keymoji, чтобы понять, как мы защищаем ваши данные и обеспечиваем конфиденциальность при использовании генератора паролей с эмодзи.",
+        "keywords": "keymoji конфиденциальность, политика конфиденциальности, защита данных, гдпр, конфиденциальность пользователя"
+      },
+      "tr": {
+        "title": "Gizlilik Politikası",
+        "description": "Keymoji'nin gizlilik politikasını okuyarak verilerinizi nasıl koruduğumuzu ve emoji şifre oluşturucumuzda gizliliğinizi nasıl güvenceye aldığımızı öğrenin.",
+        "keywords": "keymoji gizlilik, gizlilik politikası, veri koruma, gdpr, kullanıcı gizliliği"
+      },
+      "af": {
+        "title": "Privaatheidbeleid",
+        "description": "Lees Keymoji se privaatheidbeleid om te verstaan hoe ons jou data beskerm en jou privaatheid waarborg met ons emoji-wagwoordgenerator.",
+        "keywords": "keymoji privaatheid, privaatheidbeleid, data beskerming, avg, gebruiker privaatheid"
+      },
+      "ja": {
+        "title": "プライバシーポリシー",
+        "description": "Keymojiのプライバシーポリシーを読み、絵文字パスワードジェネレーターでデータをどのように保護し、プライバシーをどのように確保しているかを理解してください。",
+        "keywords": "keymoji プライバシー、プライバシーポリシー、データ保護、gdpr、ユーザープライバシー"
+      },
+      "ko": {
+        "title": "개인정보 보호정책",
+        "description": "Keymoji의 개인정보 보호정책을 읽고 이모지 비밀번호 생성기로 데이터를 어떻게 보호하며 프라이버시를 어떻게 보장하는지 확인하세요.",
+        "keywords": "keymoji 개인정보, 개인정보 보호정책, 데이터 보호, gdpr, 사용자 프라이버시"
+      },
+      "tlh": {
+        "title": "Privacy Policy",
+        "description": "Read Keymoji's privacy policy to understand how we protect your data and ensure your privacy when using our emoji password generator.",
+        "keywords": "keymoji privacy, privacy policy, data protection, GDPR, user privacy"
+      },
+      "sjn": {
+        "title": "Privacy Policy",
+        "description": "Read Keymoji's privacy policy to understand how we protect your data and ensure your privacy when using our emoji password generator.",
+        "keywords": "keymoji privacy, privacy policy, data protection, GDPR, user privacy"
+      }
+    },
+    "legal": {
+      "en": {
+        "title": "Legal Notice",
+        "description": "Read Keymoji's terms and conditions, legal information, and usage guidelines for our emoji password generator service.",
+        "keywords": "keymoji legal, terms and conditions, legal information, usage guidelines"
+      },
+      "de": {
+        "title": "Impressum",
+        "description": "Rechtliche Informationen, AGB und Nutzungsrichtlinien für den Emoji-Passwort-Generator Keymoji.",
+        "keywords": "keymoji rechtliches, agb, nutzungsbedingungen, impressum, rechtliche informationen"
+      },
+      "de-CH": {
+        "title": "Impressum",
+        "description": "Rechtliche Informationen, AGB und Nutzungsrichtlinien für den Emoji-Passwort-Generator Keymoji.",
+        "keywords": "keymoji rechtliches, agb, nutzungsbedingungen, impressum, rechtliche informationen"
+      },
+      "es": {
+        "title": "Aviso Legal",
+        "description": "Lee las condiciones, la información legal y las directrices de uso del servicio de generador de contraseñas emoji de Keymoji.",
+        "keywords": "keymoji legal, términos y condiciones, información legal, directrices de uso"
+      },
+      "nl": {
+        "title": "Juridische Mededeling",
+        "description": "Lees de voorwaarden, juridische informatie en gebruiksrichtlijnen voor de emoji-wachtwoordgenerator van Keymoji.",
+        "keywords": "keymoji juridisch, algemene voorwaarden, juridische informatie, gebruiksrichtlijnen"
+      },
+      "it": {
+        "title": "Note Legali",
+        "description": "Leggi i termini, le informazioni legali e le linee guida per l'uso del servizio generatore di password emoji di Keymoji.",
+        "keywords": "keymoji legale, termini e condizioni, informazioni legali, linee guida per l'uso"
+      },
+      "fr": {
+        "title": "Mentions Légales",
+        "description": "Découvrez les conditions, les informations légales et les directives d'utilisation du service de générateur de mots de passe emoji de Keymoji.",
+        "keywords": "keymoji légal, conditions générales, informations légales, directives d'utilisation"
+      },
+      "pl": {
+        "title": "Informacje Prawne",
+        "description": "Przeczytaj warunki, informacje prawne i wytyczne dotyczące korzystania z usługi generatora haseł emoji Keymoji.",
+        "keywords": "keymoji prawny, warunki i postanowienia, informacje prawne, wytyczne dotyczące użytkowania"
+      },
+      "ru": {
+        "title": "Юридическая Информация",
+        "description": "Прочитайте условия, юридическую информацию и правила использования сервиса генератора паролей с эмодзи Keymoji.",
+        "keywords": "keymoji юридическая информация, условия и положения, правовая информация, правила использования"
+      },
+      "tr": {
+        "title": "Yasal Uyarı",
+        "description": "Keymoji'nin emoji şifre oluşturucu hizmeti için koşulları, yasal bilgileri ve kullanım yönergelerini okuyun.",
+        "keywords": "keymoji yasal, şartlar ve koşullar, yasal bilgiler, kullanım yönergeleri"
+      },
+      "af": {
+        "title": "Wettige Kennisgewing",
+        "description": "Lees die voorwaardes, wettige inligting en gebruiksriglyne vir Keymoji se emoji-wagwoordgenerator-diens.",
+        "keywords": "keymoji wettig, voorwaardes en bepaalings, wettige inligting, gebruiksriglyne"
+      },
+      "ja": {
+        "title": "法的通知",
+        "description": "Keymojiの絵文字パスワードジェネレーターサービスの利用規約、法的情報、利用ガイドラインをお読みください。",
+        "keywords": "keymoji 法的情報、利用規約、法的情報、利用ガイドライン"
+      },
+      "ko": {
+        "title": "법적 고지",
+        "description": "Keymoji 이모지 비밀번호 생성기 서비스의 약관, 법적 정보, 사용 지침을 읽어보세요.",
+        "keywords": "keymoji 법적, 약관 및 조건, 법적 정보, 사용 지침"
+      },
+      "tlh": {
+        "title": "Legal Notice",
+        "description": "Read Keymoji's terms and conditions, legal information, and usage guidelines for our emoji password generator service.",
+        "keywords": "keymoji legal, terms and conditions, legal information, usage guidelines"
+      },
+      "sjn": {
+        "title": "Legal Notice",
+        "description": "Read Keymoji's terms and conditions, legal information, and usage guidelines for our emoji password generator service.",
+        "keywords": "keymoji legal, terms and conditions, legal information, usage guidelines"
+      }
+    },
+    "notFound": {
+      "en": {
+        "title": "Page Not Found - Keymoji",
+        "description": "The page you are looking for does not exist. Return to the Keymoji homepage.",
+        "keywords": "page not found, 404, keymoji, error page"
+      },
+      "de": {
+        "title": "Seite Nicht Gefunden - Keymoji",
+        "description": "Die gesuchte Seite existiert nicht. Kehre zur Keymoji-Startseite zurück.",
+        "keywords": "seite nicht gefunden, 404, keymoji, fehlerseite"
+      },
+      "de-CH": {
+        "title": "Seite Nicht Gefunden - Keymoji",
+        "description": "Die gesuchte Seite existiert nicht. Kehre zur Keymoji-Startseite zurück.",
+        "keywords": "seite nicht gefunden, 404, keymoji, fehlerseite"
+      },
+      "es": {
+        "title": "Página No Encontrada - Keymoji",
+        "description": "La página que buscas no existe. Regresa a la página principal de Keymoji.",
+        "keywords": "página no encontrada, 404, keymoji, página de error"
+      },
+      "nl": {
+        "title": "Pagina Niet Gevonden - Keymoji",
+        "description": "De pagina die je zoekt bestaat niet. Ga terug naar de Keymoji homepage.",
+        "keywords": "pagina niet gevonden, 404, keymoji, foutpagina"
+      },
+      "it": {
+        "title": "Pagina Non Trovata - Keymoji",
+        "description": "La pagina che stai cercando non esiste. Torna alla homepage di Keymoji.",
+        "keywords": "pagina non trovata, 404, keymoji, pagina di errore"
+      },
+      "fr": {
+        "title": "Page Non Trouvée - Keymoji",
+        "description": "La page que vous recherchez n'existe pas. Retournez à la page d'accueil de Keymoji.",
+        "keywords": "page non trouvée, 404, keymoji, page d'erreur"
+      },
+      "pl": {
+        "title": "Strona Nie Znaleziona - Keymoji",
+        "description": "Strona, której szukasz, nie istnieje. Wróć do strony głównej Keymoji.",
+        "keywords": "strona nie znaleziona, 404, keymoji, strona błędu"
+      },
+      "ru": {
+        "title": "Страница Не Найдена - Keymoji",
+        "description": "Страница, которую вы ищете, не существует. Вернитесь на главную страницу Keymoji.",
+        "keywords": "страница не найдена, 404, keymoji, страница ошибки"
+      },
+      "tr": {
+        "title": "Sayfa Bulunamadı - Keymoji",
+        "description": "Aradığınız sayfa mevcut değil. Keymoji ana sayfasına dönün.",
+        "keywords": "sayfa bulunamadı, 404, keymoji, hata sayfası"
+      },
+      "af": {
+        "title": "Bladsy Nie Gevind - Keymoji",
+        "description": "Die bladsy wat jy soek bestaan nie. Gaan terug na die Keymoji tuisblad.",
+        "keywords": "bladsy nie gevind, 404, keymoji, fout bladsy"
+      },
+      "ja": {
+        "title": "ページが見つかりません - Keymoji",
+        "description": "お探しのページは存在しません。Keymojiのホームページに戻ってください。",
+        "keywords": "ページが見つかりません、404、keymoji、エラーページ"
+      },
+      "ko": {
+        "title": "페이지를 찾을 수 없습니다 - Keymoji",
+        "description": "찾고 계신 페이지가 존재하지 않습니다. Keymoji 홈페이지로 돌아가세요.",
+        "keywords": "페이지를 찾을 수 없습니다, 404, keymoji, 오류 페이지"
+      },
+      "tlh": {
+        "title": "Page Not Found - Keymoji",
+        "description": "The page you are looking for does not exist. Return to the Keymoji homepage.",
+        "keywords": "page not found, 404, keymoji, error page"
+      },
+      "sjn": {
+        "title": "Page Not Found - Keymoji",
+        "description": "The page you are looking for does not exist. Return to the Keymoji homepage.",
+        "keywords": "page not found, 404, keymoji, error page"
+      }
+    }
+  },
+  "content": {
+    "en": {
+      "homeIntro": "Keymoji is a free emoji password generator: secure, memorable passwords built from emoji sequences in 15+ languages. No app install, no setup, and optional AI Story Mode for personalised stories behind each password.",
+      "faq": [
+        {
+          "question": "What is Keymoji?",
+          "answer": "Keymoji is a free, emoji-based password generator. It creates memorable, secure passwords using emoji sequences in 15+ languages. You can also enable AI Story Mode to generate personalised emoji-password stories."
+        },
+        {
+          "question": "Are emoji passwords secure?",
+          "answer": "Yes. Emoji passwords significantly increase the entropy of your password by using a much larger character set than standard ASCII. They are also resistant to common dictionary attacks and AI-based guessing."
+        },
+        {
+          "question": "Is Keymoji free to use?",
+          "answer": "Keymoji has a free tier with daily generation limits and a Pro tier for unlimited generations, AI Story Mode, and advanced security features."
+        },
+        {
+          "question": "How does the OTP login work?",
+          "answer": "Keymoji uses a passwordless, 7-digit OTP (One-Time Password) sent to your email. Enter the code in the app to log in or create an account — no passwords needed."
+        }
+      ]
+    },
+    "de": {
+      "homeIntro": "Keymoji ist ein kostenloser Emoji-Passwort-Generator: sichere, einprägsame Passwörter aus Emoji-Sequenzen in über 15 Sprachen. Keine App-Installation, kein Setup, und optional der AI Story Mode für personalisierte Geschichten hinter jedem Passwort.",
+      "faq": [
+        {
+          "question": "Was ist Keymoji?",
+          "answer": "Keymoji ist ein kostenloser, emoji-basierter Passwort-Generator. Er erstellt einprägsame, sichere Passwörter aus Emoji-Sequenzen in über 15 Sprachen. Du kannst außerdem den AI Story Mode aktivieren, um personalisierte Emoji-Passwort-Geschichten zu erstellen."
+        },
+        {
+          "question": "Sind Emoji-Passwörter sicher?",
+          "answer": "Ja. Emoji-Passwörter erhöhen die Entropie deines Passworts deutlich, weil sie einen viel größeren Zeichensatz als Standard-ASCII verwenden. Sie sind auch resistent gegen gängige Wörterbuchangriffe und KI-basierte Radeversuche."
+        },
+        {
+          "question": "Ist Keymoji kostenlos?",
+          "answer": "Keymoji bietet eine kostenlose Stufe mit täglichem Generierungslimit und eine Pro-Stufe mit unbegrenzten Generierungen, AI Story Mode und erweiterten Sicherheitsfunktionen."
+        },
+        {
+          "question": "Wie funktioniert die OTP-Anmeldung?",
+          "answer": "Keymoji nutzt ein passwortloses, 7-stelliges OTP (One-Time Password), das per E-Mail gesendet wird. Gib den Code in der App ein, um dich anzumelden oder ein Konto zu erstellen — ganz ohne Passwort."
+        }
+      ]
+    },
+    "de-CH": {
+      "homeIntro": "Keymoji isch e kostenlose Emoji-Passwort-Generator: sicheri, iiprägsameni Passwörter us Emoji-Sequenze in über 15 Sproache. Kei App-Installation, kei Setup, und optional de AI Story Mode für personalisierti Gschichte hinter jedem Passwort.",
+      "faq": [
+        {
+          "question": "Was isch Keymoji?",
+          "answer": "Keymoji isch e kostenlose, emoji-basierte Passwort-Generator. Er erstellt iiprägsameni, sicheri Passwörter us Emoji-Sequenze in über 15 Sproache. Du chan zuesätzlich de AI Story Mode aktiviere, um personalisierti Emoji-Passwort-Gschichte z erstelle."
+        },
+        {
+          "question": "Sind Emoji-Passwörter sicher?",
+          "answer": "Ja. Emoji-Passwörter erhöht d'Entropi vom Passwort deutlich, wil si e viil grössere Zeichesatz als Standard-ASCII verwänded. Si sind usserdem resistent gäge gängigi Wörterbuch-Angriif und KI-basierti Radeversuech."
+        },
+        {
+          "question": "Isch Keymoji kostenlos?",
+          "answer": "Keymoji bietet e kostenlose Stufe mit täglichem Generierigslimit und e Pro-Stufe mit unbegrenzte Generierige, AI Story Mode und erwiitereti Sicherheitsfunktione."
+        },
+        {
+          "question": "Wie funktioniert d'OTP-Aamäldig?",
+          "answer": "Keymoji nutzt es passwortloses, 7-stelligs OTP (One-Time Password), das per E-Mail gschickt wird. Gib de Code i de App ii, dich azumälde oder es Konto z erstelle — ohni Passwort."
+        }
+      ]
+    },
+    "es": {
+      "homeIntro": "Keymoji es un generador gratuito de contraseñas emoji: contraseñas seguras y memorables creadas con secuencias de emojis en más de 15 idiomas. Sin instalar apps, sin configuración, y con AI Story Mode opcional para historias personalizadas detrás de cada contraseña.",
+      "faq": [
+        {
+          "question": "¿Qué es Keymoji?",
+          "answer": "Keymoji es un generador de contraseñas gratuito basado en emojis. Crea contraseñas seguras y memorables con secuencias de emojis en más de 15 idiomas. También puedes activar el AI Story Mode para generar historias personalizadas de contraseñas emoji."
+        },
+        {
+          "question": "¿Son seguras las contraseñas emoji?",
+          "answer": "Sí. Las contraseñas emoji aumentan mucho la entropía de tu contraseña porque usan un conjunto de caracteres mucho más grande que el ASCII estándar. También resisten ataques de diccionario comunes e intentos de adivinación basados en IA."
+        },
+        {
+          "question": "¿Keymoji es gratuito?",
+          "answer": "Keymoji ofrece un nivel gratuito con límite diario de generación y un nivel Pro con generaciones ilimitadas, AI Story Mode y funciones de seguridad avanzadas."
+        },
+        {
+          "question": "¿Cómo funciona el inicio de sesión OTP?",
+          "answer": "Keymoji usa un OTP (contraseña de un solo uso) de 7 dígitos sin contraseña, enviado a tu correo. Introduce el código en la app para iniciar sesión o crear una cuenta, sin contraseñas."
+        }
+      ]
+    },
+    "nl": {
+      "homeIntro": "Keymoji is een gratis emoji-wachtwoordgenerator: veilige, memorabele wachtwoorden gemaakt van emoji-reeksen in 15+ talen. Geen app-installatie, geen setup, en optioneel de AI Story Mode voor gepersonaliseerde verhalen achter elk wachtwoord.",
+      "faq": [
+        {
+          "question": "Wat is Keymoji?",
+          "answer": "Keymoji is een gratis, emoji-gebaseerde wachtwoordgenerator. Het maakt memorabele, veilige wachtwoorden met emoji-reeksen in 15+ talen. Je kunt ook de AI Story Mode inschakelen om gepersonaliseerde emoji-wachtwoordverhalen te genereren."
+        },
+        {
+          "question": "Zijn emoji-wachtwoorden veilig?",
+          "answer": "Ja. Emoji-wachtwoorden vergroten de entropie van je wachtwoord aanzienlijk, omdat ze een veel groter tekenset gebruiken dan standaard-ASCII. Ze zijn ook bestand tegen veelvoorkomende woordenboekaanvallen en op basis van AI gebaseerde raadpogingen."
+        },
+        {
+          "question": "Is Keymoji gratis?",
+          "answer": "Keymoji heeft een gratis niveau met een dagelijkse generatielimiet en een Pro-niveau met onbeperkte generaties, AI Story Mode en geavanceerde beveiligingsfuncties."
+        },
+        {
+          "question": "Hoe werkt de OTP-login?",
+          "answer": "Keymoji gebruikt een wachtwoordloze, 7-cijferige OTP (eenmalig wachtwoord) die per e-mail wordt verzonden. Voer de code in de app in om in te loggen of een account te maken, zonder wachtwoorden."
+        }
+      ]
+    },
+    "it": {
+      "homeIntro": "Keymoji è un generatore gratuito di password emoji: password sicure e memorabili create con sequenze di emoji in oltre 15 lingue. Nessuna installazione di app, nessuna configurazione, e AI Story Mode opzionale per storie personalizzate dietro ogni password.",
+      "faq": [
+        {
+          "question": "Cos'è Keymoji?",
+          "answer": "Keymoji è un generatore di password gratuito basato su emoji. Crea password sicure e memorabili con sequenze di emoji in oltre 15 lingue. Puoi anche attivare l'AI Story Mode per generare storie personalizzate di password emoji."
+        },
+        {
+          "question": "Le password emoji sono sicure?",
+          "answer": "Sì. Le password emoji aumentano notevolmente l'entropia della password perché usano un set di caratteri molto più ampio dell'ASCII standard. Resistono anche ai comuni attacchi di dizionario e ai tentativi di indovettazione basati sull'IA."
+        },
+        {
+          "question": "Keymoji è gratuito?",
+          "answer": "Keymoji offre un livello gratuito con limite giornaliero di generazione e un livello Pro con generazioni illimitate, AI Story Mode e funzioni di sicurezza avanzate."
+        },
+        {
+          "question": "Come funziona il login OTP?",
+          "answer": "Keymoji usa un OTP (password usa e getta) di 7 cifre senza password, inviato via email. Inserisci il codice nell'app per accedere o creare un account, senza password."
+        }
+      ]
+    },
+    "fr": {
+      "homeIntro": "Keymoji est un générateur gratuit de mots de passe emoji : des mots de passe sécurisés et mémorables créés à partir de séquences d'emojis dans plus de 15 langues. Aucune installation d'app, aucune configuration, et l'AI Story Mode en option pour des histoires personnalisées derrière chaque mot de passe.",
+      "faq": [
+        {
+          "question": "Qu'est-ce que Keymoji ?",
+          "answer": "Keymoji est un générateur de mots de passe gratuit basé sur des emojis. Il crée des mots de passe sécurisés et mémorables avec des séquences d'emojis dans plus de 15 langues. Vous pouvez aussi activer l'AI Story Mode pour générer des histoires personnalisées de mots de passe emoji."
+        },
+        {
+          "question": "Les mots de passe emoji sont-ils sécurisés ?",
+          "answer": "Oui. Les mots de passe emoji augmentent considérablement l'entropie de votre mot de passe car ils utilisent un jeu de caractères bien plus large que l'ASCII standard. Ils résistent aussi aux attaques par dictionnaire courantes et aux tentatives de devinette basées sur l'IA."
+        },
+        {
+          "question": "Keymoji est-il gratuit ?",
+          "answer": "Keymoji propose un niveau gratuit avec une limite quotidienne de génération et un niveau Pro avec des générations illimitées, l'AI Story Mode et des fonctionnalités de sécurité avancées."
+        },
+        {
+          "question": "Comment fonctionne la connexion OTP ?",
+          "answer": "Keymoji utilise un OTP (mot de passe à usage unique) de 7 chiffres sans mot de passe, envoyé par e-mail. Saisissez le code dans l'app pour vous connecter ou créer un compte, sans mots de passe."
+        }
+      ]
+    },
+    "pl": {
+      "homeIntro": "Keymoji to bezpłatny generator haseł emoji: bezpieczne, zapamiętywalne hasła tworzone z sekwencji emoji w ponad 15 językach. Bez instalacji aplikacji, bez konfiguracji, i opcjonalnie AI Story Mode ze spersonalizowanymi historiami za każdym hasłem.",
+      "faq": [
+        {
+          "question": "Czym jest Keymoji?",
+          "answer": "Keymoji to bezpłatny, oparty na emoji generator haseł. Tworzy bezpieczne, zapamiętywalne hasła z sekwencji emoji w ponad 15 językach. Możesz też włączyć AI Story Mode, aby generować spersonalizowane historie haseł emoji."
+        },
+        {
+          "question": "Czy hasła emoji są bezpieczne?",
+          "answer": "Tak. Hasła emoji znacznie zwiększają entropię hasła, ponieważ używają znacznie większego zbioru znaków niż standardowy ASCII. Odporne są też na powszechne ataki słownikowe i próby zgadywania oparte na AI."
+        },
+        {
+          "question": "Czy Keymoji jest bezpłatny?",
+          "answer": "Keymoji oferuje bezpłatny poziom z dziennym limitem generowania oraz poziom Pro z nieograniczoną liczbą generowań, AI Story Mode i zaawansowanymi funkcjami bezpieczeństwa."
+        },
+        {
+          "question": "Jak działa logowanie OTP?",
+          "answer": "Keymoji używa bezhasłowego, 7-cyfrowego OTP (hasła jednorazowego) wysyłanego e-mailem. Wprowadź kod w aplikacji, aby się zalogować lub utworzyć konto, bez haseł."
+        }
+      ]
+    },
+    "ru": {
+      "homeIntro": "Keymoji — это бесплатный генератор паролей с эмодзи: надёжные и запоминающиеся пароли из последовательностей эмодзи на 15+ языках. Без установки приложений, без настройки, и по желанию AI Story Mode с персонализированными историями за каждым паролем.",
+      "faq": [
+        {
+          "question": "Что такое Keymoji?",
+          "answer": "Keymoji — это бесплатный генератор паролей на основе эмодзи. Он создаёт надёжные и запоминающиеся пароли из последовательностей эмодзи на 15+ языках. Ты также можешь включить AI Story Mode, чтобы создавать персонализированные истории emoji-паролей."
+        },
+        {
+          "question": "Пароли с эмодзи надёжны?",
+          "answer": "Да. Пароли с эмодзи значительно повышают энтропию пароля, потому что используют гораздо больший набор символов, чем стандартный ASCII. Они также устойчивы к распространённым словарным атакам и попыткам подбора на основе ИИ."
+        },
+        {
+          "question": "Keymoji бесплатный?",
+          "answer": "Keymoji предлагает бесплатный уровень с дневным лимитом генерации и уровень Pro с неограниченной генерацией, AI Story Mode и расширенными функциями безопасности."
+        },
+        {
+          "question": "Как работает OTP-вход?",
+          "answer": "Keymoji использует беспарольный 7-значный OTP (одноразовый пароль), отправляемый на твою электронную почту. Введи код в приложении, чтобы войти или создать аккаунт, — без паролей."
+        }
+      ]
+    },
+    "tr": {
+      "homeIntro": "Keymoji, ücretsiz bir emoji şifre oluşturucudur: 15'ten fazla dilde emoji dizilerinden oluşan güvenli ve akılda kalıcı şifreler. Uygulama kurulumu yok, yapılandırma yok, ve her şifrenin arkasında kişiselleştirilmiş hikayeler için isteğe bağlı AI Story Mode.",
+      "faq": [
+        {
+          "question": "Keymoji nedir?",
+          "answer": "Keymoji, ücretsiz ve emoji tabanlı bir şifre oluşturucudur. 15'ten fazla dilde emoji dizileriyle akılda kalıcı, güvenli şifreler oluşturur. Ayrıca kişiselleştirilmiş emoji şifre hikayeleri oluşturmak için AI Story Mode'u etkinleştirebilirsiniz."
+        },
+        {
+          "question": "Emoji şifreler güvenli mi?",
+          "answer": "Evet. Emoji şifreler, standart ASCII'den çok daha geniş bir karakter seti kullandığı için şifrenizin entropisini önemli ölçüde artırır. Yaygın sözlük saldırılarına ve yapay zeka tabanlı tahmin denemelerine de dirençlidirler."
+        },
+        {
+          "question": "Keymoji ücretsiz mi?",
+          "answer": "Keymoji, günlük oluşturma limitine sahip ücretsiz bir seviye ve sınırsız oluşturma, AI Story Mode ve gelişmiş güvenlik özellikleri sunan bir Pro seviyesi içerir."
+        },
+        {
+          "question": "OTP girişi nasıl çalışır?",
+          "answer": "Keymoji, e-postanıza gönderilen şifresiz, 7 haneli bir OTP (tek kullanımlık şifre) kullanır. Giriş yapmak veya hesap oluşturmak için kodu uygulamaya girin — şifre yok."
+        }
+      ]
+    },
+    "af": {
+      "homeIntro": "Keymoji is 'n gratis emoji-wagwoordgenerator: veilige, memorabele wagwoorde geskep uit emoji-reekse in 15+ tale. Geen app-implementasie, geen opstelling, en opsioneel die AI Story Mode vir gepersonaliseerde stories agter elke wagwoord.",
+      "faq": [
+        {
+          "question": "Wat is Keymoji?",
+          "answer": "Keymoji is 'n gratis, emoji-gebaseerde wagwoordgenerator. Dit skep veilige, memorabele wagwoorde met emoji-reekse in 15+ tale. Jy kan ook die AI Story Mode aktiveer om gepersonaliseerde emoji-wagwoordverhale te skep."
+        },
+        {
+          "question": "Is emoji-wagwoorde veilig?",
+          "answer": "Ja. Emoji-wagwoorde vergroot die entropie van jou wagwoord aansienlik omdat hulle 'n baie groter tekenstel gebruik as standaard-ASCII. Hulle weerstaan ook algemene woordeboekaanvalle en KI-gebaseerde raadpoginge."
+        },
+        {
+          "question": "Is Keymoji gratis?",
+          "answer": "Keymoji bied 'n gratis vlak met 'n daaglikse generasielimiet en 'n Pro-vlak met onbeperkte generasies, AI Story Mode en gevorderde sekuriteitsfunksies."
+        },
+        {
+          "question": "Hoe werk die OTP-trek-in?",
+          "answer": "Keymoji gebruik 'n wagwoordlose, 7-syfer OTP (eenmalige wagwoord) wat per e-pos gestuur word. Voer die kode in die app in om in te teken of 'n rekening te skep — sonder wagwoorde."
+        }
+      ]
+    },
+    "ja": {
+      "homeIntro": "Keymojiは無料の絵文字パスワードジェネレーターです。15以上の言語の絵文字シーケンスから、安全で覚えやすいパスワードを作成します。アプリのインストールも設定も不要で、オプションのAI Story Modeなら、各パスワードにまつわるパーソナライズされたストーリーを生成できます。",
+      "faq": [
+        {
+          "question": "Keymojiとは何ですか？",
+          "answer": "Keymojiは無料で使える、絵文字ベースのパスワードジェネレーターです。15以上の言語で絵文字のシーケンスから安全で覚えやすいパスワードを作成します。AI Story Modeを有効にして、パーソナライズされた絵文字パスワードのストーリーを生成することもできます。"
+        },
+        {
+          "question": "絵文字パスワードは安全ですか？",
+          "answer": "はい。絵文字パスワードは、標準のASCIIよりもはるかに大きな文字セットを使用するため、パスワードのエンロピーを大幅に高めます。一般的な辞書攻撃やAIベースの推測にも耐性があります。"
+        },
+        {
+          "question": "Keymojiは無料ですか？",
+          "answer": "Keymojiは、1日あたりの生成制限付きの無料レベルと、無制限の生成、AI Story Mode、高度なセキュリティ機能を備えたProレベルを提供しています。"
+        },
+        {
+          "question": "OTPログインはどのように機能しますか？",
+          "answer": "Keymojiは、メールで送信されるパスワードレスの7桁OTP（ワンタイムパスワード）を使用します。アプリでコードを入力してログインまたはアカウントを作成します。パスワードは不要です。"
+        }
+      ]
+    },
+    "ko": {
+      "homeIntro": "Keymoji는 무료 이모지 비밀번호 생성기입니다. 15개 이상의 언어로 이모지 시퀀스를 사용해 안전하고 기억하기 쉬운 비밀번호를 만듭니다. 앱 설치도 설정도 필요 없고, 옵션 AI Story Mode로 각 비밀번호에 맞춘 개인화 스토리를 만들 수 있습니다.",
+      "faq": [
+        {
+          "question": "Keymoji는 무엇인가요?",
+          "answer": "Keymoji는 무료 이모지 기반 비밀번호 생성기입니다. 15개 이상의 언어로 이모지 시퀀스를 사용해 안전하고 기억하기 쉬운 비밀번호를 만듭니다. AI Story Mode를 활성화해 맞춤 이모지 비밀번호 스토리를 만들 수도 있습니다."
+        },
+        {
+          "question": "이모지 비밀번호는 안전한가요?",
+          "answer": "네. 이모지 비밀번호는 표준 ASCII보다 훨씬 큰 문자 집합을 사용하기 때문에 비밀번호의 엔트로피를 크게 높입니다. 일반적인 사전 공격과 AI 기반 추측에도 견딥니다."
+        },
+        {
+          "question": "Keymoji는 무료인가요?",
+          "answer": "Keymoji는 일일 생성 제한이 있는 무료 단계와 무제한 생성, AI Story Mode, 고급 보안 기능이 있는 Pro 단계를 제공합니다."
+        },
+        {
+          "question": "OTP 로그인은 어떻게 작동하나요?",
+          "answer": "Keymoji는 이메일로 전송되는 비밀번호 없는 7자리 OTP(일회용 비밀번호)를 사용합니다. 앱에서 코드를 입력해 로그인하거나 계정을 만드세요. 비밀번호는 필요하지 않습니다."
+        }
+      ]
+    },
+    "tlh": {
+      "homeIntro": "Keymoji is a free emoji password generator: secure, memorable passwords built from emoji sequences in 15+ languages. No app install, no setup, and optional AI Story Mode for personalised stories behind each password.",
+      "faq": [
+        {
+          "question": "What is Keymoji?",
+          "answer": "Keymoji is a free, emoji-based password generator. It creates memorable, secure passwords using emoji sequences in 15+ languages. You can also enable AI Story Mode to generate personalised emoji-password stories."
+        },
+        {
+          "question": "Are emoji passwords secure?",
+          "answer": "Yes. Emoji passwords significantly increase the entropy of your password by using a much larger character set than standard ASCII. They are also resistant to common dictionary attacks and AI-based guessing."
+        },
+        {
+          "question": "Is Keymoji free to use?",
+          "answer": "Keymoji has a free tier with daily generation limits and a Pro tier for unlimited generations, AI Story Mode, and advanced security features."
+        },
+        {
+          "question": "How does the OTP login work?",
+          "answer": "Keymoji uses a passwordless, 7-digit OTP (One-Time Password) sent to your email. Enter the code in the app to log in or create an account — no passwords needed."
+        }
+      ]
+    },
+    "sjn": {
+      "homeIntro": "Keymoji is a free emoji password generator: secure, memorable passwords built from emoji sequences in 15+ languages. No app install, no setup, and optional AI Story Mode for personalised stories behind each password.",
+      "faq": [
+        {
+          "question": "What is Keymoji?",
+          "answer": "Keymoji is a free, emoji-based password generator. It creates memorable, secure passwords using emoji sequences in 15+ languages. You can also enable AI Story Mode to generate personalised emoji-password stories."
+        },
+        {
+          "question": "Are emoji passwords secure?",
+          "answer": "Yes. Emoji passwords significantly increase the entropy of your password by using a much larger character set than standard ASCII. They are also resistant to common dictionary attacks and AI-based guessing."
+        },
+        {
+          "question": "Is Keymoji free to use?",
+          "answer": "Keymoji has a free tier with daily generation limits and a Pro tier for unlimited generations, AI Story Mode, and advanced security features."
+        },
+        {
+          "question": "How does the OTP login work?",
+          "answer": "Keymoji uses a passwordless, 7-digit OTP (One-Time Password) sent to your email. Enter the code in the app to log in or create an account — no passwords needed."
+        }
+      ]
+    }
+  }
+}

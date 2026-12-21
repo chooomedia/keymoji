@@ -139,6 +139,7 @@ scripts/
 !scripts/
 scripts/*
 !scripts/package-extension.js
+!scripts/generate-blog-static.js
 !scripts/generate-extension-store-assets.js
 !scripts/validate-publer-analytics-export.js
 !scripts/check-types.js

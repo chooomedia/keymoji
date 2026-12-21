@@ -579,8 +579,22 @@ export default {
             submitCode: '✅ Подтвердить код',
             verifying: 'Проверка...',
             codeError: 'Пожалуйста, введите 7-значный код.',
-            codeInvalid: 'Неверный или просроченный код. Запросите новый.'
+            codeInvalid: 'Неверный или просроченный код. Запросите новый.',
+        
+            codeExpired: 'Срок действия кода истёк. Запроси новый.',
+            serviceUnavailable: 'Сервис проверки недоступен. Повтори попытку позже.'
         },
+
+        // Login error messages (mapped from server errorCode)
+        login: {
+            rateLimitExceeded: 'Слишком много попыток. Подожди 10 минут.',
+            invalidEmail: 'Введи действительный адрес электронной почты.',
+            emailServiceError:
+                'Сервис электронной почты временно недоступен. Повтори попытку позже.'
+        },
+
+        // Privacy link in account footer
+        privacyLink: 'Политика конфиденциальности и права на данные',
 
         // Секция помощи
         help: {
@@ -655,7 +669,10 @@ export default {
             magicLinkVerificationFailed: 'Проверка кода не удалась',
             chartDataRefreshed: 'Данные графика обновлены!',
             refreshFailed: 'Не удалось обновить данные',
-            noNewData: 'Новых данных нет'
+            noNewData: 'Новых данных нет',
+        
+            logoutSuccess: 'Выход выполнен успешно',
+            magicLinkSent: 'Код отправлен! Введи 7-значный код из письма.',
         },
 
         // Apertus Info

@@ -567,8 +567,22 @@ export default {
             codeError: "7-QIn yI'ang.",
             codeInvalid: "QIn Qagh pagh Qaw'lu'. chu' yIngeH.",
             codeExpiry: "• QIn 15 rep Qaw'laH",
-            noLink: "• QIn yI'ang - maH 'IDnar yIlo'Qo'"
+            noLink: "• QIn yI'ang - maH 'IDnar yIlo'Qo'",
+        
+            codeExpired: 'This code has expired. Please request a new one.',
+            serviceUnavailable: 'Verification service unavailable. Please try again later.'
         },
+
+        // Login error messages (mapped from server errorCode)
+        login: {
+            rateLimitExceeded: 'Too many attempts. Please wait 10 minutes.',
+            invalidEmail: 'Please enter a valid email address.',
+            emailServiceError:
+                'Email service is currently unavailable. Please try again later.'
+        },
+
+        // Privacy link in account footer
+        privacyLink: 'Privacy Policy & Data Rights',
 
         // Help section
         help: {
@@ -576,7 +590,10 @@ export default {
             spamFolder: "• QIn QulwI' yIlan",
             magicLinkExpiry: "• maH 'IDnar 15 rep Qaw'laH",
             requestNewLink: "• maH 'IDnar chu' yIngeH",
-            noPassword: "• gwedh poQbe' - maH 'IDnar yI'ang"
+            noPassword: "• gwedh poQbe' - maH 'IDnar yI'ang",
+        
+            codeExpiry: '• The code is valid for 15 minutes',
+            noLink: '• No link click needed — just enter the code',
         },
 
         // Footer
@@ -638,7 +655,12 @@ export default {
             magicLinkVerificationFailed: "QIn 'achlaHbe'",
             chartDataRefreshed: "De' QulwI' chu'moHlu'!",
             refreshFailed: "De' chu'moHlaHbe'",
-            noNewData: "De' chu' Qagh"
+            noNewData: "De' chu' Qagh",
+        
+            logoutSuccess: 'Successfully logged out',
+            magicLinkSent: 'Code sent! Enter the 7-digit code from your email.',
+            accountFound: 'Account found',
+            newAccountCreated: 'Account created! Welcome, {name}! 🎉',
         },
 
         // Demo Chart

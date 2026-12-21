@@ -585,8 +585,22 @@ export default {
             submitCode: '✅ Code bevestigen',
             verifying: 'Controleren...',
             codeError: 'Voer de 7-cijferige code in.',
-            codeInvalid: 'Ongeldige of verlopen code. Vraag een nieuwe aan.'
+            codeInvalid: 'Ongeldige of verlopen code. Vraag een nieuwe aan.',
+        
+            codeExpired: 'Deze code is verlopen. Vraag een nieuwe aan.',
+            serviceUnavailable: 'Verificatieservice niet beschikbaar. Probeer het later opnieuw.'
         },
+
+        // Login error messages (mapped from server errorCode)
+        login: {
+            rateLimitExceeded: 'Te veel pogingen. Wacht 10 minuten.',
+            invalidEmail: 'Voer een geldig e-mailadres in.',
+            emailServiceError:
+                'E-mailservice is momenteel niet beschikbaar. Probeer het later opnieuw.'
+        },
+
+        // Privacy link in account footer
+        privacyLink: 'Privacybeleid & gegevensrechten',
 
         help: {
             title: '💡 Heb je hulp nodig?',
@@ -663,7 +677,10 @@ export default {
             magicLinkVerificationFailed: 'Verificatie van code mislukt',
             chartDataRefreshed: 'Grafiekgegevens succesvol vernieuwd!',
             refreshFailed: 'Vernieuwen van gegevens mislukt',
-            noNewData: 'Geen nieuwe gegevens beschikbaar'
+            noNewData: 'Geen nieuwe gegevens beschikbaar',
+        
+            logoutSuccess: 'Succesvol uitgelogd',
+            magicLinkSent: 'Code verzonden! Voer de 7-cijferige code uit je e-mail in.',
         },
 
         // Apertus Info
