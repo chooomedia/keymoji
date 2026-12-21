@@ -37,12 +37,12 @@ jobs:
 
             - name: Generate .env.production with secrets
               run: |
-                  # N8N_BLOG_WEBHOOK_URL (Secret WEBHOOK_BASE) erreicht das
-                  # Blog-Build-Skript nur als env des Build-Schritts und wird
-                  # bewusst NICHT in .env.production geschrieben: die URL darf
-                  # nie über DefinePlugin im Client-Bundle landen.
                   # VITE_API_URL: Vercel backend URL for serverless functions (story, account, magic-link etc.)
-                  # Must be set as GitHub Secret: VITE_API_URL = https://keymoji-kappa.vercel.app
+                  # Must be set as GitHub Secret: VITE_API_URL = https://its.keymoji.wtf/api
+                  # Das Blog-Build-Skript (scripts/generate-blog-static.js) liest
+                  # denselben Schlüssel aus .env.production und ruft den
+                  # öffentlichen Backend-Endpoint /api/blog auf - kein
+                  # n8n-Host, keine Credentials im Build nötig.
                   if [ -n "${{ secrets.VITE_API_URL }}" ]; then
                     echo "VITE_API_URL=${{ secrets.VITE_API_URL }}" >> .env.production
                     echo "✅ VITE_API_URL set from GitHub Secret."
@@ -66,11 +66,6 @@ jobs:
               run: npm run typecheck
 
             - name: Build project
-              env:
-                  # Nur Build-Zeit: scripts/generate-blog-static.js liest die
-                  # Variable aus process.env; bei Credentials im Wert bleibt
-                  # der Wert serverseitig (Secret, nie im Bundle).
-                  N8N_BLOG_WEBHOOK_URL: ${{ secrets.WEBHOOK_BASE }}
               run: npm run build
 
             - name: Upload build artifacts

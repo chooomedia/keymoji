@@ -306,10 +306,12 @@ export const WEBHOOKS = {
     },
 
     // Blog Posts
-    // POSTS/POST entfernt: der Browser liest Blog-Inhalte aus der statischen
-    // Build-Datei /blog-data/posts.json (scripts/generate-blog-static.js),
-    // nicht direkt vom n8n-Webhook. LIKE läuft weiter über den Vercel-Proxy.
+    // POSTS ist der öffentliche Lese-Endpoint des Backends (api/blog.js),
+    // der den n8n-Blog-Posts-Webhook serverseitig proxyt und N8N_WEBHOOK_SECRET
+    // selbst mitführt. Der Client braucht weder n8n-Host noch Credentials.
+    // LIKE läuft weiter über den Vercel-Proxy.
     BLOG: {
+        POSTS: `${API_URL}/blog`,
         LIKE: `${API_URL}/blog/like` // Vercel API → n8n webhook
     }
 };
