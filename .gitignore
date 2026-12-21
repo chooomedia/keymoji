@@ -144,6 +144,9 @@ scripts/*
 !scripts/validate-publer-analytics-export.js
 !scripts/check-types.js
 !scripts/ts-baseline.json
+# Gemeinsame Build-Helper (Paket C der Blog-Neuaufstellung)
+!scripts/lib/
+!scripts/lib/pillar-data.js
 store-assets/
 
 # Analytics & Search Console exports (lokale Daten, nicht versionieren)

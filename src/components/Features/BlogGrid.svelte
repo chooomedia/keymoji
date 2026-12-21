@@ -9,6 +9,7 @@
     import { getBlogUrl, getBlogShareUrl } from '../../utils/blogNavigation';
     import { currentLanguage, translations } from '../../stores/contentStore.js';
     import { get } from 'svelte/store';
+    import { BLOG_CATEGORIES } from '../../data/blogCategories';
     
     const LIKED_POSTS_KEY = 'keymoji_blog_liked_posts';
     
@@ -63,28 +64,32 @@
     let showBigHeartAnimation = false; // Große zentrierte Herz-Animation für Success
     let buttonParticles = new Map(); // Map: postId -> { show: boolean, buttonElement: HTMLElement }
     
+    // Feste Kategorieliste aus src/data/blogCategories.ts (Paket C): keine
+    // Freitexte mehr. Kategorien ohne Artikel werden nicht angezeigt (leerer
+    // Blog => nur "All").
     $: categoriesWithCounts = (() => {
-        const categoryMap = new Map();
-        categoryMap.set('all', posts.length);
-        
+        const countsByCategory = new Map();
         posts.forEach(post => {
             if (post.category) {
-                const current = categoryMap.get(post.category) || 0;
-                categoryMap.set(post.category, current + 1);
+                countsByCategory.set(post.category, (countsByCategory.get(post.category) || 0) + 1);
             }
         });
-        
-        return Array.from(categoryMap.entries()).map(([category, count]) => ({
-            category,
-            count
-        })).sort((a, b) => {
-            if (a.category === 'all') return -1;
-            if (b.category === 'all') return 1;
-            return b.count - a.count;
-        });
+
+        const entries = [{ category: 'all', label: 'All', count: posts.length }];
+        for (const category of BLOG_CATEGORIES) {
+            const count = countsByCategory.get(category.slug) || 0;
+            if (count > 0) {
+                entries.push({ category: category.slug, label: category.label, count });
+            }
+        }
+        return entries;
     })();
-    
+
     $: categories = categoriesWithCounts.map(c => c.category);
+
+    $: selectedCategoryItem =
+        categoriesWithCounts.find(c => c.category === selectedCategory) ||
+        { category: 'all', label: 'All', count: 0 };
     
     $: filteredPosts = (() => {
         let filtered = posts;
@@ -595,9 +600,7 @@
                     aria-controls="category-dropdown-menu"
                 >
                     <span class="truncate">
-                        {selectedCategory === 'all' 
-                            ? `All (${categoriesWithCounts.find(c => c.category === 'all')?.count || 0})`
-                            : `${selectedCategory} (${categoriesWithCounts.find(c => c.category === selectedCategory)?.count || 0})`}
+                        {selectedCategoryItem.label} ({selectedCategoryItem.count})
                     </span>
                     <svg 
                         class="w-4 h-4 flex-shrink-0 transition-transform duration-200 {isDropdownOpen ? 'transform rotate-180' : ''}" 
@@ -653,10 +656,10 @@
                                             : 'text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-aubergine-800'}"
                                     role="menuitem"
                                     tabindex="-1"
-                                    aria-label="Filter by {item.category === 'all' ? 'all categories' : item.category}"
+                                    aria-label="Filter by {item.category === 'all' ? 'all categories' : item.label}"
                                 >
                                     <div class="flex items-center justify-between gap-3">
-                                        <span class="truncate">{item.category === 'all' ? 'All' : item.category}</span>
+                                        <span class="truncate">{item.label}</span>
                                         <span class="text-xs opacity-75 flex-shrink-0">({item.count})</span>
                                     </div>
                                 </button>

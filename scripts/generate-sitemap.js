@@ -32,6 +32,10 @@ const supportedLanguages = [
     'ko'
 ];
 
+// Pillar-Daten (Paket C): gleicher Reader wie generate-static-routes.js und
+// generate-blog-static.js (scripts/lib/pillar-data.js).
+const { loadBlogPillars } = require('./lib/pillar-data');
+
 // Quelldateien pro Route für ehrliche lastmod-Werte (max.mtime).
 // Build-Zeitstempel als Fallback, wenn keine Quelle gefunden wird.
 const routeSources = {
@@ -159,6 +163,23 @@ function generateSitemap(buildDir) {
 `;
         });
     });
+
+    // Pillar-Seiten (Paket C): /blog/<cluster>/, Englisch-only, keine
+    // hreflang-Alternates (Blog ist Englisch-only). lastmod aus der
+    // Quelldatei der Pillar-Inhalte.
+    const blogPillars = loadBlogPillars();
+    const pillarLastmod = (sourceMtime('src/data/blogPillars.ts') || new Date()).toISOString();
+    Object.values(blogPillars).forEach(pillar => {
+        const url = `${baseUrl}/blog/${pillar.slug}/`;
+        sitemap += `  <url>
+    <loc>${url}</loc>
+    <lastmod>${pillarLastmod}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+`;
+    });
+    console.log(`📝 [sitemap] ${Object.keys(blogPillars).length} Pillar-URLs ergänzt`);
 
     // Blog-Artikel aus dem Manifest (P1.2). Ein <url> pro Variante; bei
     // mehrsprachigen Slugs dieselben hreflang-Alternates + x-default wie in

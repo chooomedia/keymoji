@@ -11,12 +11,13 @@
     import { appVersion } from '../utils/version';
     import LoadingScreen from '../components/UI/LoadingScreen.svelte';
     import SEO from '../components/SEO.svelte';
+    import { isClusterSlug } from '../data/blogCategories';
     // PERFORMANCE: Index bleibt synchron (Hauptseite, muss schnell laden)
     import Index from '../index.svelte';
     
     // PERFORMANCE: Lazy Loading für Routes (Code Splitting)
     // Diese Komponenten werden nur geladen, wenn die Route besucht wird
-    let BlogGrid, BlogPost, VersionHistory, ContactForm, AccountManager, StaticPage, LegalPage, NotFound;
+    let BlogGrid, BlogPost, ClusterPage, VersionHistory, ContactForm, AccountManager, StaticPage, LegalPage, NotFound;
     let routesLoaded = false;
     let loadingTimeout = null;
     let loadingStartTime = Date.now();
@@ -40,6 +41,11 @@
                 name: 'BlogPost',
                 loader: () => import('../components/Features/BlogPost.svelte'),
                 setter: (module) => { BlogPost = module.default; }
+            },
+            {
+                name: 'ClusterPage',
+                loader: () => import('../components/Features/ClusterPage.svelte'),
+                setter: (module) => { ClusterPage = module.default; }
             },
             {
                 name: 'VersionHistory',
@@ -510,15 +516,30 @@
             {/if}
         </Route>
         
+        <!-- Cluster-Slugs (/blog/<cluster>/) rendern die Pillar-Seite; alle
+             anderen Slugs den Artikel. Blog ist Englisch-only, deshalb gilt
+             die Cluster-Prüfung auch für /:lang/blog/:slug. -->
         <Route path="/blog/:slug" let:params>
-            {#if BlogPost}
+            {#if isClusterSlug(params.slug)}
+                {#if ClusterPage}
+                    <svelte:component this={ClusterPage} slug={params.slug} />
+                {:else}
+                    <LoadingScreen message="Loading blog..." showDebugInfo={false} loadingStartTime={loadingStartTime} />
+                {/if}
+            {:else if BlogPost}
                 <svelte:component this={BlogPost} slug={params.slug} />
             {:else}
                 <LoadingScreen message="Loading blog post..." showDebugInfo={false} loadingStartTime={loadingStartTime} />
             {/if}
         </Route>
         <Route path="/:lang/blog/:slug" let:params>
-            {#if BlogPost}
+            {#if isClusterSlug(params.slug)}
+                {#if ClusterPage}
+                    <svelte:component this={ClusterPage} slug={params.slug} />
+                {:else}
+                    <LoadingScreen message="Loading blog..." showDebugInfo={false} loadingStartTime={loadingStartTime} />
+                {/if}
+            {:else if BlogPost}
                 <svelte:component this={BlogPost} slug={params.slug} />
             {:else}
                 <LoadingScreen message="Loading blog post..." showDebugInfo={false} loadingStartTime={loadingStartTime} />
