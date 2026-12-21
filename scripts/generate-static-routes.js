@@ -105,7 +105,7 @@ function escapeHtml(value) {
 }
 
 const staticSectionStyle =
-    'max-width: 800px; margin: 0 auto; padding: 2rem; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;';
+    'max-width: 800px; margin: 0 auto; padding: 2rem; font-family: -apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, sans-serif;';
 
 // Sichtbare lokalisierte Inhalte für Crawler und No-JS-Besucher (P1.1).
 // Svelte 3 hängt an #app statt es zu ersetzen, src/index.js entfernt das
