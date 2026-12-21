@@ -70,8 +70,39 @@ function lastmodFor(routePath, lang) {
     return (newest || new Date()).toISOString();
 }
 
+// Manifest der Blog-Artikel aus build/blog-manifest.json (geschrieben von
+// scripts/generate-blog-static.js, Task P1.2). Fehlt die Datei (Blog-API war
+// beim Build nicht erreichbar), werden keine Artikel-URLs ergänzt.
+function readBlogManifest(buildDir) {
+    const manifestPath = path.join(buildDir, 'blog-manifest.json');
+    if (!fs.existsSync(manifestPath)) return [];
+    try {
+        const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+        if (!Array.isArray(manifest)) return [];
+        // Nur Einträge mit gültiger Sprache und Slug übernehmen.
+        return manifest.filter(
+            entry =>
+                entry &&
+                typeof entry.slug === 'string' &&
+                entry.slug &&
+                supportedLanguages.includes(entry.language)
+        );
+    } catch (error) {
+        console.warn('⚠️ [sitemap] blog-manifest.json unlesbar, überspringe Blog-Artikel:', error.message);
+        return [];
+    }
+}
+
+// updatedAt (ISO-Datetime oder Datum) als YYYY-MM-DD für <lastmod>.
+function toLastmodDate(value) {
+    if (!value) return '';
+    const date = new Date(value);
+    if (isNaN(date.getTime())) return '';
+    return date.toISOString().slice(0, 10);
+}
+
 // Generiere XML-Sitemap
-function generateSitemap() {
+function generateSitemap(buildDir) {
     const baseUrl = 'https://keymoji.wtf';
     const currentDate = new Date().toISOString();
 
@@ -119,6 +150,70 @@ function generateSitemap() {
 `;
         });
     });
+
+    // Blog-Artikel aus dem Manifest (P1.2). Ein <url> pro Variante; bei
+    // mehrsprachigen Slugs dieselben hreflang-Alternates + x-default wie in
+    // den Shells (x-default = englische Variante, sonst erste Variante in
+    // supportedLanguages-Reihenfolge).
+    const blogEntries = readBlogManifest(buildDir);
+    if (blogEntries.length > 0) {
+        const bySlug = new Map();
+        blogEntries.forEach(entry => {
+            if (!bySlug.has(entry.slug)) bySlug.set(entry.slug, []);
+            bySlug.get(entry.slug).push(entry);
+        });
+
+        bySlug.forEach((entries, slug) => {
+            entries.forEach(entry => {
+                const lang = entry.language;
+                const url = `${baseUrl}${localize(`/blog/${slug}`, lang)}/`;
+                const lastmod = toLastmodDate(entry.updatedAt);
+
+                sitemap += `  <url>
+    <loc>${url}</loc>`;
+                if (lastmod) {
+                    sitemap += `
+    <lastmod>${lastmod}</lastmod>`;
+                }
+                sitemap += `
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>`;
+
+                if (entries.length > 1) {
+                    entries.forEach(altEntry => {
+                        const altUrl = `${baseUrl}${localize(
+                            `/blog/${slug}`,
+                            altEntry.language
+                        )}/`;
+                        sitemap += `
+    <xhtml:link rel="alternate" hreflang="${altEntry.language}" href="${altUrl}" />`;
+                    });
+                    const enEntry = entries.find(e => e.language === 'en');
+                    const defaultEntry =
+                        enEntry ||
+                        [...entries].sort(
+                            (a, b) =>
+                                supportedLanguages.indexOf(a.language) -
+                                supportedLanguages.indexOf(b.language)
+                        )[0];
+                    const defaultUrl = `${baseUrl}${localize(
+                        `/blog/${slug}`,
+                        defaultEntry.language
+                    )}/`;
+                    sitemap += `
+    <xhtml:link rel="alternate" hreflang="x-default" href="${defaultUrl}" />`;
+                }
+
+                sitemap += `
+  </url>
+`;
+            });
+        });
+
+        console.log(
+            `📝 [sitemap] ${blogEntries.length} Blog-Artikel-URLs aus blog-manifest.json ergänzt`
+        );
+    }
 
     sitemap += `</urlset>`;
 
@@ -207,7 +302,7 @@ function generateSitemapAndRobots() {
     console.log('🚀 Generating sitemap.xml and robots.txt...');
 
     // Generiere sitemap.xml
-    const sitemap = generateSitemap();
+    const sitemap = generateSitemap(buildDir);
     const sitemapPath = path.join(buildDir, 'sitemap.xml');
     fs.writeFileSync(sitemapPath, sitemap);
     console.log('✅ Generated: sitemap.xml');
