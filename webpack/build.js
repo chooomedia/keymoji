@@ -1,3 +1,10 @@
+// Paket A der Roadmap: Tailwind-Purge-Gate. TW_PURGE=1 markiert den
+// Produktions-Build (lokales npm run build + CI-Jobs). start.js setzt das Flag
+// nicht, der Dev-Server bleibt ungepurged (DX). Bewusst kein NODE_ENV: PR #61
+// filtert NODE_ENV aus dotenv (utils/environment.js) und postcss.config.js gate
+// cssnano daran - ein Setzen würde cssnano einschalten (Verhaltensänderung).
+process.env.TW_PURGE = '1';
+
 const { merge } = require('webpack-merge');
 // Prod-Build: Svelte echter Prod-Modus (dev:false), mode-getrieben - unabhängig
 // von process.env.NODE_ENV und .env*-Dateien.
@@ -272,6 +279,9 @@ module.exports = merge(common, {
             config: [
                 __filename,
                 path.resolve(__dirname, 'common.js'),
+                // Paket A: tailwind.config.js steuert den Purge; ohne diesen
+                // Eintrag serviert der Filesystem-Cache alte CSS-Transforms.
+                path.resolve(__dirname, '..', 'tailwind.config.js'),
                 path.resolve(__dirname, 'utils', 'environment.js'),
                 path.resolve(__dirname, 'utils', 'plugins.js'),
                 path.resolve(__dirname, '..', 'package.json'),
