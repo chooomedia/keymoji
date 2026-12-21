@@ -37,14 +37,10 @@ jobs:
 
             - name: Generate .env.production with secrets
               run: |
-                  # SECURITY: Set webhook URLs from GitHub Secrets for build
-                  # These are injected at build-time via VITE_ prefix for frontend access
-                  
-                  # Existing secrets (preserved for backward compatibility)
-                  if [ -n "${{ secrets.WEBHOOK_BASE }}" ]; then
-                    echo "VITE_N8N_URL=${{ secrets.WEBHOOK_BASE }}" > .env.production
-                  fi
-                  
+                  # N8N_BLOG_WEBHOOK_URL (Secret WEBHOOK_BASE) erreicht das
+                  # Blog-Build-Skript nur als env des Build-Schritts und wird
+                  # bewusst NICHT in .env.production geschrieben: die URL darf
+                  # nie über DefinePlugin im Client-Bundle landen.
                   # VITE_API_URL: Vercel backend URL for serverless functions (story, account, magic-link etc.)
                   # Must be set as GitHub Secret: VITE_API_URL = https://keymoji-kappa.vercel.app
                   if [ -n "${{ secrets.VITE_API_URL }}" ]; then
@@ -53,10 +49,6 @@ jobs:
                   else
                     echo "⚠️ WARNING: VITE_API_URL not set — Story Mode and API calls will fail on production!"
                   fi
-                  if [ -n "${{ secrets.WEBHOOK_TEST_BASE }}" ]; then
-                    echo "WEBHOOK_TEST_BASE=${{ secrets.WEBHOOK_TEST_BASE }}" >> .env.production
-                  fi
-                  
                   # SECURITY: Apertus webhook URL as secret (full URL)
                   # This is the secure way - URL is hidden from codebase
                   if [ -n "${{ secrets.WEBHOOK_APERTUS_TEST }}" ]; then
@@ -74,6 +66,11 @@ jobs:
               run: npm run typecheck
 
             - name: Build project
+              env:
+                  # Nur Build-Zeit: scripts/generate-blog-static.js liest die
+                  # Variable aus process.env; bei Credentials im Wert bleibt
+                  # der Wert serverseitig (Secret, nie im Bundle).
+                  N8N_BLOG_WEBHOOK_URL: ${{ secrets.WEBHOOK_BASE }}
               run: npm run build
 
             - name: Upload build artifacts
