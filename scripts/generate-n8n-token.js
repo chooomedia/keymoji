@@ -43,13 +43,13 @@ console.log('\n📝 Next Steps:\n');
 
 if (environment === 'dev') {
     console.log('1. Add to .env.local (Development):');
-    console.log(`   VITE_N8N_APERTUS_TOKEN=${token}\n`);
+    console.log(`   N8N_APERTUS_TOKEN=${token}\n`);
     console.log('2. Add to n8n Environment Variables:');
     console.log(`   Name: N8N_APERTUS_TOKEN`);
     console.log(`   Value: ${token}\n`);
 } else if (environment === 'prod') {
     console.log('1. Add to Vercel Environment Variables (Production):');
-    console.log(`   Name: VITE_N8N_APERTUS_TOKEN`);
+    console.log(`   Name: N8N_APERTUS_TOKEN`);
     console.log(`   Value: ${token}`);
     console.log(`   Environment: Production, Preview, Development\n`);
     console.log('2. Add to n8n Environment Variables:');
@@ -57,9 +57,9 @@ if (environment === 'dev') {
     console.log(`   Value: ${token}\n`);
 } else {
     console.log('1. Add to .env.local (Development):');
-    console.log(`   VITE_N8N_APERTUS_TOKEN=${token}\n`);
+    console.log(`   N8N_APERTUS_TOKEN=${token}\n`);
     console.log('2. Add to Vercel Environment Variables (Production):');
-    console.log(`   Name: VITE_N8N_APERTUS_TOKEN`);
+    console.log(`   Name: N8N_APERTUS_TOKEN`);
     console.log(`   Value: ${token}\n`);
     console.log('3. Add to n8n Environment Variables:');
     console.log(`   Name: N8N_APERTUS_TOKEN`);

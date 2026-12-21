@@ -37,13 +37,13 @@ if [ ! -f "$ENV_LOCAL" ]; then
 fi
 
 # Check if token already exists
-if grep -q "VITE_N8N_APERTUS_TOKEN" "$ENV_LOCAL"; then
+if grep -q "N8N_APERTUS_TOKEN" "$ENV_LOCAL"; then
     echo "   ⚠️  Token already exists in .env.local"
     read -p "   Do you want to replace it? (y/N): " -n 1 -r
     echo
     if [[ $REPLY =~ ^[Yy]$ ]]; then
         # Remove old token line
-        sed -i.bak '/VITE_N8N_APERTUS_TOKEN/d' "$ENV_LOCAL"
+        sed -i.bak '/N8N_APERTUS_TOKEN/d' "$ENV_LOCAL"
         echo "   ✅ Old token removed"
     else
         echo "   ℹ️  Keeping existing token"
@@ -52,7 +52,7 @@ if grep -q "VITE_N8N_APERTUS_TOKEN" "$ENV_LOCAL"; then
 fi
 
 # Add token to .env.local
-echo "VITE_N8N_APERTUS_TOKEN=$TOKEN" >> "$ENV_LOCAL"
+echo "N8N_APERTUS_TOKEN=$TOKEN" >> "$ENV_LOCAL"
 echo "   ✅ Token added to .env.local"
 
 # Step 3: Instructions for n8n

@@ -82,27 +82,52 @@ The Apertus n8n token is kept server-side only. The frontend calls
 `N8N_APERTUS_TOKEN` (Vercel Environment Variable, Production/Preview).
 
 The frontend does **not** need an Apertus token. The old
-`VITE_N8N_APERTUS_TOKEN` has been removed.
+`VITE_N8N_APERTUS_TOKEN` has been removed; local helper scripts
+(`scripts/check-apertus-token.js`, `tests/test-n8n-webhook.sh`) read
+`N8N_APERTUS_TOKEN` from `.env.local`.
 
-### Optional Variables
+### Client Variables (Bundle)
 
 **⚠️ Security Note:** These URLs should be set via environment variables and never committed to public repositories.
 
--   `VITE_API_URL` - API base URL (optional, has fallback default)
--   `VITE_N8N_URL` - n8n webhook base URL (optional, has fallback default)
--   `PORT` - Development server port (default: `8080`)
+-   `VITE_API_URL` - API base URL (optional, fallback `https://its.keymoji.wtf/api`)
+-   `VITE_WEBHOOK_APERTUS_TEST` - Full Apertus webhook URL (optional; GitHub Secret `WEBHOOK_APERTUS_TEST` in CI)
+-   `PORT` - Development server port (default: `4200`)
 -   `HOST` - Development server host (default: `localhost`)
 
-**Best Practice:** Always set `VITE_N8N_URL` in production via Vercel Environment Variables to avoid exposing internal endpoints.
+The client must never contain an n8n host or credentials. `webpack/utils/environment.js`
+blocks `VITE_N8N_URL`, `N8N_URL`, `VITE_N8N_APERTUS_TOKEN` and `N8N_APERTUS_TOKEN`
+from the DefinePlugin injection (client denylist), even if a local `.env*` file still
+lists them.
+
+### Build-Time Variables (Node Steps Only, Never Bundled)
+
+-   `N8N_BLOG_WEBHOOK_URL` - Blog-posts webhook URL for `scripts/generate-blog-static.js`.
+    In CI it comes from the GitHub Secret `WEBHOOK_BASE`, passed as `env` of the build
+    step (`.github/workflows/build.yml`, `deploy.yml`). If the value contains credentials,
+    they stay server-side and never leave the build. Without the variable the script uses
+    the public fallback host and skips blog shells on failure.
+-   `BLOG_STATIC_FIXTURE` - Local JSON fixture path for offline testing of the blog
+    generator (no network call).
+-   `DEV_API_PROXY_TARGET` / `VERCEL_AUTOMATION_BYPASS_SECRET` - Dev-server proxy only
+    (`webpack/start.js`), see `.env.example`.
+-   `WEBHOOK_TEST_BASE` - Removed: the secret existed in GitHub but no code ever read it.
+
+### Runtime Blog Data
+
+`scripts/generate-blog-static.js` writes `build/blog-data/posts.json` (sanitized content,
+all supported language variants). `src/utils/blogApi.ts` fetches `/blog-data/posts.json`
+from the same origin at runtime - no n8n webhook, no host in the client.
 
 ## Webpack Configuration
 
 The project uses Webpack with custom environment variable handling:
 
 -   **Frontend variables:** Must be prefixed with `VITE_` to be available via `import.meta.env.*`
--   **Backend variables:** Available via `process.env.*`
--   **Loading:** Handled by `webpack/utils/environment.js`
--   **Injection:** Via `webpack/utils/plugins.js` using `DefinePlugin`
+-   **Build-Node variables:** Read via `process.env.*` inside Node steps (blog generator, dev proxy)
+-   **Loading:** Handled by `webpack/utils/environment.js` (includes `.env.production` when building with `mode: 'production'`)
+-   **Injection:** Single owner `webpack/utils/plugins.js` via `DefinePlugin` (process.env, import.meta.env incl. MODE/PROD/DEV); `webpack/build.js` no longer defines its own
+-   **Denylist:** n8n host/token keys never reach the client (see above)
 
 ## Best Practices
 
@@ -181,5 +206,5 @@ The project uses Webpack with custom environment variable handling:
 
 ---
 
-**Last Updated:** 2025-11-07  
+**Last Updated:** 2026-12-21  
 **Maintained by:** Christopher Matt

@@ -235,18 +235,11 @@ module.exports = merge(common, {
                 'apple-mobile-web-app-status-bar-style': 'default'
             }
         }),
-        new webpack.DefinePlugin({
-            'process.env.BUILD_TIME': JSON.stringify(new Date().toISOString()),
-            'process.env.NODE_ENV': JSON.stringify('production'),
-            // Expose VITE_* env vars via import.meta.env (Webpack polyfill)
-            'import.meta.env.VITE_N8N_URL': JSON.stringify(process.env.VITE_N8N_URL || ''),
-            'import.meta.env.MODE': JSON.stringify('production'),
-            'import.meta.env.PROD': JSON.stringify(true),
-            'import.meta.env.DEV': JSON.stringify(false),
-            // SEO-optimierte globale Variablen
-            __SEO_ENABLED__: JSON.stringify(true),
-            __PRELOAD_ENABLED__: JSON.stringify(true)
-        }),
+        // DefinePlugin läuft ausschließlich über webpack/utils/plugins.js
+        // (einziger Owner für process.env und import.meta.env inkl.
+        // MODE/PROD/DEV). process.env.NODE_ENV setzt Webpack selbst über
+        // mode: 'production'. Tote Keys (BUILD_TIME, __SEO_ENABLED__,
+        // __PRELOAD_ENABLED__) und VITE_N8N_URL entfallen (Env-Inventur).
         // Webpack 5 native optimizations
         new webpack.optimize.MinChunkSizePlugin({
             minChunkSize: 10000
