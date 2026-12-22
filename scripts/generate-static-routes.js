@@ -74,6 +74,7 @@ const { loadAuthor } = require('./lib/author-data');
 const schema = require('./lib/schema');
 // Paket B (22.12.2026): eine Quelle für den einzigen Pre-Screen aller Routen.
 const { CRITICAL_CSS, renderPreloadScreen } = require('./lib/preload-screen');
+const { themeBootScriptTag } = require('./lib/theme-boot');
 const staticPages = eval('(' + extractObjectLiteral(staticPagesSrc, 'export const staticPagesData = ', 'staticPagesData') + ')');
 
 // Pillar- und Artikel-Shells kommen seit P1 aus content/posts/*.md und werden
@@ -332,6 +333,7 @@ function generateRouteHTML(route, lang = 'en', buildAssets = { css: [], js: [] }
     return `<!DOCTYPE html>
 <html lang="${lang}">
 <head>
+    ${themeBootScriptTag()}
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
     
@@ -537,6 +539,7 @@ function generateAuthorShell(buildAssets) {
     return `<!DOCTYPE html>
 <html lang="en">
 <head>
+    ${themeBootScriptTag()}
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -638,6 +641,7 @@ function generate404Page(buildDir) {
     const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
+    ${themeBootScriptTag()}
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Page Not Found - Keymoji</title>
@@ -676,6 +680,7 @@ function generateGonePage(buildDir) {
     const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
+    ${themeBootScriptTag()}
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Page Removed - Keymoji</title>
@@ -840,6 +845,9 @@ function injectPreloadScreenIntoHome(buildDir) {
         return;
     }
     const facts = buildStaticSeoSection('home', 'en');
+    // Step 1b: Theme-Boot-Script ganz oben in den <head> (webpack-Template
+    // public/index.html selbst bleibt frei; injiziert wird das Build-Ergebnis).
+    html = html.replace('<head>', '<head>\n    ' + themeBootScriptTag());
     html = html.replace('</head>', `    <style>${CRITICAL_CSS}</style>\n</head>`);
     // Altbaustufe (Template mit Fakten-Block) oder neue Stufe (leeres #app).
     const legacySection = /<section id="static-seo-content"[\s\S]*?<\/section>/;

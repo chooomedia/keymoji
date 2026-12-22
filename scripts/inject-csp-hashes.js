@@ -117,4 +117,10 @@ function main() {
     );
 }
 
-main();
+// Export für Tests (csp-inline-hash.test.js prüft mit derselben Sammel-Logik,
+// dass kein ausführbares Inline-Script im Build ohne Hash in der Policy steht).
+module.exports = { collectInlineScriptHashes, collectHtmlFiles, CSP_LINE_RE };
+
+if (require.main === module) {
+    main();
+}

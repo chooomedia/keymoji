@@ -71,6 +71,20 @@ jobs:
             - name: Tailwind purge test
               run: node --test scripts/lib/tailwind-purge.test.js
 
+            # Step 1b (22.12.2026): CSP-Gate. .htaccess wird hier schon erzeugt
+            # und gehasht (wie im Deploy-Job), damit der Test das echte Gate
+            # sieht: jedes ausführbare Inline-Script im Build braucht seinen
+            # sha256-Hash in script-src. Der Deploy-Job erzeugt die Datei
+            # erneut (cp + inject sind idempotent).
+            - name: Create .htaccess for CSP hash gate
+              run: cp deploy/htaccess.conf build/.htaccess
+
+            - name: Inject CSP inline-script hashes
+              run: node scripts/inject-csp-hashes.js build/.htaccess build
+
+            - name: CSP inline-script hash test
+              run: node --test scripts/lib/csp-inline-hash.test.js
+
             - name: Upload build artifacts
               uses: actions/upload-artifact@v4
               with:

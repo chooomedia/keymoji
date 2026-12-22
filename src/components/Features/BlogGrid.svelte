@@ -39,6 +39,20 @@
     let dropdownRef = null;
     let buttonRef = null;
     let showBigHeartAnimation = false; // Große zentrierte Herz-Animation für Success
+    // Step 1b (22.12.2026): Die Listen-Bloecke (:413/:479) haben JS-animierte
+    // Slide-Intros (Höhe 0 -> voll über 400 ms). Jeder Animationsframe ist ein
+    // Layout-Shift; da .main-content min-h-screen + justify-center setzt,
+    // zentriert die Seite bei jedem Frame neu und schiebt Header und
+    // Content-Wrapper mit (Live-Befund: ~0.30 CLS auf /blog/ unter Slow 4G,
+    // davon ~0.17 Erst-Mount-Intro und ~0.13 um den Manifest-Fetch herum).
+    // Bis der erste Fetch settled, laufen die Transitionen als No-op;
+    // danach (Seitenwechsel) animieren sie regulär.
+    let transitionsEnabled = false;
+
+    function gatedSlide(node, params) {
+        if (!transitionsEnabled) return { duration: 0 };
+        return slide(node, params);
+    }
     
     // Feste Kategorieliste aus src/data/blogCategories.ts (Paket C): keine
     // Freitexte mehr. Kategorien ohne Artikel werden nicht angezeigt (leerer
@@ -229,6 +243,10 @@
 
         loading = false;
 
+        // Step 1b: erst jetzt, wo der erste Fetch settled (oder gesichert
+        // gescheitert ist), Listentransitionen für Seitenwechsel freigeben.
+        transitionsEnabled = true;
+
         // 2. Handoff ohne Prerender-Daten: erst nach dem Fetch entfernen,
         //    bei einem Fehler bleibt der statische Inhalt sichtbar.
         if (!error && !handoffReady) removePreloadScreen();
@@ -410,7 +428,7 @@
                 {:else}
                     <!-- Newest Post (prominent, nur auf Seite 1) -->
         {#if newestPosts.length > 0}
-                        <div class="w-full space-y-8 mb-8" in:slide={{ duration: 400, easing: cubicInOut }} out:slide={{ duration: 300, easing: cubicInOut }}>
+                        <div class="w-full space-y-8 mb-8" in:gatedSlide={{ duration: 400, easing: cubicInOut }} out:gatedSlide={{ duration: 300, easing: cubicInOut }}>
                 {#each newestPosts as post (post.slug)}
                     {@const shareUrl = getBlogShareUrl(post.slug)}
                     {@const shareText = `${post.title} - ${shareUrl}`}
@@ -476,7 +494,7 @@
         
                     <!-- Other Posts -->
                     {#if otherPosts.length > 0}
-                        <div class="w-full space-y-8" in:slide={{ duration: 400, easing: cubicInOut }} out:slide={{ duration: 300, easing: cubicInOut }}>
+                        <div class="w-full space-y-8" in:gatedSlide={{ duration: 400, easing: cubicInOut }} out:gatedSlide={{ duration: 300, easing: cubicInOut }}>
             {#each otherPosts as post (post.slug)}
                     {@const shareUrl = getBlogShareUrl(post.slug)}
                     {@const shareText = `${post.title} - ${shareUrl}`}

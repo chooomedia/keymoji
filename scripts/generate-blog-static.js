@@ -29,6 +29,7 @@ const images = require('./lib/images');
 const { loadAuthor } = require('./lib/author-data');
 // Paket B (22.12.2026): eine Quelle für den einzigen Pre-Screen aller Routen.
 const { CRITICAL_CSS, renderPreloadScreen } = require('./lib/preload-screen');
+const { themeBootScriptTag } = require('./lib/theme-boot');
 const authorData = loadAuthor();
 
 // Autoren-Slug aus dem Frontmatter → Anzeigename. Aktuell gibt es genau einen
@@ -306,6 +307,7 @@ function generateShellHtml({ post, canonicalUrl, buildAssets, relatedPosts, pill
     return `<!DOCTYPE html>
 <html lang="en">
 <head>
+    ${themeBootScriptTag()}
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
