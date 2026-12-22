@@ -18,6 +18,13 @@ Tailwind CSS 2.2.19 generiert **alle** Farb-Varianten (50-950) für **alle** def
 1. **Safelist optimiert** - Pattern-Matching entfernt
 2. **CSS Minimizer optimiert** - Aggressivere Optimierung
 3. **PurgeCSS konfiguriert** - Aber Tailwind CSS 2.2.19 hat Limitations
+   > **Korrektur 22.12.2026 (Paket A):** Der Purge lief nie. `tailwind.config.js`
+   > nutzte TW3-Syntax (`content:`), die TW 2.2.19 ignoriert (`purge:` wurde nie
+   > gesetzt, Early-Return in `purgeUnusedStyles.js`). Die Aussage "konfiguriert"
+   > war falsch. Behoben mit Paket A: `purge:`-Block, Gate `TW_PURGE=1` über
+   > `webpack/build.js` (Produktions-Build + CI), Regressionstest
+   > `scripts/lib/tailwind-purge.test.js`. Ergebnis: styles.css 6.366.158 →
+   > 66.924 Bytes (gzip 527.613 → 11.485 Bytes).
 
 ### ⏭️ Geplante Lösungen:
 
@@ -39,17 +46,20 @@ Tailwind CSS 2.2.19 generiert **alle** Farb-Varianten (50-950) für **alle** def
 
 - ✅ Safelist optimiert (minimal)
 - ✅ CSS Minimizer optimiert
+- ✅ Purge aktiv (seit Paket A, 22.12.2026): 6.366.158 → 66.924 Bytes raw,
+  527.613 → 11.485 Bytes gzip; Canary- und DOM-Tests in
+  `scripts/lib/tailwind-purge.test.js`
 - ⏭️ Tailwind CSS 3+ Migration geplant (Phase 1)
 - ⏭️ Farb-Palette reduzieren (wenn nötig)
 
 ## Empfehlung
 
-**Kurzfristig:** CSS-Größe akzeptieren (funktioniert, ist nur groß)  
-**Mittelfristig:** Tailwind CSS 3+ Migration (Phase 1)  
+**Kurzfristig:** ✅ erledigt (Purge aktiv, CSS 66,9 KB)
+**Mittelfristig:** Tailwind CSS 3+ Migration (Phase 1)
 **Langfristig:** CSS-in-JS oder Scoped Styles evaluieren
 
 ---
 
-**Letzte Aktualisierung:** 2025-11-16  
-**Status:** ⏭️ Wartet auf Tailwind CSS 3+ Migration
+**Letzte Aktualisierung:** 22.12.2026 (Paket A: Purge aktiv)  
+**Status:** ✅ Purge aktiv; TW3-Migration bleibt separates Thema
 

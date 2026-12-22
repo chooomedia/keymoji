@@ -1,3 +1,4 @@
+const path = require('path');
 const { merge } = require('webpack-merge');
 // Dev-Server: Svelte Dev-Mode (dev:true) + HMR, mode-getrieben - unabhängig
 // von process.env.NODE_ENV und .env*-Dateien.
@@ -104,7 +105,7 @@ module.exports = merge(common, {
     cache: {
         type: 'filesystem',
         buildDependencies: {
-            config: [__filename]
+            config: [__filename, path.resolve(__dirname, '..', 'tailwind.config.js')]
         }
     },
 

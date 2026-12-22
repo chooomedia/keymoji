@@ -68,6 +68,9 @@ jobs:
             - name: Build project
               run: npm run build
 
+            - name: Tailwind purge test
+              run: node --test scripts/lib/tailwind-purge.test.js
+
             - name: Upload build artifacts
               uses: actions/upload-artifact@v4
               with:
@@ -96,6 +99,16 @@ jobs:
                     echo "📊 Total Build Size: $TOTAL_SIZE"
                     echo "📊 JS Size: $JS_SIZE"
                     echo "📊 CSS Size: $CSS_SIZE"
+
+                    # Paket A: exakte Byte-Zahlen als Purge-Nachweis im Build-Log
+                    # (du -sh ist block-gerundet; der Purge-Test läuft separat).
+                    CSS_FILE=$(ls build/static/css/styles.*.css 2>/dev/null | head -1)
+                    if [ -n "$CSS_FILE" ]; then
+                        CSS_BYTES=$(wc -c < "$CSS_FILE" | tr -d ' ')
+                        CSS_GZIP_BYTES=$(gzip -c "$CSS_FILE" | wc -c | tr -d ' ')
+                        echo "📊 CSS styles.css: $CSS_BYTES Bytes | gzip: $CSS_GZIP_BYTES Bytes"
+                        echo "CSS (styles.css): $CSS_BYTES Bytes | gzip: $CSS_GZIP_BYTES Bytes" >> $GITHUB_STEP_SUMMARY
+                    fi
                   else
                     echo "❌ Build directory not found!" >> $GITHUB_STEP_SUMMARY
                     exit 1

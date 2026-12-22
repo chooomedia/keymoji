@@ -44,10 +44,12 @@
   - ✅ Separate Chunks für Svelte, Routes, Components
   - ✅ maxSize von 244KB auf 200KB reduziert
 - ✅ Tailwind CSS Optimierung:
-  - ✅ PurgeCSS konfiguriert
+  - ✅ PurgeCSS konfiguriert (Korrektur 22.12.2026, Paket A: der Purge lief
+    nie, weil TW3-Syntax (`content:`) statt `purge:` genutzt wurde; jetzt aktiv,
+    styles.css 6.366.158 → 66.924 Bytes, Test `scripts/lib/tailwind-purge.test.js`)
   - ✅ Safelist für dynamische Klassen
   - ✅ Custom Utilities (Scrollbar Styles)
-- ⏭️ CSS-Optimierung (Bundle-Größe: 6.08 MB CSS - pending)
+- ✅ CSS-Optimierung (Paket A, 22.12.2026): 66.924 Bytes raw, 11.485 Bytes gzip
 
 ### Phase 6: Automatisierung & CI/CD ✅
 - ✅ Automatische Versionierung:
