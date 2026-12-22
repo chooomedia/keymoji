@@ -330,15 +330,26 @@ function initializeApp() {
     // (#59-Vertrag), damit eine crashende App nie eine leere Seite hinter dem
     // statischen Inhalt hinterlässt. Der rAF-Callback läuft vor dem Paint des
     // Mount-Frames - daher kein weißer Flash und kein Layout-Shift.
+    //
+    // Step 1b (22.12.2026): Auf dem Blog-Index darf der rAF NICHTS entfernen.
+    // Der Blog-Route-Chunk lädt asynchron; der rAF lief vor dem BlogGrid-Mount
+    // und hätte #preload-loader entfernt, womit #preload-content vor dem Mount
+    // des Grids hochsprang (Live-Befund: CLS-Anteil 0.287 bei t=1678 ms unter
+    // Slow 4G). BlogGrid besitzt auf /blog/ den gesamten Handoff: es entfernt
+    // #preload-screen synchron im Mount-Task, wenn Prerender-Daten existieren,
+    // sonst nach dem Manifest-Fetch. Schlägt der App-Boot fehl, läuft dieser
+    // rAF ohnehin nicht - der statische Inhalt bleibt sichtbar (#59).
     requestAnimationFrame(() => {
         if (!appElement) return;
+
+        const isBlogIndex = /^\/blog\/?$/.test(window.location.pathname);
+        if (isBlogIndex) return;
 
         const preloadLoader = document.getElementById('preload-loader');
         if (preloadLoader) preloadLoader.remove();
 
-        const isBlogIndex = /^\/blog\/?$/.test(window.location.pathname);
         const preloadContent = document.getElementById('preload-content');
-        if (preloadContent && !isBlogIndex) preloadContent.remove();
+        if (preloadContent) preloadContent.remove();
 
         const preloadScreen = document.getElementById('preload-screen');
         if (preloadScreen && !preloadScreen.children.length) {
