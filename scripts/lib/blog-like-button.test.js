@@ -94,6 +94,11 @@ test('Harness erkennt den Original-Bug ($factory() Auto-Subscription wirft)', as
 
 test('kein .svelte-File nutzt $ auf einen Store-Factory-Aufruf', () => {
     const pattern = /\$[A-Za-z_][A-Za-z0-9_]*\s*\(/;
+    // Svelte-Instanzmethoden sind keine Store-Factory-Aufrufe: Paket L
+    // (22.12.2026) ruft particlesInstance.$destroy() auf, um die imperativ
+    // gemountete Partikel-Ebene zu zerstören. Nur diese drei Namen sind
+    // erlaubt; alles andere bleibt Befund.
+    const ALLOWED_INSTANCE_METHODS = new Set(['$destroy', '$set', '$on']);
     const svelteFiles = [];
     (function walk(dir) {
         for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -116,7 +121,10 @@ test('kein .svelte-File nutzt $ auf einen Store-Factory-Aufruf', () => {
             .join('\n');
         const match = content.match(pattern);
         if (match) {
-            offenders.push(`${path.relative(REPO_ROOT, file)}: ${match[0]}`);
+            const name = match[0].replace(/\s*\($/, '');
+            if (!ALLOWED_INSTANCE_METHODS.has(name)) {
+                offenders.push(`${path.relative(REPO_ROOT, file)}: ${match[0]}`);
+            }
         }
     }
     assert.deepStrictEqual(

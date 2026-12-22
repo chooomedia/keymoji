@@ -98,7 +98,7 @@
         '4xl': 'w-72',
         '5xl': 'w-80',
         '6xl': 'w-96',
-        '7xl': 'w-[28rem]',
+        '7xl': 'w-context',
         full: 'w-full'
     };
     

@@ -418,7 +418,7 @@
         transition:fade={{ duration: 200 }}
     >
         <div 
-            class="bg-white dark:bg-aubergine-800 rounded-xl shadow-2xl max-w-2xl w-full max-h-[85vh] overflow-hidden flex flex-col"
+            class="bg-white dark:bg-aubergine-800 rounded-xl shadow-2xl max-w-2xl w-full modal-debug-panel overflow-hidden flex flex-col"
             transition:slide={{ duration: 300, axis: 'y' }}
         >
             <!-- Header -->
@@ -763,3 +763,10 @@
         </div>
     </div>
 {/if} 
+<style>
+    /* Paket L: Ersetzung für den Willkür-Wert 85vh der max-height-Familie
+       (in TW 2.2.19 ohne JIT tot). */
+    .modal-debug-panel {
+        max-height: 85vh;
+    }
+</style>

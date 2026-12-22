@@ -97,14 +97,32 @@ function createBlogLikesStore(): BlogLikesStore {
     }
 
     /**
+     * Paket L (22.12.2026): Cache nach dem Store-Stand aufräumen. likeBlogPost
+     * schreibt in einigen Zweigen (u. a. Erfolgs-Pfad und "Empty response")
+     * selbst in den Cache; nach jeder Auflösung setzt syncCache den Cache exakt
+     * auf den Store-Stand, damit State und Cache nie divergieren.
+     */
+    function syncCache(slug: string): void {
+        const current = getLikeStatus(slug);
+        updateCachedLike(slug, current.liked, current.likes);
+    }
+
+    /**
      * Like einen Artikel mit API-Call (KEIN Toggle: nur wenn noch nicht geliked).
      * @param slug - Artikel-Slug
-     * @param optimistic - Optimistic update (default: true)
+     * @param optimistic - Optimistic update im Store (default: true). Der API-
+     * Call läuft immer mit optimistic:false: der Cache gehört dem Store
+     * (syncCache); doppelte Cache-Writes der API würden die Zählung
+     * verfälschen.
      */
     async function addLike(slug: string, optimistic: boolean = true): Promise<AddLikeResult> {
         const current = getLikeStatus(slug);
 
-        if (current.liked || current.likes > 0) {
+        // Paket L (22.12.2026): nur der Liked-Status sperrt, nicht die Zählung.
+        // Ein Cache-Eintrag mit likes > 0 und liked false (z. B. Serverwert aus
+        // einer früheren Like-Antwort) ist likbar; der alte Guard
+        // (`likes > 0`) hätte jeden solchen Like mit 'Already liked' abgewiesen.
+        if (current.liked) {
             return {
                 success: false,
                 error: 'Already liked',
@@ -114,12 +132,14 @@ function createBlogLikesStore(): BlogLikesStore {
         }
 
         if (optimistic) {
-            updateLike(slug, true, 1);
+            // Inkrement statt max(current, 1): der Rollback unten subtrahiert
+            // wieder exakt das optimistic increments.
+            updateLike(slug, true, null);
         }
 
         try {
             const result = await likeBlogPost(slug, {
-                optimistic,
+                optimistic: false,
                 unlike: false
             });
 
@@ -128,6 +148,7 @@ function createBlogLikesStore(): BlogLikesStore {
                     ? parseInt(String(result.likes), 10)
                     : null;
                 updateLike(slug, true, serverLikes);
+                syncCache(slug);
 
                 return {
                     success: true,
@@ -146,7 +167,8 @@ function createBlogLikesStore(): BlogLikesStore {
             }
 
             if (optimistic) {
-                updateLike(slug, false, 0);
+                updateLike(slug, false, null);
+                syncCache(slug);
             }
             return {
                 success: false,
@@ -159,7 +181,8 @@ function createBlogLikesStore(): BlogLikesStore {
             const err = error as Error;
             console.error('❌ [blogLikesStore] Error adding like:', error);
             if (optimistic) {
-                updateLike(slug, false, 0);
+                updateLike(slug, false, null);
+                syncCache(slug);
             }
             return {
                 success: false,
@@ -192,6 +215,10 @@ function createBlogLikesStore(): BlogLikesStore {
 }
 
 export const blogLikesStore = createBlogLikesStore();
+
+// Für Unit-Tests (scripts/lib/blog-likes-store.test.js): eigene Instanz ohne
+// Singleton-Zustand.
+export { createBlogLikesStore };
 
 /**
  * Derived Store für den Like-Status eines Artikels

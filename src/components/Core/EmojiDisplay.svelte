@@ -1057,9 +1057,9 @@
           aria-expanded={showLevelHint}
           aria-controls="level-hint"
           aria-label={showLevelHint ? 'Hide level info' : 'Show level info'}
-          class="ml-2 shrink-0 rounded-full w-5 h-5 flex items-center justify-center text-[10px] font-normal leading-none transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:ring-offset-1
+          class="ml-2 shrink-0 rounded-full w-5 h-5 flex items-center justify-center text-micro font-normal leading-none transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:ring-offset-1
             {showLevelHint
-              ? 'bg-yellow-400 text-black shadow-[0_0_0_2px_white,0_0_0_3.5px_#eab308] dark:shadow-[0_0_0_2px_#1a1025,0_0_0_3.5px_#eab308]'
+              ? 'bg-yellow-400 text-black shadow-hint-ring dark:shadow-hint-ring-dark'
               : 'bg-transparent border border-gray-400 dark:border-gray-500 text-gray-400 dark:text-gray-500 hover:border-yellow-500 hover:text-yellow-500 dark:hover:border-yellow-400 dark:hover:text-yellow-400'}"
         >?</button>
       </div>

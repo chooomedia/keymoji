@@ -1403,7 +1403,7 @@
                                     </div>
                                 {:else}
                                     <!-- Chart Container (Relative positioning for overlay) -->
-                                    <div class="relative min-h-[280px] flex items-center justify-center -mx-4" in:fade={{ duration: 400 }}>
+                                    <div class="relative min-h-chart flex items-center justify-center -mx-4" in:fade={{ duration: 400 }}>
                                         <!-- Background Chart -->
                                         <LineChart 
                                             data={finalChartData}
@@ -1424,7 +1424,7 @@
                                                 transition:fade={{ duration: 300 }}
                                             >
                                                 <!-- Centered Content Card with Strong Shadows -->
-                                                <div class="bg-creme-80 dark:bg-aubergine-80 backdrop-filter backdrop-blur-md rounded-lg text-center px-8 py-9 mt-9 shadow-[0_20px_60px_rgba(0,0,0,0.85),0_8px_24px_rgba(0,0,0,0.45),0_4px_12px_rgba(0,0,0,0.3)] dark:shadow-[0_24px_70px_rgba(0,0,0,0.95),0_10px_30px_rgba(0,0,0,0.65),0_4px_15px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.15)]">
+                                                <div class="bg-creme-80 dark:bg-aubergine-80 backdrop-filter backdrop-blur-md rounded-lg text-center px-8 py-9 mt-9 shadow-demo-card dark:shadow-demo-card-dark">
                                                     <!-- Icon -->
                                                     <div class="text-6xl mb-5">📊</div>
                                                     
@@ -2171,7 +2171,7 @@
 
                     <!-- Footer -->
                     <div class="pt-4 border-t border-gray-200 dark:border-gray-700">
-                        <div class="flex items-center justify-center space-x-6 text-[12px] md:text-sm text-gray-500 dark:text-gray-400">
+                        <div class="flex items-center justify-center space-x-6 text-mini md:text-sm text-gray-500 dark:text-gray-400">
                             <span class="flex items-center">
                                 🔐 {$translations?.accountManager?.footer?.magicLink || 'Easy Login'}
                             </span>

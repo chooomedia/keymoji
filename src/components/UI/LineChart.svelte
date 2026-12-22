@@ -608,7 +608,7 @@
                 <!-- Tooltip Container with Arrow -->
                 <div class="relative">
                     <!-- Tooltip Box -->
-                    <div class="relative bg-gray-900 dark:bg-gray-800 text-white dark:text-gray-100 text-sm px-3 py-2.5 rounded-xl shadow-2xl border border-gray-700 dark:border-gray-600 min-w-[160px] max-w-[200px] backdrop-blur-sm">
+                    <div class="relative bg-gray-900 dark:bg-gray-800 text-white dark:text-gray-100 text-sm px-3 py-2.5 rounded-xl shadow-2xl border border-gray-700 dark:border-gray-600 min-w-chart max-w-chart backdrop-blur-sm">
                         <!-- Tooltip Content -->
                         <div class="relative z-10">
                             <!-- Date -->
