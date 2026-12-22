@@ -296,16 +296,11 @@
                 }
             }, 10000);
             
-            // CRITICAL: Hide static loading screen NOW that Svelte is ready
-            // This ensures smooth transition from static HTML to Svelte LoadingScreen
-            requestAnimationFrame(() => {
-                const staticLoading = document.getElementById('static-loading-screen');
-                if (staticLoading) {
-                    staticLoading.style.display = 'none';
-                    console.log('✅ LanguageRouter: Static loading screen hidden, Svelte LoadingScreen now visible');
-                }
-            });
-            
+            // Paket B (22.12.2026): der Pre-Screen-Handoff läuft ausschließlich
+            // über src/index.js (einziger Pfad). Ein zweiter Hide-Pfad hier
+            // gab es für #static-loading-screen; das Element existiert nicht
+            // mehr, der zweite Pfad entfällt.
+
             // NOTE: localStorage migration runs SYNCHRONOUSLY on appStores.js import
             // This ensures all data is clean BEFORE any store initialization
             
@@ -667,10 +662,10 @@
 {:else}
     <!-- Show LoadingScreen immediately when LanguageRouter mounts (before routes are loaded) -->
     <!-- This ensures smooth transition from static HTML loading screen -->
-    <LoadingScreen 
-        message="Initializing Keymoji..." 
+    <LoadingScreen
+        message="Initializing Keymoji..."
         subMessage="Loading application..."
-        loadingStartTime={loadingStartTime} 
-        showDebugInfo={true} 
+        loadingStartTime={loadingStartTime}
+        showDebugInfo={false}
     />
 {/if}

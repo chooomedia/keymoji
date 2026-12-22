@@ -322,46 +322,27 @@ function initializeApp() {
         target: appElement || document.body
     });
 
-    // Hide static loading screen AFTER Svelte is initialized
-    // This ensures smooth transition from static to Svelte loading screen
-    // Use requestAnimationFrame to ensure DOM is ready
+    // Paket B (22.12.2026): einziger Pre-Screen-Handoff. Der Build-Zeit-
+    // Container #preload-screen (scripts/lib/preload-screen.js) ist der einzige
+    // sichtbare Vorscreen; die Loader-Zone geht auf allen Routen weg, sobald die
+    // App gemountet ist. Der Content-Slot bleibt nur auf dem Blog-Index stehen:
+    // dort entfernt BlogGrid ihn, sobald die interaktive Liste bereit ist
+    // (#59-Vertrag), damit eine crashende App nie eine leere Seite hinter dem
+    // statischen Inhalt hinterlässt. Der rAF-Callback läuft vor dem Paint des
+    // Mount-Frames - daher kein weißer Flash und kein Layout-Shift.
     requestAnimationFrame(() => {
-        if (appElement) {
-            // Method 1: Hide by ID (most reliable)
-            const staticLoadingById = document.getElementById(
-                'static-loading-screen'
-            );
-            if (staticLoadingById) {
-                staticLoadingById.style.display = 'none';
-            }
+        if (!appElement) return;
 
-            // Method 2: Hide any static loading content inside #app (fallback)
-            const staticLoading = appElement.querySelector(
-                'div[style*="display: flex"][style*="justify-content: center"][style*="min-height: 100vh"]'
-            );
-            if (staticLoading && staticLoading.id !== 'static-loading-screen') {
-                staticLoading.style.display = 'none';
-            }
+        const preloadLoader = document.getElementById('preload-loader');
+        if (preloadLoader) preloadLoader.remove();
 
-            // Also hide noscript content if JavaScript is enabled
-            const noscriptContent = appElement.querySelector('noscript');
-            if (noscriptContent) {
-                noscriptContent.style.display = 'none';
-            }
+        const isBlogIndex = /^\/blog\/?$/.test(window.location.pathname);
+        const preloadContent = document.getElementById('preload-content');
+        if (preloadContent && !isBlogIndex) preloadContent.remove();
 
-            // Visible SEO content (intro/FAQ, privacy/legal texts) is a
-            // crawler and no-JS artifact generated at build time. Svelte 3
-            // appends to #app instead of replacing it, so remove it once the
-            // app is running to avoid duplicated content for JS users.
-            // Exception (Hotfix 21.12.2026): the blog index. There BlogGrid
-            // owns the removal - it only removes the static list once the
-            // interactive list is ready, so a crashed or failing app never
-            // leaves a blank page behind the static content.
-            const isBlogIndex = /^\/blog\/?$/.test(window.location.pathname);
-            const staticSeoContent = document.getElementById('static-seo-content');
-            if (staticSeoContent && !isBlogIndex) {
-                staticSeoContent.remove();
-            }
+        const preloadScreen = document.getElementById('preload-screen');
+        if (preloadScreen && !preloadScreen.children.length) {
+            preloadScreen.remove();
         }
     });
 

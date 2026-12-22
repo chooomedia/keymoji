@@ -1,11 +1,11 @@
 // Regressionstest für die statische Blog-Index-Injection
-// (scripts/generate-blog-static.js, Hotfix 21.12.2026 Punkt 3+5).
+// (scripts/generate-blog-static.js, Hotfix 21.12.2026 + Paket B 22.12.2026).
 //
 // Prüft gegen die echten content/posts: Die injizierte Liste enthält jeden
-// freigegebenen Artikel als Link, die Prerender-Daten sind gültiges JSON mit
-// allen Slugs, der "Loading Blog..."-Screen ist ausgeblendet und der
-// Blog-noscript-Fallback entfernt. Idempotent: ein zweiter Lauf injiziert
-// nichts.
+// freigegebenen Artikel als Link im #preload-content-Slot des Pre-Screens, die
+// Prerender-Daten sind gültiges JSON mit allen Slugs, die alten Marker
+// (#static-seo-content, #static-loading-screen) kommen nicht zurück.
+// Idempotent: ein zweiter Lauf injiziert nichts.
 'use strict';
 
 const test = require('node:test');
@@ -15,22 +15,20 @@ const path = require('path');
 const os = require('os');
 const { injectBlogIndexLists } = require('../generate-blog-static');
 const { loadBuildablePosts } = require('./blog-content');
+const { CRITICAL_CSS, renderPreloadScreen } = require('./preload-screen');
 
+// Shell wie sie generate-static-routes.js für den Blog-Index erzeugt (Paket B):
+// einziger Pre-Screen mit leerem Content-Slot.
 function makeShellHtml() {
     return [
         '<!DOCTYPE html>',
         '<html lang="en">',
-        '<head><title>Blog</title></head>',
+        '<head><title>Blog</title>',
+        `<style>${CRITICAL_CSS}</style>`,
+        '</head>',
         '<body>',
         '    <div id="app">',
-        '        <noscript>',
-        '            <div style="text-align: center; padding: 2rem;">',
-        '                <p>Please enable JavaScript to view the blog.</p>',
-        '            </div>',
-        '        </noscript>',
-        '        <div id="static-loading-screen" style="display: flex; justify-content: center; align-items: center; min-height: 100vh;">',
-        '            <p>Loading Blog...</p>',
-        '        </div>',
+        `        ${renderPreloadScreen('')}`,
         '    </div>',
         '    <script src="/static/js/app.js"></script>',
         '</body>',
@@ -58,7 +56,7 @@ function minimalManifest(posts) {
     }));
 }
 
-test('Blog-Index: alle Artikel als Links, Prerender-Daten, Loading/noscript weg', () => {
+test('Blog-Index: alle Artikel als Links im Pre-Screen, Prerender-Daten vollständig', () => {
     const posts = loadBuildablePosts();
     assert.ok(posts.length > 0, 'content/posts enthält keine freigegebenen Artikel');
 
@@ -72,14 +70,24 @@ test('Blog-Index: alle Artikel als Links, Prerender-Daten, Loading/noscript weg'
 
     const html = fs.readFileSync(indexPath, 'utf8');
 
-    // 1. Jeder Artikel als Link in der statischen Liste.
+    // 1. Jeder Artikel als Link in der statischen Liste, im Pre-Screen-Slot.
     for (const post of posts) {
         assert.ok(
             html.includes(`<a href="/blog/${post.slug}/"`),
             `Link für ${post.slug} fehlt in der statischen Liste`
         );
     }
-    assert.ok(html.includes('id="static-seo-content"'), 'statischer Content-Sektor fehlt');
+    assert.ok(html.includes('id="preload-content"'), 'Pre-Screen-Slot fehlt');
+    assert.ok(
+        html.includes('<ul class="km-plain">'),
+        'Artikelliste im Pre-Screen-Slot fehlt'
+    );
+    // Paket B: die alten Marker dürfen nicht zurückkehren.
+    assert.ok(!html.includes('id="static-seo-content"'), 'alter Fakten-Block-Marker taucht auf');
+    assert.ok(
+        !html.includes('id="static-loading-screen"'),
+        'alter Shell-Spinner-Marker taucht auf'
+    );
 
     // 2. Prerender-Daten: gültiges JSON mit allen Slugs.
     const prerenderMatch = html.match(
@@ -95,15 +103,6 @@ test('Blog-Index: alle Artikel als Links, Prerender-Daten, Loading/noscript weg'
         );
     }
 
-    // 3. Loading-Screen ausgeblendet, Blog-noscript entfernt.
-    assert.ok(
-        html.includes('id="static-loading-screen" style="display: none;'),
-        'Loading-Screen ist nicht ausgeblendet'
-    );
-    assert.ok(
-        !html.includes('Please enable JavaScript to view the blog'),
-        'Blog-noscript-Fallback wurde nicht entfernt'
-    );
     // Externe Scripts bleiben unangetastet.
     assert.ok(html.includes('<script src="/static/js/app.js"></script>'), 'externes Script verloren');
 });
@@ -121,9 +120,9 @@ test('Blog-Index-Injection ist idempotent', () => {
     assert.strictEqual(second, 0, 'zweiter Lauf sollte überspringen');
     const html = fs.readFileSync(indexPath, 'utf8');
     assert.strictEqual(
-        html.split('id="static-seo-content"').length - 1,
+        html.split('id="preload-content"').length - 1,
         1,
-        'statischer Content wurde doppelt injiziert'
+        'Pre-Screen-Slot wurde doppelt befüllt'
     );
     assert.strictEqual(
         html.split('id="blog-prerender"').length - 1,
