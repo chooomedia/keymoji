@@ -27,6 +27,8 @@ const { loadBuildablePosts, estimateReadTime, CONTENT_DIR } = require('./lib/blo
 const schema = require('./lib/schema');
 const images = require('./lib/images');
 const { loadAuthor } = require('./lib/author-data');
+// Paket B (22.12.2026): eine Quelle für den einzigen Pre-Screen aller Routen.
+const { CRITICAL_CSS, renderPreloadScreen } = require('./lib/preload-screen');
 const authorData = loadAuthor();
 
 // Autoren-Slug aus dem Frontmatter → Anzeigename. Aktuell gibt es genau einen
@@ -134,12 +136,13 @@ function findBuildAssets(buildDir) {
 //
 // Die Index-Seite selbst erzeugt generate-static-routes.js; ihre Artikel-Liste
 // rendert erst die Svelte-App. Damit /blog/ auch ohne JavaScript echte
-// Artikel-Links (und Bilder) enthält, wird hier nach der Shell-Generierung eine
-// sichtbare <ul> in die Index-Seite injiziert. Die App entfernt
-// #static-seo-content beim Mount (src/index.js), JS-Nutzer sehen daher weiterhin
+// Artikel-Links (und Bilder) enthält, wird hier nach der Shell-Generierung der
+// leere #preload-content-Slot der Pre-Screen-Shell mit der Liste befüllt
+// (Paket B: ein Pre-Screen für alle Routen). BlogGrid entfernt ihn beim Mount
+// (src/components/Features/BlogGrid.svelte), JS-Nutzer sehen daher weiterhin
 // nur die interaktive Blog-Übersicht, Crawler und JavaScript-freie Aufrufe die
-// statische Liste. Idempotent: ein vorhandener #static-seo-content wird nicht
-// doppelt befüllt.
+// statische Liste. Idempotent: eine bereits befüllte Slot wird nicht doppelt
+// befüllt.
 //
 // Englisch-only (Kuratierungs-Entscheidung 21.12.2026): Es gibt nur /blog/
 // ohne Sprachpräfix. Sind keine Artikel freigegeben, wird statt einer Liste ein
@@ -153,28 +156,23 @@ function injectBlogIndexLists(buildDir, posts, prerenderManifest) {
         return 0;
     }
     const html = fs.readFileSync(indexPath, 'utf8');
-    if (html.includes('id="static-seo-content"')) {
+    // Paket B: die Shell bringt einen leeren #preload-content-Slot mit (Pre-
+    // Screen aus generate-static-routes.js). Genau dieser wird befüllt; ist er
+    // schon gefüllt (zweiter Lauf), wird übersprungen.
+    const emptySlot = /<div id="preload-content">\s*<\/div>/;
+    if (!emptySlot.test(html)) {
         console.warn(
-            '⚠️ [blog-static] Blog-Index enthält bereits statischen Content — Liste übersprungen.'
+            '⚠️ [blog-static] Blog-Index ohne leeren #preload-content-Slot — Liste übersprungen.'
         );
-        return 0;
-    }
-    const bodyMatch = html.match(/<body[^>]*>/);
-    if (!bodyMatch) {
-        console.warn('⚠️ [blog-static] Blog-Index hat kein <body>-Tag — Liste übersprungen.');
         return 0;
     }
 
     let section;
     if (posts.length === 0) {
         // Keine Artikel freigegeben: ehrlicher Hinweis statt leerer Liste.
-        section = `        <!-- Kuratierungs-Hinweis (Build-Zeitpunkt): für Crawler und ohne JavaScript sichtbar; die App ersetzt ihn beim Mount durch die interaktive Ansicht. -->
-        <section id="static-seo-content" style="max-width: 800px; margin: 0 auto; padding: 2rem; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
-            <h2 style="color: #253852; font-size: 1.5rem; margin-bottom: 1rem;">Blog</h2>
-            <p style="color: #444; line-height: 1.6;">No articles published yet.</p>
-            <p style="color: #444; line-height: 1.6;"><a href="/" style="color: #253852; font-weight: 600;">Generate a memorable emoji password</a> in the meantime — free, no account needed.</p>
-        </section>
-`;
+        section = `<h2>Blog</h2>
+            <p>No articles published yet.</p>
+            <p><a href="/">Generate a memorable emoji password</a> in the meantime — free, no account needed.</p>`;
     } else {
         // Neueste zuerst; Sortierung über ISO-Datum (lexikografisch
         // sortierbar), Einträge ohne Datum ans Ende.
@@ -185,7 +183,7 @@ function injectBlogIndexLists(buildDir, posts, prerenderManifest) {
             .map(entry => {
                 const isoDate = (entry.datePublished || '').substring(0, 10);
                 const time = /^\d{4}-\d{2}-\d{2}$/.test(isoDate)
-                    ? ` <time datetime="${escapeHtml(isoDate)}" style="color: #666; font-size: 0.875rem;">${escapeHtml(isoDate)}</time>`
+                    ? ` <time datetime="${escapeHtml(isoDate)}">${escapeHtml(isoDate)}</time>`
                     : '';
                 const imageSrc = entry.image && entry.image.src;
                 // Frontmatter-Pfade sind content-relativ ("images/<slug>/…");
@@ -196,19 +194,16 @@ function injectBlogIndexLists(buildDir, posts, prerenderManifest) {
                         : `/${imageSrc}`
                     : '';
                 const thumb = publicSrc
-                    ? `<img src="${escapeHtml(publicSrc)}" alt="${escapeHtml(entry.image.alt || '')}" width="96" height="54" loading="lazy" style="float: right; margin-left: 1rem; border-radius: 6px;">`
+                    ? `<img src="${escapeHtml(publicSrc)}" alt="${escapeHtml(entry.image.alt || '')}" width="96" height="54" loading="lazy">`
                     : '';
-                return `                <li style="margin-bottom: 0.75rem; list-style: none;">${thumb}<a href="${escapeHtml(postPath(entry.slug))}" style="color: #253852; font-weight: 600;">${escapeHtml(entry.title)}</a>${time}<br><span style="color: #666; font-size: 0.875rem;">${escapeHtml(entry.excerpt || entry.description || '')}</span></li>`;
+                return `                <li>${thumb}<a href="${escapeHtml(postPath(entry.slug))}">${escapeHtml(entry.title)}</a>${time}<br><span class="km-muted">${escapeHtml(entry.excerpt || entry.description || '')}</span></li>`;
             })
             .join('\n');
-        section = `        <!-- Statische Artikel-Liste (Build-Zeitpunkt): für Crawler und ohne JavaScript sichtbar; die App entfernt sie beim Mount. -->
-        <section id="static-seo-content" style="max-width: 800px; margin: 0 auto; padding: 2rem; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
-            <h2 style="color: #253852; font-size: 1.5rem; margin-bottom: 1rem;">All articles</h2>
-            <ul style="padding: 0; margin: 0;">
+        // Semantisches Markup; Look kommt aus CRITICAL_CSS (#preload-content).
+        section = `<h2>All articles</h2>
+            <ul class="km-plain">
 ${items}
-            </ul>
-        </section>
-`;
+            </ul>`;
     }
 
     // Prerender-Daten (Hotfix 21.12.2026): Manifest-Einträge als reines
@@ -219,21 +214,15 @@ ${items}
     // </script>-Breakout aus Titel/Exzerpten.
     const prerenderJson = JSON.stringify(prerenderManifest || []).replace(/</g, '\\u003c');
     const prerenderScript =
-        `        <script type="application/json" id="blog-prerender">${prerenderJson}</script>\n`;
+        `        <script type="application/json" id="blog-prerender">${prerenderJson}</script>`;
 
-    let updated = html.replace(bodyMatch[0], `${bodyMatch[0]}\n${section}${prerenderScript}`);
-
-    // Hotfix 21.12.2026: Solange die statische Liste steht, darf die Seite
-    // weder "Loading Blog..." noch "Please enable JavaScript" zeigen - die
-    // Liste IST der Inhalt. Loading-Screen ausblenden (Build-Zeitpunkt, für
-    // alle Besucher) und den Blog-noscript-Fallback entfernen. Andere
-    // noscript-Blöcke (andere Seiten) bleiben unangetastet.
-    updated = updated.replace(
-        '<div id="static-loading-screen" style="display: flex;',
-        '<div id="static-loading-screen" style="display: none;'
-    );
-    updated = updated.replace(/<noscript>[\s\S]*?<\/noscript>/g, match =>
-        /view the blog|den Blog/i.test(match) ? '' : match
+    // Paket B: Liste in den leeren #preload-content-Slot; der Prerender-Block
+    // (#59-Vertrag, unverändert) steht direkt darunter. Der alte Spinner-
+    // Unterdrückungs-Hack entfällt: die Shell hat keinen Shell-Spinner mehr,
+    // der Pre-Screen IST der gestaltete Ladezustand.
+    const updated = html.replace(
+        emptySlot,
+        `<div id="preload-content">\n                ${section}\n            </div>\n            ${prerenderScript}`
     );
 
     fs.writeFileSync(indexPath, updated);
@@ -275,17 +264,17 @@ function generateShellHtml({ post, canonicalUrl, buildAssets, relatedPosts, pill
             ? relatedPosts
                   .map(
                       p =>
-                          `                <li style="margin-bottom: 0.5rem; list-style: none;"><a href="${escapeHtml(
+                          `                <li><a href="${escapeHtml(
                               postPath(p.slug)
-                          )}" style="color: #253852;">${escapeHtml(p.title)}</a></li>`
+                          )}">${escapeHtml(p.title)}</a></li>`
                   )
                   .join('\n')
             : (pillarLinks || [])
                   .map(
                       p =>
-                          `                <li style="margin-bottom: 0.5rem; list-style: none;"><a href="${escapeHtml(
+                          `                <li><a href="${escapeHtml(
                               postPath(p.slug)
-                          )}" style="color: #253852;">${escapeHtml(p.title)}</a></li>`
+                          )}">${escapeHtml(p.title)}</a></li>`
                   )
                   .join('\n');
     const relatedHeading = relatedPosts && relatedPosts.length >= 2 ? 'Related articles' : 'More topics';
@@ -293,11 +282,11 @@ function generateShellHtml({ post, canonicalUrl, buildAssets, relatedPosts, pill
     // Sichtbares Datum + Autor-Link: <time datetime> für Crawler und E-E-A-T;
     // Link auf die Autorenseite (interne Verlinkung, keine Waise).
     const publishedIso = (post.datePublished || '').substring(0, 10);
-    const authorLine = `                <p style="color: #666; font-size: 0.9rem; margin-bottom: 1.5rem;">${
+    const authorLine = `            <p class="km-muted">${
         /^\d{4}-\d{2}-\d{2}$/.test(publishedIso)
             ? `<time datetime="${escapeHtml(publishedIso)}">${escapeHtml(publishedIso)}</time> · `
             : ''
-    }Written by <a href="${escapeHtml(authorData.url)}" style="color: #253852; font-weight: 600;">${escapeHtml(
+    }Written by <a href="${escapeHtml(authorData.url)}">${escapeHtml(
         resolveAuthorName(post.author)
     )}</a></p>`;
 
@@ -373,33 +362,35 @@ function generateShellHtml({ post, canonicalUrl, buildAssets, relatedPosts, pill
     <!-- Preconnect to external domains -->
     <link rel="preconnect" href="https://its.keymoji.wtf" crossorigin>
     <link rel="dns-prefetch" href="https://its.keymoji.wtf">
+
+    <!-- Paket B: kritisches CSS für den einzigen Pre-Screen (Inline, kein FOUC). -->
+    <style>${CRITICAL_CSS}</style>
 </head>
 <body>
     <div id="app">
-        <!-- Visible article content for crawlers and no-JS. src/index.js entfernt
-             #static-seo-content nach dem Svelte-Mount, damit JS-Nutzer keine
-             Doppelinhalte sehen. -->
-        <article id="static-seo-content" style="max-width: 800px; margin: 0 auto; padding: 2rem; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
-            <nav aria-label="Breadcrumb" style="font-size: 0.95rem; margin-bottom: 1.5rem;">
-                <a href="${escapeHtml(nav.homeUrl)}" style="color: #253852; font-weight: 600;">Home</a>
+        <!-- Visible article content for crawlers and no-JS (Paket B: einziger
+             Pre-Screen). src/index.js entfernt #preload-content nach dem Mount,
+             damit JS-Nutzer keine Doppelinhalte sehen. -->
+        ${renderPreloadScreen(`
+            <nav aria-label="Breadcrumb" class="km-breadcrumb">
+                <a href="${escapeHtml(nav.homeUrl)}">Home</a>
                 <span aria-hidden="true"> › </span>
-                <a href="${escapeHtml(nav.blogUrl)}" style="color: #253852; font-weight: 600;">Blog</a>
+                <a href="${escapeHtml(nav.blogUrl)}">Blog</a>
                 <span aria-hidden="true"> › </span>
-                <span aria-current="page" style="color: #666;">${title}</span>
+                <span aria-current="page">${title}</span>
             </nav>
-            <h1 style="color: #253852; font-size: 2rem; margin-bottom: 0.5rem;">${title}</h1>
+            <h1>${title}</h1>
 ${authorLine}
 ${body}
-            <p style="margin-top: 2.5rem; padding: 1.25rem; background: #f5f5f5; border-radius: 8px;">
-                <a href="${escapeHtml(nav.homeUrl)}" style="color: #253852; font-weight: 600;">Generate a memorable emoji password</a>
+            <p class="km-cta">
+                <a href="${escapeHtml(nav.homeUrl)}">Generate a memorable emoji password</a>
             </p>
-            <nav aria-label="Related articles" style="margin-top: 2rem;">
-                <h2 style="color: #253852; font-size: 1.2rem; margin-bottom: 0.75rem;">${relatedHeading}</h2>
-                <ul style="padding: 0; margin: 0;">
+            <nav aria-label="Related articles" class="km-related">
+                <h2>${relatedHeading}</h2>
+                <ul class="km-plain">
 ${relatedItems}
                 </ul>
-            </nav>
-        </article>
+            </nav>`)}
     </div>
 
     <!-- JavaScript bundles (interaktive Blog-Seite für JS-Nutzer) -->

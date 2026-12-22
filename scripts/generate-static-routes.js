@@ -72,6 +72,8 @@ const staticPagesSrc = fs.readFileSync(
 const { extractObjectLiteral } = require('./lib/ts-literal');
 const { loadAuthor } = require('./lib/author-data');
 const schema = require('./lib/schema');
+// Paket B (22.12.2026): eine Quelle für den einzigen Pre-Screen aller Routen.
+const { CRITICAL_CSS, renderPreloadScreen } = require('./lib/preload-screen');
 const staticPages = eval('(' + extractObjectLiteral(staticPagesSrc, 'export const staticPagesData = ', 'staticPagesData') + ')');
 
 // Pillar- und Artikel-Shells kommen seit P1 aus content/posts/*.md und werden
@@ -86,13 +88,12 @@ function escapeHtml(value) {
         .replace(/"/g, '&quot;');
 }
 
-const staticSectionStyle =
-    'max-width: 800px; margin: 0 auto; padding: 2rem; font-family: -apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, sans-serif;';
-
 // Sichtbare lokalisierte Inhalte für Crawler und No-JS-Besucher (P1.1).
-// Svelte 3 hängt an #app statt es zu ersetzen, src/index.js entfernt das
-// Section-Element nach dem Mount wieder, damit JS-Nutzer keine Doppelinhalte
-// sehen. FAQPage-JSON-LD bleibt dauerhaft im <head>.
+// Paket B: rein semantisches Content-HTML ohne Wrapper und Inline-Styles -
+// Container (#preload-screen/#preload-content) und Styles kommen aus
+// scripts/lib/preload-screen.js. Svelte 3 hängt an #app statt es zu ersetzen,
+// src/index.js entfernt den Content nach dem Mount (Blog-Index: BlogGrid),
+// damit JS-Nutzer keine Doppelinhalte sehen. FAQPage-JSON-LD bleibt im <head>.
 function buildStaticSeoSection(routeType, lang) {
     if (routeType === 'home') {
         const content = seoMeta.content && seoMeta.content[lang];
@@ -100,22 +101,16 @@ function buildStaticSeoSection(routeType, lang) {
         const faqItems = (content.faq || [])
             .map(
                 item =>
-                    `<dt style="color: #253852; font-weight: 600; margin-top: 1.25rem;">${escapeHtml(
-                        item.question
-                    )}</dt>\n                <dd style="color: #555; line-height: 1.7; margin: 0.35rem 0 0 0;">${escapeHtml(
+                    `<dt>${escapeHtml(item.question)}</dt>\n                <dd>${escapeHtml(
                         item.answer
                     )}</dd>`
             )
             .join('\n                ');
-        return `
-        <!-- Visible localized content for crawlers and no-JS (removed after Svelte mount) -->
-        <section id="static-seo-content" style="${staticSectionStyle}">
-            <p style="color: #444; line-height: 1.7;">${escapeHtml(content.homeIntro)}</p>
-            <h2 style="color: #253852; font-size: 1.5rem; margin: 2.5rem 0 0.5rem;">FAQ</h2>
-            <dl style="margin: 0;">
+        return `<p>${escapeHtml(content.homeIntro)}</p>
+            <h2>FAQ</h2>
+            <dl>
                 ${faqItems}
-            </dl>
-        </section>`;
+            </dl>`;
     }
     if (routeType === 'privacy' || routeType === 'legal') {
         const page = staticPages[routeType];
@@ -131,33 +126,18 @@ function buildStaticSeoSection(routeType, lang) {
             .map(section => {
                 const paragraphs = (section.content || [])
                     .filter(item => item.type === 'text')
-                    .map(
-                        item =>
-                            `<p style="color: #555; line-height: 1.8; margin: 0.75rem 0;">${escapeHtml(
-                                item.value
-                            )}</p>`
-                    )
+                    .map(item => `<p>${escapeHtml(item.value)}</p>`)
                     .join('');
-                return `<h2 style="color: #253852; font-size: 1.25rem; margin: 1.75rem 0 0.5rem;">${escapeHtml(
-                    section.title
-                )}</h2>${paragraphs}`;
+                return `<h2>${escapeHtml(section.title)}</h2>${paragraphs}`;
             })
             .join('');
-        return `
-        <!-- Visible localized content for crawlers and no-JS (removed after Svelte mount) -->
-        <section id="static-seo-content" style="${staticSectionStyle}">
-            <h1 style="color: #253852; font-size: 2rem; margin-bottom: 0.5rem;">🔒 ${escapeHtml(
-                heading
-            )}</h1>
+        return `<h1>🔒 ${escapeHtml(heading)}</h1>
             ${
                 pageData.lastUpdated
-                    ? `<p style="color: #999; font-size: 0.875rem; margin-bottom: 1.5rem;">${escapeHtml(
-                          pageData.lastUpdated
-                      )}</p>`
+                    ? `<p class="km-muted">${escapeHtml(pageData.lastUpdated)}</p>`
                     : ''
             }
-            ${sections}
-        </section>`;
+            ${sections}`;
     }
     return '';
 }
@@ -235,37 +215,19 @@ function generateRouteHTML(route, lang = 'en', buildAssets = { css: [], js: [] }
                 ? 'Entwicklungshistorie und Changelog von Keymoji. Sehen Sie neue Features, Verbesserungen und Bugfixes in jeder Version.'
                 : 'Track the development and updates of Keymoji. See new features, improvements, and bug fixes in each version.';
             
-            return `
-        <!-- Fallback Content (visible until JavaScript loads) -->
-        <noscript>
-            <div style="max-width: 800px; margin: 0 auto; padding: 2rem; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
-                <h1 style="color: #253852; font-size: 2rem; margin-bottom: 1rem;">🔑 ${title}</h1>
-                <p style="color: #666; margin-bottom: 2rem; line-height: 1.6;">${description}</p>
-                <div style="background: #f5f5f5; padding: 1.5rem; border-radius: 8px; margin-bottom: 1rem;">
-                    <h2 style="color: #253852; font-size: 1.25rem; margin-bottom: 0.5rem;">v0.7.7 - November 16, 2025</h2>
-                    <p style="color: #666; font-size: 0.9rem; margin-bottom: 0.5rem;"><strong>Current Version</strong></p>
-                    <ul style="color: #666; line-height: 1.8; padding-left: 1.5rem;">
-                        <li>Code cleanup and quality improvements</li>
-                        <li>UI/UX optimizations</li>
-                        <li>Routing and static HTML generation improvements</li>
-                        <li>Translation updates for all 15 languages</li>
-                    </ul>
-                </div>
-                <p style="color: #999; font-size: 0.875rem; margin-top: 2rem;">
-                    ${lang === 'de' || lang === 'de-CH' 
-                        ? 'Bitte aktivieren Sie JavaScript, um die vollständige Versionshistorie zu sehen.'
-                        : 'Please enable JavaScript to view the complete version history.'}
-                </p>
-            </div>
-        </noscript>
-        <!-- Loading state for better UX (hidden when noscript is active or when Svelte loads) -->
-        <div id="static-loading-screen" style="display: flex; justify-content: center; align-items: center; min-height: 100vh; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
-            <div style="text-align: center;">
-                <h1 style="color: #253852; margin-bottom: 1rem; font-size: 1.5rem;">🔑 Keymoji</h1>
-                <p style="color: #666; margin-bottom: 2rem;">${lang === 'de' || lang === 'de-CH' ? 'Lade Versionshistorie...' : 'Loading Version History...'}</p>
-                <div style="width: 40px; height: 40px; border: 4px solid #f3f3f3; border-top: 4px solid #253852; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto;"></div>
-            </div>
-        </div>`;
+            // Paket B: Content-HTML für #preload-content (semantisch, Styles
+            // aus scripts/lib/preload-screen.js). Ohne JS sichtbar, kein
+            // Noscript-Overlay mehr nötig.
+            return `<h1>🔑 ${title}</h1>
+            <p>${description}</p>
+            <h2>v0.7.7 - November 16, 2025</h2>
+            <p><strong>Current Version</strong></p>
+            <ul>
+                <li>Code cleanup and quality improvements</li>
+                <li>UI/UX optimizations</li>
+                <li>Routing and static HTML generation improvements</li>
+                <li>Translation updates for all 15 languages</li>
+            </ul>`;
         }
         
         // Contact page fallback
@@ -276,33 +238,10 @@ function generateRouteHTML(route, lang = 'en', buildAssets = { css: [], js: [] }
                 ? 'Haben Sie Fragen oder Feedback zu Keymoji? Kontaktieren Sie uns für Support, Vorschläge oder Zusammenarbeit.'
                 : 'Have questions or feedback about Keymoji? Contact us for support, suggestions, or collaboration.';
             
-            return `
-        <!-- Fallback Content (visible until JavaScript loads) -->
-        <noscript>
-            <div style="max-width: 800px; margin: 0 auto; padding: 2rem; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
-                <h1 style="color: #253852; font-size: 2rem; margin-bottom: 1rem;">📧 ${title}</h1>
-                <p style="color: #666; margin-bottom: 2rem; line-height: 1.6;">${description}</p>
-                <div style="background: #f5f5f5; padding: 1.5rem; border-radius: 8px; margin-bottom: 1rem;">
-                    <p style="color: #666; line-height: 1.8; margin-bottom: 1rem;">
-                        <strong>📧 Email:</strong> <a href="mailto:hello@keymoji.wtf" style="color: #253852;">hello@keymoji.wtf</a>
-                    </p>
-                    <p style="color: #666; line-height: 1.8;">
-                        ${isGerman ? 'Wir antworten normalerweise innerhalb von 24 Stunden.' : 'We typically respond within 24 hours.'}
-                    </p>
-                </div>
-                <p style="color: #999; font-size: 0.875rem; margin-top: 2rem;">
-                    ${isGerman ? 'Bitte aktivieren Sie JavaScript, um das Kontaktformular zu verwenden.' : 'Please enable JavaScript to use the contact form.'}
-                </p>
-            </div>
-        </noscript>
-        <!-- Loading state for better UX (hidden when noscript is active or when Svelte loads) -->
-        <div id="static-loading-screen" style="display: flex; justify-content: center; align-items: center; min-height: 100vh; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
-            <div style="text-align: center;">
-                <h1 style="color: #253852; margin-bottom: 1rem; font-size: 1.5rem;">🔑 Keymoji</h1>
-                <p style="color: #666; margin-bottom: 2rem;">${isGerman ? 'Lade Kontaktformular...' : 'Loading Contact Form...'}</p>
-                <div style="width: 40px; height: 40px; border: 4px solid #f3f3f3; border-top: 4px solid #253852; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto;"></div>
-            </div>
-        </div>`;
+            return `<h1>📧 ${title}</h1>
+            <p>${description}</p>
+            <p><strong>📧 Email:</strong> <a href="mailto:hello@keymoji.wtf">hello@keymoji.wtf</a></p>
+            <p>${isGerman ? 'Wir antworten normalerweise innerhalb von 24 Stunden.' : 'We typically respond within 24 hours.'}</p>`;
         }
         
         // Privacy page fallback
@@ -330,38 +269,10 @@ function generateRouteHTML(route, lang = 'en', buildAssets = { css: [], js: [] }
                 ? 'Informationen zum Datenschutz und zur Verarbeitung personenbezogener Daten'
                 : 'Information about data protection and processing of personal data';
             
-            return `
-        <!-- Fallback Content (visible until JavaScript loads) -->
-        <noscript>
-            <div style="max-width: 800px; margin: 0 auto; padding: 2rem; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
-                <h1 style="color: #253852; font-size: 2rem; margin-bottom: 1rem;">🔒 ${title}</h1>
-                <p style="color: #666; margin-bottom: 2rem; line-height: 1.6;">${description}</p>
-                <div style="background: #f5f5f5; padding: 1.5rem; border-radius: 8px; margin-bottom: 1rem;">
-                    <h2 style="color: #253852; font-size: 1.25rem; margin-bottom: 0.5rem;">${isGerman ? '1. Einleitung' : '1. Introduction'}</h2>
-                    <p style="color: #666; line-height: 1.8;">
-                        ${isGerman 
-                            ? 'Der Schutz Ihrer Privatsphäre ist uns sehr wichtig. Diese Datenschutzerklärung informiert Sie über die Art, den Umfang und Zweck der Verarbeitung personenbezogener Daten auf unserer Website keymoji.wtf.'
-                            : 'Protecting your privacy is very important to us. This privacy policy informs you about the nature, scope and purpose of processing personal data on our website keymoji.wtf.'}
-                    </p>
-                    <p style="color: #666; line-height: 1.8; margin-top: 1rem;">
-                        ${isGerman
-                            ? 'Wir verarbeiten Ihre Daten ausschließlich auf Grundlage der gesetzlichen Bestimmungen (DSGVO, revDSGV, TKG 2003).'
-                            : 'We process your data exclusively on the basis of legal regulations (GDPR, revDSGV, TKG 2003).'}
-                    </p>
-                </div>
-                <p style="color: #999; font-size: 0.875rem; margin-top: 2rem;">
-                    ${isGerman ? 'Bitte aktivieren Sie JavaScript, um die vollständige Datenschutzerklärung zu sehen.' : 'Please enable JavaScript to view the complete privacy policy.'}
-                </p>
-            </div>
-        </noscript>
-        <!-- Loading state for better UX (hidden when noscript is active or when Svelte loads) -->
-        <div id="static-loading-screen" style="display: flex; justify-content: center; align-items: center; min-height: 100vh; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
-            <div style="text-align: center;">
-                <h1 style="color: #253852; margin-bottom: 1rem; font-size: 1.5rem;">🔑 Keymoji</h1>
-                <p style="color: #666; margin-bottom: 2rem;">${isGerman ? 'Lade Datenschutzerklärung...' : 'Loading Privacy Policy...'}</p>
-                <div style="width: 40px; height: 40px; border: 4px solid #f3f3f3; border-top: 4px solid #253852; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto;"></div>
-            </div>
-        </div>`;
+            // Fallback nur wenn staticPages keine Daten liefert (buildStaticSeoSection
+            // deckt privacy/legal sonst vollständig ab).
+            return `<h1>🔒 ${title}</h1>
+            <p>${description}</p>`;
         }
         
         // Legal page fallback
@@ -389,34 +300,8 @@ function generateRouteHTML(route, lang = 'en', buildAssets = { css: [], js: [] }
                 ? 'Rechtliche Informationen gemäß § 5 TMG / § 25 MedienG'
                 : 'Legal information according to § 5 TMG / § 25 MedienG';
             
-            return `
-        <!-- Fallback Content (visible until JavaScript loads) -->
-        <noscript>
-            <div style="max-width: 800px; margin: 0 auto; padding: 2rem; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
-                <h1 style="color: #253852; font-size: 2rem; margin-bottom: 1rem;">⚖️ ${title}</h1>
-                <p style="color: #666; margin-bottom: 2rem; line-height: 1.6;">${description}</p>
-                <div style="background: #f5f5f5; padding: 1.5rem; border-radius: 8px; margin-bottom: 1rem;">
-                    <h2 style="color: #253852; font-size: 1.25rem; margin-bottom: 0.5rem;">${isGerman ? 'Diensteanbieter' : 'Service Provider'}</h2>
-                    <ul style="color: #666; line-height: 1.8; padding-left: 1.5rem;">
-                        <li><strong>${isGerman ? 'Name' : 'Name'}:</strong> Christopher Matt</li>
-                        <li><strong>${isGerman ? 'Firma' : 'Company'}:</strong> Chooomedia</li>
-                        <li><strong>📧 Email:</strong> <a href="mailto:hello@keymoji.wtf" style="color: #253852;">hello@keymoji.wtf</a></li>
-                        <li><strong>🌐 Website:</strong> <a href="https://keymoji.wtf" style="color: #253852;">keymoji.wtf</a></li>
-                    </ul>
-                </div>
-                <p style="color: #999; font-size: 0.875rem; margin-top: 2rem;">
-                    ${isGerman ? 'Bitte aktivieren Sie JavaScript, um die vollständigen rechtlichen Informationen zu sehen.' : 'Please enable JavaScript to view the complete legal information.'}
-                </p>
-            </div>
-        </noscript>
-        <!-- Loading state for better UX (hidden when noscript is active or when Svelte loads) -->
-        <div id="static-loading-screen" style="display: flex; justify-content: center; align-items: center; min-height: 100vh; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
-            <div style="text-align: center;">
-                <h1 style="color: #253852; margin-bottom: 1rem; font-size: 1.5rem;">🔑 Keymoji</h1>
-                <p style="color: #666; margin-bottom: 2rem;">${isGerman ? 'Lade Impressum...' : 'Loading Legal Notice...'}</p>
-                <div style="width: 40px; height: 40px; border: 4px solid #f3f3f3; border-top: 4px solid #253852; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto;"></div>
-            </div>
-        </div>`;
+            return `<h1>⚖️ ${title}</h1>
+            <p>${description}</p>`;
         }
         
         // Account page fallback
@@ -427,81 +312,21 @@ function generateRouteHTML(route, lang = 'en', buildAssets = { css: [], js: [] }
                 ? 'Verwalten Sie Ihr Keymoji-Konto, sehen Sie Ihre Passwort-Historie und greifen Sie auf Premium-Features zu.'
                 : 'Manage your Keymoji account, view your password history, and access premium features.';
             
-            return `
-        <!-- Fallback Content (visible until JavaScript loads) -->
-        <noscript>
-            <div style="max-width: 800px; margin: 0 auto; padding: 2rem; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
-                <h1 style="color: #253852; font-size: 2rem; margin-bottom: 1rem;">👤 ${title}</h1>
-                <p style="color: #666; margin-bottom: 2rem; line-height: 1.6;">${description}</p>
-                <div style="background: #f5f5f5; padding: 1.5rem; border-radius: 8px; margin-bottom: 1rem;">
-                    <p style="color: #666; line-height: 1.8;">
-                        ${isGerman
-                            ? 'Melden Sie sich an oder erstellen Sie ein Konto, um Ihre Einstellungen zu verwalten und auf erweiterte Features zuzugreifen.'
-                            : 'Sign in or create an account to manage your settings and access advanced features.'}
-                    </p>
-                </div>
-                <p style="color: #999; font-size: 0.875rem; margin-top: 2rem;">
-                    ${isGerman ? 'Bitte aktivieren Sie JavaScript, um die Account-Verwaltung zu verwenden.' : 'Please enable JavaScript to use account management.'}
-                </p>
-            </div>
-        </noscript>
-        <!-- Loading state for better UX (hidden when noscript is active or when Svelte loads) -->
-        <div id="static-loading-screen" style="display: flex; justify-content: center; align-items: center; min-height: 100vh; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
-            <div style="text-align: center;">
-                <h1 style="color: #253852; margin-bottom: 1rem; font-size: 1.5rem;">🔑 Keymoji</h1>
-                <p style="color: #666; margin-bottom: 2rem;">${isGerman ? 'Lade Account-Verwaltung...' : 'Loading Account Management...'}</p>
-                <div style="width: 40px; height: 40px; border: 4px solid #f3f3f3; border-top: 4px solid #253852; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto;"></div>
-            </div>
-        </div>`;
+            return `<h1>👤 ${title}</h1>
+            <p>${description}</p>
+            <p>${isGerman
+                ? 'Melden Sie sich an oder erstellen Sie ein Konto, um Ihre Einstellungen zu verwalten und auf erweiterte Features zuzugreifen.'
+                : 'Sign in or create an account to manage your settings and access advanced features.'}</p>`;
         }
         
-        // Blog page fallback
-        if (routeType === 'blog') {
-            const isGerman = lang === 'de' || lang === 'de-CH';
-            const title = 'Blog';
-            const description = isGerman
-                ? 'Erfahren Sie mehr über Emoji-Passwörter, Sicherheitstipps und Updates von Keymoji.'
-                : 'Learn about emoji passwords, security tips, and updates from Keymoji.';
-            
-            return `
-        <!-- Fallback Content (visible until JavaScript loads) -->
-        <noscript>
-            <div style="max-width: 800px; margin: 0 auto; padding: 2rem; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
-                <h1 style="color: #253852; font-size: 2rem; margin-bottom: 1rem;">📝 ${title}</h1>
-                <p style="color: #666; margin-bottom: 2rem; line-height: 1.6;">${description}</p>
-                <div style="background: #f5f5f5; padding: 1.5rem; border-radius: 8px; margin-bottom: 1rem;">
-                    <p style="color: #666; line-height: 1.8;">
-                        ${isGerman
-                            ? 'Bleiben Sie auf dem Laufenden über die neuesten Entwicklungen in der Passwort-Sicherheit und Emoji-Passwörtern.'
-                            : 'Stay informed about the latest in password security and emoji passwords.'}
-                    </p>
-                </div>
-                <p style="color: #999; font-size: 0.875rem; margin-top: 2rem;">
-                    ${isGerman ? 'Bitte aktivieren Sie JavaScript, um den Blog zu sehen.' : 'Please enable JavaScript to view the blog.'}
-                </p>
-            </div>
-        </noscript>
-        <!-- Loading state for better UX (hidden when noscript is active or when Svelte loads) -->
-        <div id="static-loading-screen" style="display: flex; justify-content: center; align-items: center; min-height: 100vh; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
-            <div style="text-align: center;">
-                <h1 style="color: #253852; margin-bottom: 1rem; font-size: 1.5rem;">🔑 Keymoji</h1>
-                <p style="color: #666; margin-bottom: 2rem;">${isGerman ? 'Lade Blog...' : 'Loading Blog...'}</p>
-                <div style="width: 40px; height: 40px; border: 4px solid #f3f3f3; border-top: 4px solid #253852; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto;"></div>
-            </div>
-        </div>`;
-        }
-        
-        // Default loading state for home and other routes
-        const isGerman = lang === 'de' || lang === 'de-CH';
-        return `
-        <!-- Loading state for better UX (hidden when Svelte loads) -->
-        <div id="static-loading-screen" style="display: flex; justify-content: center; align-items: center; min-height: 100vh; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
-            <div style="text-align: center;">
-                <h1 style="color: #253852; margin-bottom: 1rem; font-size: 1.5rem;">🔑 Keymoji</h1>
-                <p style="color: #666; margin-bottom: 2rem;">${isGerman ? 'Lade Emoji-Passwort-Generator...' : 'Loading Emoji Password Generator...'}</p>
-                <div style="width: 40px; height: 40px; border: 4px solid #f3f3f3; border-top: 4px solid #253852; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto;"></div>
-            </div>
-        </div>`;
+        // Blog-Index: kein Fallback hier. Der Content-Slot des Pre-Screens
+        // bleibt leer, scripts/generate-blog-static.js befüllt ihn mit der
+        // Artikel-Liste (injectBlogIndexLists); eine davor stehende Shell
+        // würde die Injection überspringen lassen.
+
+        // Default (home und weitere Routen): buildStaticSeoSection liefert den
+        // Content; sonst bleibt nur die Loader-Zone im Pre-Screen sichtbar.
+        return '';
     }
 
     return `<!DOCTYPE html>
@@ -589,16 +414,19 @@ function generateRouteHTML(route, lang = 'en', buildAssets = { css: [], js: [] }
     <!-- Preconnect to external domains -->
     <link rel="preconnect" href="https://its.keymoji.wtf" crossorigin>
     <link rel="dns-prefetch" href="https://its.keymoji.wtf">
-        <style>
-            @keyframes spin {
-                0% { transform: rotate(0deg); }
-                100% { transform: rotate(360deg); }
-            }
-        </style>
+        <!-- Paket B: kritisches CSS für den einzigen Pre-Screen (Inline, kein
+             FOUC; style-src 'unsafe-inline' besteht in der CSP bereits). -->
+        <style>${CRITICAL_CSS}</style>
 </head>
 <body>
     <div id="app">
-        ${generateFallbackContent(route.type, lang)}${seoSection}
+        ${renderPreloadScreen(
+            // Blog-Index: der Content-Slot bleibt leer, scripts/generate-blog-static.js
+            // befüllt ihn mit der Artikel-Liste (injectBlogIndexLists).
+            route.type === 'blog'
+                ? ''
+                : seoSection || generateFallbackContent(route.type, lang)
+        )}
     </div>
     
     <!-- JavaScript bundles -->
@@ -703,10 +531,7 @@ function generateAuthorShell(buildAssets) {
     ].join('\n    ');
 
     const bioHtml = author.bio
-        .map(
-            p =>
-                `<p style="color: #444; line-height: 1.7; margin: 0 0 0.75rem 0;">${escapeHtml(p)}</p>`
-        )
+        .map(p => `<p>${escapeHtml(p)}</p>`)
         .join('\n            ');
 
     return `<!DOCTYPE html>
@@ -763,38 +588,41 @@ function generateAuthorShell(buildAssets) {
     <!-- Preconnect to external domains -->
     <link rel="preconnect" href="https://its.keymoji.wtf" crossorigin>
     <link rel="dns-prefetch" href="https://its.keymoji.wtf">
+
+    <!-- Paket B: kritisches CSS für den einzigen Pre-Screen (Inline, kein FOUC). -->
+    <style>${CRITICAL_CSS}</style>
 </head>
 <body>
     <div id="app">
-        <!-- Visible author content for crawlers and no-JS (removed after mount) -->
-        <article id="static-seo-content" style="max-width: 800px; margin: 0 auto; padding: 2rem; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
-            <nav aria-label="Breadcrumb" style="font-size: 0.95rem; margin-bottom: 1.5rem;">
-                <a href="/" style="color: #253852; font-weight: 600;">Home</a>
+        <!-- Visible author content for crawlers and no-JS; src/index.js entfernt
+             #preload-content nach dem Mount, JS-Nutzer sehen die App-Seite. -->
+        ${renderPreloadScreen(`
+            <nav aria-label="Breadcrumb" class="km-breadcrumb">
+                <a href="/">Home</a>
                 <span aria-hidden="true"> › </span>
-                <span aria-current="page" style="color: #666;">${escapeHtml(author.name)}</span>
+                <span aria-current="page">${escapeHtml(author.name)}</span>
             </nav>
-            <h1 style="color: #253852; font-size: 2rem; margin-bottom: 0.5rem;">${escapeHtml(author.name)}</h1>
-            <p style="color: #666; margin-bottom: 1.5rem;">${escapeHtml(author.jobTitle)}</p>
+            <h1>${escapeHtml(author.name)}</h1>
+            <p class="km-muted">${escapeHtml(author.jobTitle)}</p>
             <img
+                class="km-avatar"
                 src="${escapeHtml(author.image)}"
                 alt="${escapeHtml(author.imageAlt)}"
                 width="500"
                 height="500"
-                style="width: 96px; height: 96px; border-radius: 50%; object-fit: cover; margin-bottom: 1.5rem;"
             />
             ${bioHtml}
-            <p style="margin-top: 1.5rem;">
-                <a href="/legal/" style="color: #253852; font-weight: 600;">Legal Notice (Impressum)</a>
+            <p>
+                <a href="/legal/">Legal Notice (Impressum)</a>
                 ·
-                <a href="/blog/" style="color: #253852; font-weight: 600;">Read the blog</a>
+                <a href="/blog/">Read the blog</a>
                 ·
-                <a href="${escapeHtml(author.linkedin)}" rel="noopener noreferrer" style="color: #253852; font-weight: 600;">LinkedIn profile</a>
+                <a href="${escapeHtml(author.linkedin)}" rel="noopener noreferrer">LinkedIn profile</a>
             </p>
-            <p style="margin-top: 2.5rem; padding: 1.25rem; background: #f5f5f5; border-radius: 8px;">
+            <p class="km-cta">
                 Try what I built:
-                <a href="/" style="color: #253852; font-weight: 600;">Generate a memorable emoji password</a>
-            </p>
-        </article>
+                <a href="/">Generate a memorable emoji password</a>
+            </p>`)}
     </div>
 
     <!-- JavaScript bundles (interaktive Seite für JS-Nutzer) -->
@@ -991,6 +819,44 @@ function injectHomeSchema(buildDir) {
 }
 
 // Hauptfunktion
+// Die Startseite (/) erzeugt webpack aus public/index.html; der Template-Body
+// ist seit Paket B ein leeres #app. Hier kommt der Pre-Screen zur Build-Zeit
+// hinein: kritisches CSS vor </head> und der Fakten-/FAQ-Container aus
+// buildStaticSeoSection('home', 'en') - dieselbe Textquelle wie die
+// lokalisierten Shells, kein zweiter Fakten-Text im Template.
+function injectPreloadScreenIntoHome(buildDir) {
+    const indexPath = path.join(buildDir, 'index.html');
+    if (!fs.existsSync(indexPath)) {
+        console.warn('⚠️ [home-preload] build/index.html nicht gefunden — übersprungen.');
+        return;
+    }
+    let html = fs.readFileSync(indexPath, 'utf8');
+    if (html.includes('id="preload-screen"')) {
+        console.log('ℹ️ [home-preload] Pre-Screen bereits vorhanden — übersprungen.');
+        return;
+    }
+    if (!html.includes('</head>')) {
+        console.warn('⚠️ [home-preload] build/index.html ohne </head> — übersprungen.');
+        return;
+    }
+    const facts = buildStaticSeoSection('home', 'en');
+    html = html.replace('</head>', `    <style>${CRITICAL_CSS}</style>\n</head>`);
+    // Altbaustufe (Template mit Fakten-Block) oder neue Stufe (leeres #app).
+    const legacySection = /<section id="static-seo-content"[\s\S]*?<\/section>/;
+    if (legacySection.test(html)) {
+        html = html.replace(legacySection, renderPreloadScreen(facts));
+    } else {
+        const emptyApp = /<div id="app">\s*<\/div>/;
+        if (!emptyApp.test(html)) {
+            console.warn('⚠️ [home-preload] Weder Fakten-Block noch leeres #app gefunden — übersprungen.');
+            return;
+        }
+        html = html.replace(emptyApp, `<div id="app">\n        ${renderPreloadScreen(facts)}\n    </div>`);
+    }
+    fs.writeFileSync(indexPath, html);
+    console.log('✅ Generated: /index.html (Pre-Screen + kritisches CSS injiziert)');
+}
+
 function generateStaticRoutes() {
     const buildDir = path.join(__dirname, '../build');
 
@@ -1074,6 +940,7 @@ function generateStaticRoutes() {
     if (goneSlugs.length > 0) {
         generate410Rules(buildDir, goneSlugs);
     }
+    injectPreloadScreenIntoHome(buildDir);
     injectHomeSchema(buildDir);
 
     // robots.txt wird ausschließlich von scripts/generate-sitemap.js

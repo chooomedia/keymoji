@@ -185,8 +185,29 @@
         }, 100);
     }
     
+    // Paket B (22.12.2026): Handoff des Pre-Screens auf dem Blog-Index. Der
+    // Content-Slot #preload-content gehört hier (src/index.js lässt ihn auf
+    // /^\/blog\/?$/ stehen): die statische Liste wird erst entfernt, wenn die
+    // interaktive Liste bereit ist, damit eine crashende App nie eine leere
+    // Seite hinter dem statischen Inhalt hinterlässt (#59-Vertrag). Mit
+    // Prerender-Daten ist die Liste beim Mount bereit - die Entfernung läuft
+    // dann synchron im Mount-Task und vor dem ersten Paint des Grids. Damit
+    // entfällt der Listen→Grid-Shift (Live-Befund CLS 1.171) ohne min-height-
+    // Reservierung; ohne Prerender-Daten (Dev-Server) bleibt der Async-Pfad.
+    function removePreloadScreen() {
+        const loader = document.getElementById('preload-loader');
+        if (loader) loader.remove();
+        const content = document.getElementById('preload-content');
+        if (content) content.remove();
+        const screen = document.getElementById('preload-screen');
+        if (screen) screen.remove();
+    }
+
     onMount(async () => {
         error = null;
+
+        const handoffReady = prerenderedPosts !== null;
+        if (handoffReady) removePreloadScreen();
 
         // 1. Inhalt zuerst (kritischer Pfad): Der Manifest-Fetch gleicht die
         //    Liste mit den Builds-Daten ab. Ein Fehler wird nur gesetzt, wenn
@@ -208,13 +229,9 @@
 
         loading = false;
 
-        // 2. Handoff: Die statische Build-Liste wird nur entfernt, wenn die
-        //    interaktive Liste bereit ist (kein Fehler). Bei einem Fehler
-        //    bleibt der statische Inhalt sichtbar.
-        if (!error) {
-            const staticSeoContent = document.getElementById('static-seo-content');
-            if (staticSeoContent) staticSeoContent.remove();
-        }
+        // 2. Handoff ohne Prerender-Daten: erst nach dem Fetch entfernen,
+        //    bei einem Fehler bleibt der statische Inhalt sichtbar.
+        if (!error && !handoffReady) removePreloadScreen();
 
         // 3. Likes asynchron initialisieren (localStorage-Cache, Slug-Keying).
         //    Ein Fehler darf die Liste nie stoppen - der Like-Button zeigt in

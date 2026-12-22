@@ -200,45 +200,25 @@
     </head>
     <body>
         <noscript>
-            <div
+            <p
                 style="
-                    display: flex;
-                    justify-content: center;
-                    align-items: center;
-                    height: 100vh;
+                    max-width: 800px;
+                    margin: 0 auto;
+                    padding: 2rem;
                     text-align: center;
                     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI',
                         Roboto, sans-serif;
-                    background-color: #253852;
-                    color: white;
                 "
             >
-                <div>
-                    <h1>🔑 Keymoji</h1>
-                    <p>
-                        You need to enable JavaScript to run this application.
-                    </p>
-                </div>
-            </div>
+                🔑 Keymoji: the interactive generator needs JavaScript. The
+                facts and FAQ below work without it.
+            </p>
         </noscript>
 
-        <!-- Svelte App Mount Point -->
-        <div id="app">
-        <!-- Visible localized content for crawlers and no-JS (removed after Svelte mount) -->
-        <section id="static-seo-content" style="max-width: 800px; margin: 0 auto; padding: 2rem; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
-            <p style="color: #444; line-height: 1.7;">Keymoji is a free emoji password generator: secure, memorable passwords built from emoji sequences in 15+ languages. No app install, no setup, and optional AI Story Mode for personalised stories behind each password.</p>
-            <h2 style="color: #253852; font-size: 1.5rem; margin: 2.5rem 0 0.5rem;">FAQ</h2>
-            <dl style="margin: 0;">
-            <dt style="color: #253852; font-weight: 600; margin-top: 1.25rem;">What is Keymoji?</dt>
-            <dd style="color: #555; line-height: 1.7; margin: 0.35rem 0 0 0;">Keymoji is a free, emoji-based password generator. It creates memorable, secure passwords using emoji sequences in 15+ languages. You can also enable AI Story Mode to generate personalised emoji-password stories.</dd>
-            <dt style="color: #253852; font-weight: 600; margin-top: 1.25rem;">Are emoji passwords secure?</dt>
-            <dd style="color: #555; line-height: 1.7; margin: 0.35rem 0 0 0;">Yes. Emoji passwords significantly increase the entropy of your password by using a much larger character set than standard ASCII. They are also resistant to common dictionary attacks and AI-based guessing.</dd>
-            <dt style="color: #253852; font-weight: 600; margin-top: 1.25rem;">Is Keymoji free to use?</dt>
-            <dd style="color: #555; line-height: 1.7; margin: 0.35rem 0 0 0;">Keymoji has a free tier with daily generation limits and a Pro tier for unlimited generations, AI Story Mode, and advanced security features.</dd>
-            <dt style="color: #253852; font-weight: 600; margin-top: 1.25rem;">How does the OTP login work?</dt>
-            <dd style="color: #555; line-height: 1.7; margin: 0.35rem 0 0 0;">Keymoji uses a passwordless, 7-digit OTP (One-Time Password) sent to your email. Enter the code in the app to log in or create an account — no passwords needed.</dd>
-            </dl>
-        </section>
-        </div>
+        <!-- Svelte App Mount Point. Paket B (22.12.2026): bewusst leer -
+             scripts/generate-static-routes.js füllt zur Build-Zeit den
+             Pre-Screen (Fakten/FAQ aus src/data/seoMeta.json + kritisches CSS)
+             ein, damit Fakten-/FAQ-Text genau eine Quelle hat. -->
+        <div id="app"></div>
     </body>
 </html>
