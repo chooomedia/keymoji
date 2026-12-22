@@ -10,8 +10,6 @@
     import { updateSeo } from '../../stores/seoStore';
     import BlogPostImage from './BlogPostImage.svelte';
     import BlogPostMeta from './BlogPostMeta.svelte';
-    import HeartAnimation from './HeartAnimation.svelte';
-    import BigHeartAnimation from './BigHeartAnimation.svelte';
     import Pagination from '../UI/Pagination.svelte';
     import BlogPostSkeleton from './BlogPostSkeleton.svelte';
     import ShareButtons from './ShareButtons.svelte';
@@ -28,7 +26,6 @@
     // Prerender-Daten (z. B. Dev-Server) gilt der bisherige Async-Pfad.
     const prerenderedPosts = getPrerenderedBlogPosts();
     let posts = prerenderedPosts !== null ? prerenderedPosts : [];
-    let showHeartAnimation = false;
     let loading = prerenderedPosts === null;
     let error = null;
     let selectedCategory = 'all';
@@ -38,7 +35,6 @@
     let isDropdownOpen = false;
     let dropdownRef = null;
     let buttonRef = null;
-    let showBigHeartAnimation = false; // Große zentrierte Herz-Animation für Success
     // Step 1b (22.12.2026): Die Listen-Bloecke (:413/:479) haben JS-animierte
     // Slide-Intros (Höhe 0 -> voll über 400 ms). Jeder Animationsframe ist ein
     // Layout-Shift; da .main-content min-h-screen + justify-center setzt,
@@ -124,14 +120,6 @@
         return text.length > 24 ? text.substring(0, 21) + '...' : text;
     }
     
-    // Like-Erfolg/-Fehler vom geteilten BlogLikeButton: Herz-Animationen.
-    function handleLikeSuccess() {
-        showHeartAnimation = true;
-        setTimeout(() => { showHeartAnimation = false; }, 1200);
-        showBigHeartAnimation = true;
-        setTimeout(() => { showBigHeartAnimation = false; }, 2000);
-    }
-
     async function goToPage(page) {
         if (page < 1 || page > totalPages || page === currentPage || loading || isTransitioning) return;
 
@@ -478,7 +466,7 @@
 
                         <!-- Like and Share Buttons as Chips - Same style as Detail View -->
                         <div class="px-4 md:px-4 lg:px-5 pb-2 md:pb-6 flex justify-between items-center border-t border-gray-100 dark:border-gray-800 pt-6 mt-8">
-                            <BlogLikeButton slug={post.slug} on:likeSuccess={handleLikeSuccess} />
+                            <BlogLikeButton slug={post.slug} />
 
                             <ShareButtons
                                 {shareUrl}
@@ -542,7 +530,7 @@
                         </Link>
 
                         <div class="px-6 pb-6 flex justify-between items-center border-t border-gray-100 dark:border-gray-800 pt-6 mt-2">
-                            <BlogLikeButton slug={post.slug} on:likeSuccess={handleLikeSuccess} />
+                            <BlogLikeButton slug={post.slug} />
 
                             <ShareButtons
                                 {shareUrl}
@@ -559,8 +547,6 @@
             {/key}
         </div>
 {/if}
-
-<HeartAnimation show={showHeartAnimation} count={5} />
 
     <!-- Back to Top -->
     <div class="w-full text-center mt-4 mb-2">
@@ -630,11 +616,5 @@
 </nav>
 {/if}
 
-<!-- Heart Animations -->
-<!-- Große fliegende Herzen (wie in BlogPost) -->
-<HeartAnimation show={showHeartAnimation} count={5} />
-
-<!-- Große zentrierte Herz-Animation für Success -->
-<BigHeartAnimation show={showBigHeartAnimation} />
-
-<!-- Button Heart Particles - Kleine fliegende Herzen um jeden Button -->
+<!-- Button Heart Particles werden imperativ als body-Kind gemountet
+     (Paket L): keine Karte kann den Burst clippen oder trapppen. -->

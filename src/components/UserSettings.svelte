@@ -1346,7 +1346,7 @@
                                                             <!-- Gradient Overlay (semi-transparent, matches backdrop-blur input) -->
                                                             {#if hasAnyKey}
                                                                 <div
-                                                                    class="absolute {hasValidKey ? 'right-[7.25rem]' : 'right-[3.25rem]'} inset-y-[2px] {hasValidKey ? 'w-32' : 'w-20'} z-5 pointer-events-none rounded-r-[10px]"
+                                                                    class="absolute key-overlay {hasValidKey ? 'key-overlay--wide' : 'key-overlay--narrow'} {hasValidKey ? 'w-32' : 'w-20'} z-5 pointer-events-none"
                                                                     style="background: linear-gradient(to right, transparent 0%, {$darkMode ? 'rgba(14,18,32,0.5)' : 'rgba(255,255,255,0.5)'} 25%, {$darkMode ? 'rgba(14,18,32,0.92)' : 'rgba(255,255,255,0.92)'} 70%);"
                                                                     aria-hidden="true"
                                                                 ></div>
@@ -1616,3 +1616,19 @@
     <!-- Global Modal -->
     <Modal />
 </div>
+<style>
+    /* Paket L: Ersetzung für Willkür-Tokens der Rechts-/Inset-/Radius-Familie
+       (7.25rem, 3.25rem, 2px, 10px); Werte wie im Token beabsichtigt. */
+    .key-overlay {
+        top: 2px;
+        bottom: 2px;
+        border-top-right-radius: 10px;
+        border-bottom-right-radius: 10px;
+    }
+    .key-overlay--wide {
+        right: 7.25rem;
+    }
+    .key-overlay--narrow {
+        right: 3.25rem;
+    }
+</style>

@@ -132,7 +132,7 @@
                 </div>
 
                 <!-- Body -->
-                <div class="p-4 space-y-3 max-h-[65vh] overflow-y-auto">
+                <div class="p-4 space-y-3 consent-body overflow-y-auto">
 
                     <p class="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
                         {c.description || 'We use minimal data to improve your experience. Adjust your preferences below.'}
@@ -257,3 +257,11 @@
 
     <FocusManager on:close={() => hasConsented() && closeModal()} />
 {/if}
+
+<style>
+    /* Paket L: Ersetzung für den Willkür-Wert 65vh der max-height-Familie
+       (in TW 2.2.19 ohne JIT tot). */
+    .consent-body {
+        max-height: 65vh;
+    }
+</style>

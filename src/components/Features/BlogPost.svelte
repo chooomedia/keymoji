@@ -23,7 +23,6 @@
     import PageLayout from '../Layout/PageLayout.svelte';
     import BlogPostImage from './BlogPostImage.svelte';
     import BlogPostMeta from './BlogPostMeta.svelte';
-    import HeartAnimation from './HeartAnimation.svelte';
     import ShareButtons from './ShareButtons.svelte';
     import { formatCanonicalUrl } from '../../utils/seo';
     import { BLOG_CATEGORIES, pillarUrl } from '../../data/blogCategories';
@@ -36,7 +35,6 @@
     let loading = true;
     let error = null;
     let shareUrl = '';
-    let showHeartAnimation = false;
     let allPosts = [];
     let previousPost = null;
     let nextPost = null;
@@ -225,7 +223,7 @@
         </div>
     {:else if error || !post}
         <!-- 404 Error Page - Übersetzt -->
-        <div class="flex flex-col justify-center items-center py-12 min-h-[60vh]">
+        <div class="flex flex-col justify-center items-center py-12 notfound-min">
             <div class="text-center">
                 <h1 class="text-4xl font-bold text-gray-900 dark:text-white mb-4">404</h1>
                 <p class="text-red-500 dark:text-red-400 mb-6 text-lg">❌ {error || postNotFoundText}</p>
@@ -329,13 +327,7 @@
             {#if !loading && !error && post}
                 {@const shareText = `${post.title} - ${shareUrl}`}
                 <div class="flex justify-between items-center border-t border-gray-100 dark:border-gray-800 pt-6 mt-8">
-                    <BlogLikeButton
-                        slug={post.slug}
-                        on:likeSuccess={() => {
-                            showHeartAnimation = true;
-                            setTimeout(() => { showHeartAnimation = false; }, 1200);
-                        }}
-                    />
+                    <BlogLikeButton slug={post.slug} />
 
                     <ShareButtons
                         {shareUrl}
@@ -349,8 +341,6 @@
         </div>
     {/if}
     
-    <!-- Heart Animation -->
-    <HeartAnimation show={showHeartAnimation} count={5} />
 </PageLayout>
 
 <!-- Fixed Navigation Buttons (Previous/Next Post) - Outside PageLayout -->
@@ -403,3 +393,11 @@
     {/if}
 </nav>
 {/if}
+
+<style>
+    /* Paket L: Ersetzung für den Willkür-Wert 60vh der min-height-Familie
+       (in TW 2.2.19 ohne JIT tot). */
+    .notfound-min {
+        min-height: 60vh;
+    }
+</style>

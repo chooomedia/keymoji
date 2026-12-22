@@ -228,6 +228,57 @@ for (const [token, rel] of tableTokens) addExpected(token, path.join(ROOT, rel),
 for (const [token, file] of extraClassTokens) addExpected(token, file, 'extraClass');
 
 // ---------------------------------------------------------------------------
+// Paket L (22.12.2026): Willkür-Token-Verbot und benannte Selektoren
+// ---------------------------------------------------------------------------
+
+// TW 2.2.19 ohne JIT erzeugt für Willkürwerte (top-[-4px], w-[28rem]) keine
+// Selektoren - die Klassen waren bis zu Paket L toter Markup. Der Lookahead
+// prüft jetzt ganz src: ein utility-förmiger Token mit eckiger Klammer
+// (Stamm aus UTILITY_STEMS, Boundary links, damit min-h-* nicht als h-*
+// doppelt zählt) lässt den Test fehlschlagen. Kommentare zählen mit: die
+// Umformulierung der Paket-L-Kommentare hält src sauber.
+const ARBITRARY_SCAN_RE = new RegExp(
+    `(?<![\\w-])(${UTILITY_STEMS.join('|')})-\\[[^\\]]*\\]`,
+    'g'
+);
+const arbitraryFindings = [];
+for (const file of [...svelteFiles, ...codeFiles, ...collectFiles(SRC, ['.css', '.html', '.json'])]) {
+    const lines = fs.readFileSync(file, 'utf8').split('\n');
+    lines.forEach((line, idx) => {
+        for (const match of line.matchAll(ARBITRARY_SCAN_RE)) {
+            arbitraryFindings.push(`${path.relative(ROOT, file)}:${idx + 1} ${match[0]}`);
+        }
+    });
+}
+
+// Benannte Ersetzungen (tailwind.config.js theme.extend) müssen als Selektor
+// im gebauten CSS stehen; sonst wäre die Konvertierung ins Leere gelaufen.
+const NAMED_TOKENS = [
+    'z-heart',
+    'z-headerBar',
+    'z-headerBadge',
+    'z-tooltip',
+    // Nur die Varianten zählen: bare scale-102 nutzt kein Markup (der Build
+    // erzeugt für ungenutzte Token keinen Selektor - korrektes Verhalten).
+    'hover:scale-102',
+    'focus:scale-102',
+    'min-w-chart',
+    'max-w-chart',
+    'w-context',
+    'min-w-badge',
+    'text-badge',
+    'text-infinity',
+    'text-micro',
+    'text-mini',
+    'min-h-fallback',
+    'min-h-chart',
+    'shadow-hint-ring',
+    'dark:shadow-hint-ring-dark',
+    'shadow-demo-card',
+    'dark:shadow-demo-card-dark'
+];
+
+// ---------------------------------------------------------------------------
 // Gebautes CSS (falls vorhanden)
 // ---------------------------------------------------------------------------
 
@@ -335,6 +386,39 @@ test('Gebaut: jede gesammelte Utility-Klasse hat einen Selektor im CSS', { skip:
         }
     }
     assert.deepStrictEqual(missing, [], 'Klassen ohne Selektor im gebauten CSS:\n' + missing.join('\n'));
+});
+
+test('Scan: keine Willkür-Tokens mehr in src (Paket L)', () => {
+    assert.deepStrictEqual(
+        arbitraryFindings,
+        [],
+        'Willkür-Tokens erzeugen in TW 2.2.19 ohne JIT keine Selektoren:\n' +
+            arbitraryFindings.join('\n')
+    );
+});
+
+test('Paket L: benannte Tokens stehen in src und im gebauten CSS', { skip: SKIP_NO_BUILD }, () => {
+    const missingInBuild = [];
+    for (const token of NAMED_TOKENS) {
+        if (!builtSelectors.has(token)) missingInBuild.push(token);
+    }
+    assert.deepStrictEqual(missingInBuild, [], 'Benannte Selektoren fehlen im gebauten CSS:\n' + missingInBuild.join('\n'));
+});
+
+test('Paket L: benannte Tokens werden in src verwendet', () => {
+    // Gegenprobe zur Purge-Wirkung: jede benannte Klasse kommt in einer
+    // gescannten Quelle vor; wäre sie unbenutzt, prüfte der Build-Test einen
+    // Selektor, den kein Markup zieht.
+    const sources = [...svelteFiles, ...codeFiles].map((file) => ({
+        rel: path.relative(ROOT, file),
+        text: fs.readFileSync(file, 'utf8')
+    }));
+    const unused = [];
+    for (const token of NAMED_TOKENS) {
+        const base = token.replace(/^[a-z-]+:/, '');
+        if (!sources.some((s) => s.text.includes(base))) unused.push(token);
+    }
+    assert.deepStrictEqual(unused, [], 'Benannte Tokens ohne Quelle in src:\n' + unused.join('\n'));
 });
 
 test('Gebaut: Purge hat gegriffen - Canary .inset-m41 fehlt', { skip: SKIP_NO_BUILD }, () => {

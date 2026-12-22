@@ -115,7 +115,7 @@
 </script>
 
 <!-- Header mit Logo links, Buttons rechts -->
-<div class="main-header w-full flex flex-wrap justify-center md:pt-4 mx-auto bg-transparent backdrop-blur-md transition-[padding] duration-300 ease-in-out
+<div class="main-header header-pad-transition w-full flex flex-wrap justify-center md:pt-4 mx-auto bg-transparent backdrop-blur-md duration-300 ease-in-out
     {bannerVisible ? 'pt-10' : 'pt-4'}">
     <nav class="w-full md:w-27 mx-3 bg-creme-500 dark:bg-aubergine-800 justify-center rounded-full p-1 relative z-30 shadow-lg">
         <div class="max-w-screen-2xl flex items-center justify-between">
@@ -150,7 +150,7 @@
                 </div>
                 
                 <!-- Account Button with Badge -->
-                <div class="relative z-[70]">
+                <div class="relative z-headerBar">
                     <button
                         type="button"
                         class="transition-all transform hover:scale-105 focus:scale-105 active:scale-95 rounded-full font-medium focus:ring-2 focus:ring-yellow-50 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 disabled:focus:scale-100 disabled:active:scale-100 bg-powder-50 text-black dark:bg-aubergine-900 dark:text-powder-50 px-4 py-3 h-14 flex items-center justify-center relative"
@@ -169,7 +169,7 @@
                                 on:click={handleBadgeClick}
                                 in:fly={{y: isCountingDown ? 10 : -10, duration: 300, easing: cubicInOut}}
                                 out:fly={{y: isCountingDown ? -10 : 10, duration: 300, easing: cubicInOut}}
-                                class="absolute -top-1.5 -right-1.5 min-w-[1.25rem] h-5 px-1.5 flex items-center justify-center rounded-full text-[0.65rem] font-bold shadow-lg border border-white dark:border-aubergine-900 transition-all transform hover:scale-110 focus:scale-110 active:scale-95 focus:ring-2 focus:ring-offset-1 focus:outline-none z-[80] {
+                                class="absolute -top-1.5 -right-1.5 min-w-badge h-5 px-1.5 flex items-center justify-center rounded-full text-badge font-bold shadow-lg border border-white dark:border-aubergine-900 transition-all transform hover:scale-110 focus:scale-110 active:scale-95 focus:ring-2 focus:ring-offset-1 focus:outline-none z-headerBadge {
                                     remaining > 0 
                                         ? 'bg-yellow-500 dark:bg-yellow-500 text-aubergine-900 focus:ring-yellow-300' 
                                         : isProUser 
@@ -181,11 +181,11 @@
                                 title={remaining > 0 ? `${remaining} generations remaining today` : isProUser ? '∞ Unlimited Pro' : '💎 Upgrade to Pro for more'}
                             >
                                 {#if isProUser}
-                                    <span class="text-[0.7rem]">∞</span>
+                                    <span class="text-infinity">∞</span>
                                 {:else if remaining > 0}
                                     <span class="tabular-nums">{displayText}</span>
                                 {:else}
-                                    <span class="text-[0.65rem]">💎</span>
+                                    <span class="text-badge">💎</span>
                                 {/if}
                             </button>
                         {/key}
@@ -207,3 +207,10 @@
         </div>
     </nav>
 </div>
+<style>
+    /* Paket L: Ersetzung für den Willkür-Wert der Transition-Property-Familie
+       (padding), in TW 2.2.19 ohne JIT tot; Wert wie im Token beabsichtigt. */
+    .header-pad-transition {
+        transition-property: padding;
+    }
+</style>

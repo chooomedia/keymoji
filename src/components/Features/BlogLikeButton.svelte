@@ -2,23 +2,40 @@
 <!-- Like-Button für Blog-Artikel (Paket P1, E7: drei kopierte Blöcke in
      BlogGrid und BlogPost werden durch diese eine Komponente ersetzt).
      Keying auf Artikel-Slug; Zustand und Persistenz laufen über
-     blogLikesStore (localStorage-Cache + Antwort des Like-Endpoints). -->
+     blogLikesStore (localStorage-Cache + Antwort des Like-Endpoints).
+
+     Paket L (22.12.2026), freigegebenes Mockup:
+     - Klick füllt das Herz sofort (🤍 -> ❤️) mit Pop 1.0 -> 1.3 -> 1.0 über
+       300 ms; Partikel-Burst in einer eigenen fixed-Ebene (z-heart) als
+       body-Kind außerhalb der Karte; Count erhöht sich am Platz mit dezitem
+       Tick. Kein Spinner, kein Check/Kreuz.
+     - Liked-Zustand: gefülltes Herz, Akzent-Rahmen und -Hintergrund
+       (Light #dc2626, Dark #f87171), volle Deckkraft, aria-pressed="true",
+       nicht disabled-Optik; weitere Klicks ignoriert ohne optisches Feedback.
+     - Fehler: Herz und Count zurück (Store-Rollback), kurzer Shake, Meldung
+       als sichtbare Textzeile mit reservierter Höhe (kein Layout-Shift) und
+       per aria-live="polite" angekündigt.
+     - prefers-reduced-motion: keine Partikel/Pop/Shake, nur State-Wechsel.
+     - Touch-Target 44x44 über ::before ohne Änderung der visuellen Größe;
+       sichtbarer Fokus-Ring; Button bleibt fokussierbar (kein disabled).
+     - Count-Variante (a): Count erst ab bekanntem Wert (eigener Like oder
+       Cache); davor nur das Herz ohne "0". -->
 
 <script>
-    import { createEventDispatcher } from 'svelte';
+    import { onDestroy } from 'svelte';
     import { blogLikesStore, getPostLikes } from '../../stores/blogLikesStore';
     import ButtonHeartParticles from './ButtonHeartParticles.svelte';
 
     /** Artikel-Slug (Manifest-/post.json-Schlüssel). */
     export let slug;
 
-    const dispatch = createEventDispatcher();
-
-    let liking = false;
-    let status = null; // 'success' | 'error' | null
-    let animating = false;
-    let particlesShow = false;
+    let liking = false; // Request läuft (optistischer Like schon sichtbar)
+    let popping = false; // Herz-Pop-Animation
+    let shaking = false; // Fehler-Shake
+    let ticking = false; // Count-Tick
+    let errorMessage = ''; // sichtbare Fehlerzeile (reservierte Höhe)
     let buttonElement = null;
+    let particlesInstance = null;
 
     // Hotfix 21.12.2026: getPostLikes ist eine Store-Factory, kein Store selbst.
     // $ darf nur auf Store-Variablen, nie direkt aufrufe ($getPostLikes(slug)
@@ -27,71 +44,171 @@
     // speichern, dann abonnieren; Defensive-default gegen leere Emissionen.
     $: likeStore = getPostLikes(slug);
     $: likeStatus = $likeStore || { liked: false, likes: 0 };
-    $: displayLikes = likeStatus.likes;
     $: userLiked = likeStatus.liked;
+    // Variante (a): Count nur ab bekanntem Wert (eigener Like oder Cache).
+    $: countKnown = userLiked || likeStatus.likes > 0;
+    $: displayLikes = likeStatus.likes;
+
+    function reducedMotion() {
+        return (
+            typeof window !== 'undefined' &&
+            window.matchMedia &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        );
+    }
+
+    function destroyParticles() {
+        if (particlesInstance) {
+            particlesInstance.$destroy();
+            particlesInstance = null;
+        }
+    }
+
+    function spawnParticles() {
+        if (reducedMotion() || !buttonElement || particlesInstance) return;
+        particlesInstance = new ButtonHeartParticles({
+            target: document.body,
+            props: {
+                buttonElement,
+                count: 6,
+                ondone: destroyParticles
+            }
+        });
+    }
+
+    onDestroy(() => destroyParticles());
 
     async function handleClick() {
-        if (!slug || liking || userLiked) return;
+        // Doppelsklick und Klick im Liked-Zustand: ignoriert ohne Feedback.
+        if (!slug || userLiked || liking) return;
 
         liking = true;
-        status = null;
+        errorMessage = '';
 
-        // Button-Bounce und Partikel-Animation starten sofort (UI-Feedback).
-        animating = true;
-        setTimeout(() => { animating = false; }, 600);
-        particlesShow = true;
-        setTimeout(() => { particlesShow = false; }, 1100);
-
-        try {
-            const result = await blogLikesStore.addLike(slug, true);
-            liking = false;
-
-            if (result && result.success) {
-                status = 'success';
-                dispatch('likeSuccess', { slug });
-                setTimeout(() => { if (status === 'success') status = null; }, 2000);
-            } else {
-                status = 'error';
-                dispatch('likeError', { slug, error: (result && result.error) || 'Like failed' });
-                setTimeout(() => { if (status === 'error') status = null; }, 2000);
-            }
-        } catch (error) {
-            liking = false;
-            status = 'error';
-            dispatch('likeError', { slug, error: (error && error.message) || 'Like failed' });
-            setTimeout(() => { if (status === 'error') status = null; }, 2000);
+        // Optistisches Feedback sofort: Herz füllt sich (Store-Update), Pop,
+        // Partikel, Count-Tick.
+        if (!reducedMotion()) {
+            popping = true;
+            ticking = true;
+            setTimeout(() => { popping = false; }, 320);
+            setTimeout(() => { ticking = false; }, 260);
         }
+        spawnParticles();
+
+        const result = await blogLikesStore.addLike(slug, true);
+        liking = false;
+
+        if (result && result.success) {
+            return;
+        }
+
+        // Fehler: Store hat zurückgerollt; Herz und Count springen zurück.
+        errorMessage = (result && result.error) || 'Like failed';
+        if (!reducedMotion()) {
+            shaking = true;
+            setTimeout(() => { shaking = false; }, 450);
+        }
+        setTimeout(() => {
+            if (errorMessage) errorMessage = '';
+        }, 4000);
     }
 </script>
 
-<button
-    data-like-button-id={slug}
-    bind:this={buttonElement}
-    on:click|stopPropagation={handleClick}
-    aria-label={userLiked ? 'You already liked this post' : 'Like the blog post'}
-    title={userLiked ? 'Already liked' : 'Like'}
-    disabled={liking || userLiked}
-    class="inline-flex items-center gap-1.5 px-3 py-1.5 h-8 bg-white dark:bg-aubergine-800 border border-gray-200 dark:border-gray-700 rounded-full text-xs font-medium hover:bg-gray-50 dark:hover:bg-aubergine-700 transition-all transform hover:scale-105 focus:scale-105 active:scale-95 focus:ring-2 focus:ring-red-300 focus:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed relative overflow-visible"
->
-    <span class="text-base relative inline-block {animating ? 'animate-heart-bounce' : ''}">{userLiked ? '❤️' : '🤍'}</span>
-    {#if liking}
-        <svg class="animate-spin h-4 w-4 text-gray-700 dark:text-gray-300" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
-            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-        </svg>
-    {:else if status === 'success'}
-        <svg class="h-4 w-4 text-green-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-        </svg>
-    {:else if status === 'error'}
-        <svg class="h-4 w-4 text-red-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-        </svg>
-    {:else}
-        <span class="text-gray-700 dark:text-gray-300">{displayLikes || 0}</span>
-    {/if}
-</button>
+<div class="inline-flex flex-col items-start">
+    <button
+        data-like-button-id={slug}
+        bind:this={buttonElement}
+        on:click|stopPropagation={handleClick}
+        aria-label={userLiked ? 'You already liked this post' : 'Like the blog post'}
+        title={userLiked ? 'Already liked' : 'Like'}
+        aria-pressed={userLiked ? 'true' : 'false'}
+        class="like-button inline-flex items-center gap-1.5 px-3 py-1.5 h-8 bg-white dark:bg-aubergine-800 border border-gray-200 dark:border-gray-700 rounded-full text-xs font-medium hover:bg-gray-50 dark:hover:bg-aubergine-700 transition-all transform hover:scale-105 focus:scale-105 active:scale-95 focus:ring-2 focus:ring-red-300 focus:ring-offset-1 relative overflow-visible {userLiked ? 'like-active' : ''} {shaking ? 'like-shake' : ''}"
+    >
+        <span class="text-base relative inline-block {popping ? 'like-pop' : ''}">{userLiked ? '❤️' : '🤍'}</span>
+        {#if countKnown}
+            <span class="text-gray-700 dark:text-gray-300 {ticking ? 'like-tick' : ''}">{displayLikes}</span>
+        {/if}
+    </button>
+    <!-- Reservierte Höhe: die Zeile existiert immer, damit ein Fehler nicht
+         den Card-Flow verschiebt. -->
+    <span class="like-error-line" aria-live="polite">{errorMessage}</span>
+</div>
 
-{#if particlesShow && buttonElement}
-    <ButtonHeartParticles show={particlesShow} buttonElement={buttonElement} count={6} />
-{/if}
+<style>
+    /* Touch-Target 44x44 über Pseudo-Element, visuelle Größe bleibt 32px. */
+    .like-button::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 44px;
+        height: 44px;
+    }
+
+    /* Liked-Zustand: Akzent-Rahmen und -Hintergrund, volle Deckkraft. */
+    .like-button.like-active {
+        border-color: #dc2626;
+        background-color: rgba(220, 38, 38, 0.08);
+    }
+
+    :global(html.dark) .like-button.like-active {
+        border-color: #f87171;
+        background-color: rgba(248, 113, 113, 0.12);
+    }
+
+    /* Fehlerzeile: reservierte Höhe, Akzent-Farbe, kein Farb-only-Signal
+       (Text ist immer vorhanden, wenn ein Fehler vorlag). */
+    .like-error-line {
+        display: block;
+        height: 1rem;
+        line-height: 1rem;
+        font-size: 0.75rem;
+        color: #dc2626;
+    }
+
+    :global(html.dark) .like-error-line {
+        color: #f87171;
+    }
+
+    .like-pop {
+        animation: like-pop 300ms ease-out;
+    }
+
+    @keyframes like-pop {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.3); }
+        100% { transform: scale(1); }
+    }
+
+    .like-shake {
+        animation: like-shake 400ms ease-in-out;
+    }
+
+    @keyframes like-shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-3px); }
+        50% { transform: translateX(3px); }
+        75% { transform: translateX(-2px); }
+    }
+
+    .like-tick {
+        display: inline-block;
+        animation: like-tick 220ms ease-out;
+    }
+
+    @keyframes like-tick {
+        0% { transform: scale(1); }
+        40% { transform: scale(1.18); }
+        100% { transform: scale(1); }
+    }
+
+    /* prefers-reduced-motion: nur State-Wechsel, keine Bewegung. */
+    @media (prefers-reduced-motion: reduce) {
+        .like-pop,
+        .like-shake,
+        .like-tick {
+            animation: none;
+        }
+    }
+</style>

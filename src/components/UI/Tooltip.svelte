@@ -142,7 +142,7 @@
 
 {#if showTooltip && text}
   <div
-    class="tooltip fixed z-[9999] pointer-events-none"
+    class="tooltip fixed z-tooltip pointer-events-none"
     style="left: {tooltipPosition.x}px; top: {tooltipPosition.y}px;"
     role="tooltip"
     in:fly={{ y: position === 'top' ? 5 : position === 'bottom' ? -5 : 0, x: position === 'left' ? 5 : position === 'right' ? -5 : 0, duration: 200 }}
@@ -153,7 +153,13 @@
     </div>
     
     <!-- Arrow -->
-    <div class="tooltip-arrow absolute {position === 'top' ? 'bottom-[-4px] left-1/2 -translate-x-1/2' : position === 'bottom' ? 'top-[-4px] left-1/2 -translate-x-1/2' : position === 'left' ? 'right-[-4px] top-1/2 -translate-y-1/2' : 'left-[-4px] top-1/2 -translate-y-1/2'}">
+    <!-- Paket L: negative Pfeil-Offsets (-4px) als Component-Style (data-pos);
+         Willkür-Tokens der Offset-Familie erzeugen in TW 2.2.19 ohne JIT keine
+         Selektoren. -->
+    <div
+      class="tooltip-arrow absolute {position === 'top' || position === 'bottom' ? 'left-1/2 -translate-x-1/2' : 'top-1/2 -translate-y-1/2'}"
+      data-pos={position}
+    >
       <div class="w-2 h-2 bg-gray-900 dark:bg-gray-700 transform rotate-45"></div>
     </div>
   </div>
@@ -169,6 +175,20 @@
   
   .tooltip {
     animation: tooltipFadeIn 0.2s ease-out;
+  }
+
+  /* Pfeil-Überstand je Position (-4px, ersetzt die toten Willkür-Tokens). */
+  .tooltip-arrow[data-pos='top'] {
+    bottom: -4px;
+  }
+  .tooltip-arrow[data-pos='bottom'] {
+    top: -4px;
+  }
+  .tooltip-arrow[data-pos='left'] {
+    right: -4px;
+  }
+  .tooltip-arrow[data-pos='right'] {
+    left: -4px;
   }
   
   @keyframes tooltipFadeIn {

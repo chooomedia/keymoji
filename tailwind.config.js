@@ -53,6 +53,13 @@ module.exports = {
         }
     },
     darkMode: 'class',
+    // Paket L (22.12.2026): TW 2.2.19 gibt dem boxShadow-Plugin per Default
+    // keine dark-Variante (Defaults: responsive, group-hover, focus-within,
+    // hover, focus). dark:shadow-hint-ring-dark und dark:shadow-demo-card-
+    // dark brauchen die Erweiterung; die Liste sind die Defaults plus dark.
+    variants: {
+        boxShadow: ['responsive', 'group-hover', 'focus-within', 'hover', 'focus', 'dark']
+    },
     theme: {
         screens: {
             sm: '380px',
@@ -67,7 +74,38 @@ module.exports = {
         },
         extend: {
             maxWidth: {
-                105: '26rem'
+                105: '26rem',
+                // Paket L (22.12.2026): benannte Ersetzung für Willkürwerte
+                // (max-w-[200px] im LineChart-Tooltip). Arbitrary values
+                // erzeugen in TW 2.2.19 ohne JIT keine Selektoren.
+                chart: '200px'
+            },
+            // Benannte z-Werte (Paket L): z-[55] & Co. erzeugen in TW 2.2.19
+            // ohne JIT keine Selektoren (Befund 22.12.2026, 0 Regeln im CSS).
+            zIndex: {
+                heart: 55,
+                headerBar: 70,
+                headerBadge: 80,
+                tooltip: 9999
+            },
+            minHeight: {
+                // Paket L: Ersetzung für min-h-Willkürwerte (Lade-Fallbacks und
+                // Chart-Container), Werte wie im Token beabsichtigt.
+                fallback: '400px',
+                chart: '280px'
+            },
+            minWidth: {
+                chart: '160px',
+                badge: '1.25rem'
+            },
+            width: {
+                context: '28rem'
+            },
+            fontSize: {
+                badge: '0.65rem',
+                infinity: '0.7rem',
+                micro: '10px',
+                mini: '12px'
             },
             colors: {
                 // Standard Tailwind colors
@@ -227,6 +265,7 @@ module.exports = {
                 }
             },
             scale: {
+                102: '1.02', // Paket L: Ersetzung für hover:scale-[1.02] (Modal)
                 114: '1.14',
                 117: '1.17'
             },
@@ -252,6 +291,12 @@ module.exports = {
                 'card-dark': '0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2)',
                 'button': '0 2px 4px rgba(0, 0, 0, 0.1)',
                 'button-hover': '0 4px 8px rgba(0, 0, 0, 0.15)',
+                // Paket L: Ersetzung für shadow-Willkürwerte (EmojiDisplay-
+                // Level-Hinweis, AccountManager-Demo-Karte), Werte wie im Token.
+                'hint-ring': '0 0 0 2px white, 0 0 0 3.5px #eab308',
+                'hint-ring-dark': '0 0 0 2px #1a1025, 0 0 0 3.5px #eab308',
+                'demo-card': '0 20px 60px rgba(0, 0, 0, 0.85), 0 8px 24px rgba(0, 0, 0, 0.45), 0 4px 12px rgba(0, 0, 0, 0.3)',
+                'demo-card-dark': '0 24px 70px rgba(0, 0, 0, 0.95), 0 10px 30px rgba(0, 0, 0, 0.65), 0 4px 15px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.15)',
             },
             // Enhanced animations für Apple/Airbnb Style
             animation: {
