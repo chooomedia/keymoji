@@ -291,3 +291,38 @@ Regeln für Code-Aufgaben:
 - T09 und T11 hängen an T08, weil beide den Deploy-Weg betreffen.
 - T10 braucht M10 und M12, weil HSTS am Edge liegt und die CSP Turnstile erlauben muss.
 - M14 kann T19 ersetzen. Dann bleibt in T19 nur `.nvmrc`.
+
+## Stand 22.12.2026: neue und geänderte Aufgaben
+
+Roadmap-Position: A, B, 1b und L sind erledigt und live. In Arbeit ist die Loader-Komponente (Mockup-Abnahme offen). Danach Typography, Rest von C, D1 bis D6, späteres Performance-Paket für LCP auf der Startseite.
+
+### Code
+
+- [ ] **L1 Loader-Komponente (Phase 3)**
+  - `LoadingScreen.svelte` als einziger Loading-Screen: SSR zur Build-Zeit, Injection in alle Producer, Fakten aus `src/data/seoMeta.json` in die Komponente, ein Shared-Ready-Store, Routing-Cleanup in `LanguageRouter.svelte`, `preload-screen.js` entfernen.
+  - Blockiert durch Mockup-OK; Branch `feat/loader-component` ab `main`.
+- [ ] **L2 `src/utils/timestamp.js`_build-Artefakt_**
+  - Wird von `scripts/update-timestamp.js` bei jedem Build geschrieben und eingecheckt. Auf Build-Zeit-Injection ohne Repo-Datei umstellen.
+- [ ] **L3 Vorbestehende Typecheck-Fehler abbauen**
+  - `src/utils/storyModeAI.ts` und weitere 14 Dateien; der Baseline-Mechanismus in `scripts/check-types.js` (81 Einträge) versteckt sie. Schrittweise senken.
+- [ ] **L4 Webpack-Cache-Flakiness**
+  - "PostCSS received undefined instead of CSS string" bei warmem Cache; Workaround `rm -rf node_modules/.cache`. Ursache im Cache-Config oder Plugin-Pfad klären.
+
+### Security (D4-Vorbereitung, kein Fix-Code bisher)
+
+- [ ] **S1 CSP-Hashes quoten**
+  - `scripts/inject-csp-hashes.js` hängt `sha256-...` unquotiert an `script-src`; Browser verwerfen den Token als invalid source, das theme-boot-Inline-Skript läuft faktisch unverdeckt. Hashes als `'sha256-...'` injecten und `scripts/lib/csp-inline-hash.test.js` anpassen. Beleg: Konsolen-Meldung der Live-Seite, `docs/audit/IST-STAND-2026-12-22.md` Abschnitt 5.1.
+- [ ] **S2 Cloudflare-Injektions-Skript**
+  - Live-Zeile 175: Inline-Skript mit `window.__CF$cv$params`, nach dem Build injiziert, nicht hashbar. Entscheidung: Cloudflare-Injection im Dashboard abschalten oder dokumentierte Ausnahme.
+- [ ] **S3 `font-src` in der CSP**
+  - `cdn.jsdelivr.net`-Font (`TwemojiCountryFlags.woff2`) verstößt gegen `default-src 'self'`. `font-src https://cdn.jsdelivr.net` aufnehmen oder Font self-hosten.
+- [ ] **S4 Permissions-Policy begrenzen**
+  - Quelle `deploy/htaccess.conf:74`. Warnliste der beanstandeten Features erst sammeln (der Punkt ist unbestätigt), dann auf genutzte, verbreitete Features reduzieren.
+
+### Extern (CM)
+
+- [ ] GitHub-Token-Rechte: Contents und Pull requests write.
+- [ ] Search-Console-Sitemap einreichen; Bing/IndexNow für neue Artikel.
+- [ ] Turnstile-Keys bereitstellen; Upstash-Konto für Rate-Limits.
+- [ ] GitHub-Secrets `WEBHOOK_BASE` und `WEBHOOK_TEST_BASE` löschen.
+- [ ] SE-Ranking-MCP für P10 einrichten.
