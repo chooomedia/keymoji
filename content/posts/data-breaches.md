@@ -13,8 +13,8 @@ tags: []
 keywords: []
 sources: ["OWASP Authentication Cheat Sheet - https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html", "Experian, Security Freeze - https://www.experian.com/freeze/center.html"]
 image:
-  src: ""
-  alt: ""
+  src: "images/data-breaches/data-breaches-identity-protection-recovery.webp"
+  alt: "Scattered identity documents flowing back into a sealed vault with a rosette"
 ---
 A breach notification is stressful, but the response is mechanical: contain, change, verify. This page walks through the order that works, without panic and without overreaction.
 

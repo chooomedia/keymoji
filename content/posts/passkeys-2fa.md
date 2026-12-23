@@ -13,8 +13,8 @@ tags: []
 keywords: []
 sources: ["W3C WebAuthn Level 2 (W3C Recommendation, 8 April 2021) - https://www.w3.org/TR/webauthn-2/", "FIDO Alliance, Passkeys - https://fidoalliance.org/passkeys/", "OWASP Authentication Cheat Sheet - https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html"]
 image:
-  src: ""
-  alt: ""
+  src: "images/passkeys-2fa/passkeys-2fa-smartphone-authentication.webp"
+  alt: "A digital key connecting to a smartphone showing a check mark for two-factor authentication"
 ---
 Passkeys replace the shared secret of a password with a cryptographic key pair. That makes phishing and server-side leaks much harder to exploit. Two-factor authentication remains the pragmatic fallback for services that do not support passkeys yet.
 

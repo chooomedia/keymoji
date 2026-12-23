@@ -21,6 +21,11 @@ const sharp = require('sharp');
 const SRCSET_WIDTHS = [480, 960, 1440, 1920];
 const WEBP_QUALITY = 82;
 const AVIF_QUALITY = 50;
+// OG/Twitter-Variante: Crawler lesen WebP/AVIF unzuverlässig (Twitter teils,
+// LinkedIn/WhatsApp teils nicht), deshalb 1200px JPEG nur für og:image und
+// twitter:image - die Seite selbst bleibt WebP/AVIF mit srcset.
+const OG_WIDTH = 1200;
+const OG_QUALITY = 85;
 const RASTER_EXT = ['.png', '.jpg', '.jpeg', '.webp', '.avif', '.tiff'];
 
 function isRasterFile(file) {
@@ -68,6 +73,15 @@ async function processImage(contentDir, buildDir, rel) {
         path.join(targetDir, avifName)
     );
 
+    // OG/Twitter-Variante (nur Meta-Tags, nie im Seiten-HTML verlinkt).
+    const ogWidth = Math.min(OG_WIDTH, width);
+    const ogHeight = width ? Math.round((meta.height || 0) * (ogWidth / width)) : 0;
+    const ogName = `${base}-og-1200.jpg`;
+    await sharp(srcAbs)
+        .resize({ width: ogWidth })
+        .jpeg({ quality: OG_QUALITY })
+        .toFile(path.join(targetDir, ogName));
+
     const srcset = [];
     for (const w of SRCSET_WIDTHS) {
         if (w >= width) continue; // keine Upscaling
@@ -86,6 +100,9 @@ async function processImage(contentDir, buildDir, rel) {
         rel,
         webp: urlOf(webpName),
         avif: urlOf(avifName),
+        og: urlOf(ogName),
+        ogWidth,
+        ogHeight,
         srcset: srcset.map((s) => `${s.url} ${s.width}w`).join(', '),
         width,
         height: meta.height || 0
