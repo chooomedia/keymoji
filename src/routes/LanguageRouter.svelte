@@ -218,6 +218,20 @@
             closeModal();
         }
 
+        // /xx/blog/* -> /blog/* : Blog ist englisch-only. Serverseitig 301t
+        // deploy/htaccess.conf; hier bleibt der Redirect für Dev-Server und
+        // History-Navigation (SE Ranking 23.12., F2).
+        const legacyBlog = window.location.pathname.match(
+            /^\/(de|de-CH|nl|es|it|fr|pl|ru|tr|af|ja|ko)\/blog(\/.*)?\/?$/
+        );
+        if (legacyBlog) {
+            const article = (legacyBlog[2] || '').replace(/^\/+/, '').replace(/\/+$/, '');
+            const target = article ? `/blog/${article}/` : '/blog/';
+            console.log('🔄 LanguageRouter: legacy localized blog path ->', target);
+            navigate(target, { replace: true });
+            return;
+        }
+
         // Vermeide gleichzeitige Verarbeitung, was zu Race Conditions führen könnte
         if (processingRoute) {
             console.log('🔄 LanguageRouter: Route processing already in progress, skipping...');

@@ -128,6 +128,14 @@ export function generateAlternateUrls(url: string): AlternateUrl[] {
     // Ensure path starts with /
     const cleanPath = pathWithoutLang.startsWith('/') ? pathWithoutLang : `/${pathWithoutLang}`;
 
+    // Blog ist englisch-only (siehe generate-sitemap.js blogIsEnglishOnly):
+    // es gibt keine lokalisierten /xx/blog/-Pflanzen, daher keine
+    // hreflang-Alternates - sonst erzeugte dieser Updater tote 404-Targets
+    // (SE Ranking 23.12., F2/F4).
+    if (cleanPath === '/blog' || cleanPath.startsWith('/blog/')) {
+        return [];
+    }
+
     return supportedLanguages.map(lang => {
         // Build absolute URL for each language
         // English: https://keymoji.wtf/ (or /path)

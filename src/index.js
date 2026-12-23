@@ -327,9 +327,10 @@ function initializeApp() {
     // Container #preload-screen (scripts/lib/loader-ssr.js, SSR von
     // LoadingScreen.svelte plus Fakten-Slot) ist der einzige sichtbare
     // Vorscreen; er verschwindet erst, wenn die App ready meldet
-    // (routeReadyStore): der Router rendert im selben Frame, der rAF-Callback
-    // läuft vor dem Paint - daher kein weißer Flash und kein Layout-Shift, und
-    // auf Slow 4G erscheint kein zweiter Loader mehr.
+    // (routeReadyStore): der Router rendert synchron im selben Store-Flush,
+    // die Entfernung läuft danach im selben Subscriber - daher kein weißer
+    // Flash, kein Layout-Shift, kein zweiter Loader auf Slow 4G und (seit
+    // 23.12., SE-Ranking-F1) nie zwei H1 gleichzeitig im DOM.
     //
     // Step 1b (22.12.2026): Auf dem Blog-Index darf hier NICHTS entfernt
     // werden. Der Content-Slot bleibt dort stehen: BlogGrid entfernt
@@ -341,15 +342,18 @@ function initializeApp() {
     if (!isBlogIndex) {
         routeReady.subscribe((ready) => {
             if (!ready) return;
-            requestAnimationFrame(() => {
-                const preloadScreen = document.getElementById('preload-screen');
-                if (preloadScreen) preloadScreen.remove();
-                // Incident 23.12.2026: das gescopete Critical CSS (#preload-
-                // critical) geht mit dem Container, damit keine Inline-Regel
-                // nach dem Handoff im Dokument steht.
-                const criticalStyle = document.getElementById('preload-critical');
-                if (criticalStyle) criticalStyle.remove();
-            });
+            // SE Ranking 23.12. (F1): der Shell-H1 und der App-H1 (PageLayout
+            // pageTitle) dürfen nie gleichzeitig im DOM stehen. Der Subscriber
+            // läuft nach dem Svelte-Flush des Routers im selben Task und vor
+            // dem nächsten Paint - entfernen ohne rAF lässt also weder einen
+            // Flash noch ein Doppelt-H1-Fenster zu.
+            const preloadScreen = document.getElementById('preload-screen');
+            if (preloadScreen) preloadScreen.remove();
+            // Incident 23.12.2026: das gescopete Critical CSS (#preload-
+            // critical) geht mit dem Container, damit keine Inline-Regel
+            // nach dem Handoff im Dokument steht.
+            const criticalStyle = document.getElementById('preload-critical');
+            if (criticalStyle) criticalStyle.remove();
         });
     }
 

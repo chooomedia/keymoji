@@ -22,8 +22,13 @@
         const content = staticPagesData[slug];
         if (!content) return null;
         
-        // Language fallback: current → en
-        const data = content[$currentLanguage] || content['en'];
+        // Language fallback: current → de (für de-CH: die de-Inhalte sind
+        // bereits Schweiz-spezifisch) → en. Vorher fiel de-CH auf en zurück
+        // (deutscher Titel, englischer Text; SE Ranking 23.12., F3).
+        const data =
+            content[$currentLanguage] ||
+            ($currentLanguage.startsWith('de') ? content['de'] : null) ||
+            content['en'];
         loading = false;
         return data;
     })();
