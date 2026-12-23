@@ -6,7 +6,6 @@ import { isProduction } from './utils/environment';
 import { appVersion } from './utils/version';
 import { get } from 'svelte/store';
 import { closeModal, isModalVisible } from './stores/modalStore';
-import { routeReady } from './stores/routeReadyStore';
 
 function displayKeymojiConsoleArt() {
     if (!isProduction()) return; // Nur im Build anzeigen
@@ -323,30 +322,40 @@ function initializeApp() {
         target: appElement || document.body
     });
 
-    // Phase 3 (22.12.2026): einziger Pre-Screen-Handoff. Der Build-Zeit-
-    // Container #preload-screen (scripts/lib/loader-ssr.js, SSR von
-    // LoadingScreen.svelte plus Fakten-Slot) ist der einzige sichtbare
-    // Vorscreen; er verschwindet erst, wenn die App ready meldet
-    // (routeReadyStore): der Router rendert im selben Frame, der rAF-Callback
-    // läuft vor dem Paint - daher kein weißer Flash und kein Layout-Shift, und
-    // auf Slow 4G erscheint kein zweiter Loader mehr.
+    // Paket B (22.12.2026): einziger Pre-Screen-Handoff. Der Build-Zeit-
+    // Container #preload-screen (scripts/lib/preload-screen.js) ist der einzige
+    // sichtbare Vorscreen; die Loader-Zone geht auf allen Routen weg, sobald die
+    // App gemountet ist. Der Content-Slot bleibt nur auf dem Blog-Index stehen:
+    // dort entfernt BlogGrid ihn, sobald die interaktive Liste bereit ist
+    // (#59-Vertrag), damit eine crashende App nie eine leere Seite hinter dem
+    // statischen Inhalt hinterlässt. Der rAF-Callback läuft vor dem Paint des
+    // Mount-Frames - daher kein weißer Flash und kein Layout-Shift.
     //
-    // Step 1b (22.12.2026): Auf dem Blog-Index darf hier NICHTS entfernt
-    // werden. Der Content-Slot bleibt dort stehen: BlogGrid entfernt
+    // Step 1b (22.12.2026): Auf dem Blog-Index darf der rAF NICHTS entfernen.
+    // Der Blog-Route-Chunk lädt asynchron; der rAF lief vor dem BlogGrid-Mount
+    // und hätte #preload-loader entfernt, womit #preload-content vor dem Mount
+    // des Grids hochsprang (Live-Befund: CLS-Anteil 0.287 bei t=1678 ms unter
+    // Slow 4G). BlogGrid besitzt auf /blog/ den gesamten Handoff: es entfernt
     // #preload-screen synchron im Mount-Task, wenn Prerender-Daten existieren,
-    // sonst nach dem Manifest-Fetch (#59-Vertrag), damit eine crashende App nie
-    // eine leere Seite hinter dem statischen Inhalt hinterlässt. Schlägt der
-    // App-Boot fehl, bleibt der statische Inhalt sichtbar (#59).
-    const isBlogIndex = /^\/blog\/?$/.test(window.location.pathname);
-    if (!isBlogIndex) {
-        routeReady.subscribe((ready) => {
-            if (!ready) return;
-            requestAnimationFrame(() => {
-                const preloadScreen = document.getElementById('preload-screen');
-                if (preloadScreen) preloadScreen.remove();
-            });
-        });
-    }
+    // sonst nach dem Manifest-Fetch. Schlägt der App-Boot fehl, läuft dieser
+    // rAF ohnehin nicht - der statische Inhalt bleibt sichtbar (#59).
+    requestAnimationFrame(() => {
+        if (!appElement) return;
+
+        const isBlogIndex = /^\/blog\/?$/.test(window.location.pathname);
+        if (isBlogIndex) return;
+
+        const preloadLoader = document.getElementById('preload-loader');
+        if (preloadLoader) preloadLoader.remove();
+
+        const preloadContent = document.getElementById('preload-content');
+        if (preloadContent) preloadContent.remove();
+
+        const preloadScreen = document.getElementById('preload-screen');
+        if (preloadScreen && !preloadScreen.children.length) {
+            preloadScreen.remove();
+        }
+    });
 
     return app;
 }

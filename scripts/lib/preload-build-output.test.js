@@ -8,7 +8,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
-const { extractCriticalCss } = require('./loader-ssr');
+const { CRITICAL_CSS } = require('./preload-screen');
 const { themeBootScriptTag, THEME_BOOT_JS } = require('./theme-boot');
 
 const BUILD_DIR = path.join(__dirname, '../../build');
@@ -50,11 +50,11 @@ test('Build-Output: Pro Seite genau ein Pre-Screen, kein Alt-Marker, kritisches 
         );
         const head = html.slice(0, html.indexOf('</head>'));
         assert.ok(
-            head.includes('@keyframes spin'),
+            head.includes('@keyframes km-spin'),
             `${rel}: kritisches CSS fehlt im Head`
         );
         assert.ok(
-            head.includes(extractCriticalCss(BUILD_DIR).slice(0, 80)),
+            head.includes(CRITICAL_CSS.slice(0, 80)),
             `${rel}: CRITICAL_CSS unvollständig im Head`
         );
     }
