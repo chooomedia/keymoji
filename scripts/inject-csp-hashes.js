@@ -98,13 +98,17 @@ function main() {
     }
 
     const sources = scriptSrcMatch[1].trim().split(/\s+/);
-    const missing = hashes.filter(hash => !sources.includes(hash));
+    // CSP-Hashes müssen einfach gequotet sein ('sha256-...'); unquotierte
+    // Tokens verwirft der Browser als invalid source (Live-Befund 22.12.2026:
+    // "The source list ... contains an invalid source ... It will be ignored").
+    const quoted = (hash) => `'${hash}'`;
+    const missing = hashes.filter(hash => !sources.includes(quoted(hash)));
     if (missing.length === 0) {
         console.log('✅ [csp-hashes] Alle Inline-Script-Hashes bereits in der Policy.');
         return;
     }
 
-    sources.push(...missing);
+    sources.push(...missing.map(quoted));
     const newScriptSrc = `script-src ${sources.join(' ')}`;
     const newPolicy = policy.replace(/script-src\s+[^;]+/, newScriptSrc);
     const updated = content.replace(

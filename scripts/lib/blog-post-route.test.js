@@ -76,23 +76,44 @@ test('Neue Logik: Phantom-Schutz für wirklich ungültige URLs bleibt aktiv', ()
     assert.strictEqual(newPhantomRedirects('/en'), false);
 });
 
-test('Quellen-Invariante: Allowlist statischer Präfixe im Router', () => {
-    const allowlistMatch = routerSource.match(/staticRoutePrefixes\s*=\s*\[([^\]]*)\]/);
-    assert.ok(allowlistMatch, 'staticRoutePrefixes-Allowlist fehlt in LanguageRouter.svelte');
-    const listed = allowlistMatch[1].match(/'[^']+'/g).map((s) => s.replace(/'/g, ''));
+test('Quellen-Invariante: Allowlist statischer Präfixe aus ROUTE_FAMILIES abgeleitet', () => {
+    // Phase 3 (22.12.2026): die Allowlist ist nicht mehr eine zweite Liste,
+    // sondern wird aus derselben Route-Config abgeleitet - Präfixe können
+    // nicht mehr auseinanderlaufen.
+    const derived = routerSource.match(/staticRoutePrefixes\s*=\s*\[\.\.\.new Set\(ROUTE_FAMILIES/);
+    assert.ok(derived, 'staticRoutePrefixes wird nicht aus ROUTE_FAMILIES abgeleitet');
+    // Jedes statische Präfix kommt als Segment der Route-Config vor
+    // ('blog' durch 'blog' UND 'blog/:slug', 'author' durch 'author/...').
     for (const prefix of STATIC_PREFIXES) {
-        assert.ok(listed.includes(prefix), `Präfix "${prefix}" fehlt in der Allowlist`);
+        assert.ok(
+            routerSource.includes(`segment: '${prefix}`),
+            `Präfix "${prefix}" fehlt als ROUTE_FAMILIES-Segment`
+        );
     }
-    // Redirect-Bedingung muss die Allowlist auswerten
+    // Redirect-Bedingung muss die abgeleitete Allowlist auswerten
     assert.ok(
         /!supportedLanguages\.includes\(potentialLang\)\s*&&\s*!isStaticPrefix/.test(routerSource),
         'Phantom-Redirect-Bedingung prüft !isStaticPrefix nicht'
     );
 });
 
-test('Quellen-Invariante: Post-Routes in beiden Trailing-Slash-Formen', () => {
-    for (const routePath of ['/blog/:slug', '/blog/:slug/', '/:lang/blog/:slug', '/:lang/blog/:slug/']) {
-        const needle = `path="${routePath}"`;
-        assert.ok(routerSource.includes(needle), `Route ${needle} fehlt in LanguageRouter.svelte`);
-    }
+test('Quellen-Invariante: Post-Routes in allen vier Formen aus der Config', () => {
+    // Phase 3: keine Literal-Pins mehr; die vier Formen (ohne/ mit
+    // Trailing-Slash, mit/ ohne Sprachpräfix) entstehen aus routeEntries.
+    assert.ok(routerSource.includes("segment: 'blog/:slug'"), 'Blog-Post-Segment fehlt in ROUTE_FAMILIES');
+    assert.ok(
+        routerSource.includes('`${family.segment}/`') &&
+            routerSource.includes('`/:lang/${family.segment}`') &&
+            routerSource.includes('`/:lang/${family.segment}/`'),
+        'routeEntries erzeugt die vier Pfadformen nicht'
+    );
+    assert.ok(routerSource.includes('{#each routeEntries'), 'Template routet routeEntries nicht');
+    // Ein geteilter Fallback statt 4x-Duplikaten: genau eine LoadingScreen-
+    // Referenz im Route-Block, im compact-Modus.
+    assert.ok(
+        routerSource.includes('<LoadingScreen message={entry.message} compact />'),
+        'geteilter compact-Fallback fehlt'
+    );
+    const loadingScreenRefs = (routerSource.match(/<LoadingScreen /g) || []).length;
+    assert.strictEqual(loadingScreenRefs, 2, 'LoadingScreen-Referenzen im Router (Fallback + NotFound)');
 });
