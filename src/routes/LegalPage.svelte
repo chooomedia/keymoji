@@ -72,7 +72,10 @@
             {/if}
 
             <!-- Prose article — same classes as BlogPost -->
-            <article class="prose prose-gray dark:prose-invert dark:text-gray-200 max-w-none mb-4">
+            <!-- prose-gray/dark:prose-invert entfernt (Paket 3): ohne Plugin-
+                 Compile liefen die Klassen ins Leere; TW2 gibt Component-
+                 Klassen (prose) keine dark:-Variante. Theme: src/index.css. -->
+            <article class="prose max-w-none mb-4">
                 {#each sections as section (section.title)}
                     <StaticSection {section} />
                 {/each}

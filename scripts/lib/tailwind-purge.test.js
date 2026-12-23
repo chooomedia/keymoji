@@ -301,6 +301,30 @@ const SKIP_NO_BUILD = cssAvailable
     ? false
     : 'kein Build vorhanden - build/static/css fehlt (tests.yml läuft ohne Build; build.yml führt den Test nach dem Build aus)';
 
+// Paket 3 (23.12.2026): Das Prose-Theme besteht aus zwei Hälften, deren
+// Zusammenspiel der Purge nicht kaputtmachen darf: den Plugin-Regeln
+// (.prose aus @tailwindcss/typography, Component-Layer) und dem authierten
+// Theme in src/index.css (--km-prose-* Variablen, purge-fest). Fällt eine
+// Hälfte weg, fällt die Blog-/Legal-Prose wieder in Plugin-Gray oder ganz aus.
+test('Build: Prose-Theme (Plugin-Regeln + authierte Variablen) im CSS', { skip: SKIP_NO_BUILD }, () => {
+    const css = fs
+        .readdirSync(CSS_DIR)
+        .filter((f) => f.endsWith('.css'))
+        .map((f) => fs.readFileSync(path.join(CSS_DIR, f), 'utf8'))
+        .join('\n');
+    assert.match(css, /\.prose\s*\{/, '.prose-Regel des Plugins fehlt im gebauten CSS');
+    assert.match(
+        css,
+        /--km-prose-body:\s*#343a40/,
+        'Helles Prose-Theme (--km-prose-body) fehlt im gebauten CSS'
+    );
+    assert.match(
+        css,
+        /html\.dark\s*\{[^}]*--km-prose-body:\s*#e9ecef/,
+        'Dunkles Prose-Theme (html.dark --km-prose-body) fehlt im gebauten CSS'
+    );
+});
+
 // ---------------------------------------------------------------------------
 // Tests
 // ---------------------------------------------------------------------------

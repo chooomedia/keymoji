@@ -73,6 +73,14 @@ module.exports = {
             elvish: ['Tengwar Annatar', 'serif'] // für Elbisch/sjn
         },
         extend: {
+            // Paket 3 (23.12.2026): Das Keymoji-Prose-Theme für
+            // @tailwindcss/typography 0.4.1 lebt NICHT hier, sondern in
+            // src/index.css: das Plugin liest theme('typography') ohne
+            // CSS-Variablen (die kamen erst mit 0.5.x), und TW2 hängt an
+            // Component-Klassen (addComponents) keine Varianten - dunkle
+            // Prose-Farben ließen sich also weder über extend.invert noch
+            // über dark:prose-invert erreichen. Authored CSS in index.css ist
+            // purge-fest und kann html.dark als Ahnen-Selektor nutzen.
             maxWidth: {
                 105: '26rem',
                 // Paket L (22.12.2026): benannte Ersetzung für Willkürwerte
@@ -425,6 +433,7 @@ module.exports = {
         }
     },
     plugins: [
+        require('@tailwindcss/typography'),
         // (Paket A) require('tailwindcss')/require('autoprefixer') als
         // Config-Plugins entfernt: das sind PostCSS-Fabriken, keine
         // Tailwind-Plugins (No-op). Echte Läufe: postcss.config.js + svelte-preprocess.
