@@ -72,8 +72,14 @@ const staticPagesSrc = fs.readFileSync(
 const { extractObjectLiteral } = require('./lib/ts-literal');
 const { loadAuthor } = require('./lib/author-data');
 const schema = require('./lib/schema');
-// Paket B (22.12.2026): eine Quelle für den einzigen Pre-Screen aller Routen.
-const { CRITICAL_CSS, renderPreloadScreen } = require('./lib/preload-screen');
+// Phase 3 (22.12.2026): eine Quelle für den einzigen Loader aller Routen:
+// SSR von LoadingScreen.svelte plus kritisches CSS aus dem Build; der
+// Content-Slot-Text kommt aus src/utils/seoFacts.js (gleiche Quelle wie die
+// Shells). Critical CSS wird nach dem webpack-Build aus build/static/css
+// extrahiert (scripts/lib/loader-ssr.js).
+const { renderPreloadShell, extractCriticalCss } = require('./lib/loader-ssr');
+const { buildFactsHtml, escapeHtml } = require('../src/utils/seoFacts');
+const CRITICAL_LOADER_CSS = extractCriticalCss(path.join(__dirname, '..', 'build'));
 const { themeBootScriptTag } = require('./lib/theme-boot');
 const staticPages = eval('(' + extractObjectLiteral(staticPagesSrc, 'export const staticPagesData = ', 'staticPagesData') + ')');
 
@@ -81,67 +87,6 @@ const staticPages = eval('(' + extractObjectLiteral(staticPagesSrc, 'export cons
 // von scripts/generate-blog-static.js geschrieben; dieses Skript erzeugt nur
 // noch die Nicht-Blog-Routen, die Autorenseite, 404/410 und die Startseite.
 
-function escapeHtml(value) {
-    return String(value)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-}
-
-// Sichtbare lokalisierte Inhalte für Crawler und No-JS-Besucher (P1.1).
-// Paket B: rein semantisches Content-HTML ohne Wrapper und Inline-Styles -
-// Container (#preload-screen/#preload-content) und Styles kommen aus
-// scripts/lib/preload-screen.js. Svelte 3 hängt an #app statt es zu ersetzen,
-// src/index.js entfernt den Content nach dem Mount (Blog-Index: BlogGrid),
-// damit JS-Nutzer keine Doppelinhalte sehen. FAQPage-JSON-LD bleibt im <head>.
-function buildStaticSeoSection(routeType, lang) {
-    if (routeType === 'home') {
-        const content = seoMeta.content && seoMeta.content[lang];
-        if (!content) return '';
-        const faqItems = (content.faq || [])
-            .map(
-                item =>
-                    `<dt>${escapeHtml(item.question)}</dt>\n                <dd>${escapeHtml(
-                        item.answer
-                    )}</dd>`
-            )
-            .join('\n                ');
-        return `<p>${escapeHtml(content.homeIntro)}</p>
-            <h2>FAQ</h2>
-            <dl>
-                ${faqItems}
-            </dl>`;
-    }
-    if (routeType === 'privacy' || routeType === 'legal') {
-        const page = staticPages[routeType];
-        if (!page) return '';
-        const pageData = page[lang] || page.en;
-        if (!pageData) return '';
-        const heading = (
-            (seoMeta.pages[routeType] && seoMeta.pages[routeType][lang]) ||
-            (seoMeta.pages[routeType] && seoMeta.pages[routeType].en) ||
-            {}
-        ).title;
-        const sections = (pageData.sections || [])
-            .map(section => {
-                const paragraphs = (section.content || [])
-                    .filter(item => item.type === 'text')
-                    .map(item => `<p>${escapeHtml(item.value)}</p>`)
-                    .join('');
-                return `<h2>${escapeHtml(section.title)}</h2>${paragraphs}`;
-            })
-            .join('');
-        return `<h1>🔒 ${escapeHtml(heading)}</h1>
-            ${
-                pageData.lastUpdated
-                    ? `<p class="km-muted">${escapeHtml(pageData.lastUpdated)}</p>`
-                    : ''
-            }
-            ${sections}`;
-    }
-    return '';
-}
 
 // Lokalisiertes FAQPage-JSON-LD für die Startseite (eine Instanz pro Sprache).
 // Hinweis (Paket D, Stand 12/2026): Google hat FAQ-Rich-Results für alle Sites
@@ -165,7 +110,6 @@ function generateRouteHTML(route, lang = 'en', buildAssets = { css: [], js: [] }
     const canonicalPath = lang === 'en' ? routePath : `/${lang}${routePath}`;
     const canonicalUrl = `${baseUrl}${canonicalPath}/`;
     const data = getRouteMeta(route.type, lang);
-    const seoSection = buildStaticSeoSection(route.type, lang);
     const faqJsonLd = route.type === 'home' ? buildFaqJsonLd(lang) : '';
     // Account pages are usable without search results; keep them out of the index.
     // tlh/sjn shells stay functional as app routes but are not indexable
@@ -190,145 +134,6 @@ function generateRouteHTML(route, lang = 'en', buildAssets = { css: [], js: [] }
         ...jsFiles.slice(0, 2).map(js => `<link rel="preload" href="${js}" as="script">`)
     ].join('\n    ');
 
-    // Generate fallback content for specific routes
-    function generateFallbackContent(routeType, lang) {
-        if (routeType === 'versions') {
-            const versionTitles = {
-                en: 'Version History',
-                de: 'Versionshistorie',
-                'de-CH': 'Versionshistorie',
-                es: 'Historial de Versiones',
-                fr: 'Historique des Versions',
-                it: 'Cronologia delle Versioni',
-                nl: 'Versiegeschiedenis',
-                pl: 'Historia Wersji',
-                ru: 'История Версий',
-                tr: 'Sürüm Geçmişi',
-                af: 'Weergawe Geskiedenis',
-                ja: 'バージョン履歴',
-                ko: '버전 기록',
-                tlh: 'Version History',
-                sjn: 'Version History'
-            };
-            
-            const title = versionTitles[lang] || versionTitles.en;
-            const description = lang === 'de' || lang === 'de-CH' 
-                ? 'Entwicklungshistorie und Changelog von Keymoji. Sehen Sie neue Features, Verbesserungen und Bugfixes in jeder Version.'
-                : 'Track the development and updates of Keymoji. See new features, improvements, and bug fixes in each version.';
-            
-            // Paket B: Content-HTML für #preload-content (semantisch, Styles
-            // aus scripts/lib/preload-screen.js). Ohne JS sichtbar, kein
-            // Noscript-Overlay mehr nötig.
-            return `<h1>🔑 ${title}</h1>
-            <p>${description}</p>
-            <h2>v0.7.7 - November 16, 2025</h2>
-            <p><strong>Current Version</strong></p>
-            <ul>
-                <li>Code cleanup and quality improvements</li>
-                <li>UI/UX optimizations</li>
-                <li>Routing and static HTML generation improvements</li>
-                <li>Translation updates for all 15 languages</li>
-            </ul>`;
-        }
-        
-        // Contact page fallback
-        if (routeType === 'contact') {
-            const isGerman = lang === 'de' || lang === 'de-CH';
-            const title = isGerman ? 'Kontakt' : 'Contact Us';
-            const description = isGerman
-                ? 'Haben Sie Fragen oder Feedback zu Keymoji? Kontaktieren Sie uns für Support, Vorschläge oder Zusammenarbeit.'
-                : 'Have questions or feedback about Keymoji? Contact us for support, suggestions, or collaboration.';
-            
-            return `<h1>📧 ${title}</h1>
-            <p>${description}</p>
-            <p><strong>📧 Email:</strong> <a href="mailto:hello@keymoji.wtf">hello@keymoji.wtf</a></p>
-            <p>${isGerman ? 'Wir antworten normalerweise innerhalb von 24 Stunden.' : 'We typically respond within 24 hours.'}</p>`;
-        }
-        
-        // Privacy page fallback
-        if (routeType === 'privacy') {
-            const isGerman = lang === 'de' || lang === 'de-CH';
-            const privacyTitles = {
-                en: 'Privacy Policy',
-                de: 'Datenschutzerklärung',
-                'de-CH': 'Datenschutzerklärung',
-                es: 'Política de Privacidad',
-                fr: 'Politique de Confidentialité',
-                it: 'Informativa sulla Privacy',
-                nl: 'Privacybeleid',
-                pl: 'Polityka Prywatności',
-                ru: 'Политика Конфиденциальности',
-                tr: 'Gizlilik Politikası',
-                af: 'Privaatheidbeleid',
-                ja: 'プライバシーポリシー',
-                ko: '개인정보 보호정책',
-                tlh: 'Privacy Policy',
-                sjn: 'Privacy Policy'
-            };
-            const title = privacyTitles[lang] || privacyTitles.en;
-            const description = isGerman
-                ? 'Informationen zum Datenschutz und zur Verarbeitung personenbezogener Daten'
-                : 'Information about data protection and processing of personal data';
-            
-            // Fallback nur wenn staticPages keine Daten liefert (buildStaticSeoSection
-            // deckt privacy/legal sonst vollständig ab).
-            return `<h1>🔒 ${title}</h1>
-            <p>${description}</p>`;
-        }
-        
-        // Legal page fallback
-        if (routeType === 'legal') {
-            const isGerman = lang === 'de' || lang === 'de-CH';
-            const legalTitles = {
-                en: 'Legal Notice',
-                de: 'Impressum',
-                'de-CH': 'Impressum',
-                es: 'Aviso Legal',
-                fr: 'Mentions Légales',
-                it: 'Note Legali',
-                nl: 'Juridische Mededeling',
-                pl: 'Informacje Prawne',
-                ru: 'Юридическая Информация',
-                tr: 'Yasal Uyarı',
-                af: 'Wettige Kennisgewing',
-                ja: '法的通知',
-                ko: '법적 고지',
-                tlh: 'Legal Notice',
-                sjn: 'Legal Notice'
-            };
-            const title = legalTitles[lang] || legalTitles.en;
-            const description = isGerman
-                ? 'Rechtliche Informationen gemäß § 5 TMG / § 25 MedienG'
-                : 'Legal information according to § 5 TMG / § 25 MedienG';
-            
-            return `<h1>⚖️ ${title}</h1>
-            <p>${description}</p>`;
-        }
-        
-        // Account page fallback
-        if (routeType === 'account') {
-            const isGerman = lang === 'de' || lang === 'de-CH';
-            const title = isGerman ? 'Konto-Verwaltung' : 'Account Management';
-            const description = isGerman
-                ? 'Verwalten Sie Ihr Keymoji-Konto, sehen Sie Ihre Passwort-Historie und greifen Sie auf Premium-Features zu.'
-                : 'Manage your Keymoji account, view your password history, and access premium features.';
-            
-            return `<h1>👤 ${title}</h1>
-            <p>${description}</p>
-            <p>${isGerman
-                ? 'Melden Sie sich an oder erstellen Sie ein Konto, um Ihre Einstellungen zu verwalten und auf erweiterte Features zuzugreifen.'
-                : 'Sign in or create an account to manage your settings and access advanced features.'}</p>`;
-        }
-        
-        // Blog-Index: kein Fallback hier. Der Content-Slot des Pre-Screens
-        // bleibt leer, scripts/generate-blog-static.js befüllt ihn mit der
-        // Artikel-Liste (injectBlogIndexLists); eine davor stehende Shell
-        // würde die Injection überspringen lassen.
-
-        // Default (home und weitere Routen): buildStaticSeoSection liefert den
-        // Content; sonst bleibt nur die Loader-Zone im Pre-Screen sichtbar.
-        return '';
-    }
 
     return `<!DOCTYPE html>
 <html lang="${lang}">
@@ -418,16 +223,14 @@ function generateRouteHTML(route, lang = 'en', buildAssets = { css: [], js: [] }
     <link rel="dns-prefetch" href="https://its.keymoji.wtf">
         <!-- Paket B: kritisches CSS für den einzigen Pre-Screen (Inline, kein
              FOUC; style-src 'unsafe-inline' besteht in der CSP bereits). -->
-        <style>${CRITICAL_CSS}</style>
+        <style>${CRITICAL_LOADER_CSS}</style>
 </head>
 <body>
     <div id="app">
-        ${renderPreloadScreen(
+        ${renderPreloadShell(
             // Blog-Index: der Content-Slot bleibt leer, scripts/generate-blog-static.js
             // befüllt ihn mit der Artikel-Liste (injectBlogIndexLists).
-            route.type === 'blog'
-                ? ''
-                : seoSection || generateFallbackContent(route.type, lang)
+            route.type === 'blog' ? '' : buildFactsHtml(route.type, lang)
         )}
     </div>
     
@@ -593,13 +396,13 @@ function generateAuthorShell(buildAssets) {
     <link rel="dns-prefetch" href="https://its.keymoji.wtf">
 
     <!-- Paket B: kritisches CSS für den einzigen Pre-Screen (Inline, kein FOUC). -->
-    <style>${CRITICAL_CSS}</style>
+    <style>${CRITICAL_LOADER_CSS}</style>
 </head>
 <body>
     <div id="app">
         <!-- Visible author content for crawlers and no-JS; src/index.js entfernt
              #preload-content nach dem Mount, JS-Nutzer sehen die App-Seite. -->
-        ${renderPreloadScreen(`
+        ${renderPreloadShell(`
             <nav aria-label="Breadcrumb" class="km-breadcrumb">
                 <a href="/">Home</a>
                 <span aria-hidden="true"> › </span>
@@ -844,22 +647,22 @@ function injectPreloadScreenIntoHome(buildDir) {
         console.warn('⚠️ [home-preload] build/index.html ohne </head> — übersprungen.');
         return;
     }
-    const facts = buildStaticSeoSection('home', 'en');
+    const facts = buildFactsHtml('home', 'en');
     // Step 1b: Theme-Boot-Script ganz oben in den <head> (webpack-Template
     // public/index.html selbst bleibt frei; injiziert wird das Build-Ergebnis).
     html = html.replace('<head>', '<head>\n    ' + themeBootScriptTag());
-    html = html.replace('</head>', `    <style>${CRITICAL_CSS}</style>\n</head>`);
+    html = html.replace('</head>', `    <style>${CRITICAL_LOADER_CSS}</style>\n</head>`);
     // Altbaustufe (Template mit Fakten-Block) oder neue Stufe (leeres #app).
     const legacySection = /<section id="static-seo-content"[\s\S]*?<\/section>/;
     if (legacySection.test(html)) {
-        html = html.replace(legacySection, renderPreloadScreen(facts));
+        html = html.replace(legacySection, renderPreloadShell(facts));
     } else {
         const emptyApp = /<div id="app">\s*<\/div>/;
         if (!emptyApp.test(html)) {
             console.warn('⚠️ [home-preload] Weder Fakten-Block noch leeres #app gefunden — übersprungen.');
             return;
         }
-        html = html.replace(emptyApp, `<div id="app">\n        ${renderPreloadScreen(facts)}\n    </div>`);
+        html = html.replace(emptyApp, `<div id="app">\n        ${renderPreloadShell(facts)}\n    </div>`);
     }
     fs.writeFileSync(indexPath, html);
     console.log('✅ Generated: /index.html (Pre-Screen + kritisches CSS injiziert)');

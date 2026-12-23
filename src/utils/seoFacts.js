@@ -1,0 +1,237 @@
+// src/utils/seoFacts.js
+// Phase 3 (22.12.2026): eine Quelle für den Content-Slot des Build-Zeit-
+// Loaders. buildStaticSeoSection und generateFallbackContent standen bisher in
+// scripts/generate-static-routes.js; scripts/lib/loader-ssr.js injiziert
+// denselben Text in die SSR-Render-Ausgabe von LoadingScreen.svelte.
+// CommonJS-.js wie die übrigen Build-Bibliothek (ts-literal.js): Node führt
+// die Build-Skripte direkt aus, ein TS-Runner existiert nicht im Repo.
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+const { extractObjectLiteral } = require('../../scripts/lib/ts-literal');
+
+const seoMeta = require('../data/seoMeta.json');
+
+// Volle privacy/legal-Texte: gleiche Datei wie die Runtime
+// (src/routes/StaticPage.svelte, src/routes/LegalPage.svelte). Die Datei ist
+// ein ES-Modul; für das Node-Skript wird der Export-Wrapper entfernt.
+const staticPagesSrc = fs.readFileSync(
+    path.join(__dirname, '..', 'data', 'staticPages.json.js'),
+    'utf8'
+);
+const staticPages = eval(
+    '(' +
+        extractObjectLiteral(staticPagesSrc, 'export const staticPagesData = ', 'staticPagesData') +
+        ')'
+);
+
+function escapeHtml(value) {
+    return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+}
+
+// Sichtbare lokalisierte Inhalte für Crawler und No-JS-Besucher (P1.1).
+// Paket B: rein semantisches Content-HTML ohne Wrapper und Inline-Styles -
+// Container (#preload-screen/#preload-content) und Styles kommen aus
+// scripts/lib/preload-screen.js. Svelte 3 hängt an #app statt es zu ersetzen,
+// src/index.js entfernt den Content nach dem Mount (Blog-Index: BlogGrid),
+// damit JS-Nutzer keine Doppelinhalte sehen. FAQPage-JSON-LD bleibt im <head>.
+function buildStaticSeoSection(routeType, lang) {
+    if (routeType === 'home') {
+        const content = seoMeta.content && seoMeta.content[lang];
+        if (!content) return '';
+        const faqItems = (content.faq || [])
+            .map(
+                item =>
+                    `<dt>${escapeHtml(item.question)}</dt>\n                <dd>${escapeHtml(
+                        item.answer
+                    )}</dd>`
+            )
+            .join('\n                ');
+        return `<p>${escapeHtml(content.homeIntro)}</p>
+            <h2>FAQ</h2>
+            <dl>
+                ${faqItems}
+            </dl>`;
+    }
+    if (routeType === 'privacy' || routeType === 'legal') {
+        const page = staticPages[routeType];
+        if (!page) return '';
+        const pageData = page[lang] || page.en;
+        if (!pageData) return '';
+        const heading = (
+            (seoMeta.pages[routeType] && seoMeta.pages[routeType][lang]) ||
+            (seoMeta.pages[routeType] && seoMeta.pages[routeType].en) ||
+            {}
+        ).title;
+        const sections = (pageData.sections || [])
+            .map(section => {
+                const paragraphs = (section.content || [])
+                    .filter(item => item.type === 'text')
+                    .map(item => `<p>${escapeHtml(item.value)}</p>`)
+                    .join('');
+                return `<h2>${escapeHtml(section.title)}</h2>${paragraphs}`;
+            })
+            .join('');
+        return `<h1>🔒 ${escapeHtml(heading)}</h1>
+            ${
+                pageData.lastUpdated
+                    ? `<p class="km-muted">${escapeHtml(pageData.lastUpdated)}</p>`
+                    : ''
+            }
+            ${sections}`;
+    }
+    return '';
+}
+
+// Generate fallback content for specific routes
+function generateFallbackContent(routeType, lang) {
+    if (routeType === 'versions') {
+        const versionTitles = {
+            en: 'Version History',
+            de: 'Versionshistorie',
+            'de-CH': 'Versionshistorie',
+            es: 'Historial de Versiones',
+            fr: 'Historique des Versions',
+            it: 'Cronologia delle Versioni',
+            nl: 'Versiegeschiedenis',
+            pl: 'Historia Wersji',
+            ru: 'История Версий',
+            tr: 'Sürüm Geçmişi',
+            af: 'Weergawe Geskiedenis',
+            ja: 'バージョン履歴',
+            ko: '버전 기록',
+            tlh: 'Version History',
+            sjn: 'Version History'
+        };
+        
+        const title = versionTitles[lang] || versionTitles.en;
+        const description = lang === 'de' || lang === 'de-CH' 
+            ? 'Entwicklungshistorie und Changelog von Keymoji. Sehen Sie neue Features, Verbesserungen und Bugfixes in jeder Version.'
+            : 'Track the development and updates of Keymoji. See new features, improvements, and bug fixes in each version.';
+        
+        // Paket B: Content-HTML für #preload-content (semantisch, Styles
+        // aus scripts/lib/preload-screen.js). Ohne JS sichtbar, kein
+        // Noscript-Overlay mehr nötig.
+        return `<h1>🔑 ${title}</h1>
+        <p>${description}</p>
+        <h2>v0.7.7 - November 16, 2025</h2>
+        <p><strong>Current Version</strong></p>
+        <ul>
+            <li>Code cleanup and quality improvements</li>
+            <li>UI/UX optimizations</li>
+            <li>Routing and static HTML generation improvements</li>
+            <li>Translation updates for all 15 languages</li>
+        </ul>`;
+    }
+    
+    // Contact page fallback
+    if (routeType === 'contact') {
+        const isGerman = lang === 'de' || lang === 'de-CH';
+        const title = isGerman ? 'Kontakt' : 'Contact Us';
+        const description = isGerman
+            ? 'Haben Sie Fragen oder Feedback zu Keymoji? Kontaktieren Sie uns für Support, Vorschläge oder Zusammenarbeit.'
+            : 'Have questions or feedback about Keymoji? Contact us for support, suggestions, or collaboration.';
+        
+        return `<h1>📧 ${title}</h1>
+        <p>${description}</p>
+        <p><strong>📧 Email:</strong> <a href="mailto:hello@keymoji.wtf">hello@keymoji.wtf</a></p>
+        <p>${isGerman ? 'Wir antworten normalerweise innerhalb von 24 Stunden.' : 'We typically respond within 24 hours.'}</p>`;
+    }
+    
+    // Privacy page fallback
+    if (routeType === 'privacy') {
+        const isGerman = lang === 'de' || lang === 'de-CH';
+        const privacyTitles = {
+            en: 'Privacy Policy',
+            de: 'Datenschutzerklärung',
+            'de-CH': 'Datenschutzerklärung',
+            es: 'Política de Privacidad',
+            fr: 'Politique de Confidentialité',
+            it: 'Informativa sulla Privacy',
+            nl: 'Privacybeleid',
+            pl: 'Polityka Prywatności',
+            ru: 'Политика Конфиденциальности',
+            tr: 'Gizlilik Politikası',
+            af: 'Privaatheidbeleid',
+            ja: 'プライバシーポリシー',
+            ko: '개인정보 보호정책',
+            tlh: 'Privacy Policy',
+            sjn: 'Privacy Policy'
+        };
+        const title = privacyTitles[lang] || privacyTitles.en;
+        const description = isGerman
+            ? 'Informationen zum Datenschutz und zur Verarbeitung personenbezogener Daten'
+            : 'Information about data protection and processing of personal data';
+        
+        // Fallback nur wenn staticPages keine Daten liefert (buildStaticSeoSection
+        // deckt privacy/legal sonst vollständig ab).
+        return `<h1>🔒 ${title}</h1>
+        <p>${description}</p>`;
+    }
+    
+    // Legal page fallback
+    if (routeType === 'legal') {
+        const isGerman = lang === 'de' || lang === 'de-CH';
+        const legalTitles = {
+            en: 'Legal Notice',
+            de: 'Impressum',
+            'de-CH': 'Impressum',
+            es: 'Aviso Legal',
+            fr: 'Mentions Légales',
+            it: 'Note Legali',
+            nl: 'Juridische Mededeling',
+            pl: 'Informacje Prawne',
+            ru: 'Юридическая Информация',
+            tr: 'Yasal Uyarı',
+            af: 'Wettige Kennisgewing',
+            ja: '法的通知',
+            ko: '법적 고지',
+            tlh: 'Legal Notice',
+            sjn: 'Legal Notice'
+        };
+        const title = legalTitles[lang] || legalTitles.en;
+        const description = isGerman
+            ? 'Rechtliche Informationen gemäß § 5 TMG / § 25 MedienG'
+            : 'Legal information according to § 5 TMG / § 25 MedienG';
+        
+        return `<h1>⚖️ ${title}</h1>
+        <p>${description}</p>`;
+    }
+    
+    // Account page fallback
+    if (routeType === 'account') {
+        const isGerman = lang === 'de' || lang === 'de-CH';
+        const title = isGerman ? 'Konto-Verwaltung' : 'Account Management';
+        const description = isGerman
+            ? 'Verwalten Sie Ihr Keymoji-Konto, sehen Sie Ihre Passwort-Historie und greifen Sie auf Premium-Features zu.'
+            : 'Manage your Keymoji account, view your password history, and access premium features.';
+        
+        return `<h1>👤 ${title}</h1>
+        <p>${description}</p>
+        <p>${isGerman
+            ? 'Melden Sie sich an oder erstellen Sie ein Konto, um Ihre Einstellungen zu verwalten und auf erweiterte Features zuzugreifen.'
+            : 'Sign in or create an account to manage your settings and access advanced features.'}</p>`;
+    }
+    
+    // Blog-Index: kein Fallback hier. Der Content-Slot des Pre-Screens
+    // bleibt leer, scripts/generate-blog-static.js befüllt ihn mit der
+    // Artikel-Liste (injectBlogIndexLists); eine davor stehende Shell
+    // würde die Injection überspringen lassen.
+
+    // Default (home und weitere Routen): buildStaticSeoSection liefert den
+    // Content; sonst bleibt nur die Loader-Zone im Pre-Screen sichtbar.
+    return '';
+}
+
+// Kombinierter Content-Slot-Text: SEO-Sektion oder Fallback, wie ihn die
+// Producer bisher übergeben haben (seoSection || generateFallbackContent).
+function buildFactsHtml(routeType, lang) {
+    return buildStaticSeoSection(routeType, lang) || generateFallbackContent(routeType, lang);
+}
+
+module.exports = { escapeHtml, buildStaticSeoSection, generateFallbackContent, buildFactsHtml };
