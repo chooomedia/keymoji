@@ -11,10 +11,10 @@ cluster: "emoji-passwords"
 type: pillar
 tags: []
 keywords: []
-sources: ["NIST SP 800-63B-4 (July 2025), Section 3.1.1.2 - https://pages.nist.gov/800-63-4/sp800-63b.html"]
+sources: ["NIST SP 800-63B-4 (July 2025), Section 3.1.1.2 - https://pages.nist.gov/800-63-4/sp800-63b.html", "NIST SP 800-63B-4 (July 2025), Appendix A - https://pages.nist.gov/800-63-4/sp800-63b.html"]
 image:
-  src: ""
-  alt: ""
+  src: "images/emoji-passwords/emoji-passwords-memorable-security.webp"
+  alt: "Four emoji coins showing a smiley, sun, coffee cup and moon linked to slots in a password field"
 ---
 Emoji passwords turn a password into a short visual sequence you can actually picture. Done well, that sequence is long, unique per account, and recallable without a manager. Done poorly, it is a pattern attackers can guess.
 
