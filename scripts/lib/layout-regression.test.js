@@ -6,8 +6,13 @@
 //
 // Referenz-Baseline (SHA in tests.yml, Layout-Regression-Job):
 //   474c012 (Parent von 4589d0b) bis 23.12.2026
-//   fb68114 (Package 3 Typography) ab 23.12.2026 - Prose-CSS ändert
+//   fb68114 (Package 3 Typography) bis 23.12.2026 - Prose-CSS ändert
 //   Artikel-Höhen bewusst; der Nutzer hat den Zustand visuell abgenommen.
+//   8504fcc (Scrollbar-Package) ab 23.12.2026 - html reserviert die
+//   Scrollbar-Breite dauerhaft (overflow-y: scroll + scrollbar-gutter:
+//   stable); main ist damit 11px schmaler und die zentrierte Spalte wandert
+//   um die Hälfte - die gemessene Abweichung ist genau die beabsichtigte
+//   Gutter, kein Regression.
 //
 // Aufbau: zwei Build-Verzeichnisse werden ausgeliefert und gemessen.
 //   LAYOUT_NEW_DIR  (Default: build/)          neuer Build
