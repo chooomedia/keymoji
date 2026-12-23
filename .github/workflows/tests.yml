@@ -115,6 +115,19 @@ jobs:
                 path: docs/audit/screenshots/package1/after
                 if-no-files-found: warn
 
+            - name: Blog column alignment screenshots
+              run: |
+                export CHROME_PATH="$(node -e "console.log(require('playwright').chromium.executablePath())")"
+                BLOG_COL_PHASE=after node --test scripts/lib/blog-column-alignment.test.js
+
+            - name: Upload blog column screenshots
+              if: always()
+              uses: actions/upload-artifact@v4
+              with:
+                name: blog-column-screenshots
+                path: docs/audit/screenshots/blogcolumn/after
+                if-no-files-found: warn
+
     unit-tests:
         name: Unit Tests
         runs-on: ubuntu-latest

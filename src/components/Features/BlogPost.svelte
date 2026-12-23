@@ -240,7 +240,9 @@
     {:else}
         <!-- Content Container - Filigranes Spacing oben -->
         <div class="container mx-auto py-4">
-            <div class="max-w-4xl mx-auto">
+            <!-- Breite aus der gemeinsamen Spalte (content-wrapper md:w-27);
+                 das frühere max-w-4xl war im Wrapper toter Code. -->
+            <div class="w-full">
                 <!-- Breadcrumbs (Paket C): Home > Blog > Article, sichtbares Markup
                      passend zur BreadcrumbList in der JSON-LD -->
                 <nav aria-label="Breadcrumb" class="text-sm text-gray-500 dark:text-gray-400 mb-4">
