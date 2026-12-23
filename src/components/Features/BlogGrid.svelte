@@ -203,6 +203,9 @@
         if (content) content.remove();
         const screen = document.getElementById('preload-screen');
         if (screen) screen.remove();
+        // Incident 23.12.2026: gescopetes Critical CSS mit entfernen.
+        const criticalStyle = document.getElementById('preload-critical');
+        if (criticalStyle) criticalStyle.remove();
     }
 
     onMount(async () => {

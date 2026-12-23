@@ -28,7 +28,9 @@ const schema = require('./lib/schema');
 const images = require('./lib/images');
 const { loadAuthor } = require('./lib/author-data');
 // Paket B (22.12.2026): eine Quelle für den einzigen Pre-Screen aller Routen.
-const { CRITICAL_CSS, renderPreloadScreen } = require('./lib/preload-screen');
+// Phase 3 (22.12.2026): Loader-SSR und kritisches CSS aus scripts/lib/loader-ssr.js.
+const { renderPreloadShell, extractCriticalCss } = require('./lib/loader-ssr');
+const CRITICAL_LOADER_CSS = extractCriticalCss(path.join(__dirname, '..', 'build'));
 const { themeBootScriptTag } = require('./lib/theme-boot');
 const authorData = loadAuthor();
 
@@ -349,6 +351,10 @@ function generateShellHtml({ post, canonicalUrl, buildAssets, relatedPosts, pill
     <!-- Preload critical resources -->
     ${preloadTags}
 
+    <!-- Incident 23.12.2026: kritisches CSS VOR den Stylesheet-Links und
+         auf #preload-screen gescopet; am Handoff entfernt (BlogGrid, #59). -->
+    <style id="preload-critical">${CRITICAL_LOADER_CSS}</style>
+    
     <!-- Stylesheets -->
     ${cssLinks}
 
@@ -365,15 +371,13 @@ function generateShellHtml({ post, canonicalUrl, buildAssets, relatedPosts, pill
     <link rel="preconnect" href="https://its.keymoji.wtf" crossorigin>
     <link rel="dns-prefetch" href="https://its.keymoji.wtf">
 
-    <!-- Paket B: kritisches CSS für den einzigen Pre-Screen (Inline, kein FOUC). -->
-    <style>${CRITICAL_CSS}</style>
 </head>
 <body>
     <div id="app">
         <!-- Visible article content for crawlers and no-JS (Paket B: einziger
              Pre-Screen). src/index.js entfernt #preload-content nach dem Mount,
              damit JS-Nutzer keine Doppelinhalte sehen. -->
-        ${renderPreloadScreen(`
+        ${renderPreloadShell(`
             <nav aria-label="Breadcrumb" class="km-breadcrumb">
                 <a href="${escapeHtml(nav.homeUrl)}">Home</a>
                 <span aria-hidden="true"> › </span>

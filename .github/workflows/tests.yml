@@ -48,6 +48,55 @@ jobs:
             - name: Audit production dependencies
               run: npm audit --omit=dev --audit-level=high
 
+    layout-regression:
+        name: Layout Regression
+        runs-on: ubuntu-latest
+        # Incident 23.12.2026 (PR #67): ungescopetes Critical CSS machte die
+        # UI full-width. Der Job baut den PR-HEAD und den Referenz-Baum des
+        # Parent von 4589d0b (474c012) und vergleicht Bounding Boxes (1 px)
+        # sowie die Loader-Kontraste (WCAG AA). Referenz-SHA bei künftigen
+        # Incident-Reverts hier anpassen.
+        steps:
+            - name: Checkout head
+              uses: actions/checkout@v4
+
+            - name: Checkout reference tree (parent of 4589d0b)
+              # actions/checkout löst rohe SHAs nicht auf (Branch/Tag-Check);
+              # daher direkter Fetch des Voll-SHA plus Worktree.
+              run: |
+                git fetch --depth=1 origin 474c01229cee26fca60d53c0cbee5fc3949fd477
+                git worktree add ref-tree FETCH_HEAD
+
+            - name: Setup Node.js
+              uses: actions/setup-node@v4
+              with:
+                node-version: '20.x'
+                cache: 'npm'
+
+            - name: Install dependencies (head)
+              run: npm ci --legacy-peer-deps
+
+            - name: Install dependencies (reference)
+              working-directory: ref-tree
+              run: npm ci --legacy-peer-deps
+
+            - name: Install Playwright Chromium
+              run: |
+                npm install --no-save --legacy-peer-deps playwright
+                npx playwright install --with-deps chromium
+
+            - name: Build reference
+              working-directory: ref-tree
+              run: npm run build
+
+            - name: Build head
+              run: npm run build
+
+            - name: Layout + contrast regression
+              run: |
+                export CHROME_PATH="$(node -e "console.log(require('playwright').chromium.executablePath())")"
+                LAYOUT_NEW_DIR=build LAYOUT_REF_DIR=ref-tree/build node --test scripts/lib/loader-contrast.test.js scripts/lib/layout-regression.test.js
+
     unit-tests:
         name: Unit Tests
         runs-on: ubuntu-latest
