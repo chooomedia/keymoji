@@ -52,19 +52,22 @@ jobs:
         name: Layout Regression
         runs-on: ubuntu-latest
         # Incident 23.12.2026 (PR #67): ungescopetes Critical CSS machte die
-        # UI full-width. Der Job baut den PR-HEAD und den Referenz-Baum des
-        # Parent von 4589d0b (474c012) und vergleicht Bounding Boxes (1 px)
-        # sowie die Loader-Kontraste (WCAG AA). Referenz-SHA bei künftigen
-        # Incident-Reverts hier anpassen.
+        # UI full-width. Der Job baut den PR-HEAD und den Referenz-Baum und
+        # vergleicht Bounding Boxes (1 px) sowie die Loader-Kontraste (WCAG
+        # AA). Referenz-SHA bei künftigen Incident-Reverts hier anpassen.
+        # Baseline-Historie: 474c012 (Parent von 4589d0b) bis 23.12.2026;
+        # gehoben auf fb68114 (Package 3 Typography, vom Nutzer visuell
+        # abgenommen) - Prose-CSS macht Artikel-Höhen bewusst anders, der
+        # 1px-Guard gegen den Prose-Zustand davor wäre rote Rauschen.
         steps:
             - name: Checkout head
               uses: actions/checkout@v4
 
-            - name: Checkout reference tree (parent of 4589d0b)
+            - name: Checkout reference tree (baseline fb68114)
               # actions/checkout löst rohe SHAs nicht auf (Branch/Tag-Check);
               # daher direkter Fetch des Voll-SHA plus Worktree.
               run: |
-                git fetch --depth=1 origin 474c01229cee26fca60d53c0cbee5fc3949fd477
+                git fetch --depth=1 origin fb68114ac939af4d512ec3f0916038f8c30ee788
                 git worktree add ref-tree FETCH_HEAD
 
             - name: Setup Node.js
