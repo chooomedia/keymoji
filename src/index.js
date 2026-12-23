@@ -344,6 +344,11 @@ function initializeApp() {
             requestAnimationFrame(() => {
                 const preloadScreen = document.getElementById('preload-screen');
                 if (preloadScreen) preloadScreen.remove();
+                // Incident 23.12.2026: das gescopete Critical CSS (#preload-
+                // critical) geht mit dem Container, damit keine Inline-Regel
+                // nach dem Handoff im Dokument steht.
+                const criticalStyle = document.getElementById('preload-critical');
+                if (criticalStyle) criticalStyle.remove();
             });
         });
     }

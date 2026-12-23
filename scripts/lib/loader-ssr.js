@@ -96,9 +96,48 @@ function ruleQualifies(selector, usedClasses) {
     });
 }
 
+// ---------------------------------------------------------------------------
+// Scoping (Incident 23.12.2026, PR #67): jede übergebene Regel wird auf den
+// Loader eingeschränkt. Ungescopet stünden globale Utilities (.w-full,
+// .mx-auto, ...) im Inline-<style> und würden - gleiche Spezifität, spätere
+// Source Order - die App-CSS nach den Stylesheet-Links überlagern (full-
+// width-Regression). Ausnahmen: die Variablen-Blöcke :root/html.dark und
+// @keyframes (globale Namen, aber keine Selektoren); Id-Regeln der Shell
+// zielen bereits auf den Loader und bleiben ungescopet. dark:-Varianten
+// ankern auf <html class="dark">, nicht auf einem Loader-Kind.
+// ---------------------------------------------------------------------------
+
+const SHELL_ID_RE = /#(?:preload-screen|preload-content|preload-loader)\b/;
+
+function scopeSelectorPart(part) {
+    const t = part.trim();
+    if (!t) return t;
+    if (t === ':root' || t === 'html.dark') return t;
+    if (SHELL_ID_RE.test(t)) return t;
+    let m;
+    if ((m = t.match(/^html\.dark\s+(.+)$/))) return `html.dark #preload-screen ${m[1]}`;
+    if ((m = t.match(/^\.dark\s+(.+)$/))) return `html.dark #preload-screen ${m[1]}`;
+    return `#preload-screen ${t}`;
+}
+
+function scopeSelector(selector) {
+    return selector.split(',').map(scopeSelectorPart).join(',');
+}
+
+// Preflight-Universalregel: "*", ":before", ":after" -> auf Loader-Kinder
+// geankert, damit keine globale border/box-sizing-Regel übrig bleibt.
+function scopePreflightPart(part) {
+    const t = part.trim();
+    if (t === '*') return '#preload-screen *';
+    if (/^::?before$/.test(t)) return '#preload-screen *::before';
+    if (/^::?after$/.test(t)) return '#preload-screen *::after';
+    return scopeSelectorPart(t);
+}
+
 // Kritisches CSS für den statischen Loader: Preflight + die Regeln der
 // Komponenten-Klassen (+ Shell-Ids) + Keyframes. Quelle sind die gebauten
-// Styles - keine zweite Design-Wahrheit.
+// Styles - keine zweite Design-Wahrheit. Alle Selektoren sind auf
+// #preload-screen gescopet (siehe oben).
 function extractCriticalCss(buildDir) {
     const cssDir = path.join(buildDir, 'static', 'css');
     if (!fs.existsSync(cssDir)) {
@@ -118,7 +157,10 @@ function extractCriticalCss(buildDir) {
     const pfRe = /(\*,\s*(?:::?(?:before|after)[^,{]*)(?:,[^{]*)?)\{([^}]*)\}/g;
     let pf;
     while ((pf = pfRe.exec(allCss))) {
-        if (/border[^;}]*solid/.test(pf[2])) preflight.push(pf[1].trim() + '{' + pf[2].trim() + '}');
+        if (/border[^;}]*solid/.test(pf[2])) {
+            const scoped = pf[1].split(',').map(scopePreflightPart).join(',');
+            preflight.push(scoped + '{' + pf[2].trim() + '}');
+        }
     }
 
     const keepRules = [];
@@ -132,7 +174,7 @@ function extractCriticalCss(buildDir) {
     while ((m = ruleRe.exec(allCss))) {
         const [full, selector, body] = m;
         if (selector.trim().startsWith('@')) continue;
-        if (ruleQualifies(selector, usedClasses)) keepRules.push(selector.trim() + '{' + body.trim() + '}');
+        if (ruleQualifies(selector, usedClasses)) keepRules.push(scopeSelector(selector.trim()) + '{' + body.trim() + '}');
     }
     for (const block of mediaBlocks) {
         const head = block.slice(0, block.indexOf('{'));
@@ -141,7 +183,7 @@ function extractCriticalCss(buildDir) {
         const innerRe = /([^{}]+)\{([^{}]*)\}/g;
         let im;
         while ((im = innerRe.exec(inner))) {
-            if (ruleQualifies(im[1], usedClasses)) kept.push(im[1].trim() + '{' + im[2].trim() + '}');
+            if (ruleQualifies(im[1], usedClasses)) kept.push(scopeSelector(im[1].trim()) + '{' + im[2].trim() + '}');
         }
         if (kept.length) keepRules.push(head.trim() + '{' + kept.join('') + '}');
     }

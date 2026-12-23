@@ -206,6 +206,11 @@ function generateRouteHTML(route, lang = 'en', buildAssets = { css: [], js: [] }
     <!-- Preload critical resources -->
     ${preloadTags}
     
+    <!-- Incident 23.12.2026: kritisches CSS VOR den Stylesheet-Links und
+         auf #preload-screen gescopet (scripts/lib/loader-ssr.js); am Handoff
+         (src/index.js, BlogGrid) wird es mit #preload-screen entfernt. -->
+    <style id="preload-critical">${CRITICAL_LOADER_CSS}</style>
+
     <!-- Stylesheets -->
     ${cssLinks}
     
@@ -221,9 +226,6 @@ function generateRouteHTML(route, lang = 'en', buildAssets = { css: [], js: [] }
     <!-- Preconnect to external domains -->
     <link rel="preconnect" href="https://its.keymoji.wtf" crossorigin>
     <link rel="dns-prefetch" href="https://its.keymoji.wtf">
-        <!-- Paket B: kritisches CSS für den einzigen Pre-Screen (Inline, kein
-             FOUC; style-src 'unsafe-inline' besteht in der CSP bereits). -->
-        <style>${CRITICAL_LOADER_CSS}</style>
 </head>
 <body>
     <div id="app">
@@ -379,6 +381,11 @@ function generateAuthorShell(buildAssets) {
     <!-- Preload critical resources -->
     ${preloadTags}
 
+    <!-- Incident 23.12.2026: kritisches CSS VOR den Stylesheet-Links und
+         auf #preload-screen gescopet (scripts/lib/loader-ssr.js); am Handoff
+         (src/index.js, BlogGrid) wird es mit #preload-screen entfernt. -->
+    <style id="preload-critical">${CRITICAL_LOADER_CSS}</style>
+
     <!-- Stylesheets -->
     ${cssLinks}
 
@@ -395,8 +402,6 @@ function generateAuthorShell(buildAssets) {
     <link rel="preconnect" href="https://its.keymoji.wtf" crossorigin>
     <link rel="dns-prefetch" href="https://its.keymoji.wtf">
 
-    <!-- Paket B: kritisches CSS für den einzigen Pre-Screen (Inline, kein FOUC). -->
-    <style>${CRITICAL_LOADER_CSS}</style>
 </head>
 <body>
     <div id="app">
@@ -651,7 +656,13 @@ function injectPreloadScreenIntoHome(buildDir) {
     // Step 1b: Theme-Boot-Script ganz oben in den <head> (webpack-Template
     // public/index.html selbst bleibt frei; injiziert wird das Build-Ergebnis).
     html = html.replace('<head>', '<head>\n    ' + themeBootScriptTag());
-    html = html.replace('</head>', `    <style>${CRITICAL_LOADER_CSS}</style>\n</head>`);
+    // Incident 23.12.2026: vor den ersten Stylesheet-Link (sonst Siege die
+    // App-CSS über Source Order), mit id für die Entfernung am Handoff.
+    const criticalTag = `    <style id="preload-critical">${CRITICAL_LOADER_CSS}</style>`;
+    const firstStylesheet = html.search(/<link[^>]*rel="stylesheet"[^>]*>/);
+    html = firstStylesheet === -1
+        ? html.replace('</head>', criticalTag + '\n</head>')
+        : html.replace(/<link[^>]*rel="stylesheet"[^>]*>/, criticalTag + '\n    $&');
     // Altbaustufe (Template mit Fakten-Block) oder neue Stufe (leeres #app).
     const legacySection = /<section id="static-seo-content"[\s\S]*?<\/section>/;
     if (legacySection.test(html)) {

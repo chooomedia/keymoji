@@ -82,6 +82,56 @@ test('Critical CSS: jede Klasse des Komponenten-Markups hat eine Regel', { skip:
     }
 });
 
+// Incident 23.12.2026 (PR #67 full-width-Regression): ungescopete globale
+// Utilities im Inline-<style> hinter den Stylesheet-Links überlagerten die
+// App-CSS (gleiche Spezifität, spätere Source Order). Beide Fehlerbilder
+// werden hier pinnt: Scoping und Inject-Position.
+const ALLOWED_SELECTOR_STARTS = [
+    '#preload-screen',
+    'html.dark #preload-screen',
+    'html.dark',
+    ':root',
+    '#preload-content',
+    '#preload-loader'
+];
+
+test('Critical CSS: jeder Selektor ist auf den Loader gescopet (Incident 23.12.)', { skip: !hasBuild && 'build/ fehlt (npm run build zuerst)' }, () => {
+    const css = extractCriticalCss(BUILD_DIR);
+    // Keyframes ( mit %-Steps) zuerst entfernen - ihre Steps sind keine
+    // Selektoren. Danach: ([^{}]+)\{ matcht jeden Selektor-Block-Kopf
+    // (inkl. Regeln in Media-Blöcken); @-Heads werden übersprungen.
+    const withoutKeyframes = css.replace(/@keyframes[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, '');
+    const parts = [];
+    for (const m of withoutKeyframes.matchAll(/([^{}]+)\{/g)) {
+        const sel = m[1].trim();
+        if (!sel || sel.startsWith('@')) continue;
+        for (const part of sel.split(',')) parts.push(part.trim());
+    }
+    assert.ok(parts.length > 20, 'zu wenige Selektoren zum Prüfen');
+    const global = parts.filter((p) => !ALLOWED_SELECTOR_STARTS.some((start) => p.startsWith(start)));
+    assert.deepStrictEqual(global, [], `globale (un[gescopete] Selektoren im kritischen CSS: ${global.slice(0, 5).join(', ')}`);
+    // dark:-Varianten ankern auf <html>, nicht auf einem Loader-Kind:
+    assert.ok(/html\.dark #preload-screen \.dark\\:/.test(css), 'dark:-Variante nicht auf html.dark geankert');
+});
+
+test('Build-Outputs: #preload-critical steht VOR den Stylesheet-Links', { skip: !hasBuild && 'build/ fehlt (npm run build zuerst)' }, () => {
+    const files = [
+        'index.html',
+        'blog/index.html',
+        'blog/emoji-passwords/index.html',
+        'contact/index.html',
+        'legal/index.html'
+    ];
+    for (const file of files) {
+        const html = fs.readFileSync(path.join(BUILD_DIR, file), 'utf8');
+        const styleAt = html.indexOf('<style id="preload-critical">');
+        assert.ok(styleAt !== -1, `${file}: <style id="preload-critical"> fehlt`);
+        const linkAt = html.search(/<link[^>]*rel="stylesheet"[^>]*>/);
+        assert.ok(linkAt !== -1, `${file}: kein Stylesheet-Link`);
+        assert.ok(styleAt < linkAt, `${file}: kritisches CSS steht nach den Stylesheet-Links`);
+    }
+});
+
 test('Critical CSS: Preflight-Regel und Spinner-Ring sichtbar im statischen Render', { skip: !hasBuild && 'build/ fehlt (npm run build zuerst)' }, () => {
     const css = extractCriticalCss(BUILD_DIR);
     // Preflight: border-style solid auf * - ohne sie hat der Ring keine Kontur.

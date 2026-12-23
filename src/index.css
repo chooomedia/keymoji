@@ -575,7 +575,10 @@ button:disabled {
 html.dark{--km-bg:#0a141f;--km-card:#0e1e30;--km-border:#253852;--km-heading:#fefefe;--km-body:#cbd5e0;--km-muted:#a0aec0;--km-ring-track:#744210;--km-ring-top:#f6e05e;}
 #preload-screen{min-height:100vh;}
 #preload-screen *,#preload-screen *::before,#preload-screen *::after{box-sizing:border-box;}
-#preload-content{width:100%;max-width:42rem;background:var(--km-card);border:1px solid var(--km-border);border-radius:1rem;padding:1.5rem;text-align:left;margin:0 auto;}
+/* Incident 23.12.2026: p/dd/li erben die Karten-Body-Farbe (vorher Browser-
+   Default: im Dark-Modus dunkler Text auf dunkler Karte). Fragen (dt/h*)
+   und Links nutzen --km-heading,-muted-Zeilen --km-muted. */
+#preload-content{width:100%;max-width:42rem;background:var(--km-card);color:var(--km-body);border:1px solid var(--km-border);border-radius:1rem;padding:1.5rem;text-align:left;margin:0 auto;}
 #preload-content p{line-height:1.7;font-size:.9375rem;margin:0 0 .75rem;}
 #preload-content h1{color:var(--km-heading);font-size:2rem;line-height:1.2;margin:0 0 .5rem;}
 #preload-content h2{color:var(--km-heading);font-size:1.25rem;margin:1.75rem 0 .75rem;padding-top:1.25rem;border-top:1px solid var(--km-border);}

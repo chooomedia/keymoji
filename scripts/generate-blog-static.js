@@ -351,6 +351,10 @@ function generateShellHtml({ post, canonicalUrl, buildAssets, relatedPosts, pill
     <!-- Preload critical resources -->
     ${preloadTags}
 
+    <!-- Incident 23.12.2026: kritisches CSS VOR den Stylesheet-Links und
+         auf #preload-screen gescopet; am Handoff entfernt (BlogGrid, #59). -->
+    <style id="preload-critical">${CRITICAL_LOADER_CSS}</style>
+    
     <!-- Stylesheets -->
     ${cssLinks}
 
@@ -367,8 +371,6 @@ function generateShellHtml({ post, canonicalUrl, buildAssets, relatedPosts, pill
     <link rel="preconnect" href="https://its.keymoji.wtf" crossorigin>
     <link rel="dns-prefetch" href="https://its.keymoji.wtf">
 
-    <!-- Paket B: kritisches CSS für den einzigen Pre-Screen (Inline, kein FOUC). -->
-    <style>${CRITICAL_LOADER_CSS}</style>
 </head>
 <body>
     <div id="app">
