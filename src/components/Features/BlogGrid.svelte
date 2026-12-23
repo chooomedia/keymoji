@@ -408,8 +408,11 @@
         </div>
 
 
-        <!-- Posts Container mit Transition -->
-        <div class="w-full max-w-7xl mx-auto space-y-8 relative">
+        <!-- Posts Container mit Transition. Die Breite kommt aus der
+             gemeinsamen Spalte (PageLayout content-wrapper, md:w-27) wie auf
+             allen anderen Seiten - eigene max-w-Toten hier entfernt (Paket
+             Blog-Spalte): sie wurden vom Wrapper ohnehin überschrieben. -->
+        <div class="w-full space-y-8 relative">
             {#key currentPage}
                 {#if isTransitioning && isLoadingMore}
                     <!-- Skeleton während Transition -->
@@ -428,7 +431,7 @@
                         itemscope
                         itemtype="https://schema.org/BlogPosting"
                         class="bg-white dark:bg-aubergine-900 rounded-xl shadow-md overflow-hidden transform transition-all duration-300 hover:shadow-xl group
-                        w-full max-w-4xl lg:max-w-5xl xl:max-w-6xl mx-auto"
+                        w-full"
                     >
                         <Link to={getBlogUrl(post.slug)} class="block">
                             <BlogPostImage
