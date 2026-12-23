@@ -15,7 +15,7 @@ const path = require('path');
 const os = require('os');
 const { injectBlogIndexLists } = require('../generate-blog-static');
 const { loadBuildablePosts } = require('./blog-content');
-const { renderPreloadShell } = require('./loader-ssr');
+const { CRITICAL_CSS, renderPreloadScreen } = require('./preload-screen');
 
 // Shell wie sie generate-static-routes.js für den Blog-Index erzeugt (Paket B):
 // einziger Pre-Screen mit leerem Content-Slot.
@@ -24,11 +24,11 @@ function makeShellHtml() {
         '<!DOCTYPE html>',
         '<html lang="en">',
         '<head><title>Blog</title>',
-        `<style>#preload-content{}</style>`,
+        `<style>${CRITICAL_CSS}</style>`,
         '</head>',
         '<body>',
         '    <div id="app">',
-        `        ${renderPreloadShell('')}`,
+        `        ${renderPreloadScreen('')}`,
         '    </div>',
         '    <script src="/static/js/app.js"></script>',
         '</body>',
