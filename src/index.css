@@ -3,6 +3,66 @@
 @import 'tailwindcss/components';
 @import 'tailwindcss/utilities';
 
+/* ---------------------------------------------------------------------------
+ * Paket 3 (23.12.2026): Keymoji-Prose-Theme für @tailwindcss/typography 0.4.1.
+ * Bewusst hier und nicht in tailwind.config: 0.4.1 kennt keine CSS-Variablen
+ * des Plugins (theme('typography') wird kompiliert, Variablen kamen erst mit
+ * 0.5.x), und TW2 versieht Component-Klassen (addComponents) mit keinen
+ * Varianten - dark:prose-invert ist deshalb wirkungslos. Authored CSS steht
+ * nach den @import-Zeilen und gewinnt bei gleicher Spezifizität gegen die
+ * Plugin-Regeln; html.dark steuert das dunkle Theme. Der Purge überspringt
+ * authierte Blöcke strukturell (purgeUnusedStyles.js, mode 'layers').
+ * Kontrast AA geprüft gegen creme-500/powder (hell) und aubergine-900 (dunkel,
+ * worst case hinter dem halbtransparenten aubergine-80-Kartenfund).
+ * ------------------------------------------------------------------------- */
+:root {
+    --km-prose-body: #343a40; /* aubergine-700 */
+    --km-prose-heading: #0e1e30; /* aubergine-900 */
+    --km-prose-link: #a16207; /* yellow-700 */
+    --km-prose-link-hover: #854d0e; /* yellow-800 */
+    --km-prose-code: #253852; /* aubergine-800 */
+    --km-prose-quote: #495057; /* aubergine-600 */
+}
+
+html.dark {
+    --km-prose-body: #e9ecef; /* aubergine-100 */
+    --km-prose-heading: #f8f9fa; /* aubergine-50 */
+    --km-prose-link: #facc15; /* yellow-400 */
+    --km-prose-link-hover: #fde047; /* yellow-300 */
+    --km-prose-code: #f8f9fa; /* aubergine-50 */
+    --km-prose-quote: #ced4da; /* aubergine-300 */
+}
+
+.prose {
+    color: var(--km-prose-body);
+}
+
+.prose h1,
+.prose h2,
+.prose h3,
+.prose h4,
+.prose h5,
+.prose h6 {
+    color: var(--km-prose-heading);
+}
+
+.prose a {
+    color: var(--km-prose-link);
+}
+
+.prose a:hover {
+    color: var(--km-prose-link-hover);
+}
+
+.prose code {
+    color: var(--km-prose-code);
+}
+
+.prose blockquote,
+.prose figure figcaption {
+    color: var(--km-prose-quote);
+}
+
 /* Enhanced Hieroglyphic Background Animation - Apple/Airbnb Performance Style */
 .hieroglyphemojis {
     animation: hieroglyphic-gradient 270s ease infinite;

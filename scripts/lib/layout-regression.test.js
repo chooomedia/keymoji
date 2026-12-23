@@ -1,18 +1,24 @@
 // Layout-Regression (Incident 23.12.2026, PR #67 full-width-Regression):
 // Bounding Boxes der Haupt-Container eines NEUEN Builds gegen die eines
-// Referenz-Builds (Parent von 4589d0b = 474c012), je Seite, Viewport und
-// Theme, Toleranz 1 px. Ungescopetes Critical CSS überschrieb damals md:max-w-*
-// und machte die UI full-width - dieser Test hätte das gefangen.
+// Referenz-Builds, je Seite, Viewport und Theme, Toleranz 1 px. Ungescopetes
+// Critical CSS überschrieb damals md:max-w-* und machte die UI full-width -
+// dieser Test hätte das gefangen.
+//
+// Referenz-Baseline (SHA in tests.yml, Layout-Regression-Job):
+//   474c012 (Parent von 4589d0b) bis 23.12.2026
+//   fb68114 (Package 3 Typography) ab 23.12.2026 - Prose-CSS ändert
+//   Artikel-Höhen bewusst; der Nutzer hat den Zustand visuell abgenommen.
 //
 // Aufbau: zwei Build-Verzeichnisse werden ausgeliefert und gemessen.
 //   LAYOUT_NEW_DIR  (Default: build/)          neuer Build
-//   LAYOUT_REF_DIR  (Referenz-Build, z. B. 474c012)
+//   LAYOUT_REF_DIR  (Referenz-Build, z. B. der Baseline-SHA aus tests.yml)
 // Fehlt LAYOUT_REF_DIR, skipt der Test (lokaler Lauf ohne Referenz; CI-Job
 // "Layout Regression" baut beide Bäume). Playwright/CHROME_PATH wie im
 // csp-browser-Test: ohne Auflösung skip.
 //
-// Referenz neu erzeugen (bei BEABSICHTIGTEN Layout-Änderungen):
-//   git worktree add /tmp/km-ref 474c012 && cd /tmp/km-ref && npm ci --legacy-peer-deps && npm run build
+// Referenz neu erzeugen (bei BEABSICHTIGTEN Layout-Änderungen, SHA aus
+// tests.yml einsetzen - siehe Baseline-Historie oben):
+//   git worktree add /tmp/km-ref <baseline-sha> && cd /tmp/km-ref && npm ci --legacy-peer-deps && npm run build
 //   LAYOUT_REF_DIR=/tmp/km-ref/build node --test scripts/lib/layout-regression.test.js
 'use strict';
 
