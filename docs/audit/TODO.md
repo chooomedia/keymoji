@@ -298,9 +298,9 @@ Roadmap-Position: A, B, 1b und L sind erledigt und live. In Arbeit ist die Loade
 
 ### Code
 
-- [ ] **L1 Loader-Komponente (Phase 3)**
+- [x] **L1 Loader-Komponente (Phase 3)**
   - `LoadingScreen.svelte` als einziger Loading-Screen: SSR zur Build-Zeit, Injection in alle Producer, Fakten aus `src/data/seoMeta.json` in die Komponente, ein Shared-Ready-Store, Routing-Cleanup in `LanguageRouter.svelte`, `preload-screen.js` entfernen.
-  - Blockiert durch Mockup-OK; Branch `feat/loader-component` ab `main`.
+  - Erledigt: PR #67 (Merge `4589d0b`) brachte eine Full-width-Regression (ungescopetes Critical CSS); Revert PR #68 (`4bc8721`), Fix-forward PR #69 (Merge `456e813`), live verifiziert. Details: Incident-Abschnitt unten.
 - [ ] **L2 `src/utils/timestamp.js`_build-Artefakt_**
   - Wird von `scripts/update-timestamp.js` bei jedem Build geschrieben und eingecheckt. Auf Build-Zeit-Injection ohne Repo-Datei umstellen.
 - [ ] **L3 Vorbestehende Typecheck-Fehler abbauen**
@@ -310,7 +310,7 @@ Roadmap-Position: A, B, 1b und L sind erledigt und live. In Arbeit ist die Loade
 
 ### Security (D4-Vorbereitung, kein Fix-Code bisher)
 
-- [ ] **S1 CSP-Hashes quoten**
+- [x] **S1 CSP-Hashes quoten** (erledigt in PR #67, nach Revert erneut in PR #69; Browser-Test `scripts/lib/csp-browser.test.js` pinnt die Policy)
   - `scripts/inject-csp-hashes.js` hängt `sha256-...` unquotiert an `script-src`; Browser verwerfen den Token als invalid source, das theme-boot-Inline-Skript läuft faktisch unverdeckt. Hashes als `'sha256-...'` injecten und `scripts/lib/csp-inline-hash.test.js` anpassen. Beleg: Konsolen-Meldung der Live-Seite, `docs/audit/IST-STAND-2026-12-22.md` Abschnitt 5.1.
 - [ ] **S2 Cloudflare-Injektions-Skript**
   - Live-Zeile 175: Inline-Skript mit `window.__CF$cv$params`, nach dem Build injiziert, nicht hashbar. Entscheidung: Cloudflare-Injection im Dashboard abschalten oder dokumentierte Ausnahme.
@@ -326,3 +326,24 @@ Roadmap-Position: A, B, 1b und L sind erledigt und live. In Arbeit ist die Loade
 - [ ] Turnstile-Keys bereitstellen; Upstash-Konto für Rate-Limits.
 - [ ] GitHub-Secrets `WEBHOOK_BASE` und `WEBHOOK_TEST_BASE` löschen.
 - [ ] SE-Ranking-MCP für P10 einrichten.
+
+---
+
+## Incident 23.12.2026: Full-width-UI durch PR #67 (Revert + Fix-forward)
+
+**Symptom:** Seit Merge `4589d0b` (PR #67, Loader-Komponente) rendert die Live-UI full-width (u. a. `/account`, Header-Nav): `md:max-w-*`/`md:w-*`-Grenzen griffen nicht mehr.
+
+**Ursache (verifiziert, Code + Live-HTML):** `extractCriticalCss()` in `scripts/lib/loader-ssr.js` gab 79 Regeln mit globalen Utility-Selektoren (`.w-full`, `.max-w-md`, `.mx-auto`, `.min-h-screen`, …) ungescopect aus; die Producer injizierten den Inline-`<style>` **hinter** die Stylesheet-Links (direkt vor `</head>`). Gleiche Spezifität, spätere Source Order gewinnt: die Inline-Regeln überschrieben die App-CSS site-weit. Zweiter Befund derselben PR: `#preload-content p/dd/li` hatten keine Color-Definition und erben im Dark-Modus die Browser-Default-Farbe - Antworten auf der dunklen Karte zu dunkel.
+
+**Revert (Produktions-Wiederherstellung):** PR #68, Merge `4bc8721` (`git revert -m 1 4589d0b`), Deploy-Run `51227632568` success. Live-Check danach: Layout identisch zum Build des Parent `474c012` (36 Kombinationen aus 6 Seiten x 3 Viewports x 2 Themes, 8 Container je Seite, 0 Abweichungen; Beleg `/tmp/keymoji-incident/step1/`).
+
+**Fix-forward:** PR #69, Merge `456e813` (Branch `feat/loader-component-v2`, Inhalt von #67 per Cherry-Pick zurueckgeholt plus drei Fixes):
+1. Critical CSS gescopet auf `#preload-screen`; Ausnahmen nur `:root`/`html.dark`-Variablen und `@keyframes`; Preflight als `#preload-screen *,…::before,…::after`; `dark:`-Varianten geankert auf `html.dark #preload-screen …`.
+2. `<style id="preload-critical">` steht in allen Producer vor den ersten Stylesheet-Links und wird am Handoff (`src/index.js`, `BlogGrid.removePreloadScreen`) mit `#preload-screen` entfernt.
+3. `#preload-content` setzt `color:var(--km-body)`; Fragen/Links `--km-heading`, muted `--km-muted` (bestehende Variablen, keine neuen Farbwerte).
+
+**Neue CI-Guards:**
+- Unit: jeder Selektor im Critical CSS beginnt mit `#preload-screen` (oder ist erlaubte Ausnahme) und der `<style id="preload-critical">`-Block steht vor den Stylesheet-Links (`scripts/lib/loader-ssr.test.js`).
+- CI-Job "Layout Regression" (`.github/workflows/tests.yml`): baut PR-HEAD und den Referenz-Baum von `474c012` und vergleicht Bounding Boxes der Haupt-Container bei 390/768/1280 px, light und dark (Toleranz 1 px); dazu Kontrast-Test der Loader-Fakten (WCAG AA, light und dark).
+
+**Verifikation nach Merge `456e813` (live):** HTML auf 5 Seiten: gescopetes Style vor den Links, 0 ungescopte Regeln. Layout live gegen Referenz: 36/36 Kombinationen identisch. Timeline fast + slow 4G, 20 Läufe: 20/20 (ein Loader mit Fakten, kein Fenster am Handoff). Kontrast live: Fragen 11,69/16,70:1, Antworten 7,40/11,33:1 (light/dark). Lighthouse-Median: `/` 95 (CLS 0,0004), `/blog/` 96 (CLS 0).
