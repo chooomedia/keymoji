@@ -15,7 +15,12 @@
     $: pageData = (() => {
         const content = staticPagesData[slug];
         if (!content) return null;
-        return content[$currentLanguage] || content['en'];
+        // de-CH -> de (Schweiz-Inhalte stehen im de-Eintrag), sonst en.
+        return (
+            content[$currentLanguage] ||
+            ($currentLanguage.startsWith('de') ? content['de'] : null) ||
+            content['en']
+        );
     })();
 
     $: pageTitle = pageData?.title || '';

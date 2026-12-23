@@ -26,6 +26,33 @@ const staticPages = eval(
         ')'
 );
 
+// Lokalisierter Seiten-Titel für den statischen H1 (SE Ranking 23.12.: H1
+// fehlte auf Home und Blog-Index). Quelle wie in der App: die Sprachdatei
+// unter $translations.index.pageTitle (src/index.svelte). tlh/sjn haben keine
+// indexierten Seiten, fallen aber ebenfalls auf en zurück.
+const languageTitleCache = {};
+function getPageTitleFor(lang) {
+    if (languageTitleCache[lang]) return languageTitleCache[lang];
+    let title = '';
+    for (const candidate of [lang, 'en']) {
+        try {
+            const src = fs.readFileSync(
+                path.join(__dirname, '..', 'data', 'languages', candidate + '.js'),
+                'utf8'
+            );
+            const match = src.match(/index:\s*\{\s*pageTitle:\s*(['"])([\s\S]*?)\1/);
+            if (match) {
+                title = match[2];
+                break;
+            }
+        } catch (err) {
+            // Sprache ohne eigene Datei: nächster Kandidat.
+        }
+    }
+    languageTitleCache[lang] = title || 'Emoji Password Generator';
+    return languageTitleCache[lang];
+}
+
 function escapeHtml(value) {
     return String(value)
         .replace(/&/g, '&amp;')
@@ -52,7 +79,8 @@ function buildStaticSeoSection(routeType, lang) {
                     )}</dd>`
             )
             .join('\n                ');
-        return `<p>${escapeHtml(content.homeIntro)}</p>
+        return `<h1>${escapeHtml(getPageTitleFor(lang))}</h1>
+            <p>${escapeHtml(content.homeIntro)}</p>
             <h2>FAQ</h2>
             <dl>
                 ${faqItems}
@@ -61,7 +89,11 @@ function buildStaticSeoSection(routeType, lang) {
     if (routeType === 'privacy' || routeType === 'legal') {
         const page = staticPages[routeType];
         if (!page) return '';
-        const pageData = page[lang] || page.en;
+        // de-CH hat keinen eigenen Eintrag: die de-Inhalte sind bereits
+        // Schweiz-spezifisch (revDSGV, TKG 2003), daher de-CH -> de und nicht
+        // wie bisher -> en (Germanischer Titel mit englischem Text, SE Ranking
+        // 23.12. / F3).
+        const pageData = page[lang] || (lang.startsWith('de') ? page.de : null) || page.en;
         if (!pageData) return '';
         const heading = (
             (seoMeta.pages[routeType] && seoMeta.pages[routeType][lang]) ||

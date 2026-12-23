@@ -174,14 +174,23 @@ function generateRouteHTML(route, lang = 'en', buildAssets = { css: [], js: [] }
     
     <!-- Language Alternates (hreflang) - Required for SEO -->
     <!-- data-static="true" prevents updateMetaTags() from removing/duplicating these -->
-    ${indexedLanguages
-        .map(l => {
-            const altPath = l === 'en' ? routePath : `/${l}${routePath}`;
-            const altUrl = `${baseUrl}${altPath}/`;
-            return `<link rel="alternate" hreflang="${l}" href="${altUrl}" data-static="true">`;
-        })
-        .join('\n    ')}
-    <link rel="alternate" hreflang="x-default" href="${baseUrl}${routePath}/" data-static="true">
+    <!-- Blog ist englisch-only (generate-sitemap.js blogIsEnglishOnly): keine
+         lokalisierten /xx/blog/-Pflanzen, also auch keine hreflang-Targets
+         (SE Ranking 23.12.: 12 tote 404-Links auf /blog/index). -->
+    ${routePath.startsWith('/blog')
+        ? ''
+        : indexedLanguages
+              .map(l => {
+                  const altPath = l === 'en' ? routePath : `/${l}${routePath}`;
+                  const altUrl = `${baseUrl}${altPath}/`;
+                  return `<link rel="alternate" hreflang="${l}" href="${altUrl}" data-static="true">`;
+              })
+              .join('\n    ')}
+    ${
+        routePath.startsWith('/blog')
+            ? ''
+            : `<link rel="alternate" hreflang="x-default" href="${baseUrl}${routePath}/" data-static="true">`
+    }
     
     <!-- Structured Data (scripts/lib/schema.js) -->
     ${route.type === 'blog'

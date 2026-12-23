@@ -347,3 +347,33 @@ Roadmap-Position: A, B, 1b und L sind erledigt und live. In Arbeit ist die Loade
 - CI-Job "Layout Regression" (`.github/workflows/tests.yml`): baut PR-HEAD und den Referenz-Baum von `474c012` und vergleicht Bounding Boxes der Haupt-Container bei 390/768/1280 px, light und dark (Toleranz 1 px); dazu Kontrast-Test der Loader-Fakten (WCAG AA, light und dark).
 
 **Verifikation nach Merge `456e813` (live):** HTML auf 5 Seiten: gescopetes Style vor den Links, 0 ungescopte Regeln. Layout live gegen Referenz: 36/36 Kombinationen identisch. Timeline fast + slow 4G, 20 Läufe: 20/20 (ein Loader mit Fakten, kein Fenster am Handoff). Kontrast live: Fragen 11,69/16,70:1, Antworten 7,40/11,33:1 (light/dark). Lighthouse-Median: `/` 95 (CLS 0,0004), `/blog/` 96 (CLS 0).
+
+## SEO-Fixes SE-Ranking-Recrawl 23.12.2026 (Audit 701932, Score 80)
+
+Branch `fix/seo-recrawl-23-12`. Befunde vorab auf Build-Output und live (read-only) verifiziert.
+
+### Erledigt in diesem PR
+
+- **F1 H1:** Home (alle 13 Sprach-Homepages) und Blog-Index hatten 0 `<h1>` im statischen HTML. Die Shell führt jetzt den App-H1: Home den lokalisierten `index.pageTitle` (`src/utils/seoFacts.js`, gleiche Datenquelle wie `src/index.svelte`), Blog-Index "Blog" (`scripts/generate-blog-static.js`; App-Seite: `BlogGrid.svelte` `translations.blog.title || 'Blog'`). Hinweis: auch der Stand vor PR #67 hatte im statischen Home-HTML keinen H1 - der Recrawl sah vermutlich die per JS gerenderte App-H1. Der Handoff entfernt `#preload-screen` jetzt synchron im `routeReady`-Subscriber (`src/index.js`) statt im rAF-Callback, damit Shell-H1 und App-H1 nie gleichzeitig im DOM stehen.
+- **F2 /xx/blog 404:** Die 12 toten Links kamen aus den hreflang-Alternates des Blog-Index (`scripts/generate-static-routes.js`) und aus dem Runtime-Updater (`src/utils/seo.ts` `generateAlternateUrls`). Beide lassen Blog-Routen jetzt aus (Blog englisch-only, wie die Sitemap). `deploy/htaccess.conf` 301t `/xx/blog/*` auf `/blog/*` (vor der 404-Regel); `LanguageRouter.svelte` leitet clientseitig um (Dev-Server/History).
+- **F3 Titles:** `contact` en/nl/fr ("Contact - Keymoji") und de/de-CH/pl ("Kontakt") sind korrekte Übersetzungen, keine Dubletten (nl/fr schreiben "Contact" genauso, "Kontakt" ist Polnisch). Echtes Problem gefunden und behoben: de-CH privacy/legal hatten deutschen Titel mit englischem Text (`staticPages` hat keinen de-CH-Eintrag, Fallback ging auf `en`). de-CH fällt jetzt auf `de` zurück (die de-Inhalte sind bereits Schweiz-spezifisch: revDSGV, TKG 2003) in `seoFacts.js`, `StaticPage.svelte` und `LegalPage.svelte`. Titel de vs. de-CH bleiben gleich: die Inhalte sind nach dem Fix identisch und die hreflang-Paarung de/de-CH/x-default besteht; Google duldet gleiche Titel über hreflang-gepaarte Regionalvarianten (Quelle: developers.google.com/search/docs/specialty/international/localized-versions).
+- **F4 Tote hreflang-Alternates:** abgedeckt durch F2. Tests: `scripts/lib/seo-build-output.test.js` (genau ein h1 pro Seite, kein `/xx/blog`-hreflang-Target, de-CH-Inhalt deutsch) und `scripts/lib/h1-handoff.test.js` (Browser: nie >1 h1, nach Handoff 1, keine tote hreflang-Injection zur Laufzeit).
+
+### F5: Seiten ohne eingehende interne Links (Bericht, kein Code)
+
+Eigener Crawl über alle 102 gebauten HTML-Seiten (interne `href` zwischen gebauten Seiten gezählt): 18 Seiten ohne eingehenden statischen Link, in drei Clustern:
+
+- `/en/*` (6 Seiten): `/en/` 301t laut htaccess auf `/`, `/en/xxx/` auf `/xxx/`. Nicht in der Sitemap. Kein Handlungsbedarf (Redirects sind der Zweck).
+- `/sjn/*` und `/tlh/*` (je 6 Seiten): Sindarin und Klingonisch sind App-Sprachen (`src/utils/languages.ts`) mit Sprach-Switcher-Eintrag, aber nicht in Sitemap/hreflang indexiert. Statische Links fehlen, weil der Switcher JS-gerendert ist.
+
+Abgleich mit der SE-Ranking-Zahl 62: die exakte URL-Liste liegt nur im SE-Ranking-Chat und konnte nicht reproduziert werden; alle 71 Sitemap-URLs haben laut eigenem Crawl eingehende Links. Für den 1:1-Abgleich wird der SE-Ranking-Export ("Pages without internal links") benötigt.
+
+**Vorschläge interne Verlinkung (Entscheidung offen):**
+
+1. `/sjn/*` + `/tlh/*`: Entscheidung nötig - (a) wie jetzt (nur Switcher-Links, JS), (b) statische Footer-/Switcher-Links ergänzen, (c) noindex + aus Build nehmen. Empfehlung: (a)/beibehalten, da keine indexierten Seiten und der Aufwand (b) SEO-Wert ohne Indexierbarkeit kaum hat.
+2. Breiter: Footer verlinkt versions/privacy/legal bereits in allen Sprachen (verifiziert: alle Sitemap-Seiten mit eingehenden Links). Weitere Kandidaten für interne Verlinkung wären Blog-Artikel-Zwischenlinks (verwandte Artikel) - das Paket Typography übernimmt das schon teilweise.
+
+### Follow-ups aus diesem PR
+
+- H1-Text-Vereinheitlichung: statische H1 tragen teils Emoji-Präfixe ("🔒 Impressum") und andere Wortformen als die App-H1 ("📧 Contact Us" vs. App "Contact", "🔑 Versionshistorie" vs. App "Versionsverlauf" auf de). Vorbestehend (seit vor Paket B), nicht in diesem PR geändert, um Layout-/Kontrast-Gates nicht zu berühren.
+- de-CH-Titles bei unterschiedlichen Inhalten (privacy/legal) bei Bedarf über `getPageTitle` unterscheiden - aktuell identische Inhalte nach de-CH-Fallback, daher nicht nötig.

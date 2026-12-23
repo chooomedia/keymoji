@@ -203,7 +203,10 @@ function injectBlogIndexLists(buildDir, posts, prerenderManifest) {
             })
             .join('\n');
         // Semantisches Markup; Look kommt aus CRITICAL_CSS (#preload-content).
-        section = `<h2>All articles</h2>
+        // H1 wie in der App: BlogGrid rendert translations.blog.title || 'Blog'
+        // über PageLayout (SE Ranking 23.12.: H1 fehlte auf /blog/).
+        section = `<h1>Blog</h1>
+            <h2>All articles</h2>
             <ul class="km-plain">
 ${items}
             </ul>`;

@@ -92,10 +92,13 @@ jobs:
             - name: Build head
               run: npm run build
 
+            - name: SEO build-output checks (h1, hreflang)
+              run: node --test scripts/lib/seo-build-output.test.js
+
             - name: Layout + contrast regression
               run: |
                 export CHROME_PATH="$(node -e "console.log(require('playwright').chromium.executablePath())")"
-                LAYOUT_NEW_DIR=build LAYOUT_REF_DIR=ref-tree/build node --test scripts/lib/loader-contrast.test.js scripts/lib/layout-regression.test.js
+                LAYOUT_NEW_DIR=build LAYOUT_REF_DIR=ref-tree/build node --test scripts/lib/loader-contrast.test.js scripts/lib/layout-regression.test.js scripts/lib/h1-handoff.test.js
 
             # Review 23.12.: Screenshots bleiben außerhalb von git (kein
             # Binär-History-Bloat) und werden hier als CI-Artefakt abgelegt.
