@@ -61,13 +61,11 @@ jobs:
               uses: actions/checkout@v4
 
             - name: Checkout reference tree (parent of 4589d0b)
-              uses: actions/checkout@v4
-              with:
-                ref: 474c012
-                # Roher SHA, kein Branch/Tag: actions/checkout FETCHED sonst nur
-                # refs/heads/<sha>* und scheitert; fetch-depth 0 holt alle Refs.
-                fetch-depth: 0
-                path: ref-tree
+              # actions/checkout löst rohe SHAs nicht auf (Branch/Tag-Check);
+              # daher direkter Fetch des Voll-SHA plus Worktree.
+              run: |
+                git fetch --depth=1 origin 474c01229cee26fca60d53c0cbee5fc3949fd477
+                git worktree add ref-tree FETCH_HEAD
 
             - name: Setup Node.js
               uses: actions/setup-node@v4
