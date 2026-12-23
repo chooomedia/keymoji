@@ -11,7 +11,11 @@ const routes = [
     { path: '/account', type: 'account' },
     { path: '/blog', type: 'blog' },
     { path: '/privacy', type: 'privacy' },
-    { path: '/legal', type: 'legal' }
+    { path: '/legal', type: 'legal' },
+    // /impressum ist der deutschsprachige Alias für /legal/: gleiche Shell,
+    // aber Canonical zeigt auf /legal/ (kein Duplicate-Content-Signal),
+    // keine Sprach-Varianten, keine hreflang-Targets, nicht in der Sitemap.
+    { path: '/impressum', type: 'legal', canonical: '/legal', enOnly: true }
 ];
 
 // Unterstützte Sprachen. Für alle werden Shells erzeugt (tlh/sjn bleiben als
@@ -107,7 +111,10 @@ function generateRouteHTML(route, lang = 'en', buildAssets = { css: [], js: [] }
     const baseUrl = 'https://keymoji.wtf';
     const routePath = route.path === '/' ? '' : route.path;
     // English is the unprefixed default. Every language uses a trailing slash.
-    const canonicalPath = lang === 'en' ? routePath : `/${lang}${routePath}`;
+    // route.canonical überschreibt den Pfad (Alias-Routen wie /impressum
+    // zeigen canonicalmäßig auf die Originalseite).
+    const canonicalPath =
+        route.canonical || (lang === 'en' ? routePath : `/${lang}${routePath}`);
     const canonicalUrl = `${baseUrl}${canonicalPath}/`;
     const data = getRouteMeta(route.type, lang);
     const faqJsonLd = route.type === 'home' ? buildFaqJsonLd(lang) : '';
@@ -118,6 +125,10 @@ function generateRouteHTML(route, lang = 'en', buildAssets = { css: [], js: [] }
         route.type === 'account' || !indexedLanguages.includes(lang)
             ? 'noindex, follow'
             : 'index, follow';
+    // Routen mit Sprach-Varianten bekommen hreflang-Alternates; englisch-
+    // Only-Routen (/blog, /impressum) haben keine lokalisierten Pflanzen
+    // und damit auch keine hreflang-Targets.
+    const hasLangVariants = !routePath.startsWith('/blog') && !route.enOnly;
     
     // Verwende tatsächliche Asset-Pfade oder Fallbacks
     const cssFiles = buildAssets.css.length > 0 ? buildAssets.css : ['/static/css/styles.css'];
@@ -177,19 +188,19 @@ function generateRouteHTML(route, lang = 'en', buildAssets = { css: [], js: [] }
     <!-- Blog ist englisch-only (generate-sitemap.js blogIsEnglishOnly): keine
          lokalisierten /xx/blog/-Pflanzen, also auch keine hreflang-Targets
          (SE Ranking 23.12.: 12 tote 404-Links auf /blog/index). -->
-    ${routePath.startsWith('/blog')
-        ? ''
-        : indexedLanguages
+    ${hasLangVariants
+        ? indexedLanguages
               .map(l => {
                   const altPath = l === 'en' ? routePath : `/${l}${routePath}`;
                   const altUrl = `${baseUrl}${altPath}/`;
                   return `<link rel="alternate" hreflang="${l}" href="${altUrl}" data-static="true">`;
               })
-              .join('\n    ')}
+              .join('\n    ')
+        : ''}
     ${
-        routePath.startsWith('/blog')
-            ? ''
-            : `<link rel="alternate" hreflang="x-default" href="${baseUrl}${routePath}/" data-static="true">`
+        hasLangVariants
+            ? `<link rel="alternate" hreflang="x-default" href="${baseUrl}${routePath}/" data-static="true">`
+            : ''
     }
     
     <!-- Structured Data (scripts/lib/schema.js) -->
@@ -731,6 +742,13 @@ function generateStaticRoutes() {
         // SPA-Route-Support und den Link auf den englischen Blog geführt.
         if (route.path === '/blog') {
             console.log('ℹ️ [/blog] Englisch-only: keine Sprach-Varianten erzeugt.');
+            return;
+        }
+
+        // Englische Alias-Routen (z. B. /impressum) existieren nur ohne
+        // Sprachpräfix; die lokalisierten Originalseiten tragen die Shells.
+        if (route.enOnly) {
+            console.log(`ℹ️ [${route.path}] Englisch-only: keine Sprach-Varianten erzeugt.`);
             return;
         }
 
