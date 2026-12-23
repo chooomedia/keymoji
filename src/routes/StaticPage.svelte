@@ -104,37 +104,11 @@
             <div class="w-full text-center">
             <button
                 on:click={() => {
-                    console.log('🔝 Scrolling to top...');
-                    
-                    // ROBUST SCROLL - Try ALL methods immediately
-                    try {
-                        // Method 1: window.scrollTo (most reliable)
-                        window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
-                        
-                        // Method 2: document elements (immediate)
-                        document.documentElement.scrollTop = 0;
-                        document.body.scrollTop = 0;
-                        
-                        // Method 3: All scrollable containers
-                        const scrollableElements = [
-                            document.querySelector('.app-container'),
-                            document.querySelector('.main-content'),
-                            document.querySelector('main'),
-                            document.querySelector('.wrapper'),
-                            document.querySelector('[class*="scroll"]')
-                        ];
-                        
-                        scrollableElements.forEach(el => {
-                            if (el) {
-                                el.scrollTop = 0;
-                                el.scrollTo?.({ top: 0, behavior: 'smooth' });
-                            }
-                        });
-                        
-                        console.log('✅ Scroll to top triggered');
-                    } catch (error) {
-                        console.error('❌ Scroll error:', error);
-                    }
+                    // html ist der einzige Scroller (fix/scrollbar-layout-shift);
+                    // der alte Container-Brute-Force (.app-container, .main-content,
+                    // [class*="scroll"]) lief teilweise ins Leere und hätte innere
+                    // Scrollbereiche (Slider, Code-Blöcke) mitgerissen.
+                    window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
                 }}
                 class="flex w-full items-center justify-center gap-2 py-4 rounded-full font-medium transition-all transform hover:scale-105 focus:scale-105 active:scale-95 bg-powder-200 dark:bg-aubergine-950 text-black dark:text-powder-50 border border-transparent hover:border-yellow-300 focus:border-yellow-300 active:border-yellow-400 focus:ring-2 focus:ring-yellow-50 focus:ring-offset-2 focus:outline-none"
                 aria-label="Back to top"

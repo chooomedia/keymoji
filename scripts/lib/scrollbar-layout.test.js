@@ -15,7 +15,7 @@
 // (c) Center der Content-Spalte == Center der Header-Pill <= 1px auf
 //     /, /blog/, Artikel, /versions bei 768/1280/1674, light + dark
 // (d) Spaltenbreite kurz vs. lang identisch
-// (e) Route-Wechsel / -> /blog/: Center-Samples über 2,5s, max Diff <= 1px
+// (e) Route-Wechsel Artikel -> /blog/: Center-Samples über 2,5s, max Diff <= 1px
 //
 // Screenshots pro Konstellation nach docs/audit/screenshots/scrollbar/<phase>/
 // (SCROLLBAR_PHASE=before|after, Default after); in git keine PNGs, CI lädt
@@ -209,7 +209,7 @@ test('Scrollbar: Gutter reserviert, Center-Pill == Center-Spalte, kein Route-Shi
                 }
             }
         }
-        // (e): Route-Wechsel / -> /blog/, Center-Samples über 2,5s
+        // (e): Route-Wechsel Artikel -> /blog/, Center-Samples über 2,5s
         for (const theme of THEMES) {
             const ctx = await newContext(browser, 1280, 900, theme);
             const p = await ctx.newPage();
@@ -218,7 +218,10 @@ test('Scrollbar: Gutter reserviert, Center-Pill == Center-Spalte, kein Route-Shi
                 r =>
                     r.fulfill({ status: 200, contentType: 'application/json', body: '{}' })
             );
-            await p.goto(base + '/', { waitUntil: 'networkidle', timeout: 30000 }).catch(() => {});
+            // Start ist der Artikel (lang), Ziel /blog: die App verlinkt /blog
+            // nicht von "/" aus (kein Link in Header/Footer), sondern nur von
+            // Artikel- und Blog-Seiten aus (BlogPost.svelte:231).
+            await p.goto(base + '/blog/emoji-passwords/', { waitUntil: 'networkidle', timeout: 30000 }).catch(() => {});
             await p.waitForSelector('.content-wrapper', { timeout: 15000 }).catch(() => {});
             await p.waitForTimeout(800);
             const samples = [];
@@ -227,10 +230,21 @@ test('Scrollbar: Gutter reserviert, Center-Pill == Center-Spalte, kein Route-Shi
                 if (m) samples.push(Math.abs(m.colC - m.pillC));
             };
             await sample();
-            await p.evaluate(() => {
-                const a = document.querySelector('a[href="/blog/"]');
-                if (a) a.click();
+            // getBlogUrl rendert /blog ohne Trailing-Slash (blogNavigation.ts:15);
+            // mit Trailing-Slash fiele der Click ins Leere und der Test wäre
+            // wertlos (Navigation fände nie statt).
+            const clicked = await p.evaluate(() => {
+                const a = document.querySelector('a[href="/blog"]');
+                if (!a) return false;
+                a.click();
+                return true;
             });
+            if (!clicked) failures.push(`route-change 1280 ${theme}: Link a[href="/blog"] nicht gefunden`);
+            await p.waitForTimeout(400);
+            const navPath = await p.evaluate(() => location.pathname);
+            if (!navPath.startsWith('/blog')) {
+                failures.push(`route-change 1280 ${theme}: Navigation ausgeblieben (pathname=${navPath})`);
+            }
             for (let i = 0; i < 12; i++) {
                 await p.waitForTimeout(250);
                 await sample();
