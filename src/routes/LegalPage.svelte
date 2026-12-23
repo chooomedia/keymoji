@@ -85,13 +85,9 @@
             <div class="w-full text-center">
                 <button
                     on:click={() => {
-                        // .app-container ist der scrollende Container (overflow-y: auto, height: 100vh)
-                        const container = document.querySelector('.app-container');
-                        if (container) {
-                            container.scrollTo({ top: 0, behavior: 'smooth' });
-                        } else {
-                            window.scrollTo({ top: 0, behavior: 'smooth' });
-                        }
+                        // html ist der einzige Scroller (fix/scrollbar-layout-shift);
+                        // .app-container scrollt nicht mehr
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
                     }}
                     class="flex w-full items-center justify-center gap-2 py-4 rounded-full font-medium transition-all transform hover:scale-105 focus:scale-105 active:scale-95 bg-powder-200 dark:bg-aubergine-950 text-black dark:text-powder-50 border border-transparent hover:border-yellow-300 focus:border-yellow-300 active:border-yellow-400 focus:ring-2 focus:ring-yellow-50 focus:ring-offset-2 focus:outline-none"
                     aria-label="Back to top"

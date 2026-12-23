@@ -56,18 +56,21 @@ jobs:
         # vergleicht Bounding Boxes (1 px) sowie die Loader-Kontraste (WCAG
         # AA). Referenz-SHA bei künftigen Incident-Reverts hier anpassen.
         # Baseline-Historie: 474c012 (Parent von 4589d0b) bis 23.12.2026;
-        # gehoben auf fb68114 (Package 3 Typography, vom Nutzer visuell
-        # abgenommen) - Prose-CSS macht Artikel-Höhen bewusst anders, der
-        # 1px-Guard gegen den Prose-Zustand davor wäre rote Rauschen.
+        # fb68114 (Package 3 Typography, vom Nutzer visuell abgenommen) -
+        # Prose-CSS macht Artikel-Höhen bewusst anders; gehoben auf 8504fcc
+        # (Scrollbar-Package) - html reserviert die Scrollbar-Breite jetzt
+        # dauerhaft (overflow-y: scroll + scrollbar-gutter: stable), main ist
+        # 390/768/... um 11px schmaler und zentriert: die gemessene
+        # Abweichung ist genau die beabsichtigte Gutter, kein Regression.
         steps:
             - name: Checkout head
               uses: actions/checkout@v4
 
-            - name: Checkout reference tree (baseline fb68114)
+            - name: Checkout reference tree (baseline 8504fcc)
               # actions/checkout löst rohe SHAs nicht auf (Branch/Tag-Check);
               # daher direkter Fetch des Voll-SHA plus Worktree.
               run: |
-                git fetch --depth=1 origin fb68114ac939af4d512ec3f0916038f8c30ee788
+                git fetch --depth=1 origin 8504fcc34c3472b004dfd609009fdb0f8f5ab765
                 git worktree add ref-tree FETCH_HEAD
 
             - name: Setup Node.js
@@ -129,6 +132,19 @@ jobs:
               with:
                 name: blog-column-screenshots
                 path: docs/audit/screenshots/blogcolumn/after
+                if-no-files-found: warn
+
+            - name: Scrollbar layout screenshots
+              run: |
+                export CHROME_PATH="$(node -e "console.log(require('playwright').chromium.executablePath())")"
+                SCROLLBAR_PHASE=after node --test scripts/lib/scrollbar-layout.test.js
+
+            - name: Upload scrollbar screenshots
+              if: always()
+              uses: actions/upload-artifact@v4
+              with:
+                name: scrollbar-screenshots
+                path: docs/audit/screenshots/scrollbar/after
                 if-no-files-found: warn
 
     unit-tests:

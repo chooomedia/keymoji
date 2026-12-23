@@ -164,31 +164,19 @@ button:disabled {
     }
 }
 
-:global(html) {
-    height: 100%;
-    box-sizing: border-box;
-    width: 100%;
-    margin: 0;
-    padding: 0;
-    /* Reserve scrollbar space permanently to prevent layout shift on route changes
-       and modal open/close. The scrollbar itself is hidden via app-container,
-       but the gutter space is kept so the layout width never changes. */
-    overflow-y: scroll;
-    scrollbar-gutter: stable;
-}
-
-:global(body) {
-    margin: 0;
-    padding: 0;
-    min-height: 100vh;
-    width: 100%;
-    box-sizing: border-box;
-    overflow-y: auto;
-    scrollbar-gutter: stable;
-}
-
-/* Minimal scrollbars for every scrollable element, matched to the UI palette.
-   Light mode uses aubergine, dark mode uses powder. */
+/* ---------------------------------------------------------------------------
+ * Scrollbar & Gutter - konsolidiert 23.12.2026 (fix/scrollbar-layout-shift).
+ * Vorher: Svelte-eigene :global()-Selektoren in plain CSS (der Browser
+ * verwirft sie, die Gutter wurde nie reserviert), ein ungenutzter
+ * .scroll-container-Block und .app-container als zweiter Scroller (height
+ * 100vh + overflow-y auto). Folge: der main-Scrollbar toggelte mit der
+ * Inhaltshöhe (Route-Wechsel) und verschob zentrierte Spalten um die Hälfte
+ * seiner Breite relativ zum fixen Header - messbar 5.5px bei 11px Scrollbar.
+ * Jetzt: html ist der einzige Scroller; overflow-y: scroll +
+ * scrollbar-gutter: stable (Baseline 2024) reservieren die Scrollbar-Breite
+ * dauerhaft, die Content-Breite ändert sich nie (Messdetail s. html-Regel).
+ * Der Scrollbar bleibt sichtbar und themiert, nie versteckt.
+ * ------------------------------------------------------------------------- */
 :root {
     --scrollbar-thumb: rgba(37, 56, 82, 0.32);
     --scrollbar-thumb-hover: rgba(37, 56, 82, 0.5);
@@ -199,59 +187,80 @@ button:disabled {
     --scrollbar-thumb: rgba(254, 254, 250, 0.24);
     --scrollbar-thumb-hover: rgba(254, 254, 250, 0.42);
     --scrollbar-thumb-active: rgba(254, 254, 250, 0.58);
+    color-scheme: dark;
 }
 
+html {
+    height: 100%;
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    /* Reservierung: scrollbar-gutter: stable allein reserviert in
+     * Standards-Mode-Chromium (gemessen, Build 1260) nicht - clientWidth
+     * blieb innerWidth, auch mit minimaler Regel. overflow-y: scroll
+     * reserviert dagegen zuverlässig (gemessen 1269 < 1280) und passt zum
+     * ursprünglichen (toten :global)-Intent. gutter bleibt als Sicherheitsnetz
+     * für Engines drin, die unter auto/scroll reservieren. Der Scrollbar ist
+     * damit dauerhaft sichtbar und nutzbar (a11y), nie ausgeblendet. */
+    overflow-y: scroll;
+    scrollbar-gutter: stable;
+    overscroll-behavior: none;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Theme über Standard-Properties (Chromium, Firefox, Safari 18.2+); die
+ * WebKit-Pseudos darunter wirken nur, wo es die Standard-Properties nicht
+ * gibt (Chromium ignoriert ::-webkit-scrollbar, wenn scrollbar-width steht). */
 * {
-    scrollbar-width: thin !important;
-    scrollbar-color: var(--scrollbar-thumb) transparent !important;
-    -ms-overflow-style: auto !important;
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
 }
 
 *::-webkit-scrollbar {
-    width: 6px !important;
-    height: 6px !important;
-    display: block !important;
-    background: transparent !important;
+    width: 6px;
+    height: 6px;
+    background: transparent;
 }
 
 *::-webkit-scrollbar-track {
-    background: transparent !important;
+    background: transparent;
 }
 
 *::-webkit-scrollbar-thumb {
-    background: var(--scrollbar-thumb) !important;
-    border-radius: 9999px !important;
-    border: none !important;
-    transition: background 0.2s ease !important;
+    background: var(--scrollbar-thumb);
+    border-radius: 9999px;
+    border: none;
+    transition: background 0.2s ease;
 }
 
 *::-webkit-scrollbar-thumb:hover {
-    background: var(--scrollbar-thumb-hover) !important;
+    background: var(--scrollbar-thumb-hover);
 }
 
 *::-webkit-scrollbar-thumb:active {
-    background: var(--scrollbar-thumb-active) !important;
+    background: var(--scrollbar-thumb-active);
 }
 
 *::-webkit-scrollbar-corner {
-    background: transparent !important;
+    background: transparent;
 }
 
-
-/* Modal/Menu Status Management — overflow:hidden verhindert Hintergrund-Scroll,
-   scrollbar-gutter:stable hält den reservierten Platz und verhindert Layout-Shift */
-:global(body.modal-open) {
+/* Modal-Lock: body.modal-open stoppt das Hintergrund-Scrollen am html-
+ * Scroller (:has, Baseline 2023). Known Trade-off: unter overflow: hidden
+ * reserviert die Gutter in Chromium nicht (gemessen), das Scrollbar-Feld
+ * entfällt solange das Modal offen ist - der 11px-Breitenwechsel liegt hinter
+ * dem Vollbild-Overlay und ist dort nicht sichtbar; Route-Wechsel (der
+ * eigentliche Nutzer-Bug) bleiben davon unberührt. */
+html:has(body.modal-open) {
     overflow: hidden;
-    scrollbar-gutter: stable;
-}
-
-:global(body.menu-open) {
-    overflow: hidden;
-    scrollbar-gutter: stable;
-}
-
-:global(.dark) {
-    color-scheme: dark;
 }
 
 /* Global fixed positioning for header and footer */
@@ -347,33 +356,18 @@ button:disabled {
     }
 }
 
-/* Container styles to ensure proper scrolling behavior */
-.scroll-container {
-    height: 100vh;
-    overflow-y: auto;
-    position: relative;
-    -webkit-overflow-scrolling: touch;
-    /* Smooth scrolling on iOS */
-}
-
 /* Prevent horizontal scrollbar */
 .wrapper {
     position: relative;
     width: 100%;
 }
 
-/* Main Wrapper - Scrollbar-frei aber scrollbar */
+/* Main Wrapper - kein zweiter Scroller: html scrollt (siehe Scrollbar &
+ * Gutter oben). overflow-x bleibt hidden für horizontales Overflows-Clipping. */
 .app-container {
-    height: 100vh;
     width: 100%;
-    overflow-y: auto;
     overflow-x: hidden;
-    overscroll-behavior: none;
-    /* Verhindert Bounce-Effekte */
-    /* KEINE Scrollbar-Styles mehr - komplett unsichtbar */
 }
-
-/* Main wrapper uses the global minimal scrollbar theme. */
 
 /* Heart Bounce Animation für Like Buttons */
 @keyframes heart-bounce {
