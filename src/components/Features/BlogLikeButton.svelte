@@ -13,8 +13,14 @@
        (Light #dc2626, Dark #f87171), volle Deckkraft, aria-pressed="true",
        nicht disabled-Optik; weitere Klicks ignoriert ohne optisches Feedback.
      - Fehler: Herz und Count zurück (Store-Rollback), kurzer Shake, Meldung
-       als sichtbare Textzeile mit reservierter Höhe (kein Layout-Shift) und
-       per aria-live="polite" angekündigt.
+       als sichtbare Textzeile, absolut unter dem Button positioniert (kein
+       Layout-Shift) und per aria-live="polite" angekündigt. Paket 1
+       (23.12.): Die Zeile stand vorher mit reservierter Höhe (16 px) im
+       Wrapper-Flow - die Footer-Zeile zentrierte damit Wrapper (48 px)
+       gegen die Share-Buttons (32 px) und der Like-Button saß 8 px höher.
+       Jetzt: Button im 48px-Wrapper zentriert (Boxhöhe unverändert,
+       Layout-Regression bleibt gültig), Fehlerzeile absolut darunter
+       (Beleg: scripts/lib/footer-alignment.test.js).
      - prefers-reduced-motion: keine Partikel/Pop/Shake, nur State-Wechsel.
      - Touch-Target 44x44 über ::before ohne Änderung der visuellen Größe;
        sichtbarer Fokus-Ring; Button bleibt fokussierbar (kein disabled).
@@ -114,7 +120,12 @@
     }
 </script>
 
-<div class="inline-flex flex-col items-start">
+<!-- h-12 (48px) = Button (h-8, 2rem) + die ehemalige reservierte
+         Fehlerzeile (1rem): die Card-Box bleibt identisch zum Vorher-Stand
+         (Layout-Regression-Referenz 474c012 misst Card-/Footer-Boxen),
+         der Button wird aber im Wrapper zentriert und liegt damit auf der
+         Centerline der Share-Buttons (32px, items-center). -->
+<div class="relative inline-flex h-12 items-center">
     <button
         data-like-button-id={slug}
         bind:this={buttonElement}
@@ -129,8 +140,9 @@
             <span class="text-gray-700 dark:text-gray-300 {ticking ? 'like-tick' : ''}">{displayLikes}</span>
         {/if}
     </button>
-    <!-- Reservierte Höhe: die Zeile existiert immer, damit ein Fehler nicht
-         den Card-Flow verschiebt. -->
+    <!-- Fehlerzeile: absolut unter dem Button (nimmt keine Höhe im
+         Footer-Flow ein -> Like- und Share-Buttons bleiben auf einer
+         Centerline); aria-live kündigt die Meldung weiterhin an. -->
     <span class="like-error-line" aria-live="polite">{errorMessage}</span>
 </div>
 
@@ -157,12 +169,18 @@
         background-color: rgba(248, 113, 113, 0.12);
     }
 
-    /* Fehlerzeile: reservierte Höhe, Akzent-Farbe, kein Farb-only-Signal
-       (Text ist immer vorhanden, wenn ein Fehler vorlag). */
+    /* Fehlerzeile: absolut unter dem 48px-Wrapper - nimmt keine eigene
+       Höhe ein (der Wrapper bleibt über h-12 auf 48 px, Card-Box unverändert)
+       und blockiert keine Klicks. Akzent-Farbe, kein Farb-only-Signal
+       (Text ist vorhanden, wenn ein Fehler vorlag). */
     .like-error-line {
-        display: block;
-        height: 1rem;
-        line-height: 1rem;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        margin-top: 0.25rem;
+        white-space: nowrap;
+        z-index: 10;
+        pointer-events: none;
         font-size: 0.75rem;
         color: #dc2626;
     }
