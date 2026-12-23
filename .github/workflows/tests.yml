@@ -97,6 +97,21 @@ jobs:
                 export CHROME_PATH="$(node -e "console.log(require('playwright').chromium.executablePath())")"
                 LAYOUT_NEW_DIR=build LAYOUT_REF_DIR=ref-tree/build node --test scripts/lib/loader-contrast.test.js scripts/lib/layout-regression.test.js
 
+            # Review 23.12.: Screenshots bleiben außerhalb von git (kein
+            # Binär-History-Bloat) und werden hier als CI-Artefakt abgelegt.
+            - name: Footer alignment screenshots
+              run: |
+                export CHROME_PATH="$(node -e "console.log(require('playwright').chromium.executablePath())")"
+                FOOTER_ALIGN_PHASE=after node --test scripts/lib/footer-alignment.test.js
+
+            - name: Upload footer alignment screenshots
+              if: always()
+              uses: actions/upload-artifact@v4
+              with:
+                name: footer-alignment-screenshots
+                path: docs/audit/screenshots/package1/after
+                if-no-files-found: warn
+
     unit-tests:
         name: Unit Tests
         runs-on: ubuntu-latest
