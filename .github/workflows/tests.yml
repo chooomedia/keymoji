@@ -147,6 +147,19 @@ jobs:
                 path: docs/audit/screenshots/scrollbar/after
                 if-no-files-found: warn
 
+            - name: Blog image screenshots
+              run: |
+                export CHROME_PATH="$(node -e "console.log(require('playwright').chromium.executablePath())")"
+                node --test scripts/lib/blog-image-shots.test.js
+
+            - name: Upload blog image screenshots
+              if: always()
+              uses: actions/upload-artifact@v4
+              with:
+                name: blog-image-screenshots
+                path: docs/audit/screenshots/blogimages/after
+                if-no-files-found: warn
+
     unit-tests:
         name: Unit Tests
         runs-on: ubuntu-latest

@@ -250,6 +250,17 @@ function generateShellHtml({ post, canonicalUrl, buildAssets, relatedPosts, pill
             ? schema.absoluteUrl(post.image.src)
             : schema.absoluteUrl(schema.DEFAULT_IMAGE)
     );
+    // og/twitter:image zeigt die 1200px-JPEG-Variante (Crawler-Freundlichkeit),
+    // nicht das WebP der Seite; og:image:width/height gehören zur OG-Variante.
+    const ogImage = escapeHtml(
+        post.image && post.image.og
+            ? schema.absoluteUrl(post.image.og)
+            : schema.absoluteUrl(schema.DEFAULT_IMAGE)
+    );
+    // Ohne eigens erzeugte OG-Variante (Fallback-Banner) lassen sich die
+    // Maße nicht seriös behaupten: die width/height-Tags fehlen dann.
+    const ogImageWidth = post.image && post.image.ogWidth ? post.image.ogWidth : 0;
+    const ogImageHeight = post.image && post.image.ogHeight ? post.image.ogHeight : 0;
     // BlogPosting + BreadcrumbList aus scripts/lib/schema.js (einzige Schema-
     // Quelle seit P1; vorher fünf parallele Implementierungen, Befund E5).
     const jsonLd = schema.stringifyJsonLd(
@@ -327,8 +338,8 @@ function generateShellHtml({ post, canonicalUrl, buildAssets, relatedPosts, pill
     <meta property="og:url" content="${escapeHtml(canonicalUrl)}">
     <meta property="og:title" content="${title}">
     <meta property="og:description" content="${safeDescription}">
-    <meta property="og:image" content="${imageUrl}">
-    <meta property="og:site_name" content="Keymoji">
+    <meta property="og:image" content="${ogImage}">
+    ${ogImageWidth ? `<meta property="og:image:width" content="${ogImageWidth}">\n    <meta property="og:image:height" content="${ogImageHeight}">\n    ` : ''}<meta property="og:site_name" content="Keymoji">
     <meta property="og:locale" content="en_US">
 
     <!-- Twitter -->
@@ -336,7 +347,7 @@ function generateShellHtml({ post, canonicalUrl, buildAssets, relatedPosts, pill
     <meta property="twitter:url" content="${escapeHtml(canonicalUrl)}">
     <meta property="twitter:title" content="${title}">
     <meta property="twitter:description" content="${safeDescription}">
-    <meta property="twitter:image" content="${imageUrl}">
+    <meta property="twitter:image" content="${ogImage}">
 
     <!-- Canonical (Englisch-only: keine hreflang-Varianten) -->
     <link rel="canonical" href="${escapeHtml(canonicalUrl)}">
@@ -437,6 +448,13 @@ async function generateBlogStatic() {
             post.image.src = meta.webp;
             if (!post.image.width) post.image.width = meta.width;
             if (!post.image.height) post.image.height = meta.height;
+            // OG/Twitter-Variante (1200px JPEG) für die Meta-Tags; die Seite
+            // selbst bleibt auf WebP/AVIF-srcset (scripts/lib/images.js).
+            if (meta.og) {
+                post.image.og = meta.og;
+                post.image.ogWidth = meta.ogWidth;
+                post.image.ogHeight = meta.ogHeight;
+            }
         }
     }
 

@@ -13,8 +13,8 @@ tags: []
 keywords: []
 sources: ["NIST SP 800-63B-4 (July 2025), Section 3.1.1.2 - https://pages.nist.gov/800-63-4/sp800-63b.html", "NIST SP 800-63B-4 (July 2025), Appendix A - https://pages.nist.gov/800-63-4/sp800-63b.html"]
 image:
-  src: ""
-  alt: ""
+  src: "images/password-security/password-security-habits-shield.webp"
+  alt: "Illustration of a shield over a grid of password dots with check marks"
 ---
 Most people know they should use stronger passwords. Fewer people can explain what makes a password strong, because the common rules of thumb have changed. This guide covers the habits that hold up in practice.
 
