@@ -48,6 +48,8 @@ export interface StoryModeConfig {
     cacheResults?: boolean;
     tier?: Tier;
     forceRegenerate?: boolean;
+    /** Turnstile-Token (cf-turnstile-response); Backend-Mode 'log', optional. */
+    turnstileToken?: string;
 }
 
 /**
@@ -536,7 +538,8 @@ async function callApertus(
     prompt: string,
     model: string | undefined,
     maxTokens: number | undefined,
-    temperature: number | undefined
+    temperature: number | undefined,
+    turnstileToken: string = ''
 ): Promise<string> {
     const finalModel = model || 'swiss-ai/apertus-70b-instruct';
 
@@ -567,7 +570,8 @@ async function callApertus(
                 model: finalModel,
                 max_tokens: maxTokens || 512,
                 temperature: temperature ?? 0,
-                ...(userHFToken ? { userHFToken } : {})
+                ...(userHFToken ? { userHFToken } : {}),
+                ...(turnstileToken ? { 'cf-turnstile-response': turnstileToken } : {})
             })
         },
         120000 // 120 second timeout (n8n workflows can take longer)
@@ -1658,7 +1662,8 @@ export async function generateStoryEmojis(
                     prompt,
                     finalModel,
                     maxTokens,
-                    temperature
+                    temperature,
+                    storyModeConfig?.turnstileToken || ''
                 );
                 break;
 

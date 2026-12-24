@@ -27,6 +27,8 @@
     import { initializeAccountFromCookies } from '../stores/accountStore.js';
     import { currentAccount, isLoggedIn } from 'stores/appStores';
     import FooterInfo from '../widgets/FooterInfo.svelte';
+    import TurnstileWidget from '../components/UI/TurnstileWidget.svelte';
+    import { TURNSTILE_TOKEN_FIELD } from '../config/turnstile.js';
     
     // Reaktive Übersetzungen - optimiert
     $: pageTitle = $translations?.contactForm?.pageTitle || 'Contact';
@@ -70,6 +72,9 @@
         isImageLoaded = false,
         showRealImage = false;
     let isSubmitting = false;
+    // Turnstile-Token (cf-turnstile-response); leer, solange das Widget
+    // nicht verifiziert hat oder fehlgeschlagen ist (Backend-Mode 'log').
+    let turnstileToken = '';
     let formErrors = {
         name: '',
         email: '',
@@ -177,6 +182,7 @@
                     name: name.trim(),
                     email: email.trim(),
                     message: message.trim(),
+                    [TURNSTILE_TOKEN_FIELD]: turnstileToken,
                     newsletterOptIn,
                     honeypot,
                     emailContent,
@@ -471,6 +477,10 @@
                 ← {$translations?.contactForm?.backToMainButton || 'Back to home'}
             </Button>
             
+            <TurnstileWidget
+                on:token={event => (turnstileToken = event.detail.token)}
+            />
+
             <Button
                 type="submit"
                 variant="primary"

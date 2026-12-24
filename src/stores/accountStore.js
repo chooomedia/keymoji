@@ -15,6 +15,7 @@ import {
 import { showExistingAccountFound, showNewAccountCreated } from './modalStore';
 import { storageHelpers, STORAGE_KEYS } from '../config/storage.js';
 import { WEBHOOKS } from '../config/api.js';
+import { TURNSTILE_TOKEN_FIELD } from '../config/turnstile.js';
 import { isDevelopment } from '../utils/environment';
 import {
     cachedFetchAccount,
@@ -273,7 +274,7 @@ export const isLoggingIn = writable(false);
 export const loginError = writable(null);
 
 // Enhanced login with magic link and security features
-export async function loginWithMagicLink(email, name = '', dev = false) {
+export async function loginWithMagicLink(email, name = '', dev = false, turnstileToken = '') {
     try {
         // Rate limiting check
         checkRateLimit(email);
@@ -295,6 +296,7 @@ export async function loginWithMagicLink(email, name = '', dev = false) {
                 email: email,
                 name: name || generateFantasyName(),
                 dev: isDevMode,
+                [TURNSTILE_TOKEN_FIELD]: turnstileToken,
                 timestamp: new Date().toISOString()
             })
         });
@@ -2527,7 +2529,8 @@ async function secureAccountingOperation(operation, data) {
                 result = await loginWithMagicLink(
                     data.email,
                     data.name,
-                    data.dev
+                    data.dev,
+                    data.turnstileToken
                 );
                 break;
             case 'VERIFY_LOGIN':
@@ -2590,11 +2593,12 @@ export async function secureGetAccount(userId) {
     });
 }
 
-export async function secureLoginWithMagicLink(email, name = '', dev = false) {
+export async function secureLoginWithMagicLink(email, name = '', dev = false, turnstileToken = '') {
     return secureAccountingOperation('LOGIN', {
         email,
         name,
-        dev
+        dev,
+        turnstileToken
     });
 }
 
