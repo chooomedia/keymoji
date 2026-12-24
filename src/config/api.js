@@ -221,18 +221,7 @@ export const WEBHOOKS = {
 
     // Contact Form
     CONTACT: {
-        SEND: `${API_URL}/contact`,
-        SEND_MAIL: `${API_URL}/contact` // Alias for backwards compatibility
-    },
-
-    // Payment Processing
-    PAYMENT: {
-        PROCESS: `${API_URL}/payment`
-    },
-
-    // Random Generation
-    RANDOM: {
-        GENERATE: `${API_URL}/random`
+        SEND_MAIL: `${API_URL}/contact`
     },
 
     // Story Generator (AI)
@@ -279,16 +268,6 @@ export const WEBHOOKS = {
         return buildN8NUrl('/apertus-test');
     },
 
-    // Security & Audit
-    SECURITY: {
-        AUDIT_LOG: `${API_URL}/security/audit-log`
-    },
-
-    // Email Templates
-    EMAIL: {
-        TEST: `${API_URL}/test-emails`
-    },
-
     // Accounting & Financial Security
     ACCOUNTING: {
         get AUDIT_LOG() {
@@ -305,13 +284,11 @@ export const WEBHOOKS = {
         }
     },
 
-    // Blog Posts
-    // POSTS ist der öffentliche Lese-Endpoint des Backends (api/blog.js),
-    // der den n8n-Blog-Posts-Webhook serverseitig proxyt und N8N_WEBHOOK_SECRET
-    // selbst mitführt. Der Client braucht weder n8n-Host noch Credentials.
-    // LIKE läuft weiter über den Vercel-Proxy.
+    // Blog
+    // LIKE läuft über den Vercel-Proxy. Der Lesepfad liest seit P1
+    // content/posts/*.md zur Build-Zeit; der Endpoint api/blog.js existiert
+    // nicht mehr, daher ist der POSTS-Eintrag entfernt (23.12.2026).
     BLOG: {
-        POSTS: `${API_URL}/blog`,
         LIKE: `${API_URL}/blog/like` // Vercel API → n8n webhook
     }
 };
