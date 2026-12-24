@@ -13,6 +13,9 @@
 //   stable); main ist damit 11px schmaler und die zentrierte Spalte wandert
 //   um die Hälfte - die gemessene Abweichung ist genau die beabsichtigte
 //   Gutter, kein Regression.
+//   b9f3840 (Turnstile-Widget) ab 24.12.2026 - das Widget hängt auf
+//   /account/ und /contact/ 81px Höhe an (min-height plus Margin):
+//   beabsichtigtes neues UI-Element, keine Regression.
 //
 // Aufbau: zwei Build-Verzeichnisse werden ausgeliefert und gemessen.
 //   LAYOUT_NEW_DIR  (Default: build/)          neuer Build
