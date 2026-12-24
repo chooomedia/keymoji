@@ -1007,8 +1007,11 @@ export async function logout() {
         postLoginSync.set({ loading: false, error: null });
         loginDisplayName.set({ resolved: false, name: null });
 
-        // Reset account store
-        syncAccountData(null);
+        // Reset account store. Das Null-Literal heißt benannt: ein
+        // anonymes ,X(null) im Minified-Bundle fiel dem Build-Guard für
+        // null-Requires zum Opfer (build.yml, Incident 21.12.), und der
+        // gemangelte Funktionsname wechselt bei jedem Build.
+        syncAccountData(RESET_ACCOUNT_DATA);
         isLoggedIn.set(false);
         accountTier.set('free');
         console.log('✅ [LOGOUT] Account stores reset');
@@ -1570,6 +1573,9 @@ function safeJSONParse(data, fallback = {}) {
 }
 
 // Synchronize account data across stores
+// Benanntes "kein Konto"-Argument für den Logout-Reset (siehe Aufruf).
+const RESET_ACCOUNT_DATA = null;
+
 async function syncAccountData(accountData, options = {}) {
     const initializeUsage = options.initializeUsage !== false;
 
