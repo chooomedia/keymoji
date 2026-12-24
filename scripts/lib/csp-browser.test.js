@@ -96,7 +96,15 @@ const testPages = ['/'];
 test('CSP: gebaute Seiten mit Policy - null script-src-Verstöße', { skip: (!playwright || !hasBuild || !CHROME_PATH || !policyFromHtaccess(htaccess)) && 'Playwright, build/, CHROME_PATH oder build/.htaccess fehlen' }, async () => {
     const policy = policyFromHtaccess(htaccess);
     const blogPost = firstBlogPost();
-    const pages = ['/', '/blog/', ...(blogPost ? [blogPost] : []), '/legal/', '/contact/'];
+    const pages = [
+        '/',
+        '/blog/',
+        ...(blogPost ? [blogPost] : []),
+        '/legal/',
+        '/contact/',
+        '/versions/',
+        '/impressum/'
+    ];
     const { server, port } = await startServer(policy);
     const browser = await playwright.chromium.launch({
         executablePath: CHROME_PATH || undefined,
