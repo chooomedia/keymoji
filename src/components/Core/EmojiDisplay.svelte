@@ -30,6 +30,7 @@
     import { getDailyLimitForUser, validateUserLimits } from '../../config/limits.js';
     import { incrementDailyUsage, initializeDailyUsage } from '../../stores/dailyUsageStore.js';
     import { generateStoryEmojis, getDefaultModel } from '../../utils/storyModeAI';
+    import TurnstileWidget from '../UI/TurnstileWidget.svelte';
     import { safeSetTimeout, clearAllTimeouts } from '../../utils/sharedHelpers';
 
     // Props
@@ -109,6 +110,8 @@
     $: isValidLength = currentLength >= MIN_CHARS && currentLength <= MAX_CHARS;
     $: canGenerate = isValidLength && storyInput.trim().length >= MIN_CHARS;
   
+    // Turnstile-Token für Story-Mode (cf-turnstile-response), Backend-Mode 'log'.
+    let storyTurnstileToken = '';
     // Temperature for Story Mode (0.0-1.0 range)
     let storyTemperature = 0; // Default: start at 0 (Precise)
     let temperatureInitialized = false; // Prevent override after user adjustment
@@ -614,7 +617,8 @@
           model: storyMode.model,
           maxTokens: storyMode.maxTokens,
           temperature: storyTemperature, // Use UI slider value, not saved setting
-          forceRegenerate // Pass force flag to bypass cache
+          forceRegenerate, // Pass force flag to bypass cache
+          turnstileToken: storyTurnstileToken
         };
         
         const result = await generateStoryEmojis(
@@ -1107,7 +1111,14 @@
           aria-describedby="char-counter"
           aria-busy={isGeneratingStory}
         ></textarea>
-        
+
+        <!-- Turnstile vor der Story-Generierung (Backend-Mode 'log':
+             Token optional, Formular bleibt bei Widget-Fehler nutzbar). -->
+        <TurnstileWidget
+          label="Cloudflare Turnstile verification for story generation"
+          on:token={event => (storyTurnstileToken = event.detail.token)}
+        />
+
         <!-- Loading Overlay für Story Generation (Fancy UX) -->
         {#if isGeneratingStory}
           <div class="absolute inset-0 bg-creme-700 dark:bg-aubergine-900 backdrop-blur-2xl flex flex-col items-center justify-center z-20 pointer-events-none overflow-hidden">

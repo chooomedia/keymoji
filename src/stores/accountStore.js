@@ -15,6 +15,7 @@ import {
 import { showExistingAccountFound, showNewAccountCreated } from './modalStore';
 import { storageHelpers, STORAGE_KEYS } from '../config/storage.js';
 import { WEBHOOKS } from '../config/api.js';
+import { TURNSTILE_TOKEN_FIELD } from '../config/turnstile.js';
 import { isDevelopment } from '../utils/environment';
 import {
     cachedFetchAccount,
@@ -273,7 +274,7 @@ export const isLoggingIn = writable(false);
 export const loginError = writable(null);
 
 // Enhanced login with magic link and security features
-export async function loginWithMagicLink(email, name = '', dev = false) {
+export async function loginWithMagicLink(email, name = '', dev = false, turnstileToken = '') {
     try {
         // Rate limiting check
         checkRateLimit(email);
@@ -295,6 +296,7 @@ export async function loginWithMagicLink(email, name = '', dev = false) {
                 email: email,
                 name: name || generateFantasyName(),
                 dev: isDevMode,
+                [TURNSTILE_TOKEN_FIELD]: turnstileToken,
                 timestamp: new Date().toISOString()
             })
         });
@@ -1005,8 +1007,11 @@ export async function logout() {
         postLoginSync.set({ loading: false, error: null });
         loginDisplayName.set({ resolved: false, name: null });
 
-        // Reset account store
-        syncAccountData(null);
+        // Reset account store. Das Null-Literal heißt benannt: ein
+        // anonymes ,X(null) im Minified-Bundle fiel dem Build-Guard für
+        // null-Requires zum Opfer (build.yml, Incident 21.12.), und der
+        // gemangelte Funktionsname wechselt bei jedem Build.
+        syncAccountData(RESET_ACCOUNT_DATA);
         isLoggedIn.set(false);
         accountTier.set('free');
         console.log('✅ [LOGOUT] Account stores reset');
@@ -1568,6 +1573,9 @@ function safeJSONParse(data, fallback = {}) {
 }
 
 // Synchronize account data across stores
+// Benanntes "kein Konto"-Argument für den Logout-Reset (siehe Aufruf).
+const RESET_ACCOUNT_DATA = null;
+
 async function syncAccountData(accountData, options = {}) {
     const initializeUsage = options.initializeUsage !== false;
 
@@ -2527,7 +2535,8 @@ async function secureAccountingOperation(operation, data) {
                 result = await loginWithMagicLink(
                     data.email,
                     data.name,
-                    data.dev
+                    data.dev,
+                    data.turnstileToken
                 );
                 break;
             case 'VERIFY_LOGIN':
@@ -2590,11 +2599,12 @@ export async function secureGetAccount(userId) {
     });
 }
 
-export async function secureLoginWithMagicLink(email, name = '', dev = false) {
+export async function secureLoginWithMagicLink(email, name = '', dev = false, turnstileToken = '') {
     return secureAccountingOperation('LOGIN', {
         email,
         name,
-        dev
+        dev,
+        turnstileToken
     });
 }
 

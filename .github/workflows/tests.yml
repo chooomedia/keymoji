@@ -61,16 +61,19 @@ jobs:
         # (Scrollbar-Package) - html reserviert die Scrollbar-Breite jetzt
         # dauerhaft (overflow-y: scroll + scrollbar-gutter: stable), main ist
         # 390/768/... um 11px schmaler und zentriert: die gemessene
-        # Abweichung ist genau die beabsichtigte Gutter, kein Regression.
+        # Abweichung ist genau die beabsichtigte Gutter, kein Regression;
+        # b9f3840 (Turnstile-Widget) - das Widget hängt auf /account/ und
+        # /contact/ 81px Höhe an: beabsichtigtes neues UI-Element, keine
+        # Regression.
         steps:
             - name: Checkout head
               uses: actions/checkout@v4
 
-            - name: Checkout reference tree (baseline 8504fcc)
+            - name: Checkout reference tree (baseline b9f3840)
               # actions/checkout löst rohe SHAs nicht auf (Branch/Tag-Check);
               # daher direkter Fetch des Voll-SHA plus Worktree.
               run: |
-                git fetch --depth=1 origin 8504fcc34c3472b004dfd609009fdb0f8f5ab765
+                git fetch --depth=1 origin b9f3840616cc622f536544be8d89f8cb50567906
                 git worktree add ref-tree FETCH_HEAD
 
             - name: Setup Node.js

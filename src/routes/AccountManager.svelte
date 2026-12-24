@@ -2,6 +2,7 @@
 <script>
     import { onMount, onDestroy } from 'svelte';
     import { navigate } from 'svelte-routing';
+    import TurnstileWidget from '../components/UI/TurnstileWidget.svelte';
     import { fade, fly, slide, crossfade } from 'svelte/transition';
     import { tick } from 'svelte';
     import PageLayout from '../components/Layout/PageLayout.svelte';
@@ -169,6 +170,8 @@
     let name = '';
     let showProfileForm = false;
     let isSubmitting = false;
+    // Turnstile-Token für den Magic-Link-Versand (cf-turnstile-response).
+    let magicTurnstileToken = '';
     let showSettings = false;
     let showUserSettings = false;
     let accountCreationStep = null; // 'benefits', 'form', 'verification' - null for initial state
@@ -812,7 +815,7 @@
             console.log('🔧 Development mode detected:', isDevMode);
 
             console.log('🔒 Starting secure OTP login...');
-            const loginResult = await secureLoginWithMagicLink(email, name, isDevMode);
+            const loginResult = await secureLoginWithMagicLink(email, name, isDevMode, magicTurnstileToken);
             
             // Log the API response
             if (loginResult?.result?.isDevMode !== undefined) {
@@ -1709,6 +1712,13 @@
 
                     <!-- Login form -->
                     <form on:submit|preventDefault={handleLogin} class="space-y-4">
+                        <!-- Turnstile vor dem Magic-Link-Versand (Backend-Mode
+                             'log': Token optional, Versand bleibt bei
+                             Widget-Fehler möglich). -->
+                        <TurnstileWidget
+                            label="Cloudflare Turnstile verification for login"
+                            on:token={event => (magicTurnstileToken = event.detail.token)}
+                        />
                         <Button
                             type="submit"
                             variant="primary"
@@ -1875,6 +1885,13 @@
                     <!-- Login Form for Return Users -->
                     <div class="bg-transparent mb-2 relative z-20">
                         <form on:submit|preventDefault={handleLogin} class="space-y-4">
+                        <!-- Turnstile vor dem Magic-Link-Versand (Backend-Mode
+                             'log': Token optional, Versand bleibt bei
+                             Widget-Fehler möglich). -->
+                        <TurnstileWidget
+                            label="Cloudflare Turnstile verification for login"
+                            on:token={event => (magicTurnstileToken = event.detail.token)}
+                        />
                             <div>
                                 <label for="email" class="sr-only">{$translations?.accountManager?.emailLabel || 'Email'}</label>
                                 <Input
@@ -2094,6 +2111,13 @@
                     <!-- Login Form -->
                     <div class="bg-transparent mb-2 relative z-20">      
                         <form on:submit|preventDefault={handleLogin} class="space-y-4">
+                        <!-- Turnstile vor dem Magic-Link-Versand (Backend-Mode
+                             'log': Token optional, Versand bleibt bei
+                             Widget-Fehler möglich). -->
+                        <TurnstileWidget
+                            label="Cloudflare Turnstile verification for login"
+                            on:token={event => (magicTurnstileToken = event.detail.token)}
+                        />
                             <div>
                                 <label for="email" class="sr-only">{$translations?.accountManager?.emailLabel || 'Email'}</label>
                                 <Input
