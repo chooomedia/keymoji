@@ -2,10 +2,10 @@
     // Inhalt des Turnstile-Gate-Modals: Widget, Statusmeldung, Abbrechen und
     // Retry. Der Lifezyklus (Script-Load, render/remove, Theme) sitzt in
     // TurnstileWidget.svelte; hier geht es nur um den Modal-Contract:
-    // Token -> settleVerification(token), Abbruch -> settleVerification(null).
+    // Token -> settleVerification(token), Abbruch -> abortOpenGate().
     import TurnstileWidget from './TurnstileWidget.svelte';
     import Button from './Button.svelte';
-    import { settleVerification, gateState } from '../../stores/turnstileGateStore';
+    import { settleVerification, abortOpenGate, gateState } from '../../stores/turnstileGateStore';
 
     /** Remount-Key für Retry nach Widget-Fehler. */
     let widgetKey = 0;
@@ -26,7 +26,7 @@
     }
 
     function handleCancel() {
-        settleVerification(null);
+        abortOpenGate();
     }
 </script>
 

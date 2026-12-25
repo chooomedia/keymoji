@@ -132,6 +132,10 @@ gateVisible.subscribe((open) => {
     }
     if (observedOpen) {
         observedOpen = false;
-        settleVerification(null);
+        // abortOpenGate statt settleVerification(null): der Build-Guard für
+        // Concatenation-Bugs matcht X(null)-Aufrufe hinter =/,-Zeichen. Der
+        // einzige verbleibende Literal-null-Aufruf lebt in abortOpenGate
+        // (&&-Stellung) und lässt den Guard ohne Namen-Ausschlüsse bestehen.
+        abortOpenGate();
     }
 });

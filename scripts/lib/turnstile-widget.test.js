@@ -104,7 +104,7 @@ test('Turnstile: Gate-Store, Modal-Zweig und Formular-Anbindung', () => {
     // mit Retry und status-Rolle.
     const content = read('src/components/UI/TurnstileGateContent.svelte');
     assert.match(content, /settleVerification\(event\.detail\.token\)/);
-    assert.match(content, /settleVerification\(null\)/);
+    assert.match(content, /abortOpenGate\(\)/);
     assert.match(content, /TurnstileWidget/);
     assert.match(content, /role="status"/);
 
