@@ -30,7 +30,12 @@
     import { getDailyLimitForUser, validateUserLimits } from '../../config/limits.js';
     import { incrementDailyUsage, initializeDailyUsage } from '../../stores/dailyUsageStore.js';
     import { generateStoryEmojis, getDefaultModel } from '../../utils/storyModeAI';
-    import TurnstileWidget from '../UI/TurnstileWidget.svelte';
+    import {
+        requestVerification,
+        hasFreshToken,
+        currentToken,
+        abortOpenGate
+    } from '../../stores/turnstileGateStore';
     import { safeSetTimeout, clearAllTimeouts } from '../../utils/sharedHelpers';
 
     // Props
@@ -110,8 +115,20 @@
     $: isValidLength = currentLength >= MIN_CHARS && currentLength <= MAX_CHARS;
     $: canGenerate = isValidLength && storyInput.trim().length >= MIN_CHARS;
   
-    // Turnstile-Token für Story-Mode (cf-turnstile-response), Backend-Mode 'log'.
-    let storyTurnstileToken = '';
+    // Turnstile-Token für Story-Mode kommt aus dem Modal-Gate
+    // (turnstileGateStore); Fail-Closed: ohne frischen Token keine Generierung.
+    let storyVerificationNotice = '';
+
+    // Gate öffnet sich, sobald das Story-Panel sichtbar wird. Liegt ein
+    // frischer Token vor (z. B. aus /account/), entfällt der Doppel-Check.
+    $: if (isStoryMode && !hasFreshToken()) {
+        requestVerification('story').then(token => {
+            if (!token) {
+                storyVerificationNotice =
+                    'Verification was not completed - stories will not be generated until verified.';
+            }
+        });
+    }
     // Temperature for Story Mode (0.0-1.0 range)
     let storyTemperature = 0; // Default: start at 0 (Precise)
     let temperatureInitialized = false; // Prevent override after user adjustment
@@ -376,6 +393,9 @@
     });
     
     onDestroy(() => {
+      // Offenes Verifikations-Gate abbrechen, wenn die Komponente unmountet.
+      abortOpenGate();
+
       // Bereinige alle aktiven Timeouts
       activeTimeouts.forEach(timeoutId => {
         clearTimeout(timeoutId);
@@ -571,6 +591,18 @@
     }
   
     async function fetchEmojiStory(forceRegenerate = false) {
+      // Fail-Closed: ohne frisches Turnstile-Token wird nicht generiert;
+      // das Gate öffnet sich erneut und ein Abbruch blockiert den Lauf.
+      if (!hasFreshToken()) {
+        const token = await requestVerification('story');
+        if (!token) {
+          storyVerificationNotice =
+            'Verification was not completed - stories will not be generated until verified.';
+          return;
+        }
+      }
+      storyVerificationNotice = '';
+
       try {
         // CRITICAL: Get FRESH user settings (no cache!)
         const userSettings = getCurrentUserSettings();
@@ -618,7 +650,7 @@
           maxTokens: storyMode.maxTokens,
           temperature: storyTemperature, // Use UI slider value, not saved setting
           forceRegenerate, // Pass force flag to bypass cache
-          turnstileToken: storyTurnstileToken
+          turnstileToken: currentToken() || ''
         };
         
         const result = await generateStoryEmojis(
@@ -1112,12 +1144,11 @@
           aria-busy={isGeneratingStory}
         ></textarea>
 
-        <!-- Turnstile vor der Story-Generierung (Backend-Mode 'log':
-             Token optional, Formular bleibt bei Widget-Fehler nutzbar). -->
-        <TurnstileWidget
-          label="Cloudflare Turnstile verification for story generation"
-          on:token={event => (storyTurnstileToken = event.detail.token)}
-        />
+        {#if storyVerificationNotice}
+            <p class="text-sm text-yellow-700 dark:text-yellow-400 mb-2" role="status">
+                {storyVerificationNotice}
+            </p>
+        {/if}
 
         <!-- Loading Overlay für Story Generation (Fancy UX) -->
         {#if isGeneratingStory}

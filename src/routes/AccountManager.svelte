@@ -2,7 +2,12 @@
 <script>
     import { onMount, onDestroy } from 'svelte';
     import { navigate } from 'svelte-routing';
-    import TurnstileWidget from '../components/UI/TurnstileWidget.svelte';
+    import {
+        requestVerification,
+        hasFreshToken,
+        currentToken,
+        abortOpenGate
+    } from '../stores/turnstileGateStore';
     import { fade, fly, slide, crossfade } from 'svelte/transition';
     import { tick } from 'svelte';
     import PageLayout from '../components/Layout/PageLayout.svelte';
@@ -170,8 +175,9 @@
     let name = '';
     let showProfileForm = false;
     let isSubmitting = false;
-    // Turnstile-Token für den Magic-Link-Versand (cf-turnstile-response).
-    let magicTurnstileToken = '';
+    // Turnstile-Token kommt aus dem Modal-Gate (turnstileGateStore);
+    // Fail-Closed: ohne frischen Token wird kein Magic-Link versendet.
+    let accountVerificationNotice = '';
     let showSettings = false;
     let showUserSettings = false;
     let accountCreationStep = null; // 'benefits', 'form', 'verification' - null for initial state
@@ -802,6 +808,19 @@
 
     async function handleLogin(event) {
         event.preventDefault();
+
+        // Fail-Closed: ohne frisches Turnstile-Token kein Versand; das Gate
+        // öffnet sich erneut und ein Abbruch blockiert den Login.
+        if (!hasFreshToken()) {
+            const token = await requestVerification('account');
+            if (!token) {
+                accountVerificationNotice =
+                    'Verification was not completed - no login link was sent. Press the button to retry.';
+                return;
+            }
+        }
+        accountVerificationNotice = '';
+
         isSubmitting = true;
 
         try {
@@ -815,7 +834,7 @@
             console.log('🔧 Development mode detected:', isDevMode);
 
             console.log('🔒 Starting secure OTP login...');
-            const loginResult = await secureLoginWithMagicLink(email, name, isDevMode, magicTurnstileToken);
+            const loginResult = await secureLoginWithMagicLink(email, name, isDevMode, currentToken() || '');
             
             // Log the API response
             if (loginResult?.result?.isDevMode !== undefined) {
@@ -935,6 +954,17 @@
             console.log('🔐 AccountManager: Initializing account from cookies...');
             const accountRestored = await initializeAccountFromCookies();
             console.log('🔐 AccountManager: Account restoration result:', accountRestored);
+
+            // Turnstile-Gate: öffnet sich, sobald der Account-Bereich lädt.
+            // Liegt ein frischer Token vor, entfällt der Doppel-Check.
+            if (!hasFreshToken()) {
+                requestVerification('account').then(token => {
+                    if (!token) {
+                        accountVerificationNotice =
+                            'Verification was not completed - no login link was sent. Press the button to retry.';
+                    }
+                });
+            }
             
             // REMOVED: Daily limit initialization (now handled centrally by dailyUsageStore.js in LanguageRouter)
             // The dailyLimit store is now managed by initializeDailyUsage() which runs on app start
@@ -1030,6 +1060,9 @@
     // Cleanup on component destroy (safety net)
     onDestroy(() => {
         window.removeEventListener('keymoji:session-expired', handleSessionExpired);
+
+        // Offenes Verifikations-Gate abbrechen, wenn der Bereich unmountet.
+        abortOpenGate();
 
         if (accountUnsubscribe) {
             accountUnsubscribe();
@@ -1712,13 +1745,11 @@
 
                     <!-- Login form -->
                     <form on:submit|preventDefault={handleLogin} class="space-y-4">
-                        <!-- Turnstile vor dem Magic-Link-Versand (Backend-Mode
-                             'log': Token optional, Versand bleibt bei
-                             Widget-Fehler möglich). -->
-                        <TurnstileWidget
-                            label="Cloudflare Turnstile verification for login"
-                            on:token={event => (magicTurnstileToken = event.detail.token)}
-                        />
+                        {#if accountVerificationNotice}
+                            <p class="text-sm text-yellow-700 dark:text-yellow-400" role="status">
+                                {accountVerificationNotice}
+                            </p>
+                        {/if}
                         <Button
                             type="submit"
                             variant="primary"
@@ -1885,13 +1916,6 @@
                     <!-- Login Form for Return Users -->
                     <div class="bg-transparent mb-2 relative z-20">
                         <form on:submit|preventDefault={handleLogin} class="space-y-4">
-                        <!-- Turnstile vor dem Magic-Link-Versand (Backend-Mode
-                             'log': Token optional, Versand bleibt bei
-                             Widget-Fehler möglich). -->
-                        <TurnstileWidget
-                            label="Cloudflare Turnstile verification for login"
-                            on:token={event => (magicTurnstileToken = event.detail.token)}
-                        />
                             <div>
                                 <label for="email" class="sr-only">{$translations?.accountManager?.emailLabel || 'Email'}</label>
                                 <Input
@@ -2111,13 +2135,6 @@
                     <!-- Login Form -->
                     <div class="bg-transparent mb-2 relative z-20">      
                         <form on:submit|preventDefault={handleLogin} class="space-y-4">
-                        <!-- Turnstile vor dem Magic-Link-Versand (Backend-Mode
-                             'log': Token optional, Versand bleibt bei
-                             Widget-Fehler möglich). -->
-                        <TurnstileWidget
-                            label="Cloudflare Turnstile verification for login"
-                            on:token={event => (magicTurnstileToken = event.detail.token)}
-                        />
                             <div>
                                 <label for="email" class="sr-only">{$translations?.accountManager?.emailLabel || 'Email'}</label>
                                 <Input

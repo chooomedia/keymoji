@@ -22,7 +22,8 @@ export type ModalType =
     | 'warning'
     | 'sending'
     | 'contact'
-    | 'pro-feature';
+    | 'pro-feature'
+    | 'turnstile';
 
 export interface ModalData {
     icon?: string;
@@ -163,7 +164,8 @@ const MODAL_PRIORITIES: Record<ModalType, number> = {
     success: 4, // Normale Priorität - Bestätigungen
     info: 5, // Niedrige Priorität - Informationen
     contact: 6, // Niedrige Priorität - Kontakt
-    'pro-feature': 7 // Pro-Feature Modals
+    'pro-feature': 7, // Pro-Feature Modals
+    'turnstile': 2 // Verifikations-Gate blockiert Formulare - schnell zeigen
 };
 
 /**

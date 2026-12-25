@@ -5,6 +5,7 @@
     import { markLogin, measureLogin } from '../../utils/perf';
     import Button from './Button.svelte';
     import ExternalLinkIcon from './ExternalLinkIcon.svelte';
+    import TurnstileGateContent from './TurnstileGateContent.svelte';
     
     // Import from the modal store
     import { 
@@ -515,8 +516,11 @@
 
                 <!-- Modal Body -->
                 <div class="p-4" class:pb-0="{true}">
+                    <!-- Turnstile-Verifikations-Gate (turnstileGateStore) -->
+                    {#if messageType === 'turnstile'}
+                        <TurnstileGateContent />
                     <!-- Pro Feature Content -->
-                    {#if messageType === 'pro-feature'}
+                    {:else if messageType === 'pro-feature'}
                         <div class="mb-6">
                             <h4 class="text-lg font-medium text-gray-900 dark:text-white mb-2">
                                 {$modalData?.featureName || ($translations?.accountManager?.proFeatureModal?.title || 'Pro Feature')}
@@ -609,6 +613,9 @@
                 </div>
 
                 <!-- Modal Footer with Buttons - Outside of if/else for all modal types -->
+                <!-- Turnstile-Gate: der Content bringt eigene Buttons mit,
+                     der Footer bleibt davon verborgen. -->
+                {#if messageType !== 'turnstile'}
                 <div class="modal-footer mt-4 pt-3">
                     <!-- Buttons Section with same padding as content -->
                     {#if messageType === 'pro-feature'}
@@ -713,6 +720,7 @@
                         </div>
                     {/if}
                 </div>
+                {/if}
             </div>
         </div>
     </div>

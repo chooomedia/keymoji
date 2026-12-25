@@ -4,7 +4,7 @@
     import { onMount } from 'svelte';
     import { changeLanguage, currentLanguage } from '../stores/contentStore.js';
     import { getBrowserLanguage, isLanguageSupported } from '../utils/languages';
-    import { closeModal, isModalVisible } from '../stores/modalStore';
+    import { closeModal, isModalVisible, modalType } from '../stores/modalStore';
     import { devLog } from '../utils/environment';
     import { initializeAccountFromCookies, resetSessionFlags } from '../stores/accountStore.js';
     import LoadingScreen from '../components/UI/LoadingScreen.svelte';
@@ -213,8 +213,11 @@
         console.log('🔄 LanguageRouter: handleRouteChange called');
         console.log('🔄 LanguageRouter: current path:', window.location.pathname);
 
-        // Close any open modals when navigating to prevent them from appearing briefly
-        if ($isModalVisible) {
+        // Close any open modals when navigating to prevent them from appearing briefly.
+        // Ausnahme: das Turnstile-Gate gehört zum gerade sichtbaren Formularbereich
+        // und wird von dessen onDestroy selbst abgebrochen (abortOpenGate) - ein
+        // pauschales Schließen würde es direkt beim Seitenload wieder killen.
+        if ($isModalVisible && $modalType !== 'turnstile') {
             closeModal();
         }
 

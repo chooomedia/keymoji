@@ -1,14 +1,16 @@
-// Gate für das Turnstile-Frontend-Widget (Package 5 / Turnstile):
+// Gate für das Turnstile-Frontend (Package 5 / Turnstile, Modal-Gate-Architektur):
 //
 // 1. Contract-Test (statisch, ohne Browser): Der Token-Feldname im Frontend
 //    muss dem entsprechen, was keymoji-backend/utils/turnstile.js aus
 //    req.body liest ('cf-turnstile-response'). Der Sitekey steht an einer
-//    Stelle (src/config/turnstile.js). Alle drei Formulare (Contact, Story,
-//    Magic-Link) senden das Feld mit.
+//    Stelle (src/config/turnstile.js). Die Formulare holen den Token aus dem
+//    Modal-Gate (turnstileGateStore) statt aus einem Inline-Widget und senden
+//    das Feld mit.
 // 2. Browser-Test (skip ohne Playwright/Build/CHROME_PATH): auf /contact/
-//    wird das Widget gemountet - entweder das challenges.cloudflare.com-
-//    iframe erscheint oder (bei blockiertem Script) die sichtbare
-//    Fehlermeldung; beides beweist, dass der Widget-Pfad läuft.
+//    öffnet sich beim Laden das Gate-Modal; darin wird das Widget gerendert -
+//    entweder das challenges.cloudflare.com-iframe erscheint oder (bei
+//    blockiertem Script) die sichtbare Fehlermeldung; beides beweist, dass
+//    der Widget-Pfad läuft.
 //
 // Playwright ist keine Repo-Dependency. Lokaler Lauf:
 //   NODE_PATH=<node_modules-mit-playwright> CHROME_PATH=<chromium> \
@@ -42,6 +44,7 @@ const MIME = {
     '.json': 'application/json; charset=utf-8',
     '.png': 'image/png',
     '.jpg': 'image/jpeg',
+    '.jpeg': 'image/jpeg',
     '.svg': 'image/svg+xml',
     '.woff2': 'font/woff2',
     '.ico': 'image/x-icon',
@@ -69,7 +72,7 @@ test('Turnstile: Feldname und Sitekey stimmen mit dem Backend-Contract überein'
     // Widget rendert explizit und meldet Token + Fehler.
     const widget = read('src/components/UI/TurnstileWidget.svelte');
     assert.match(widget, /turnstile\.render\(container/);
-    assert.match(widget, /size: 'flexible'/, 'Widget soll sich über die Formularbreite ziehen');
+    assert.match(widget, /size: 'flexible'/, 'Widget soll sich über die Modalbreite ziehen');
     assert.match(widget, /dispatch\('token'/);
     assert.match(widget, /dispatch\('error'/);
     assert.match(widget, /role="status"/, 'Fehlermeldung braucht eine status-Rolle');
@@ -78,27 +81,63 @@ test('Turnstile: Feldname und Sitekey stimmen mit dem Backend-Contract überein'
     assert.match(widget, /turnstile\.remove\(widgetId\)/);
 });
 
-test('Turnstile: alle drei Formulare senden cf-turnstile-response mit', () => {
-    const contact = read('src/routes/ContactForm.svelte');
-    assert.match(contact, /TurnstileWidget/);
-    assert.match(contact, /\[TURNSTILE_TOKEN_FIELD\]: turnstileToken/);
+test('Turnstile: Gate-Store, Modal-Zweig und Formular-Anbindung', () => {
+    // Gate-Store: serielle Queue, Frische-Check, Settlement mit null bei
+    // unerwartetem Schließen.
+    const gate = read('src/stores/turnstileGateStore.ts');
+    assert.match(gate, /export function requestVerification\(action: string\)/);
+    assert.match(gate, /export function settleVerification\(token: string \| null\)/);
+    assert.match(gate, /export function hasFreshToken/);
+    assert.match(gate, /'turnstile'/, 'Gate nutzt modalType "turnstile"');
+    assert.match(gate, /showModal\(/);
+    assert.match(gate, /closeModal\(\)/);
 
+    // Modal-System kennt den turnstile-Typ und rendert den Gate-Content.
+    const modalStore = read('src/stores/modalStore.ts');
+    assert.match(modalStore, /\| 'turnstile'/, 'ModalType-Union ohne "turnstile"');
+
+    const modal = read('src/components/UI/Modal.svelte');
+    assert.match(modal, /TurnstileGateContent/);
+    assert.match(modal, /messageType === 'turnstile'/);
+
+    // Gate-Content: Token settled das Gate, Abbruch/Fehler auch; Fehlerpfad
+    // mit Retry und status-Rolle.
+    const content = read('src/components/UI/TurnstileGateContent.svelte');
+    assert.match(content, /settleVerification\(event\.detail\.token\)/);
+    assert.match(content, /settleVerification\(null\)/);
+    assert.match(content, /TurnstileWidget/);
+    assert.match(content, /role="status"/);
+
+    // Kontakt: Gate bei Mount, Fail-Closed bei Submit, kein Inline-Widget.
+    const contact = read('src/routes/ContactForm.svelte');
+    assert.match(contact, /requestVerification\('contact'\)/);
+    assert.match(contact, /hasFreshToken\(\)/);
+    assert.match(contact, /\[TURNSTILE_TOKEN_FIELD\]: currentToken\(\) \|\| ''/);
+    assert.doesNotMatch(contact, /TurnstileWidget/, 'Inline-Widget soll raus sein');
+
+    // Story: Gate bei Sichtbarkeit des Story-Panels, Payload-Feld bleibt.
     const story = read('src/components/Core/EmojiDisplay.svelte');
-    assert.match(story, /TurnstileWidget/);
-    assert.match(story, /turnstileToken: storyTurnstileToken/);
+    assert.match(story, /requestVerification\('story'\)/);
+    assert.match(story, /turnstileToken: currentToken\(\) \|\| ''/);
+    assert.doesNotMatch(story, /TurnstileWidget/, 'Inline-Widget soll raus sein');
 
     const storyApi = read('src/utils/storyModeAI.ts');
     assert.match(storyApi, /'cf-turnstile-response': turnstileToken/);
 
+    // Account: ein Gate für den Account-Bereich, Token in den Magic-Link.
     const account = read('src/routes/AccountManager.svelte');
-    assert.match(account, /TurnstileWidget/);
-    assert.match(account, /secureLoginWithMagicLink\(email, name, isDevMode, magicTurnstileToken\)/);
+    assert.match(account, /requestVerification\('account'\)/);
+    assert.match(
+        account,
+        /secureLoginWithMagicLink\(email, name, isDevMode, currentToken\(\) \|\| ''\)/
+    );
+    assert.doesNotMatch(account, /TurnstileWidget/, 'Inline-Widgets sollen raus sein');
 
     const store = read('src/stores/accountStore.js');
     assert.match(store, /\[TURNSTILE_TOKEN_FIELD\]: turnstileToken/);
 });
 
-test('Turnstile: Widget mountet auf /contact/ (iframe oder sichtbarer Fehler)', {
+test('Turnstile: Gate-Modal öffnet auf /contact/ und rendert das Widget (iframe oder sichtbarer Fehler)', {
     skip: (!playwright || !hasBuild || !CHROME_PATH) && 'Playwright, build/ oder CHROME_PATH fehlen'
 }, async () => {
     const server = http.createServer((req, res) => {
@@ -131,10 +170,12 @@ test('Turnstile: Widget mountet auf /contact/ (iframe oder sichtbarer Fehler)', 
         await page.goto(`http://127.0.0.1:${port}/contact/`, { waitUntil: 'load' });
         await page.waitForTimeout(4000);
         const state = await page.evaluate(() => {
+            const modal = document.querySelector('[role="dialog"], .modal-overlay, [aria-modal="true"]');
             const iframe = document.querySelector('iframe[src*="challenges.cloudflare.com"]');
             const script = document.querySelector('script[src*="challenges.cloudflare.com/turnstile"]');
             const error = document.querySelector('.turnstile-error');
             return {
+                modal: !!modal,
                 iframe: !!iframe,
                 script: !!script,
                 error: !!error,
