@@ -64,16 +64,19 @@ jobs:
         # Abweichung ist genau die beabsichtigte Gutter, kein Regression;
         # b9f3840 (Turnstile-Widget) - das Widget hängt auf /account/ und
         # /contact/ 81px Höhe an: beabsichtigtes neues UI-Element, keine
-        # Regression.
+        # Regression;
+        # 1bf17be (Turnstile-Modal-Gate) - das Inline-Widget fällt aus
+        # /contact/ und /account/ raus und lebt jetzt im Verifikations-
+        # Modal: Höhen sinken gegenüber b9f3840, beabsichtigter Umbau.
         steps:
             - name: Checkout head
               uses: actions/checkout@v4
 
-            - name: Checkout reference tree (baseline b9f3840)
+            - name: Checkout reference tree (baseline 1bf17be)
               # actions/checkout löst rohe SHAs nicht auf (Branch/Tag-Check);
               # daher direkter Fetch des Voll-SHA plus Worktree.
               run: |
-                git fetch --depth=1 origin b9f3840616cc622f536544be8d89f8cb50567906
+                git fetch --depth=1 origin 1bf17beb78c57777fc3003176030b8a6373334d6
                 git worktree add ref-tree FETCH_HEAD
 
             - name: Setup Node.js

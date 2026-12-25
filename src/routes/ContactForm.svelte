@@ -27,8 +27,12 @@
     import { initializeAccountFromCookies } from '../stores/accountStore.js';
     import { currentAccount, isLoggedIn } from 'stores/appStores';
     import FooterInfo from '../widgets/FooterInfo.svelte';
-    import TurnstileWidget from '../components/UI/TurnstileWidget.svelte';
     import { TURNSTILE_TOKEN_FIELD } from '../config/turnstile.js';
+    import {
+        requestVerification,
+        hasFreshToken,
+        currentToken
+    } from '../stores/turnstileGateStore';
     
     // Reaktive Übersetzungen - optimiert
     $: pageTitle = $translations?.contactForm?.pageTitle || 'Contact';
@@ -72,9 +76,10 @@
         isImageLoaded = false,
         showRealImage = false;
     let isSubmitting = false;
-    // Turnstile-Token (cf-turnstile-response); leer, solange das Widget
-    // nicht verifiziert hat oder fehlgeschlagen ist (Backend-Mode 'log').
-    let turnstileToken = '';
+    // Turnstile-Token kommt aus dem Modal-Gate (turnstileGateStore), nicht
+    // mehr aus einem Inline-Widget. Fail-Closed: ohne frischen Token wird
+    // nichts gesendet; hier steht nur die Sichtbar-Meldung für Abbruch.
+    let verificationNotice = '';
     let formErrors = {
         name: '',
         email: '',
@@ -139,6 +144,19 @@
             return;
         }
 
+        // Fail-Closed: gesendet wird nur mit frischem Turnstile-Token. Ist
+        // keins frisch (nie verifiziert oder Token abgelaufen), öffnet sich
+        // das Gate erneut; Abbruch oder Fehler blockiert den Versand.
+        if (!hasFreshToken()) {
+            const token = await requestVerification('contact');
+            if (!token) {
+                verificationNotice =
+                    'Verification was not completed - nothing was sent. Press Send to retry.';
+                return;
+            }
+        }
+        verificationNotice = '';
+
         isSubmitting = true;
 
         // Clear any previous timeouts to prevent navigation issues
@@ -182,7 +200,7 @@
                     name: name.trim(),
                     email: email.trim(),
                     message: message.trim(),
-                    [TURNSTILE_TOKEN_FIELD]: turnstileToken,
+                    [TURNSTILE_TOKEN_FIELD]: currentToken() || '',
                     newsletterOptIn,
                     honeypot,
                     emailContent,
@@ -253,6 +271,19 @@
 
         // Initialize account from cookies
         initializeAccountFromCookies();
+
+        // Turnstile-Gate: öffnet sich, sobald der Formularbereich lädt. Liegt
+        // noch ein frischer Token aus einem kürzlichen Gate (z. B. /account/),
+        // entfällt der Doppel-Check und der Submit nutzt den frischen Token.
+        // Reihenfolge wichtig: das Gate ÖFFNET nach dem obigen closeModal().
+        if (!hasFreshToken()) {
+            requestVerification('contact').then(token => {
+                if (!token) {
+                    verificationNotice =
+                        'Verification was not completed - nothing was sent. Press Send to retry.';
+                }
+            });
+        }
     });
 
     // Test dynamic modal content - moved outside onMount
@@ -464,11 +495,17 @@
             </div>
         {/if}
 
+        {#if verificationNotice}
+            <p class="text-sm text-yellow-700 dark:text-yellow-400 mb-3" role="status">
+                {verificationNotice}
+            </p>
+        {/if}
+
         <!-- Form Buttons -->
         <div class="flex flex-col sm:flex-row gap-3">
             <Button
                 type="button"
-                variant="secondary" 
+                variant="secondary"
                 size="md"
                 fullWidth={true}
                 on:click={() => navigateToHome()}
@@ -476,10 +513,6 @@
             >
                 ← {$translations?.contactForm?.backToMainButton || 'Back to home'}
             </Button>
-            
-            <TurnstileWidget
-                on:token={event => (turnstileToken = event.detail.token)}
-            />
 
             <Button
                 type="submit"
