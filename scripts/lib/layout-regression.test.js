@@ -16,6 +16,9 @@
 //   b9f3840 (Turnstile-Widget) ab 24.12.2026 - das Widget hängt auf
 //   /account/ und /contact/ 81px Höhe an (min-height plus Margin):
 //   beabsichtigtes neues UI-Element, keine Regression.
+//   1bf17be (Turnstile-Modal-Gate) ab 25.12.2026 - das Inline-Widget
+//   fällt aus /contact/ und /account/ raus (Verifikation läuft jetzt im
+//   Modal): Höhen sinken, beabsichtigter Umbau, keine Regression.
 //
 // Aufbau: zwei Build-Verzeichnisse werden ausgeliefert und gemessen.
 //   LAYOUT_NEW_DIR  (Default: build/)          neuer Build
