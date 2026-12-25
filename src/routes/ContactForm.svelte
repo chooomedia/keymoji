@@ -464,11 +464,19 @@
             </div>
         {/if}
 
+        <!-- Turnstile als eigener Block über den Buttons (nicht zwischen
+             sie stellen: in der Flex-Zeile würde das Widget eingedrückt). -->
+        <div class="mb-3">
+            <TurnstileWidget
+                on:token={event => (turnstileToken = event.detail.token)}
+            />
+        </div>
+
         <!-- Form Buttons -->
         <div class="flex flex-col sm:flex-row gap-3">
             <Button
                 type="button"
-                variant="secondary" 
+                variant="secondary"
                 size="md"
                 fullWidth={true}
                 on:click={() => navigateToHome()}
@@ -476,10 +484,6 @@
             >
                 ← {$translations?.contactForm?.backToMainButton || 'Back to home'}
             </Button>
-            
-            <TurnstileWidget
-                on:token={event => (turnstileToken = event.detail.token)}
-            />
 
             <Button
                 type="submit"

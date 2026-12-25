@@ -69,9 +69,13 @@ test('Turnstile: Feldname und Sitekey stimmen mit dem Backend-Contract überein'
     // Widget rendert explizit und meldet Token + Fehler.
     const widget = read('src/components/UI/TurnstileWidget.svelte');
     assert.match(widget, /turnstile\.render\(container/);
+    assert.match(widget, /size: 'flexible'/, 'Widget soll sich über die Formularbreite ziehen');
     assert.match(widget, /dispatch\('token'/);
     assert.match(widget, /dispatch\('error'/);
     assert.match(widget, /role="status"/, 'Fehlermeldung braucht eine status-Rolle');
+    // Lebenszyklus: vor jedem DOM-Raubbau wird das Widget entfernt, sonst
+    // meldet Turnstile "Cannot find Widget".
+    assert.match(widget, /turnstile\.remove\(widgetId\)/);
 });
 
 test('Turnstile: alle drei Formulare senden cf-turnstile-response mit', () => {
