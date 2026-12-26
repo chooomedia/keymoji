@@ -38,9 +38,159 @@ export interface ExtensionTranslations {
     promptButton: string;
     promptInserted: string;
     promptAriaLabel: string;
+    iconTriggerLabel: string;
+    modeEmoji: string;
+    modePassphrase: string;
+    regenerate: string;
+    undo: string;
+    undone: string;
+    badgeEmojiReady: (count: number, chars: number) => string;
+    badgeAsciiHint: string;
+    badgeLengthTrimmed: (max: number) => string;
+    badgeShadowDom: string;
+    badgeIframeHint: string;
+    badgeSiteRejected: string;
+    switchToPassphrase: string;
+    domainRulesHeading: string;
+    domainNoStoreNote: string;
+    domainPresetLabel: string;
+    domainPresetDefault: string;
+    domainPresetAscii: string;
+    domainPresetStrict: string;
+    separatorLabel: string;
+    separatorNone: string;
+    muteOnSite: string;
+    resetDomainRule: string;
+    clearAllRules: string;
+    clipboardClearLabel: string;
+    clipboardClearOff: string;
+    clipboardCleared: string;
+    clipboardClearUnfocused: string;
+    statusRuleSaved: string;
+    statusRuleReset: string;
+    statusPassphraseCreated: (words: number) => string;
 }
 
-const translations: Record<ExtensionLanguage, ExtensionTranslations> = {
+type CoreStrings = Omit<
+    ExtensionTranslations,
+    | 'iconTriggerLabel'
+    | 'modeEmoji'
+    | 'modePassphrase'
+    | 'regenerate'
+    | 'undo'
+    | 'undone'
+    | 'badgeEmojiReady'
+    | 'badgeAsciiHint'
+    | 'badgeLengthTrimmed'
+    | 'badgeShadowDom'
+    | 'badgeIframeHint'
+    | 'badgeSiteRejected'
+    | 'switchToPassphrase'
+    | 'domainRulesHeading'
+    | 'domainNoStoreNote'
+    | 'domainPresetLabel'
+    | 'domainPresetDefault'
+    | 'domainPresetAscii'
+    | 'domainPresetStrict'
+    | 'separatorLabel'
+    | 'separatorNone'
+    | 'muteOnSite'
+    | 'resetDomainRule'
+    | 'clearAllRules'
+    | 'clipboardClearLabel'
+    | 'clipboardClearOff'
+    | 'clipboardCleared'
+    | 'clipboardClearUnfocused'
+    | 'statusRuleSaved'
+    | 'statusRuleReset'
+    | 'statusPassphraseCreated'
+>;
+
+type ExtendedStrings = Omit<ExtensionTranslations, keyof CoreStrings>;
+
+const defaultExtendedStrings: ExtendedStrings = {
+    iconTriggerLabel: 'Generate Keymoji password',
+    modeEmoji: 'Emoji',
+    modePassphrase: 'Passphrase',
+    regenerate: 'New',
+    undo: 'Undo',
+    undone: 'Restored',
+    badgeEmojiReady: (count, chars) => `Emoji ready (${count} · ${chars} chars)`,
+    badgeAsciiHint: 'ASCII-only restriction detected — passphrase suggested',
+    badgeLengthTrimmed: max => `Field max ${max} chars — adjusted`,
+    badgeShadowDom: 'Inside Shadow DOM — verify before submit',
+    badgeIframeHint: 'Cross-origin iframe detected — use toolbar popup to copy',
+    badgeSiteRejected: 'Field rejected emojis — switch to passphrase',
+    switchToPassphrase: 'Use passphrase',
+    domainRulesHeading: 'Site preset (no passwords stored)',
+    domainNoStoreNote: 'Saves preset only for this hostname — never passwords.',
+    domainPresetLabel: 'Policy preset',
+    domainPresetDefault: 'Default',
+    domainPresetAscii: 'ASCII passphrase',
+    domainPresetStrict: 'Strict length',
+    separatorLabel: 'Separator',
+    separatorNone: 'None',
+    muteOnSite: 'Hide icon on this site',
+    resetDomainRule: 'Reset site',
+    clearAllRules: 'Clear all sites',
+    clipboardClearLabel: 'Auto-clear clipboard',
+    clipboardClearOff: 'Off',
+    clipboardCleared: 'Clipboard cleared',
+    clipboardClearUnfocused: 'Focus page to clear clipboard',
+    statusRuleSaved: 'Site preset saved locally',
+    statusRuleReset: 'Site preset reset',
+    statusPassphraseCreated: words => `${words}-word passphrase created`
+};
+
+const germanExtendedStrings: ExtendedStrings = {
+    iconTriggerLabel: 'Keymoji-Passwort erstellen',
+    modeEmoji: 'Emoji',
+    modePassphrase: 'Passphrase',
+    regenerate: 'Neu',
+    undo: 'Rückgängig',
+    undone: 'Wiederhergestellt',
+    badgeEmojiReady: (count, chars) => `Emoji bereit (${count} · ${chars} Zeichen)`,
+    badgeAsciiHint: 'ASCII-Einschränkung erkannt — Passphrase empfohlen',
+    badgeLengthTrimmed: max => `Feld-Limit ${max} Zeichen — angepasst`,
+    badgeShadowDom: 'Im Shadow DOM — vor Absenden prüfen',
+    badgeIframeHint: 'Fremd-Iframe erkannt — im Popup kopieren',
+    badgeSiteRejected: 'Feld hat Emojis abgelehnt — Passphrase nutzen',
+    switchToPassphrase: 'Passphrase nutzen',
+    domainRulesHeading: 'Seiten-Regel (keine Passwörter gespeichert)',
+    domainNoStoreNote: 'Speichert nur Vorgaben pro Hostname — niemals Passwörter.',
+    domainPresetLabel: 'Policy-Vorgabe',
+    domainPresetDefault: 'Standard',
+    domainPresetAscii: 'ASCII-Passphrase',
+    domainPresetStrict: 'Strikte Länge',
+    separatorLabel: 'Trennzeichen',
+    separatorNone: 'Keins',
+    muteOnSite: 'Icon auf dieser Seite ausblenden',
+    resetDomainRule: 'Seite zurücksetzen',
+    clearAllRules: 'Alle Seiten löschen',
+    clipboardClearLabel: 'Zwischenablage automatisch leeren',
+    clipboardClearOff: 'Aus',
+    clipboardCleared: 'Zwischenablage geleert',
+    clipboardClearUnfocused: 'Seite fokussieren zum Leeren',
+    statusRuleSaved: 'Seiten-Regel lokal gespeichert',
+    statusRuleReset: 'Seiten-Regel zurückgesetzt',
+    statusPassphraseCreated: words => `${words}-Wort-Passphrase erstellt`
+};
+
+const swissGermanExtendedStrings: ExtendedStrings = {
+    ...germanExtendedStrings,
+    iconTriggerLabel: 'Keymoji-Passwort erstelle',
+    domainNoStoreNote: 'Speicheret nur Vorgabe pro Hostname — niemols Passwörter.',
+    muteOnSite: 'Icon uf dere Siite usblende',
+    resetDomainRule: 'Siite zruggsetze',
+    statusRuleSaved: 'Siite-Regle lokal gspeicheret'
+};
+
+const extendedByLanguage: Partial<Record<ExtensionLanguage, ExtendedStrings>> = {
+    de: germanExtendedStrings,
+    'de-CH': swissGermanExtendedStrings
+};
+
+const baseTranslations: Record<ExtensionLanguage, CoreStrings> = {
     en: {
         title: 'Create emoji password',
         generatedLabel: 'Generated Keymoji',
@@ -424,7 +574,7 @@ const localeMap: Record<string, ExtensionLanguage> = {
 };
 
 function isExtensionLanguage(language: string): language is ExtensionLanguage {
-    return language in translations;
+    return language in baseTranslations;
 }
 
 export function getExtensionLanguage(): ExtensionLanguage {
@@ -449,8 +599,8 @@ export function getExtensionLanguage(): ExtensionLanguage {
             return browserLanguage;
         }
 
-        const baseLanguage = browserLanguage.split('-')[0];
-        if (isExtensionLanguage(baseLanguage)) {
+        const baseLanguage = browserLanguage.split('-')[0] ?? '';
+        if (baseLanguage && isExtensionLanguage(baseLanguage)) {
             return baseLanguage;
         }
     }
@@ -459,5 +609,9 @@ export function getExtensionLanguage(): ExtensionLanguage {
 }
 
 export function getExtensionTranslations(): ExtensionTranslations {
-    return translations[getExtensionLanguage()];
+    const lang = getExtensionLanguage();
+    return {
+        ...baseTranslations[lang],
+        ...(extendedByLanguage[lang] ?? defaultExtendedStrings)
+    };
 }
