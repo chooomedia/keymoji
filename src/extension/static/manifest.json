@@ -1,9 +1,9 @@
 {
     "manifest_version": 3,
     "name": "Keymoji Password Generator",
-    "version": "0.1.0",
-    "description": "Generate secure emoji passwords locally and insert them into password fields after explicit confirmation.",
-    "permissions": ["storage", "clipboardWrite"],
+    "version": "0.2.0",
+    "description": "Generate secure emoji passwords and ASCII passphrases locally with in-field policy checks and no-store site presets.",
+    "permissions": ["storage", "clipboardWrite", "activeTab"],
     "icons": {
         "16": "icons/icon-16.png",
         "48": "icons/icon-48.png",
@@ -23,12 +23,6 @@
             "matches": ["<all_urls>"],
             "js": ["contentScript.js"],
             "run_at": "document_idle"
-        }
-    ],
-    "web_accessible_resources": [
-        {
-            "resources": ["icons/keymoji-logo.svg"],
-            "matches": ["<all_urls>"]
         }
     ]
 }

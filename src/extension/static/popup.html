@@ -21,6 +21,27 @@
                 </div>
             </header>
 
+            <div class="mode-tabs" role="group" aria-label="Generator mode">
+                <button
+                    id="modeEmojiButton"
+                    class="mode-tab"
+                    type="button"
+                    aria-pressed="true"
+                    data-i18n="modeEmoji"
+                >
+                    Emoji
+                </button>
+                <button
+                    id="modePassphraseButton"
+                    class="mode-tab"
+                    type="button"
+                    aria-pressed="false"
+                    data-i18n="modePassphrase"
+                >
+                    Passphrase
+                </button>
+            </div>
+
             <section
                 id="keymojiCard"
                 class="keymoji-card"
@@ -30,11 +51,26 @@
                 <div id="status" class="status" aria-live="polite"></div>
             </section>
 
-            <label class="range-label" for="levelRange">
-                <span data-i18n="level">Level</span>
-                <strong id="levelValue">9</strong>
-            </label>
-            <input id="levelRange" class="range" type="range" min="3" max="9" />
+            <div class="control-grid">
+                <div>
+                    <label class="range-label" for="levelRange">
+                        <span data-i18n="level">Level</span>
+                        <strong id="levelValue">9</strong>
+                    </label>
+                    <input id="levelRange" class="range" type="range" min="3" max="9" />
+                </div>
+
+                <label class="select-row" for="separatorSelect">
+                    <span data-i18n="separatorLabel">Trennzeichen</span>
+                    <select id="separatorSelect" class="select">
+                        <option value="" data-i18n="separatorNone">None</option>
+                        <option value="-">-</option>
+                        <option value="_">_</option>
+                        <option value=".">.</option>
+                        <option value=" ">Space</option>
+                    </select>
+                </label>
+            </div>
 
             <div class="actions">
                 <button
@@ -55,6 +91,39 @@
                 </button>
             </div>
 
+            <section id="domainSection" class="settings" aria-label="Domain ruleset" hidden>
+                <div class="section-head">
+                    <strong id="domainHost" class="domain-host"></strong>
+                    <span class="pill">No-Store</span>
+                </div>
+                <p class="section-note" data-i18n="domainNoStoreNote">
+                    Saves preset only for this hostname — never passwords.
+                </p>
+                <label class="select-row" for="policyPresetSelect">
+                    <span data-i18n="domainPresetLabel">Policy preset</span>
+                    <select id="policyPresetSelect" class="select">
+                        <option value="default" data-i18n="domainPresetDefault">Default</option>
+                        <option value="ascii-passphrase" data-i18n="domainPresetAscii">ASCII passphrase</option>
+                        <option value="strict-length" data-i18n="domainPresetStrict">Strict length</option>
+                    </select>
+                </label>
+                <label class="toggle-row" for="muteSiteToggle">
+                    <span data-i18n="muteOnSite">Hide icon on this site</span>
+                    <input id="muteSiteToggle" type="checkbox" />
+                </label>
+                <div class="domain-actions">
+                    <button id="saveDomainButton" class="mini-button mini-primary" type="button">
+                        Save
+                    </button>
+                    <button id="resetDomainButton" class="mini-button" type="button" data-i18n="resetDomainRule">
+                        Reset site
+                    </button>
+                    <button id="clearAllDomainsButton" class="mini-button" type="button" data-i18n="clearAllRules">
+                        Clear all
+                    </button>
+                </div>
+            </section>
+
             <section class="settings" aria-label="Extension Einstellungen">
                 <label class="toggle-row" for="promptToggle">
                     <span data-i18n="askOnPasswordFields">Bei Passwortfeldern fragen</span>
@@ -63,6 +132,15 @@
                 <label class="toggle-row" for="copyToggle">
                     <span data-i18n="copyOnInsert">Beim Einsetzen zusätzlich kopieren</span>
                     <input id="copyToggle" type="checkbox" />
+                </label>
+                <label class="select-row" for="clipboardClearSelect">
+                    <span data-i18n="clipboardClearLabel">Auto-clear clipboard</span>
+                    <select id="clipboardClearSelect" class="select">
+                        <option value="0" data-i18n="clipboardClearOff">Off</option>
+                        <option value="30">30s</option>
+                        <option value="60">60s</option>
+                        <option value="120">120s</option>
+                    </select>
                 </label>
             </section>
 
@@ -77,7 +155,7 @@
                 </button>
                 <a
                     id="webappLink"
-                    href="https://keymoji.wtf/"
+                    href="https://keymoji.wtf/extension/"
                     data-i18n="openWebapp"
                 >Webapp öffnen</a>
             </footer>

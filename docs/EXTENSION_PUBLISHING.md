@@ -11,17 +11,17 @@ npm run package:extension
 This creates store-specific ZIP files:
 
 ```text
-keymoji-extension-chrome-edge-brave-v0.1.0.zip
-keymoji-extension-firefox-v0.1.0.zip
+keymoji-extension-chrome-edge-brave-v0.2.0.zip
+keymoji-extension-firefox-v0.2.0.zip
 ```
 
-Use `keymoji-extension-chrome-edge-brave-v0.1.0.zip` for:
+Use `keymoji-extension-chrome-edge-brave-v0.2.0.zip` for:
 
 - Chrome Web Store
 - Microsoft Edge Add-ons
 - Brave users via Chrome Web Store
 
-Use `keymoji-extension-firefox-v0.1.0.zip` for:
+Use `keymoji-extension-firefox-v0.2.0.zip` for:
 
 - Firefox Add-ons (AMO)
 
@@ -96,13 +96,17 @@ Privacy-first by design:
 
 Used to store local extension preferences, such as the selected Keymoji level, prompt visibility, and whether copying is enabled.
 
+### `activeTab`
+
+Used only while the user opens the toolbar popup to read the active tab's hostname (never full URL, query, or path) so per-domain "no-store" generation presets can be displayed and configured.
+
 ### `clipboardWrite`
 
-Used only when the user explicitly copies a generated Keymoji or enables the optional "copy when inserting" setting.
+Used only when the user explicitly copies a generated Keymoji or passphrase, enables "copy when inserting", or enables the optional clipboard auto-clear timer.
 
-### Content Script on `<all_urls>`
+### Content Script on `<all_urls>` (no `web_accessible_resources`)
 
-Required to detect password fields across websites. The content script does not store, transmit, or send existing password values to any server. It only displays the Keymoji prompt and inserts a newly generated Keymoji after explicit user confirmation.
+Required to render the closed-Shadow-DOM Keymoji icon next to password fields across websites and run local compatibility checks. `web_accessible_resources` is intentionally omitted (the SVG icon is inlined inside Shadow DOM). The content script never stores or transmits existing password values and makes zero network requests.
 
 ## Privacy Policy URL
 

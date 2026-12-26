@@ -17,7 +17,8 @@ body {
 }
 
 button,
-input {
+input,
+select {
     font: inherit;
 }
 
@@ -26,8 +27,8 @@ input {
         radial-gradient(circle at top left, rgba(250, 204, 21, 0.14), transparent 32%),
         #0e1e30;
     display: grid;
-    gap: 16px;
-    padding: 18px;
+    gap: 12px;
+    padding: 16px;
 }
 
 .popup-header {
@@ -42,15 +43,15 @@ input {
 
 .eyebrow {
     color: #facc15;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 800;
     letter-spacing: 0.12em;
-    margin: 0 0 4px;
+    margin: 0 0 3px;
     text-transform: uppercase;
 }
 
 h1 {
-    font-size: 18px;
+    font-size: 17px;
     line-height: 1.2;
     margin: 0;
 }
@@ -60,38 +61,72 @@ h1 {
     border: 0;
     display: block;
     flex: 0 0 auto;
-    height: 44px;
+    height: 40px;
     object-fit: contain;
     padding: 0;
-    width: 44px;
+    width: 40px;
+}
+
+.mode-tabs {
+    background: rgba(254, 254, 250, 0.08);
+    border-radius: 999px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 3px;
+}
+
+.mode-tab {
+    background: transparent;
+    border: 0;
+    border-radius: 999px;
+    color: #cbd5e1;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 10px;
+}
+
+.mode-tab[aria-pressed="true"] {
+    background: #eab308;
+    color: #0e1e30;
 }
 
 .keymoji-card {
     background: #fefefa;
     border: 1px solid rgba(250, 204, 21, 0.5);
-    border-radius: 16px;
+    border-radius: 14px;
     color: #0e1e30;
-    min-height: 96px;
-    padding: 16px;
+    min-height: 82px;
+    padding: 12px;
 }
 
 .keymoji-output {
     align-items: center;
     display: flex;
-    font-size: 28px;
+    font-size: 24px;
     justify-content: center;
     letter-spacing: 0.02em;
-    min-height: 48px;
+    min-height: 40px;
     overflow-wrap: anywhere;
     text-align: center;
 }
 
+.keymoji-output.is-passphrase {
+    font-size: 16px;
+    font-weight: 700;
+}
+
 .status {
     color: #495057;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 700;
-    min-height: 18px;
+    min-height: 16px;
     text-align: center;
+}
+
+.control-grid {
+    display: grid;
+    gap: 8px;
 }
 
 .range-label {
@@ -102,18 +137,38 @@ h1 {
 
 .range-label span {
     color: #dee2e6;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 700;
 }
 
 .range-label strong {
     color: #facc15;
-    font-size: 16px;
+    font-size: 15px;
 }
 
 .range {
     accent-color: #eab308;
     width: 100%;
+}
+
+.select-row {
+    align-items: center;
+    color: #dee2e6;
+    display: flex;
+    font-size: 12px;
+    font-weight: 700;
+    gap: 8px;
+    justify-content: space-between;
+}
+
+.select {
+    background: #172b42;
+    border: 1px solid rgba(254, 254, 250, 0.2);
+    border-radius: 8px;
+    color: #fefefa;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 8px;
 }
 
 .actions {
@@ -123,17 +178,33 @@ h1 {
 }
 
 .button,
-.donate-button {
+.donate-button,
+.mini-button {
     border: 0;
     border-radius: 999px;
     cursor: pointer;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 800;
-    padding: 11px 12px;
+    padding: 10px 12px;
+}
+
+.mini-button {
+    background: rgba(254, 254, 250, 0.12);
+    color: #fefefa;
+    font-size: 11px;
+    padding: 6px 10px;
+}
+
+.mini-primary {
+    background: #eab308;
+    color: #0e1e30;
 }
 
 .button:focus-visible,
 .donate-button:focus-visible,
+.mini-button:focus-visible,
+.mode-tab:focus-visible,
+select:focus-visible,
 a:focus-visible {
     outline: 2px solid #facc15;
     outline-offset: 2px;
@@ -152,10 +223,49 @@ a:focus-visible {
 .settings {
     background: rgba(254, 254, 250, 0.05);
     border: 1px solid rgba(254, 254, 250, 0.12);
-    border-radius: 16px;
+    border-radius: 14px;
     display: grid;
-    gap: 10px;
-    padding: 12px;
+    gap: 8px;
+    padding: 10px 12px;
+}
+
+.section-head {
+    align-items: center;
+    display: flex;
+    gap: 8px;
+    justify-content: space-between;
+}
+
+.domain-host {
+    color: #facc15;
+    font-size: 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pill {
+    background: rgba(34, 197, 94, 0.18);
+    border: 1px solid rgba(74, 222, 128, 0.35);
+    border-radius: 999px;
+    color: #bbf7d0;
+    flex: 0 0 auto;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 7px;
+}
+
+.section-note {
+    color: #94a3b8;
+    font-size: 11px;
+    line-height: 1.3;
+    margin: 0;
+}
+
+.domain-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
 }
 
 .toggle-row {
@@ -177,14 +287,13 @@ a:focus-visible {
     display: flex;
     gap: 10px;
     justify-content: space-between;
-    padding-top: 12px;
+    padding-top: 10px;
 }
 
 .donate-button {
     background: rgba(250, 204, 21, 0.14);
     color: #facc15;
-    border-radius: 999px;
-    padding: 9px 11px;
+    padding: 8px 11px;
 }
 
 a {
