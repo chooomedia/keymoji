@@ -47,12 +47,17 @@ const UNDO_TTL_MS = 15000;
  * Inlined Keymoji vector mark (removes need for web_accessible_resources on
  * <all_urls> and remains immune to strict page img-src CSP rules).
  */
-const INLINE_KEYMOJI_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="18" height="18" aria-hidden="true" focusable="false"><path fill="#f4ab25" d="M529.5 329.5C477.3 418.4 403.6 482.7 308.5 522.5 220.2 523.8 151 488.4 101 416.5 63 353.1 57 286.8 83 217.5 115 145.9 169.1 100.7 245.5 82c78.8-16 149.1 1.3 211 52 57.2 52.8 81.5 118 73 195.5Z"/><path fill="#090501" d="M375.5 136.5c41.6-2.9 71.1 14.5 88.5 52l4.5 15c1.3 9.3 1.3 18.7 0 28-8.7 44.9-35.7 71.1-81 78.5-16.8 1.3-32.8-1.7-48-9-4.7-5.7-3.6-9.9 3.5-12.5 41.4 17.1 75.4 7.8 102-28 15.3-27.1 15.3-54.1 0-81-18.5-24.5-43-34.3-73.5-29.5-34.9 9-55.7 31.2-62.5 66.5-1.4 12.1-.2 23.9 3.5 35.5-2.6 7.1-6.8 8.2-12.5 3.5-9.6-32.4-3.9-61.7 17-88 13-14.4 28.8-24.1 47.5-29 3.9-.1 7.6-.8 11-2Z"/><circle cx="402" cy="204" r="24" fill="#0a0501"/><circle cx="402" cy="204" r="13" fill="#f3aa25"/><path fill="#010000" d="M191.5 178.5c15-.5 29.6 1.4 44 5.5 9.1 7.3 12.3 16.8 9.5 28.5-6 15.4-17.2 21.6-33.5 18.5-13-6.2-19.4-16.7-19-31.5-10.4-.4-20.8.2-31 2-8.8-3.3-10.1-8.5-4-15.5 11.2-3.8 22.5-6.3 34-7.5Z"/><path fill="#070401" d="M292.5 367.5h-29v34l-3 4.5-31 .5-.5 27-5.5 4.5h-54l-4-4.5c-.3-18 0-36 1-54 37.4-36.3 74.8-72.8 112-109.5 3.8-2 7-1.2 9.5 2.5.7 2 .7 4 0 6-36.4 35.8-72.8 71.4-109 107-.5 13.3-.7 26.7-.5 40h38l1-29.5 33-1.5.5-36 3.5-3.5 35-1 10.5-10.5 1-30 3.5-3.5h19c4.9 3.2 5.2 6.8 1 11l-11 1.5-.5 26c-6.4 6.9-13.2 13.2-20.5 19Z"/><path fill="#010000" d="M383.5 391.5c6.7-1.3 10.7 1.4 12 8-2.1 15.9-10.5 27.1-25 33.5-18.9 6-38.2 8-58 6l-20-2c-6.5-5.7-5.9-10.5 2-14.5 19.7-1.1 39.4-2.9 59-5.5 7.4-1.6 14.1-4.8 20-9.5 3.8-5.1 7.1-10.4 10-16Z"/></svg>`;
+const INLINE_KEYMOJI_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="22" height="22" aria-hidden="true" focusable="false"><path fill="#f4ab25" d="M529.5 329.5C477.3 418.4 403.6 482.7 308.5 522.5 220.2 523.8 151 488.4 101 416.5 63 353.1 57 286.8 83 217.5 115 145.9 169.1 100.7 245.5 82c78.8-16 149.1 1.3 211 52 57.2 52.8 81.5 118 73 195.5Z"/><path fill="#090501" d="M375.5 136.5c41.6-2.9 71.1 14.5 88.5 52l4.5 15c1.3 9.3 1.3 18.7 0 28-8.7 44.9-35.7 71.1-81 78.5-16.8 1.3-32.8-1.7-48-9-4.7-5.7-3.6-9.9 3.5-12.5 41.4 17.1 75.4 7.8 102-28 15.3-27.1 15.3-54.1 0-81-18.5-24.5-43-34.3-73.5-29.5-34.9 9-55.7 31.2-62.5 66.5-1.4 12.1-.2 23.9 3.5 35.5-2.6 7.1-6.8 8.2-12.5 3.5-9.6-32.4-3.9-61.7 17-88 13-14.4 28.8-24.1 47.5-29 3.9-.1 7.6-.8 11-2Z"/><circle cx="402" cy="204" r="24" fill="#0a0501"/><circle cx="402" cy="204" r="13" fill="#f3aa25"/><path fill="#010000" d="M191.5 178.5c15-.5 29.6 1.4 44 5.5 9.1 7.3 12.3 16.8 9.5 28.5-6 15.4-17.2 21.6-33.5 18.5-13-6.2-19.4-16.7-19-31.5-10.4-.4-20.8.2-31 2-8.8-3.3-10.1-8.5-4-15.5 11.2-3.8 22.5-6.3 34-7.5Z"/><path fill="#070401" d="M292.5 367.5h-29v34l-3 4.5-31 .5-.5 27-5.5 4.5h-54l-4-4.5c-.3-18 0-36 1-54 37.4-36.3 74.8-72.8 112-109.5 3.8-2 7-1.2 9.5 2.5.7 2 .7 4 0 6-36.4 35.8-72.8 71.4-109 107-.5 13.3-.7 26.7-.5 40h38l1-29.5 33-1.5.5-36 3.5-3.5 35-1 10.5-10.5 1-30 3.5-3.5h19c4.9 3.2 5.2 6.8 1 11l-11 1.5-.5 26c-6.4 6.9-13.2 13.2-20.5 19Z"/><path fill="#010000" d="M383.5 391.5c6.7-1.3 10.7 1.4 12 8-2.1 15.9-10.5 27.1-25 33.5-18.9 6-38.2 8-58 6l-20-2c-6.5-5.7-5.9-10.5 2-14.5 19.7-1.1 39.4-2.9 59-5.5 7.4-1.6 14.1-4.8 20-9.5 3.8-5.1 7.1-10.4 10-16Z"/></svg>`;
+
+const INLINE_CHECKMARK_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#4ade80" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
+
+const MASKED_DOTS = '••••••••';
 
 interface ManagedField {
     host: HTMLDivElement;
     root: ShadowRoot;
     resizeObserver: ResizeObserver | null;
+    cleanupListeners: () => void;
 }
 
 interface GeneratedCandidate {
@@ -73,11 +78,15 @@ interface PopoverState {
     report: PolicyReport;
     statusText: string;
     siteRejected: boolean;
+    previewRevealed: boolean;
+    insertedByKeymoji: boolean;
+    fieldRevealed: boolean;
     undoValue: string | null;
     undoTimer: number | null;
 }
 
 const managedFields = new WeakMap<HTMLInputElement, ManagedField>();
+const revealedInputs = new WeakSet<HTMLInputElement>();
 const trackedInputs = new Set<HTMLInputElement>();
 
 let cachedSettings: ExtensionSettings | null = null;
@@ -177,7 +186,36 @@ function clearUndoSnapshot(): void {
     popoverState.undoValue = null;
 }
 
+function revertFieldReveal(input: HTMLInputElement): void {
+    if (revealedInputs.has(input)) {
+        revealedInputs.delete(input);
+        if (input.type === 'text') {
+            input.type = 'password';
+        }
+    }
+    if (popoverState?.input === input && popoverState.fieldRevealed) {
+        popoverState.fieldRevealed = false;
+        renderPopover();
+    }
+}
+
+function toggleFieldReveal(): void {
+    if (!popoverState || !popoverState.insertedByKeymoji) return;
+    const { input } = popoverState;
+    if (popoverState.fieldRevealed) {
+        revertFieldReveal(input);
+        return;
+    }
+    revealedInputs.add(input);
+    input.type = 'text';
+    popoverState.fieldRevealed = true;
+    renderPopover();
+}
+
 function closePopover(): void {
+    if (popoverState) {
+        revertFieldReveal(popoverState.input);
+    }
     clearUndoSnapshot();
     popoverHost?.remove();
     popoverHost = null;
@@ -228,10 +266,19 @@ function buildBadgeInfo(state: PopoverState): {
             showPassphraseSwap: state.mode !== 'passphrase'
         };
     }
+    if (state.report.providerMatched && state.mode === 'passphrase') {
+        return {
+            tone: 'info',
+            text: t.badgeProviderFallback,
+            showPassphraseSwap: false
+        };
+    }
     if (state.report.asciiRestricted && state.mode === 'emoji') {
         return {
             tone: 'warn',
-            text: t.badgeAsciiHint,
+            text: state.report.providerMatched
+                ? t.badgeProviderFallback
+                : t.badgeAsciiHint,
             showPassphraseSwap: true
         };
     }
@@ -307,6 +354,10 @@ function renderPopover(): void {
                 font-weight: 800;
                 gap: 7px;
             }
+            .km-brand svg {
+                height: 18px;
+                width: 18px;
+            }
             .km-tabs {
                 background: rgba(254, 254, 250, 0.08);
                 border-radius: 999px;
@@ -328,17 +379,36 @@ function renderPopover(): void {
                 color: #0e1e30;
             }
             .km-preview {
+                align-items: center;
                 background: #fefefa;
+                border: 0;
                 border-radius: 10px;
                 color: #0e1e30;
-                font-size: ${state.mode === 'emoji' ? '20px' : '14px'};
+                cursor: pointer;
+                display: flex;
+                flex-direction: column;
+                font-size: ${state.previewRevealed ? (state.mode === 'emoji' ? '20px' : '14px') : '18px'};
                 font-weight: 700;
+                gap: 2px;
+                justify-content: center;
+                letter-spacing: ${state.previewRevealed ? 'normal' : '0.16em'};
                 line-height: 1.3;
-                min-height: 40px;
+                min-height: 44px;
                 overflow-wrap: anywhere;
                 padding: 8px 10px;
                 text-align: center;
+                width: 100%;
                 word-break: break-word;
+            }
+            .km-preview:focus-visible {
+                outline: 2px solid #facc15;
+                outline-offset: 2px;
+            }
+            .km-preview-hint {
+                color: #64748b;
+                font-size: 10px;
+                font-weight: 600;
+                letter-spacing: normal;
             }
             .km-badge {
                 align-items: center;
@@ -449,7 +519,16 @@ function renderPopover(): void {
                     <button class="km-tab" type="button" data-mode="passphrase" aria-pressed="${state.mode === 'passphrase'}">${escapeHtml(t.modePassphrase)}</button>
                 </div>
             </div>
-            <div class="km-preview" aria-live="polite">${escapeHtml(state.candidate.value)}</div>
+            <button
+                class="km-preview"
+                type="button"
+                data-action="toggle-preview"
+                aria-pressed="${state.previewRevealed}"
+                title="${escapeHtml(state.previewRevealed ? t.previewHide : t.previewClickToReveal)}"
+            >
+                <span>${state.previewRevealed ? escapeHtml(state.candidate.value) : MASKED_DOTS}</span>
+                ${!state.previewRevealed ? `<span class="km-preview-hint">${escapeHtml(t.previewClickToReveal)}</span>` : ''}
+            </button>
             <div class="km-badge km-badge--${badge.tone}">
                 <span>${escapeHtml(badge.text)}</span>
                 ${badge.showPassphraseSwap ? `<button class="km-swap" type="button" data-action="swap-passphrase">${escapeHtml(t.switchToPassphrase)}</button>` : ''}
@@ -458,6 +537,7 @@ function renderPopover(): void {
                 <button class="km-btn km-btn-primary" type="button" data-action="insert">${escapeHtml(t.promptButton)}</button>
                 <button class="km-btn km-btn-secondary" type="button" data-action="regenerate">${escapeHtml(t.regenerate)}</button>
                 <button class="km-btn km-btn-secondary" type="button" data-action="copy">${escapeHtml(t.copy)}</button>
+                ${state.insertedByKeymoji ? `<button class="km-btn km-btn-secondary" type="button" data-action="toggle-field-reveal" aria-pressed="${state.fieldRevealed}">${escapeHtml(state.fieldRevealed ? t.previewHide : t.previewShow)}</button>` : ''}
                 ${state.undoValue !== null ? `<button class="km-btn km-btn-secondary" type="button" data-action="undo">${escapeHtml(t.undo)}</button>` : ''}
             </div>
             ${state.statusText ? `<div class="km-status" aria-live="polite">${escapeHtml(state.statusText)}</div>` : ''}
@@ -482,6 +562,14 @@ function renderPopover(): void {
         });
     });
 
+    popoverRoot.querySelector('[data-action="toggle-preview"]')?.addEventListener('click', () => {
+        if (!popoverState) return;
+        popoverState.previewRevealed = !popoverState.previewRevealed;
+        renderPopover();
+    });
+    popoverRoot.querySelector('[data-action="toggle-field-reveal"]')?.addEventListener('click', () => {
+        toggleFieldReveal();
+    });
     popoverRoot.querySelector('[data-action="swap-passphrase"]')?.addEventListener('click', () => {
         switchMode('passphrase');
     });
@@ -541,8 +629,10 @@ function regenerateCandidate(): void {
     popoverState.candidate = next;
     popoverState.report = analyzePasswordInput(
         popoverState.input,
-        next.utf16Length
+        next.utf16Length,
+        currentHostname
     );
+    popoverState.previewRevealed = false;
     popoverState.statusText = '';
     renderPopover();
 }
@@ -552,6 +642,7 @@ async function handleInsertAction(): Promise<void> {
     const { input, candidate } = popoverState;
     const t = getExtensionTranslations();
 
+    revertFieldReveal(input);
     clearUndoSnapshot();
     popoverState.undoValue = input.value;
     popoverState.undoTimer = window.setTimeout(() => {
@@ -571,6 +662,8 @@ async function handleInsertAction(): Promise<void> {
     }
 
     popoverState.siteRejected = false;
+    popoverState.insertedByKeymoji = true;
+    popoverState.fieldRevealed = false;
     const settings = cachedSettings ?? (await getExtensionSettings());
     if (settings.copyToClipboard) {
         await copyTextWithAutoClear(candidate.value, settings.clipboardClearSeconds, {
@@ -628,10 +721,13 @@ function handleUndoAction(): void {
     if (!popoverState || popoverState.undoValue === null) return;
     const restoreValue = popoverState.undoValue;
     const input = popoverState.input;
+    revertFieldReveal(input);
     clearUndoSnapshot();
     input.focus();
     setNativeInputValue(input, restoreValue);
     popoverState.siteRejected = false;
+    popoverState.insertedByKeymoji = false;
+    popoverState.previewRevealed = false;
     popoverState.statusText = getExtensionTranslations().undone;
     renderPopover();
 }
@@ -686,9 +782,13 @@ async function openPopoverForInput(input: HTMLInputElement): Promise<void> {
         initialSeparator,
         input.maxLength > 0 ? input.maxLength : null
     );
-    const report = analyzePasswordInput(input, probeCandidate.utf16Length);
+    const report = analyzePasswordInput(
+        input,
+        probeCandidate.utf16Length,
+        currentHostname
+    );
 
-    // If no explicit domain override exists and site requires ASCII, switch smoothly
+    // If no explicit domain override exists and site requires ASCII (DOM or provider JSON), switch automatically
     const finalMode: GenerationMode =
         !domainRule && report.recommendedMode === 'passphrase'
             ? 'passphrase'
@@ -702,7 +802,7 @@ async function openPopoverForInput(input: HTMLInputElement): Promise<void> {
             ? initialSeparator
             : '-';
     const candidate =
-        finalMode === initialMode
+        finalMode === initialMode && report.maxLength === (input.maxLength > 0 ? input.maxLength : null)
             ? probeCandidate
             : createCandidate(finalMode, finalLength, finalSeparator, report.maxLength);
 
@@ -718,6 +818,9 @@ async function openPopoverForInput(input: HTMLInputElement): Promise<void> {
         report,
         statusText: '',
         siteRejected: false,
+        previewRevealed: false,
+        insertedByKeymoji: false,
+        fieldRevealed: false,
         undoValue: null,
         undoTimer: null
     };
@@ -736,7 +839,7 @@ async function openPopoverForInput(input: HTMLInputElement): Promise<void> {
 }
 
 function positionAnchor(input: HTMLInputElement, managed: ManagedField): void {
-    if (!input.isConnected || !isEligiblePasswordInput(input)) {
+    if (!input.isConnected || !isEligiblePasswordInput(input, revealedInputs)) {
         managed.host.style.display = 'none';
         return;
     }
@@ -758,7 +861,7 @@ function positionAnchor(input: HTMLInputElement, managed: ManagedField): void {
             paddingLeft: parseFloat(computed.paddingLeft) || 0,
             borderRightWidth: parseFloat(computed.borderRightWidth) || 0,
             borderLeftWidth: parseFloat(computed.borderLeftWidth) || 0,
-            isPasswordType: input.type === 'password'
+            isPasswordType: input.type === 'password' || revealedInputs.has(input)
         },
         collectTrailingAdornmentRects(input),
         { width: window.innerWidth, height: window.innerHeight }
@@ -796,14 +899,16 @@ function attachIconToInput(input: HTMLInputElement): void {
             .km-trigger {
                 align-items: center;
                 background: #0e1e30;
-                border: 1px solid rgba(250, 204, 21, 0.55);
+                border: 1px solid rgba(250, 204, 21, 0.6);
                 border-radius: 999px;
-                box-shadow: 0 2px 8px rgba(14, 30, 48, 0.28);
+                box-shadow: 0 2px 8px rgba(14, 30, 48, 0.3);
                 cursor: pointer;
                 display: inline-flex;
                 height: ${ICON_BUTTON_SIZE_PX}px;
                 justify-content: center;
+                overflow: hidden;
                 padding: 0;
+                position: relative;
                 transition: transform 120ms ease, border-color 120ms ease;
                 width: ${ICON_BUTTON_SIZE_PX}px;
             }
@@ -815,13 +920,42 @@ function attachIconToInput(input: HTMLInputElement): void {
                 outline: 2px solid #facc15;
                 outline-offset: 2px;
             }
+            .km-layer {
+                align-items: center;
+                display: inline-flex;
+                inset: 0;
+                justify-content: center;
+                pointer-events: none;
+                position: absolute;
+            }
+            .km-check {
+                animation: km-check-out 720ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            }
+            .km-logo {
+                animation: km-logo-in 720ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+                opacity: 0;
+            }
+            @keyframes km-check-out {
+                0% { opacity: 0; transform: scale(0.65); }
+                28% { opacity: 1; transform: scale(1.06); }
+                58% { opacity: 1; transform: scale(1); }
+                100% { opacity: 0; transform: scale(0.72); }
+            }
+            @keyframes km-logo-in {
+                0%, 52% { opacity: 0; transform: scale(0.72); }
+                100% { opacity: 1; transform: scale(1); }
+            }
+            @media (prefers-reduced-motion: reduce) {
+                .km-check { display: none; }
+                .km-logo { animation: none; opacity: 1; }
+            }
         </style>
         <button
             class="km-trigger"
             type="button"
             title="${escapeHtml(t.iconTriggerLabel)}"
             aria-label="${escapeHtml(t.iconTriggerLabel)}"
-        >${INLINE_KEYMOJI_SVG}</button>
+        ><span class="km-layer km-check">${INLINE_CHECKMARK_SVG}</span><span class="km-layer km-logo">${INLINE_KEYMOJI_SVG}</span></button>
     `;
 
     const trigger = root.querySelector<HTMLButtonElement>('.km-trigger');
@@ -839,6 +973,31 @@ function attachIconToInput(input: HTMLInputElement): void {
         }
     });
 
+    const onBlur = (event: FocusEvent): void => {
+        const nextTarget = event.relatedTarget as Node | null;
+        if (
+            nextTarget &&
+            (nextTarget === host ||
+                nextTarget === popoverHost ||
+                popoverHost?.contains(nextTarget))
+        ) {
+            return;
+        }
+        revertFieldReveal(input);
+    };
+    const onFormReset = (): void => {
+        revertFieldReveal(input);
+        if (popoverState?.input === input) {
+            popoverState.previewRevealed = false;
+            popoverState.insertedByKeymoji = false;
+            clearUndoSnapshot();
+            renderPopover();
+        }
+    };
+    input.addEventListener('blur', onBlur);
+    const parentForm = input.form;
+    parentForm?.addEventListener('reset', onFormReset);
+
     document.documentElement.appendChild(host);
 
     let resizeObserver: ResizeObserver | null = null;
@@ -847,15 +1006,25 @@ function attachIconToInput(input: HTMLInputElement): void {
         resizeObserver.observe(input);
     }
 
-    const managed: ManagedField = { host, root, resizeObserver };
+    const managed: ManagedField = {
+        host,
+        root,
+        resizeObserver,
+        cleanupListeners: () => {
+            input.removeEventListener('blur', onBlur);
+            parentForm?.removeEventListener('reset', onFormReset);
+        }
+    };
     managedFields.set(input, managed);
     trackedInputs.add(input);
     positionAnchor(input, managed);
 }
 
 function detachInput(input: HTMLInputElement): void {
+    revertFieldReveal(input);
     const managed = managedFields.get(input);
     if (managed) {
+        managed.cleanupListeners();
         managed.resizeObserver?.disconnect();
         managed.host.remove();
         managedFields.delete(input);
@@ -915,7 +1084,7 @@ async function scanAndSyncFields(): Promise<void> {
         return;
     }
 
-    const discovered = new Set(discoverPasswordInputs(document));
+    const discovered = new Set(discoverPasswordInputs(document, revealedInputs));
     for (const existing of Array.from(trackedInputs)) {
         if (!discovered.has(existing) || !existing.isConnected) {
             detachInput(existing);
@@ -957,7 +1126,7 @@ function init(): void {
                     ? event.composedPath()
                     : [event.target];
             const first = path[0];
-            if (isEligiblePasswordInput(first)) {
+            if (isEligiblePasswordInput(first, revealedInputs)) {
                 void scanAndSyncFields().then(() => {
                     if (
                         cachedSettings?.showPromptOnPasswordFocus &&

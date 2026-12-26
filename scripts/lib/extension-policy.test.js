@@ -13,26 +13,48 @@ const ts = require('typescript');
 
 const CONTENT_DIR = path.join(__dirname, '..', '..', 'src', 'extension', 'content');
 
+const tsCache = new Map();
+
 function loadTs(absPath) {
+    if (tsCache.has(absPath)) return tsCache.get(absPath);
     const source = fs.readFileSync(absPath, 'utf8');
     const transpiled = ts.transpileModule(source, {
         compilerOptions: {
             module: ts.ModuleKind.CommonJS,
             target: ts.ScriptTarget.ES2020,
-            esModuleInterop: true
+            esModuleInterop: true,
+            resolveJsonModule: true
         },
         fileName: absPath
     });
     const mod = { exports: {} };
+    tsCache.set(absPath, mod.exports);
+    const localRequire = spec => {
+        if (spec.startsWith('.')) {
+            const base = path.resolve(path.dirname(absPath), spec);
+            if (fs.existsSync(base) && base.endsWith('.json')) {
+                return JSON.parse(fs.readFileSync(base, 'utf8'));
+            }
+            if (fs.existsSync(`${base}.ts`)) {
+                return loadTs(`${base}.ts`);
+            }
+            if (fs.existsSync(base)) {
+                return require(base);
+            }
+        }
+        return require(spec);
+    };
     const sandbox = {
         ...globalThis,
-        require,
+        URL,
+        require: localRequire,
         module: mod,
         exports: mod.exports,
         __filename: absPath,
         __dirname: path.dirname(absPath)
     };
     vm.runInNewContext(transpiled.outputText, sandbox, { filename: absPath });
+    tsCache.set(absPath, mod.exports);
     return mod.exports;
 }
 
@@ -160,4 +182,27 @@ test('fieldAnchor: avoids native password reveal button and sibling eye toggles 
     assert.equal(narrow.visible, true);
     assert.equal(narrow.dockedOutside, true);
     assert.ok(narrow.top < 200);
+    assert.equal(anchor.ICON_BUTTON_SIZE_PX, 30);
+});
+
+test('policyDetector: JSON providerRules fallback matches exact/subdomain hosts and ignores lookalikes', () => {
+    const policy = loadTs(path.join(CONTENT_DIR, 'policyDetector.ts'));
+
+    assert.equal(policy.matchProviderRule('apple.com')?.mode, 'passphrase');
+    assert.equal(policy.matchProviderRule('id.apple.com')?.mode, 'passphrase');
+    assert.equal(policy.matchProviderRule('login.postfinance.ch')?.separator, '-');
+    assert.equal(policy.matchProviderRule('auth.paypal.com')?.maxLength, 20);
+    assert.equal(policy.matchProviderRule('notapple.com'), null);
+    assert.equal(policy.matchProviderRule('example.com'), null);
+
+    const report = policy.analyzePasswordPolicy({
+        hostname: 'auth.paypal.com',
+        maxLength: 64,
+        candidateUtf16Length: 18
+    });
+    assert.equal(report.asciiRestricted, true);
+    assert.equal(report.asciiReason, 'provider');
+    assert.equal(report.providerMatched, true);
+    assert.equal(report.recommendedMode, 'passphrase');
+    assert.equal(report.maxLength, 20);
 });

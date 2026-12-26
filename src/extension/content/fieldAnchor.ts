@@ -23,7 +23,7 @@ export interface IconCoordinates {
     dockedOutside: boolean;
 }
 
-export const ICON_BUTTON_SIZE_PX = 26;
+export const ICON_BUTTON_SIZE_PX = 30;
 export const NATIVE_REVEAL_CLEARANCE_PX = 34;
 export const ADORNMENT_GAP_PX = 6;
 export const MIN_INNER_USABLE_WIDTH_PX = 120;
@@ -112,12 +112,15 @@ export function computeIconCoordinates(
 }
 
 export function isEligiblePasswordInput(
-    node: unknown
+    node: unknown,
+    revealedInputs?: WeakSet<HTMLInputElement>
 ): node is HTMLInputElement {
     if (!(node instanceof HTMLInputElement)) {
         return false;
     }
-    if (node.type !== 'password' || node.disabled || node.readOnly) {
+    const isTemporarilyRevealed =
+        node.type === 'text' && Boolean(revealedInputs?.has(node));
+    if ((node.type !== 'password' && !isTemporarilyRevealed) || node.disabled || node.readOnly) {
         return false;
     }
     const style = window.getComputedStyle(node);
@@ -168,15 +171,19 @@ export function collectTrailingAdornmentRects(
  * without errors or prototype monkey-patching.
  */
 export function discoverPasswordInputs(
-    root: Document | ShadowRoot
+    root: Document | ShadowRoot,
+    revealedInputs?: WeakSet<HTMLInputElement>
 ): HTMLInputElement[] {
     const found: HTMLInputElement[] = [];
     const seen = new Set<HTMLInputElement>();
 
     const walk = (container: Document | ShadowRoot): void => {
-        const inputs = container.querySelectorAll('input[type="password"]');
+        const selector = revealedInputs
+            ? 'input[type="password"], input[type="text"]'
+            : 'input[type="password"]';
+        const inputs = container.querySelectorAll(selector);
         for (const node of Array.from(inputs)) {
-            if (isEligiblePasswordInput(node) && !seen.has(node)) {
+            if (isEligiblePasswordInput(node, revealedInputs) && !seen.has(node)) {
                 seen.add(node);
                 found.push(node);
             }

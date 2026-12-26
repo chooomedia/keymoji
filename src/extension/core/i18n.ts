@@ -50,7 +50,11 @@ export interface ExtensionTranslations {
     badgeShadowDom: string;
     badgeIframeHint: string;
     badgeSiteRejected: string;
+    badgeProviderFallback: string;
     switchToPassphrase: string;
+    previewClickToReveal: string;
+    previewShow: string;
+    previewHide: string;
     domainRulesHeading: string;
     domainNoStoreNote: string;
     domainPresetLabel: string;
@@ -85,7 +89,11 @@ type CoreStrings = Omit<
     | 'badgeShadowDom'
     | 'badgeIframeHint'
     | 'badgeSiteRejected'
+    | 'badgeProviderFallback'
     | 'switchToPassphrase'
+    | 'previewClickToReveal'
+    | 'previewShow'
+    | 'previewHide'
     | 'domainRulesHeading'
     | 'domainNoStoreNote'
     | 'domainPresetLabel'
@@ -121,7 +129,11 @@ const defaultExtendedStrings: ExtendedStrings = {
     badgeShadowDom: 'Inside Shadow DOM — verify before submit',
     badgeIframeHint: 'Cross-origin iframe detected — use toolbar popup to copy',
     badgeSiteRejected: 'Field rejected emojis — switch to passphrase',
+    badgeProviderFallback: 'Passphrase mode (emojis unsupported here)',
     switchToPassphrase: 'Use passphrase',
+    previewClickToReveal: 'Click to show',
+    previewShow: 'Show',
+    previewHide: 'Hide',
     domainRulesHeading: 'Site preset (no passwords stored)',
     domainNoStoreNote: 'Saves preset only for this hostname — never passwords.',
     domainPresetLabel: 'Policy preset',
@@ -155,7 +167,11 @@ const germanExtendedStrings: ExtendedStrings = {
     badgeShadowDom: 'Im Shadow DOM — vor Absenden prüfen',
     badgeIframeHint: 'Fremd-Iframe erkannt — im Popup kopieren',
     badgeSiteRejected: 'Feld hat Emojis abgelehnt — Passphrase nutzen',
+    badgeProviderFallback: 'Passphrase aktiv (Emojis hier nicht unterstützt)',
     switchToPassphrase: 'Passphrase nutzen',
+    previewClickToReveal: 'Klicken zum Anzeigen',
+    previewShow: 'Anzeigen',
+    previewHide: 'Ausblenden',
     domainRulesHeading: 'Seiten-Regel (keine Passwörter gespeichert)',
     domainNoStoreNote: 'Speichert nur Vorgaben pro Hostname — niemals Passwörter.',
     domainPresetLabel: 'Policy-Vorgabe',

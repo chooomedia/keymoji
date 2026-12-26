@@ -1,14 +1,47 @@
+import { normalizeHostname } from '../core/browserApi';
 import type { GenerationMode } from '../core/domainRules';
+import type { SeparatorOption } from '../core/emojiGenerator';
+import providerRulesData from '../data/providerRules.json';
+
+export interface ProviderRule {
+    suffix: string;
+    mode: GenerationMode;
+    separator?: SeparatorOption;
+    maxLength?: number;
+}
 
 export interface PolicyReport {
     asciiRestricted: boolean;
-    asciiReason: 'pattern' | 'hint' | null;
+    asciiReason: 'pattern' | 'hint' | 'provider' | null;
+    providerMatched: boolean;
     maxLength: number | null;
     minLength: number | null;
     emojiOverflow: boolean;
     recommendedMode: GenerationMode;
     inShadowDom: boolean;
     hasCrossOriginIframe: boolean;
+}
+
+const PROVIDER_RULES: readonly ProviderRule[] = (
+    providerRulesData as { rules?: ProviderRule[] }
+).rules ?? [];
+
+/**
+ * Local static provider ruleset check (no open API exists to query arbitrary
+ * sites for emoji password support; runs 100% locally with zero network calls).
+ */
+export function matchProviderRule(
+    rawHostname: string | null | undefined
+): ProviderRule | null {
+    const host = normalizeHostname(rawHostname);
+    if (!host) return null;
+    for (const rule of PROVIDER_RULES) {
+        const suffix = rule.suffix.toLowerCase();
+        if (host === suffix || host.endsWith(`.${suffix}`)) {
+            return rule;
+        }
+    }
+    return null;
 }
 
 const ASCII_HINT_REGEX =
@@ -118,27 +151,42 @@ function detectCrossOriginIframe(doc: Document): boolean {
 export function analyzePasswordPolicy(params: {
     pattern?: string | null;
     hintText?: string | null;
+    hostname?: string | null;
     maxLength?: number | null;
     minLength?: number | null;
     candidateUtf16Length: number;
     inShadowDom?: boolean;
     hasCrossOriginIframe?: boolean;
 }): PolicyReport {
+    const providerRule = matchProviderRule(params.hostname);
+    const providerAscii = providerRule?.mode === 'passphrase';
     const patternAscii = isPatternAsciiRestricted(params.pattern);
     const hintAscii = !patternAscii && isHintTextAsciiRestricted(params.hintText);
-    const asciiRestricted = patternAscii || hintAscii;
-    const asciiReason: PolicyReport['asciiReason'] = patternAscii
-        ? 'pattern'
-        : hintAscii
-          ? 'hint'
-          : null;
+    const asciiRestricted = providerAscii || patternAscii || hintAscii;
+    const asciiReason: PolicyReport['asciiReason'] = providerAscii
+        ? 'provider'
+        : patternAscii
+          ? 'pattern'
+          : hintAscii
+            ? 'hint'
+            : null;
 
-    const maxLength =
+    const inputMaxLength =
         typeof params.maxLength === 'number' &&
         Number.isFinite(params.maxLength) &&
         params.maxLength > 0
             ? Math.floor(params.maxLength)
             : null;
+    const ruleMaxLength =
+        typeof providerRule?.maxLength === 'number' &&
+        Number.isFinite(providerRule.maxLength) &&
+        providerRule.maxLength > 0
+            ? Math.floor(providerRule.maxLength)
+            : null;
+    const maxLength =
+        inputMaxLength !== null && ruleMaxLength !== null
+            ? Math.min(inputMaxLength, ruleMaxLength)
+            : inputMaxLength ?? ruleMaxLength;
     const minLength =
         typeof params.minLength === 'number' &&
         Number.isFinite(params.minLength) &&
@@ -157,6 +205,7 @@ export function analyzePasswordPolicy(params: {
     return {
         asciiRestricted,
         asciiReason,
+        providerMatched: providerAscii,
         maxLength,
         minLength,
         emojiOverflow,
@@ -168,7 +217,8 @@ export function analyzePasswordPolicy(params: {
 
 export function analyzePasswordInput(
     input: HTMLInputElement,
-    candidateUtf16Length: number
+    candidateUtf16Length: number,
+    hostname?: string | null
 ): PolicyReport {
     const rootNode = input.getRootNode();
     const inShadowDom =
@@ -179,6 +229,7 @@ export function analyzePasswordInput(
     return analyzePasswordPolicy({
         pattern: input.getAttribute('pattern'),
         hintText: collectNearbyHintText(input),
+        hostname,
         maxLength: maxLen,
         minLength: minLen,
         candidateUtf16Length,

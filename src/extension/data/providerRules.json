@@ -1,0 +1,19 @@
+{
+    "version": 1,
+    "rules": [
+        { "suffix": "apple.com", "mode": "passphrase", "separator": "-" },
+        { "suffix": "icloud.com", "mode": "passphrase", "separator": "-" },
+        { "suffix": "paypal.com", "mode": "passphrase", "separator": "-", "maxLength": 20 },
+        { "suffix": "adobe.com", "mode": "passphrase", "separator": "-" },
+        { "suffix": "live.com", "mode": "passphrase", "separator": "-" },
+        { "suffix": "microsoftonline.com", "mode": "passphrase", "separator": "-" },
+        { "suffix": "amazon.com", "mode": "passphrase", "separator": "-" },
+        { "suffix": "amazon.de", "mode": "passphrase", "separator": "-" },
+        { "suffix": "postfinance.ch", "mode": "passphrase", "separator": "-" },
+        { "suffix": "ubs.com", "mode": "passphrase", "separator": "-" },
+        { "suffix": "raiffeisen.ch", "mode": "passphrase", "separator": "-" },
+        { "suffix": "sbb.ch", "mode": "passphrase", "separator": "-" },
+        { "suffix": "swisscom.ch", "mode": "passphrase", "separator": "-" },
+        { "suffix": "chase.com", "mode": "passphrase", "separator": "-" }
+    ]
+}
