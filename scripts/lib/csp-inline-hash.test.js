@@ -126,3 +126,13 @@ test('CSP: Repo-Policy bleibt ohne Hashes (Injection gehört in den Job)', () =>
         'deploy/htaccess.conf sollte keine Build-Hashes tragen (Quelle bleibt stabil)'
     );
 });
+
+test('CSP: font-src erlaubt self und cdn.jsdelivr.net (S3)', () => {
+    const fontSrc = directivesOf(repoPolicy).find((d) => d.name === 'font-src');
+    assert.ok(fontSrc, 'deploy/htaccess.conf fehlt font-src-Direktive');
+    assert.ok(fontSrc.sources.includes("'self'"), "font-src fehlt 'self'");
+    assert.ok(
+        fontSrc.sources.includes('https://cdn.jsdelivr.net'),
+        'font-src fehlt https://cdn.jsdelivr.net'
+    );
+});

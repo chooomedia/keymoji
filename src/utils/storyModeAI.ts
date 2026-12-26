@@ -553,8 +553,6 @@ async function callApertus(
             : window.location.origin);
     const proxyUrl = `${apiBase}/story`;
 
-    console.log('🔗 [Apertus] Calling proxy:', proxyUrl);
-
     const response = await fetchWithTimeout(
         proxyUrl,
         {
@@ -573,17 +571,8 @@ async function callApertus(
         120000 // 120 second timeout (n8n workflows can take longer)
     );
 
-    // Get response text first (for better error handling)
+    // Get response text first (for better error handling — never log raw AI output in production)
     const responseText = await response.text();
-    console.log(
-        '📥 [Apertus] Raw response text:',
-        responseText.substring(0, 500)
-    );
-    console.log(
-        '📥 [Apertus] Response status:',
-        response.status,
-        response.statusText
-    );
     console.log(
         '📥 [Apertus] Response headers:',
         Object.fromEntries(response.headers.entries())
