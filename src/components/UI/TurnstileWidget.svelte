@@ -131,29 +131,31 @@
     }
 </script>
 
-<div
-    class="turnstile-card rounded-xl border border-gray-light dark:border-aubergine-800 bg-white dark:bg-aubergine-900"
->
+<div class="turnstile-card">
     {#if failed}
         <p class="turnstile-error text-sm text-yellow-700 dark:text-yellow-400" role="status">
             {errorMessage} The form can still be submitted.
         </p>
     {:else}
         <span class="sr-only" id={labelId}>{label}</span>
-        <div bind:this={container} aria-labelledby={labelId}></div>
+        <div class="turnstile-slot" bind:this={container} aria-labelledby={labelId}></div>
     {/if}
 </div>
 
 <style>
-    /* Card im Stil der Input-Komponente: gleiche Runde, gleiche Border und
-       Background in hell und dunkel. min-h hält den Platz für das 65px-Widget
-       frei, damit beim Laden kein Layout springt. */
+    /* Rahmenloser Container: Cloudflare Turnstile bringt seinen eigenen Rahmen
+       mit; min-height hält die 65px-Widget-Höhe beim Laden stabil. */
     .turnstile-card {
         display: flex;
         align-items: center;
         justify-content: center;
-        min-height: 83px;
-        padding: 0.5rem;
+        width: 100%;
+        min-height: 65px;
+    }
+    .turnstile-slot {
+        display: flex;
+        justify-content: center;
+        width: 100%;
     }
     .turnstile-error {
         margin: 0;
