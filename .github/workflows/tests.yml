@@ -7,6 +7,13 @@ on:
         branches: [main]
     workflow_dispatch:
 
+permissions:
+    contents: read
+
+concurrency:
+    group: tests-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
     typecheck:
         name: TypeScript Check
@@ -14,10 +21,10 @@ jobs:
 
         steps:
             - name: Checkout code
-              uses: actions/checkout@v4
+              uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
             - name: Setup Node.js
-              uses: actions/setup-node@v4
+              uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
               with:
                   node-version: '20.x'
                   cache: 'npm'
@@ -34,10 +41,10 @@ jobs:
 
         steps:
             - name: Checkout code
-              uses: actions/checkout@v4
+              uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
             - name: Setup Node.js
-              uses: actions/setup-node@v4
+              uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
               with:
                   node-version: '20.x'
                   cache: 'npm'
@@ -64,7 +71,7 @@ jobs:
         # Abweichung ist genau die beabsichtigte Gutter, kein Regression.
         steps:
             - name: Checkout head
-              uses: actions/checkout@v4
+              uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
             - name: Checkout reference tree (baseline 8504fcc)
               # actions/checkout löst rohe SHAs nicht auf (Branch/Tag-Check);
@@ -74,7 +81,7 @@ jobs:
                 git worktree add ref-tree FETCH_HEAD
 
             - name: Setup Node.js
-              uses: actions/setup-node@v4
+              uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
               with:
                 node-version: '20.x'
                 cache: 'npm'
@@ -98,8 +105,10 @@ jobs:
             - name: Build head
               run: npm run build
 
-            - name: SEO build-output checks (h1, hreflang)
-              run: node --test scripts/lib/seo-build-output.test.js
+            - name: SEO build-output & schema checks (h1, hreflang, JSON-LD)
+              run: |
+                npm run validate:schema
+                node --test scripts/lib/seo-build-output.test.js
 
             - name: Layout + contrast regression
               run: |
@@ -115,7 +124,7 @@ jobs:
 
             - name: Upload footer alignment screenshots
               if: always()
-              uses: actions/upload-artifact@v4
+              uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
               with:
                 name: footer-alignment-screenshots
                 path: docs/audit/screenshots/package1/after
@@ -128,7 +137,7 @@ jobs:
 
             - name: Upload blog column screenshots
               if: always()
-              uses: actions/upload-artifact@v4
+              uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
               with:
                 name: blog-column-screenshots
                 path: docs/audit/screenshots/blogcolumn/after
@@ -141,7 +150,7 @@ jobs:
 
             - name: Upload scrollbar screenshots
               if: always()
-              uses: actions/upload-artifact@v4
+              uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
               with:
                 name: scrollbar-screenshots
                 path: docs/audit/screenshots/scrollbar/after
@@ -154,7 +163,7 @@ jobs:
 
             - name: Upload blog image screenshots
               if: always()
-              uses: actions/upload-artifact@v4
+              uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
               with:
                 name: blog-image-screenshots
                 path: docs/audit/screenshots/blogimages/after
@@ -166,10 +175,10 @@ jobs:
 
         steps:
             - name: Checkout code
-              uses: actions/checkout@v4
+              uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
             - name: Setup Node.js
-              uses: actions/setup-node@v4
+              uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
               with:
                   node-version: '20.x'
                   cache: 'npm'
