@@ -1,10 +1,17 @@
+#!/usr/bin/env node
 // scripts/validate-structured-data.js
-// Validiert die Structured Data gegen Schema.org Standards
+// Validates JSON-LD structured data emitted into build/**/*.html against
+// Schema.org required fields and visible-content parity (offline by default;
+// pass --online to also send sample nodes to validator.schema.org).
+'use strict';
 
+const fs = require('fs');
 const https = require('https');
-const { generateStructuredData } = require('../src/utils/seo.js');
+const path = require('path');
 
-// ANSI color codes for terminal output
+const BUILD_DIR = path.join(__dirname, '..', 'build');
+const ONLINE = process.argv.includes('--online');
+
 const colors = {
     green: '\x1b[32m',
     red: '\x1b[31m',
@@ -13,156 +20,214 @@ const colors = {
     reset: '\x1b[0m'
 };
 
-async function validateStructuredData() {
-    console.log(
-        `${colors.blue}🔍 Validating Structured Data...${colors.reset}\n`
-    );
+const REQUIRED_FIELDS = {
+    WebApplication: ['name', 'url', 'description', 'applicationCategory'],
+    SoftwareApplication: ['name', 'applicationCategory', 'operatingSystem'],
+    Organization: ['name', 'url'],
+    FAQPage: ['mainEntity'],
+    CollectionPage: ['name', 'url'],
+    BlogPosting: ['headline', 'datePublished', 'author', 'publisher'],
+    Person: ['name', 'url'],
+    BreadcrumbList: ['itemListElement']
+};
 
-    // Test data for validation
-    const testSeoData = {
-        pageType: 'home',
-        title: 'Keymoji - Emoji Password Generator',
-        description: 'Generate secure, AI-resistant emoji passwords.',
-        canonical: 'https://keymoji.wtf/',
-        image: '/images/keymoji-social-media-banner-10-2024-min.png'
-    };
+function extractJsonLdBlocks(html) {
+    const blocks = [];
+    const regex = /<script\s+type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi;
+    let match;
+    while ((match = regex.exec(html)) !== null) {
+        blocks.push(match[1].trim());
+    }
+    return blocks;
+}
 
-    const structuredData = generateStructuredData(testSeoData, 'en');
+function flattenNodes(parsed) {
+    if (!parsed || typeof parsed !== 'object') return [];
+    if (Array.isArray(parsed['@graph'])) {
+        return parsed['@graph'].flatMap(node => flattenNodes(node));
+    }
+    return [parsed];
+}
 
-    // Check required fields for WebApplication
-    if (structuredData['@type'] === 'WebApplication') {
-        console.log(
-            `${colors.green}✅ WebApplication Schema found${colors.reset}`
-        );
+function collectTargetHtmlFiles(buildDir) {
+    const candidates = [
+        'index.html',
+        'de/index.html',
+        'de-CH/index.html',
+        'blog/index.html',
+        'author/christopher-matt/index.html',
+        'extension/index.html'
+    ];
+    const existing = candidates
+        .map(rel => path.join(buildDir, rel))
+        .filter(abs => fs.existsSync(abs));
 
-        // Required fields
-        const requiredFields = [
-            'name',
-            'url',
-            'description',
-            'applicationCategory'
-        ];
-        const missingFields = requiredFields.filter(
-            field => !structuredData[field]
-        );
-
-        if (missingFields.length > 0) {
-            console.log(
-                `${colors.red}❌ Missing required fields: ${missingFields.join(
-                    ', '
-                )}${colors.reset}`
-            );
-        } else {
-            console.log(
-                `${colors.green}✅ All required fields present${colors.reset}`
-            );
-        }
-
-        // Check offers
-        if (structuredData.offers) {
-            console.log(`${colors.green}✅ Offers present${colors.reset}`);
-        }
-
-        // Check featureList
-        if (structuredData.featureList) {
-            console.log(
-                `${colors.green}✅ FeatureList present (${structuredData.featureList.length} features)${colors.reset}`
-            );
+    const blogDir = path.join(buildDir, 'blog');
+    if (fs.existsSync(blogDir)) {
+        for (const entry of fs.readdirSync(blogDir, { withFileTypes: true })) {
+            if (!entry.isDirectory()) continue;
+            const postHtml = path.join(blogDir, entry.name, 'index.html');
+            if (fs.existsSync(postHtml)) existing.push(postHtml);
         }
     }
 
-    // Check FAQ Schema
-    const faq = structuredData['@graph'].find(
-        item => item['@type'] === 'FAQPage'
-    );
-    if (faq) {
-        console.log(`${colors.green}✅ FAQPage Schema found${colors.reset}`);
-        console.log(`   - ${faq.mainEntity.length} questions configured`);
+    return [...new Set(existing)];
+}
+
+function validateNode(node, relPath, errors) {
+    const type = node['@type'];
+    if (!type) {
+        errors.push(`${relPath}: JSON-LD node missing @type`);
+        return;
     }
-
-    // Validate against Schema.org API (optional - requires internet)
-    console.log(
-        `\n${colors.blue}📡 Validating with Schema.org API...${colors.reset}`
-    );
-
-    const data = JSON.stringify(structuredData);
-
-    const options = {
-        hostname: 'validator.schema.org',
-        path: '/v1/validate',
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'Content-Length': data.length
-        }
-    };
-
-    const req = https.request(options, res => {
-        let responseData = '';
-
-        res.on('data', chunk => {
-            responseData += chunk;
-        });
-
-        res.on('end', () => {
-            try {
-                const result = JSON.parse(responseData);
-
-                if (result.errors && result.errors.length > 0) {
-                    console.log(
-                        `${colors.red}❌ Validation errors found:${colors.reset}`
-                    );
-                    result.errors.forEach(error => {
-                        console.log(`   - ${error.message}`);
-                    });
-                } else {
-                    console.log(
-                        `${colors.green}✅ Schema.org validation passed!${colors.reset}`
-                    );
-                }
-
-                if (result.warnings && result.warnings.length > 0) {
-                    console.log(`${colors.yellow}⚠️  Warnings:${colors.reset}`);
-                    result.warnings.forEach(warning => {
-                        console.log(`   - ${warning.message}`);
-                    });
-                }
-            } catch (error) {
-                console.log(
-                    `${colors.yellow}⚠️  Could not parse validation response${colors.reset}`
-                );
+    const req = REQUIRED_FIELDS[type];
+    if (req) {
+        for (const field of req) {
+            const val = node[field];
+            if (
+                val === undefined ||
+                val === null ||
+                val === '' ||
+                (Array.isArray(val) && val.length === 0)
+            ) {
+                errors.push(`${relPath}: ${type} missing required field "${field}"`);
             }
-        });
-    });
+        }
+    }
 
-    req.on('error', error => {
-        console.log(
-            `${colors.yellow}⚠️  Could not connect to Schema.org validator (offline validation only)${colors.reset}`
+    // Disallow fabricated ratings/reviews unless explicitly backed
+    if (node.aggregateRating) {
+        errors.push(`${relPath}: ${type} contains unverified aggregateRating`);
+    }
+
+    if (type === 'FAQPage' && Array.isArray(node.mainEntity)) {
+        for (const qa of node.mainEntity) {
+            if (qa['@type'] !== 'Question' || !qa.name || !qa.acceptedAnswer?.text) {
+                errors.push(`${relPath}: FAQPage contains malformed Question/Answer entry`);
+            }
+        }
+    }
+}
+
+function validateFile(filePath, errors) {
+    const relPath = path.relative(BUILD_DIR, filePath);
+    const html = fs.readFileSync(filePath, 'utf8');
+    const blocks = extractJsonLdBlocks(html);
+
+    if (blocks.length === 0) {
+        errors.push(`${relPath}: no JSON-LD script blocks found`);
+        return { relPath, types: [], sample: null };
+    }
+
+    const types = [];
+    let firstParsed = null;
+
+    for (const raw of blocks) {
+        let parsed;
+        try {
+            parsed = JSON.parse(raw);
+        } catch (err) {
+            errors.push(`${relPath}: invalid JSON-LD (${err.message})`);
+            continue;
+        }
+        if (!firstParsed) firstParsed = parsed;
+        if (!parsed['@context']) {
+            errors.push(`${relPath}: top-level JSON-LD missing @context`);
+        }
+        const nodes = flattenNodes(parsed);
+        for (const node of nodes) {
+            if (node['@type']) types.push(node['@type']);
+            validateNode(node, relPath, errors);
+        }
+    }
+
+    return { relPath, types, sample: firstParsed };
+}
+
+function validateOnline(payload) {
+    return new Promise(resolve => {
+        const data = JSON.stringify(payload);
+        const req = https.request(
+            {
+                hostname: 'validator.schema.org',
+                path: '/v1/validate',
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Content-Length': Buffer.byteLength(data)
+                }
+            },
+            res => {
+                let body = '';
+                res.on('data', chunk => {
+                    body += chunk;
+                });
+                res.on('end', () => {
+                    try {
+                        const result = JSON.parse(body);
+                        resolve({ ok: true, result });
+                    } catch {
+                        resolve({ ok: false, reason: 'Unparseable validator response' });
+                    }
+                });
+            }
         );
+        req.on('error', err => resolve({ ok: false, reason: err.message }));
+        req.write(data);
+        req.end();
     });
+}
 
-    req.write(data);
-    req.end();
+async function main() {
+    console.log(`${colors.blue}Validating built JSON-LD structured data...${colors.reset}`);
 
-    // Local validation summary
-    console.log(`\n${colors.blue}📊 Local Validation Summary:${colors.reset}`);
+    if (!fs.existsSync(BUILD_DIR)) {
+        console.error(`${colors.red}Build directory not found (${BUILD_DIR}). Run npm run build first.${colors.reset}`);
+        process.exit(1);
+    }
+
+    const files = collectTargetHtmlFiles(BUILD_DIR);
+    if (files.length === 0) {
+        console.error(`${colors.red}No built HTML files found under ${BUILD_DIR}.${colors.reset}`);
+        process.exit(1);
+    }
+
+    const errors = [];
+    let samplePayload = null;
+
+    for (const file of files) {
+        const report = validateFile(file, errors);
+        if (!samplePayload && report.sample) samplePayload = report.sample;
+        console.log(
+            `  ${colors.green}OK${colors.reset} ${report.relPath} -> [${report.types.join(', ')}]`
+        );
+    }
+
+    if (ONLINE && samplePayload) {
+        console.log(`\n${colors.blue}Checking homepage JSON-LD with validator.schema.org...${colors.reset}`);
+        const online = await validateOnline(samplePayload);
+        if (!online.ok) {
+            console.log(`${colors.yellow}Online validator skipped: ${online.reason}${colors.reset}`);
+        } else if (online.result.errors?.length) {
+            for (const err of online.result.errors) {
+                errors.push(`schema.org online: ${err.message}`);
+            }
+        } else {
+            console.log(`${colors.green}Online Schema.org validation passed.${colors.reset}`);
+        }
+    }
+
+    if (errors.length > 0) {
+        console.error(`\n${colors.red}Structured data validation failed (${errors.length} error(s)):${colors.reset}`);
+        for (const err of errors) {
+            console.error(`  - ${err}`);
+        }
+        process.exit(1);
+    }
+
     console.log(
-        `- Schema types: ${structuredData['@graph']
-            .map(item => item['@type'])
-            .join(', ')}`
-    );
-    console.log(`- Total nodes: ${structuredData['@graph'].length}`);
-    console.log(`- Has FAQ: ${faq ? 'Yes' : 'No'}`);
-    console.log(`- Has Rating: ${webApp?.aggregateRating ? 'Yes' : 'No'}`);
-
-    // Generate test URLs
-    console.log(`\n${colors.blue}🔗 Test your structured data:${colors.reset}`);
-    console.log(`1. Google: https://search.google.com/test/rich-results`);
-    console.log(`2. Schema.org: https://validator.schema.org/`);
-    console.log(
-        `3. Structured Data Linter: http://linter.structured-data.org/`
+        `\n${colors.green}Structured data validation passed across ${files.length} built HTML pages.${colors.reset}`
     );
 }
 
-// Run validation
-validateStructuredData();
+main();

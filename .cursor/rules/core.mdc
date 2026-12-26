@@ -19,7 +19,7 @@ Keymoji ist eine Svelte-Anwendung für sichere Emoji-Passwort-Generierung mit Ma
 ## Verbotene Patterns
 
 1. Direkte `fetch()` Calls — immer `cachedFetch` aus `utils/apiCache.js`
-2. Klassische Svelte Stores wo Runes möglich
+2. Svelte-5-Runes im aktiven Svelte-3-Code — bestehende Svelte-3-Stores beibehalten (Svelte 5 nur als eigenes Migrationsprojekt)
 3. Inline Styles — nur Tailwind CSS
 4. Doppelte API-Calls — Daten zwischen Komponenten weitergeben
 5. Console Logs in Production — nur via `isDevelopment()`

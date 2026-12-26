@@ -72,6 +72,7 @@ function organization() {
 
 function webApplication({ canonicalUrl, description, image, inLanguage }) {
     return {
+        '@context': 'https://schema.org',
         '@type': 'WebApplication',
         '@id': `${BASE_URL}/#webapp`,
         name: 'Keymoji',

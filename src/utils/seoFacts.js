@@ -26,6 +26,41 @@ const staticPages = eval(
         ')'
 );
 
+// Neueste Release-Metadaten direkt aus src/data/versions.js lesen, damit die
+// statische /versions/-Shell nie auf einer hartkodierten Altversion stehen bleibt.
+function loadLatestVersionSummary() {
+    try {
+        const versionsSrc = fs.readFileSync(
+            path.join(__dirname, '..', 'data', 'versions.js'),
+            'utf8'
+        );
+        const versionsObj = eval(
+            '(' + extractObjectLiteral(versionsSrc, 'export const versions = ', 'versions') + ')'
+        );
+        const latestKey = Object.keys(versionsObj)[0];
+        const entry = latestKey ? versionsObj[latestKey] : null;
+        if (!latestKey || !entry) return null;
+        const highlights = [];
+        for (const section of Object.values(entry.core || {})) {
+            if (section && Array.isArray(section.improvements)) {
+                for (const item of section.improvements) {
+                    if (typeof item === 'string' && highlights.length < 4) {
+                        highlights.push(item);
+                    }
+                }
+            }
+        }
+        return {
+            version: latestKey,
+            date: entry.date || '',
+            highlights
+        };
+    } catch (err) {
+        return null;
+    }
+}
+const latestVersionSummary = loadLatestVersionSummary();
+
 // Lokalisierter Seiten-Titel für den statischen H1 (SE Ranking 23.12.: H1
 // fehlte auf Home und Blog-Index). Quelle wie in der App: die Sprachdatei
 // unter $translations.index.pageTitle (src/index.svelte). tlh/sjn haben keine
@@ -149,15 +184,28 @@ function generateFallbackContent(routeType, lang) {
         // Paket B: Content-HTML für #preload-content (semantisch, Styles
         // aus scripts/lib/preload-screen.js). Ohne JS sichtbar, kein
         // Noscript-Overlay mehr nötig.
+        const versionHeading = latestVersionSummary
+            ? `v${escapeHtml(latestVersionSummary.version)}${latestVersionSummary.date ? ` - ${escapeHtml(latestVersionSummary.date)}` : ''}`
+            : 'Keymoji Releases';
+        const currentLabel =
+            lang === 'de' || lang === 'de-CH' ? 'Aktuelle Version' : 'Current Version';
+        const highlights =
+            latestVersionSummary && latestVersionSummary.highlights.length > 0
+                ? latestVersionSummary.highlights
+                : [
+                      'Local emoji password generation',
+                      'Security and session hardening',
+                      'Multilingual static pre-rendering'
+                  ];
+        const itemsHtml = highlights
+            .map(item => `<li>${escapeHtml(item)}</li>`)
+            .join('\n            ');
         return `<h1>🔑 ${title}</h1>
         <p>${description}</p>
-        <h2>v0.7.7 - November 16, 2025</h2>
-        <p><strong>Current Version</strong></p>
+        <h2>${versionHeading}</h2>
+        <p><strong>${currentLabel}</strong></p>
         <ul>
-            <li>Code cleanup and quality improvements</li>
-            <li>UI/UX optimizations</li>
-            <li>Routing and static HTML generation improvements</li>
-            <li>Translation updates for all 15 languages</li>
+            ${itemsHtml}
         </ul>`;
     }
     
