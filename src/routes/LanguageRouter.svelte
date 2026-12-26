@@ -51,7 +51,7 @@
     const routeEntries = ROUTE_FAMILIES.flatMap((family) => {
         const bases = family.lang
             ? [family.segment, `${family.segment}/`, `/:lang/${family.segment}`, `/:lang/${family.segment}/`]
-            : [family.segment];
+            : [family.segment, `${family.segment}/`];
         return bases.map((base) => ({
             path: `/${base}`,
             message: family.message,
@@ -237,6 +237,13 @@
             const target = article ? `/blog/${article}/` : '/blog/';
             console.log('🔄 LanguageRouter: legacy localized blog path ->', target);
             navigate(target, { replace: true });
+            return;
+        }
+
+        // /xx/extension -> /extension/ : Extension-Landingpage ist englisch-only.
+        if (/^\/(de|de-CH|nl|es|it|fr|pl|ru|tr|af|ja|ko)\/extension\/?$/.test(window.location.pathname)) {
+            console.log('🔄 LanguageRouter: localized extension path -> /extension/');
+            navigate('/extension/', { replace: true });
             return;
         }
 

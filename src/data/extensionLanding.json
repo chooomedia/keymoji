@@ -2,7 +2,7 @@
     "version": "0.2.0",
     "canonicalPath": "/extension",
     "meta": {
-        "title": "Keymoji Browser Extension - Local Emoji Password Generator for Chrome & Firefox",
+        "title": "Keymoji Extension – Local Emoji Password Generator",
         "description": "Generate emoji passwords and ASCII passphrases locally in Chrome, Edge, Brave, and Firefox. Zero password storage, zero network calls.",
         "keywords": "emoji password extension, local password generator chrome, firefox password generator extension, privacy-first password generator, passphrase generator extension"
     },

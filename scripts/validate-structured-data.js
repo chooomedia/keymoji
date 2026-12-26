@@ -21,6 +21,7 @@ const colors = {
 };
 
 const REQUIRED_FIELDS = {
+    WebPage: ['name', 'url'],
     WebApplication: ['name', 'url', 'description', 'applicationCategory'],
     SoftwareApplication: ['name', 'applicationCategory', 'operatingSystem'],
     Organization: ['name', 'url'],
@@ -54,6 +55,8 @@ function collectTargetHtmlFiles(buildDir) {
         'index.html',
         'de/index.html',
         'de-CH/index.html',
+        'versions/index.html',
+        'contact/index.html',
         'blog/index.html',
         'author/christopher-matt/index.html',
         'extension/index.html'
@@ -133,6 +136,13 @@ function validateFile(filePath, errors) {
         if (!firstParsed) firstParsed = parsed;
         if (!parsed['@context']) {
             errors.push(`${relPath}: top-level JSON-LD missing @context`);
+        }
+        if (Array.isArray(parsed['@graph'])) {
+            for (const child of parsed['@graph']) {
+                if (child && typeof child === 'object' && '@context' in child) {
+                    errors.push(`${relPath}: @graph child "${child['@type'] || 'unknown'}" contains redundant @context`);
+                }
+            }
         }
         const nodes = flattenNodes(parsed);
         for (const node of nodes) {

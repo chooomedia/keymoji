@@ -99,3 +99,69 @@ test('Build-Output: homepageGraph inLanguage umfasst alle 13 indexierten Sprache
         assert.ok(!/Unknackbar/i.test(html), `Governance-Verstoß "Unknackbar" in ${langDir || 'root'}/index.html`);
     }
 });
+
+test('Build-Output: 0 verwaiste Sitemap-URLs (alle haben eingehende statische Links) und kein build/en/', { skip: !hasBuild }, () => {
+    assert.ok(!fs.existsSync(path.join(BUILD_DIR, 'en')), 'build/en/ darf nicht erzeugt werden (/en/* 301t auf /*)');
+
+    const sitemap = fs.readFileSync(path.join(BUILD_DIR, 'sitemap.xml'), 'utf8');
+    const smPaths = [...sitemap.matchAll(/<loc>https:\/\/keymoji\.wtf([^<]*)<\/loc>/g)].map(m => m[1] || '/');
+    const inlinks = new Map(smPaths.map(p => [p, 0]));
+
+    for (const file of htmlFiles()) {
+        const html = fs.readFileSync(file, 'utf8');
+        for (const m of html.matchAll(/<a\s[^>]*href="([^"]+)"/g)) {
+            let href = m[1].replace(/^https:\/\/keymoji\.wtf/, '').split(/[?#]/)[0];
+            if (!href.startsWith('/')) continue;
+            if (href !== '/' && !href.endsWith('/') && !/\.\w+$/.test(href)) href += '/';
+            if (inlinks.has(href)) inlinks.set(href, inlinks.get(href) + 1);
+        }
+    }
+
+    const orphans = [...inlinks.entries()].filter(([, count]) => count === 0).map(([p]) => p);
+    assert.deepStrictEqual(orphans, [], `Verwaiste Sitemap-URLs ohne statischen <a href>-Link:\n${orphans.join('\n')}`);
+});
+
+test('Build-Output: English-only Seiten ohne hreflang, eindeutige de/de-CH Metadaten, Längen & lokalisierte Contact-H1s', { skip: !hasBuild }, () => {
+    const extractTitle = html => (html.match(/<title>(.*?)<\/title>/) || [])[1] || '';
+    const extractDesc = html => (html.match(/<meta\s+name="description"\s+content="([^"]*)"/) || [])[1] || '';
+
+    for (const rel of ['extension/index.html', 'blog/index.html', 'blog/emoji-passwords/index.html', 'author/christopher-matt/index.html']) {
+        const html = fs.readFileSync(path.join(BUILD_DIR, rel), 'utf8');
+        assert.ok(!/rel="alternate"\s+hreflang="/.test(html), `${rel} darf keine hreflang-Alternates tragen`);
+    }
+
+    for (const sub of ['', 'versions', 'contact', 'privacy', 'legal']) {
+        const deHtml = fs.readFileSync(path.join(BUILD_DIR, 'de', sub, 'index.html'), 'utf8');
+        const chHtml = fs.readFileSync(path.join(BUILD_DIR, 'de-CH', sub, 'index.html'), 'utf8');
+        assert.notStrictEqual(extractTitle(deHtml), extractTitle(chHtml), `de vs de-CH doppelter Title auf /${sub}`);
+        assert.notStrictEqual(extractDesc(deHtml), extractDesc(chHtml), `de vs de-CH doppelte Description auf /${sub}`);
+    }
+
+    const homeHtml = fs.readFileSync(path.join(BUILD_DIR, 'index.html'), 'utf8');
+    const homeTitle = extractTitle(homeHtml).replace(/&amp;/g, '&');
+    assert.ok(homeTitle.length <= 60, `Home-Title zu lang (${homeTitle.length})`);
+    assert.match(homeTitle, /Emoji Password Generator/);
+
+    const extTitle = extractTitle(fs.readFileSync(path.join(BUILD_DIR, 'extension', 'index.html'), 'utf8'));
+    assert.ok(extTitle.length <= 60, `/extension/ Title zu lang (${extTitle.length})`);
+
+    for (const rel of ['author/christopher-matt/index.html', 'fr/privacy/index.html', 'ru/privacy/index.html']) {
+        const desc = extractDesc(fs.readFileSync(path.join(BUILD_DIR, rel), 'utf8'));
+        assert.ok(desc.length <= 155, `${rel} Description zu lang (${desc.length})`);
+    }
+
+    for (const lang of LANGS) {
+        const html = fs.readFileSync(path.join(BUILD_DIR, lang, 'contact', 'index.html'), 'utf8');
+        assert.ok(!/<h1>📧 Contact Us<\/h1>/.test(html), `${lang}/contact/ trägt englischen H1`);
+    }
+
+    for (const rel of ['versions/index.html', 'contact/index.html', 'privacy/index.html', 'legal/index.html']) {
+        const html = fs.readFileSync(path.join(BUILD_DIR, rel), 'utf8');
+        assert.match(html, /"@type":\s*"WebPage"/, `${rel} sollte WebPage statt WebApplication tragen`);
+        assert.ok(!/"@type":\s*"WebApplication"/.test(html), `${rel} darf kein WebApplication tragen`);
+    }
+
+    const htaccess = fs.readFileSync(path.join(__dirname, '..', '..', 'deploy', 'htaccess.conf'), 'utf8');
+    assert.ok(!/Header set X-Robots-Tag "index, follow"/.test(htaccess), 'deploy/htaccess.conf darf kein globales X-Robots-Tag setzen');
+    assert.match(htaccess, /\/extension\/\?\$\s+\/extension\/\s+\[R=301,L\]/);
+});

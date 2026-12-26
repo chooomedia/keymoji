@@ -11,7 +11,7 @@ cluster: "data-breaches"
 type: pillar
 tags: []
 keywords: []
-sources: ["OWASP Authentication Cheat Sheet - https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html", "Experian, Security Freeze - https://www.experian.com/freeze/center.html"]
+sources: ["OWASP Authentication Cheat Sheet - https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html", "Experian, Security Freeze - https://www.experian.com/help/credit-freeze/"]
 image:
   src: "images/data-breaches/data-breaches-identity-protection-recovery.webp"
   alt: "Scattered identity documents flowing back into a sealed vault with a rosette"
@@ -40,7 +40,7 @@ List every service where you reused the exposed password. Change each one, oldes
 
 If personal data (not just credentials) leaked, watch for follow-up signals: unexpected verification codes, password reset emails you did not request, or new accounts in your name. In the United States, a security freeze (also called a credit freeze) limits access to your credit report and blocks credit inquiries for new accounts. It is free to place and remove, and it must be placed separately at each of the three nationwide credit bureaus (Experian, Equifax, TransUnion). Check what the credit reporting agencies in your country offer.
 
-**Sources:** Experian, Security Freeze - https://www.experian.com/freeze/center.html
+**Sources:** Experian, Security Freeze - https://www.experian.com/help/credit-freeze/
 
 ## Prevent the next one
 

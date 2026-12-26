@@ -63,7 +63,7 @@ function startServer(dir) {
     return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(server)));
 }
 
-const PAGES = ['/', '/contact/', '/blog/'];
+const PAGES = ['/', '/contact/', '/blog/', '/extension/', '/blog/emoji-passwords/', '/de-CH/contact/'];
 
 test(
     'H1-Handoff: nie mehr als ein h1 im DOM, nach dem Handoff genau einer',
@@ -112,18 +112,29 @@ test(
                     handedOff = false;
                 }
                 await page.waitForTimeout(750);
-                const stats = await page.evaluate((pp) => ({
-                    ...window.__h1,
-                    final: document.querySelectorAll('h1').length,
-                    // Runtime-Updater (src/utils/seo.ts) darf auf dem
-                    // englisch-only Blog-Index keine /xx/blog/-Alternates
-                    // injizieren (SE Ranking 23.12., F4).
-                    badHreflang: pp === '/blog/'
-                        ? Array.from(document.querySelectorAll('link[rel="alternate"][hreflang]'))
-                              .map(l => l.getAttribute('href') || '')
-                              .filter(h => /keymoji\.wtf\/(de|de-CH|nl|es|it|fr|pl|ru|tr|af|ja|ko)\/blog/.test(h)).length
-                        : 0
-                }), pagePath);
+                const stats = await page.evaluate((pp) => {
+                    const hreflangLinks = Array.from(
+                        document.querySelectorAll('link[rel="alternate"][hreflang]')
+                    ).map(l => ({
+                        lang: l.getAttribute('hreflang') || '',
+                        href: l.getAttribute('href') || ''
+                    }));
+                    const isEnOnly = pp === '/blog/' || pp === '/blog/emoji-passwords/' || pp === '/extension/';
+                    return {
+                        ...window.__h1,
+                        final: document.querySelectorAll('h1').length,
+                        // Runtime-Updater (src/utils/seo.ts) darf auf English-only
+                        // Routen gar keine hreflang/x-default-Links injizieren und
+                        // auf /de-CH/* keine doppelt präfigierten URLs erzeugen.
+                        badHreflang: isEnOnly
+                            ? hreflangLinks.length
+                            : hreflangLinks.filter(l =>
+                                  /keymoji\.wtf\/(de|de-CH|nl|es|it|fr|pl|ru|tr|af|ja|ko)\/(de-CH|blog|extension)/.test(
+                                      l.href
+                                  )
+                              ).length
+                    };
+                }, pagePath);
                 await ctx.close();
                 report.push(`${pagePath}: max=${stats.max} final=${stats.final} ticks=${stats.ticks} handedOff=${handedOff} badHreflang=${stats.badHreflang}`);
                 if (!handedOff) failures.push(`${pagePath}: Handoff (#preload-screen entfernt) nicht beobachtet`);

@@ -20,6 +20,9 @@ export const AUTHOR = {
     imageAlt: 'Christopher Matt, creator of Keymoji',
     linkedin: 'https://www.linkedin.com/in/chooomedia/',
     sameAs: ['https://www.linkedin.com/in/chooomedia/', 'https://keymoji.wtf'],
+    // Kurze Meta-Description (<= 155 Zeichen) für Autorenseite
+    metaDescription:
+        'Christopher Matt is a Switzerland-based frontend developer (JavaScript, Svelte, PHP) and creator of Keymoji, a local emoji password generator.',
     // Kurze Bio für Autorenseite und Schema (nur belastbare Angaben)
     bio: [
         'Christopher Matt is the creator of Keymoji, an emoji password generator built as a progressive web app with Svelte. He works as a frontend developer (JavaScript, Svelte, PHP) and is based in Switzerland.',

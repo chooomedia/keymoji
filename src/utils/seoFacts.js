@@ -246,7 +246,24 @@ function generateFallbackContent(routeType, lang) {
     // Contact page fallback
     if (routeType === 'contact') {
         const isGerman = lang === 'de' || lang === 'de-CH';
-        const title = isGerman ? 'Kontakt' : 'Contact Us';
+        const contactTitles = {
+            en: 'Contact Us',
+            de: 'Kontakt',
+            'de-CH': 'Kontakt (Schweiz)',
+            es: 'Contacto',
+            nl: 'Contact',
+            it: 'Contatti',
+            fr: 'Contact',
+            pl: 'Kontakt',
+            ru: 'Контакты',
+            tr: 'İletişim',
+            af: 'Kontak',
+            ja: 'お問い合わせ',
+            ko: '문의하기',
+            tlh: 'Contact Us',
+            sjn: 'Contact Us'
+        };
+        const title = contactTitles[lang] || contactTitles.en;
         const description = isGerman
             ? 'Haben Sie Fragen oder Feedback zu Keymoji? Kontaktieren Sie uns für Support, Vorschläge oder Zusammenarbeit.'
             : 'Have questions or feedback about Keymoji? Contact us for support, suggestions, or collaboration.';
@@ -342,10 +359,58 @@ function generateFallbackContent(routeType, lang) {
     return '';
 }
 
+const INDEXED_LOCALES = [
+    ['en', 'English', '/'],
+    ['de', 'Deutsch', '/de/'],
+    ['de-CH', 'Deutsch (CH)', '/de-CH/'],
+    ['es', 'Español', '/es/'],
+    ['nl', 'Nederlands', '/nl/'],
+    ['it', 'Italiano', '/it/'],
+    ['fr', 'Français', '/fr/'],
+    ['pl', 'Polski', '/pl/'],
+    ['ru', 'Русский', '/ru/'],
+    ['tr', 'Türkçe', '/tr/'],
+    ['af', 'Afrikaans', '/af/'],
+    ['ja', '日本語', '/ja/'],
+    ['ko', '한국어', '/ko/']
+];
+
+// Compact static <nav> inside #preload-content so HTML-only crawlers discover
+// every locale home and localized utility route without JS hydration (TODO F5).
+function buildStaticNavHtml(routeType, lang) {
+    const isIndexedNonEn =
+        lang && lang !== 'en' && lang !== 'tlh' && lang !== 'sjn';
+    const prefix = isIndexedNonEn ? `/${lang}` : '';
+    const isDe = lang === 'de' || lang === 'de-CH';
+    const pageLinks = [
+        [prefix ? `${prefix}/` : '/', isDe ? 'Startseite' : 'Home'],
+        ['/extension/', isDe ? 'Browser-Extension' : 'Browser Extension'],
+        ['/blog/', 'Blog'],
+        [`${prefix}/versions/`, isDe ? 'Versionen' : 'Versions'],
+        [`${prefix}/contact/`, isDe ? 'Kontakt' : 'Contact'],
+        [`${prefix}/privacy/`, isDe ? 'Datenschutz' : 'Privacy'],
+        [`${prefix}/legal/`, isDe ? 'Impressum' : 'Legal']
+    ]
+        .map(([href, label]) => `<a href="${href}">${escapeHtml(label)}</a>`)
+        .join(' · ');
+
+    let nav = `\n            <nav aria-label="Site navigation"><p>${pageLinks}</p></nav>`;
+    if (routeType === 'home') {
+        const langLinks = INDEXED_LOCALES.map(
+            ([code, label, href]) =>
+                `<a href="${href}" hreflang="${code}">${escapeHtml(label)}</a>`
+        ).join(' · ');
+        nav += `\n            <nav aria-label="Languages"><p>${langLinks}</p></nav>`;
+    }
+    return nav;
+}
+
 // Kombinierter Content-Slot-Text: SEO-Sektion oder Fallback, wie ihn die
 // Producer bisher übergeben haben (seoSection || generateFallbackContent).
 function buildFactsHtml(routeType, lang) {
-    return buildStaticSeoSection(routeType, lang) || generateFallbackContent(routeType, lang);
+    const body = buildStaticSeoSection(routeType, lang) || generateFallbackContent(routeType, lang);
+    if (!body) return '';
+    return `${body}${buildStaticNavHtml(routeType, lang)}`;
 }
 
 module.exports = { escapeHtml, buildStaticSeoSection, generateFallbackContent, buildFactsHtml };

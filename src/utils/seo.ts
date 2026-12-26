@@ -121,18 +121,24 @@ export function generateAlternateUrls(url: string): AlternateUrl[] {
         }
     }
 
-    // Remove language prefix if present (e.g., /de/contact -> /contact)
-    const langPrefixPattern = /^\/[a-z-]+(\/|$)/;
-    const pathWithoutLang = path.replace(langPrefixPattern, '/');
+    // Remove language prefix only when the first segment is a known language code
+    // (case-aware for de-CH, plus app-only tlh/sjn). Prevents stripping English
+    // route segments like /extension/, /blog/, /contact/ or doubling /de-CH/.
+    const knownLangPrefixes = [...supportedLanguages, 'tlh', 'sjn'];
+    const langPrefixPattern = new RegExp(`^/(${knownLangPrefixes.join('|')})(?=/|$)`);
+    const pathWithoutLang = path.replace(langPrefixPattern, '') || '/';
 
     // Ensure path starts with /
     const cleanPath = pathWithoutLang.startsWith('/') ? pathWithoutLang : `/${pathWithoutLang}`;
 
-    // Blog ist englisch-only (siehe generate-sitemap.js blogIsEnglishOnly):
-    // es gibt keine lokalisierten /xx/blog/-Pflanzen, daher keine
-    // hreflang-Alternates - sonst erzeugte dieser Updater tote 404-Targets
-    // (SE Ranking 23.12., F2/F4).
-    if (cleanPath === '/blog' || cleanPath.startsWith('/blog/')) {
+    // English-only routes have no localized counterparts and must not emit
+    // hreflang alternates (prevents 404 targets and homepage hreflang leaks).
+    const englishOnlyPrefixes = ['/blog', '/extension', '/author', '/impressum'];
+    if (
+        englishOnlyPrefixes.some(
+            prefix => cleanPath === prefix || cleanPath.startsWith(`${prefix}/`)
+        )
+    ) {
         return [];
     }
 
@@ -358,15 +364,19 @@ export function updateMetaTags(seoData: SEOConfig, currentLanguage: string): voi
     // Generate alternate URLs for current page
     const alternateUrls = generateAlternateUrls(canonical);
     
-    // Remove existing hreflang links that might be outdated
+    // Remove existing dynamic hreflang links that might be outdated
     const existingHreflangLinks = document.querySelectorAll('link[rel="alternate"][hreflang]');
     existingHreflangLinks.forEach(link => {
-        // Only remove if it's not in the static HTML (check if it has a data attribute)
-        // Static hreflang links in public/index.html should remain
         if (!link.hasAttribute('data-static')) {
             link.remove();
         }
     });
+
+    // English-only routes (e.g. /blog/*, /extension/, /author/*) return []:
+    // do not inject hreflang or x-default tags on them.
+    if (alternateUrls.length === 0) {
+        return;
+    }
 
     // Add/update hreflang links for all languages
     // CRITICAL: Only add if not already present (avoid duplicates)

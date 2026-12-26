@@ -39,13 +39,14 @@ const OFFERS = [
         price: '0',
         priceCurrency: 'CHF',
         description: 'Free tier with daily generation limit'
-    },
-    {
-        '@type': 'Offer',
-        name: 'Pro',
-        description: 'Unlimited generations + AI Story Mode + advanced security'
     }
 ];
+
+function stripContext(node) {
+    if (!node || typeof node !== 'object') return node;
+    const { '@context': _ctx, ...rest } = node;
+    return rest;
+}
 
 function absoluteUrl(value) {
     if (!value || typeof value !== 'string') return '';
@@ -65,6 +66,22 @@ function organization() {
         contactPoint: {
             '@type': 'ContactPoint',
             contactType: 'customer support',
+            url: `${BASE_URL}/`
+        }
+    };
+}
+
+function webPage({ canonicalUrl, title, description, inLanguage }) {
+    return {
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        name: title,
+        url: canonicalUrl,
+        ...(description ? { description } : {}),
+        ...(inLanguage ? { inLanguage } : {}),
+        isPartOf: {
+            '@type': 'WebSite',
+            name: 'Keymoji',
             url: `${BASE_URL}/`
         }
     };
@@ -274,19 +291,23 @@ function softwareApplication({ canonicalUrl, version, description, featureList }
 function extensionPageGraph(extensionData) {
     const canonicalUrl = `${BASE_URL}/extension/`;
     const graph = [
-        softwareApplication({
-            canonicalUrl,
-            version: extensionData.version,
-            description: extensionData.definition,
-            featureList: (extensionData.features || []).map(f => f.title)
-        }),
-        breadcrumbList([
-            { name: 'Home', url: `${BASE_URL}/` },
-            { name: extensionData.hero.heading, url: canonicalUrl }
-        ])
+        stripContext(
+            softwareApplication({
+                canonicalUrl,
+                version: extensionData.version,
+                description: extensionData.definition,
+                featureList: (extensionData.features || []).map(f => f.title)
+            })
+        ),
+        stripContext(
+            breadcrumbList([
+                { name: 'Home', url: `${BASE_URL}/` },
+                { name: extensionData.hero.heading, url: canonicalUrl }
+            ])
+        )
     ];
     if (Array.isArray(extensionData.faq) && extensionData.faq.length > 0) {
-        graph.push(faqPage(extensionData.faq, 'en'));
+        graph.push(stripContext(faqPage(extensionData.faq, 'en')));
     }
     return { '@context': 'https://schema.org', '@graph': graph };
 }
@@ -298,16 +319,18 @@ function extensionPageGraph(extensionData) {
  */
 function homepageGraph(faqQuestions, lang) {
     const graph = [
-        webApplication({
-            canonicalUrl: `${BASE_URL}/`,
-            description: HOME_DESCRIPTION,
-            image: DEFAULT_IMAGE,
-            inLanguage: ['en', 'de', 'de-CH', 'es', 'nl', 'it', 'fr', 'pl', 'ru', 'tr', 'af', 'ja', 'ko']
-        }),
-        organization()
+        stripContext(
+            webApplication({
+                canonicalUrl: `${BASE_URL}/`,
+                description: HOME_DESCRIPTION,
+                image: DEFAULT_IMAGE,
+                inLanguage: ['en', 'de', 'de-CH', 'es', 'nl', 'it', 'fr', 'pl', 'ru', 'tr', 'af', 'ja', 'ko']
+            })
+        ),
+        stripContext(organization())
     ];
     if (faqQuestions && faqQuestions.length) {
-        graph.push(faqPage(faqQuestions, lang || 'en'));
+        graph.push(stripContext(faqPage(faqQuestions, lang || 'en')));
     }
     return { '@context': 'https://schema.org', '@graph': graph };
 }
@@ -332,7 +355,9 @@ module.exports = {
     HOME_DESCRIPTION,
     HOME_FEATURES,
     absoluteUrl,
+    stripContext,
     organization,
+    webPage,
     webApplication,
     softwareApplication,
     extensionPageGraph,

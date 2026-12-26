@@ -14,7 +14,7 @@
     onMount(() => {
         updateSeo({
             title: `${AUTHOR.name} - ${AUTHOR.jobTitle}`,
-            description: AUTHOR.bio[0],
+            description: AUTHOR.metaDescription,
             url: window.location.pathname,
             pageType: 'blog',
             canonical: formatCanonicalUrl(window.location.pathname)

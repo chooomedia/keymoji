@@ -217,14 +217,23 @@ function generateRouteHTML(route, lang = 'en', buildAssets = { css: [], js: [] }
           )
         : route.type === 'extension'
           ? schema.ldJsonScript(schema.extensionPageGraph(extensionLanding))
-          : schema.ldJsonScript(
-                schema.webApplication({
-                    canonicalUrl,
-                    description: data.description,
-                    image: data.image,
-                    inLanguage: lang
-                })
-            )}
+          : route.type === 'home'
+            ? schema.ldJsonScript(
+                  schema.webApplication({
+                      canonicalUrl,
+                      description: data.description,
+                      image: data.image,
+                      inLanguage: lang
+                  })
+              )
+            : schema.ldJsonScript(
+                  schema.webPage({
+                      canonicalUrl,
+                      title: data.title,
+                      description: data.description,
+                      inLanguage: lang
+                  })
+              )}
     ${faqJsonLd}
 
     <!-- Preload critical resources -->
@@ -336,18 +345,20 @@ function generateAuthorShell(buildAssets) {
     const canonicalUrl = `${baseUrl}${author.url}`;
     const imageUrl = `${baseUrl}${author.image}`;
     const title = escapeHtml(`${author.name} - ${author.jobTitle}`);
-    const description = escapeHtml(author.bio[0]);
+    const description = escapeHtml(author.metaDescription || author.bio[0]);
 
     // Person + BreadcrumbList als @graph (scripts/lib/schema.js, einzige
     // Schema-Quelle seit P1).
     const jsonLd = schema.stringifyJsonLd({
         '@context': 'https://schema.org',
         '@graph': [
-            schema.personPage(canonicalUrl),
-            schema.breadcrumbList([
-                { name: 'Home', url: `${baseUrl}/` },
-                { name: author.name, url: canonicalUrl }
-            ])
+            schema.stripContext(schema.personPage(canonicalUrl)),
+            schema.stripContext(
+                schema.breadcrumbList([
+                    { name: 'Home', url: `${baseUrl}/` },
+                    { name: author.name, url: canonicalUrl }
+                ])
+            )
         ]
     });
 
@@ -756,8 +767,10 @@ function generateStaticRoutes() {
             return;
         }
 
-        // Generiere HTML für jede Sprache
+        // Generiere HTML für jede Sprache (außer 'en': Englisch liegt ohne
+        // Präfix unter / und /<route>/; /en/* leitet per 301 dorthin um).
         supportedLanguages.forEach(lang => {
+            if (lang === 'en') return;
             const routePath = route.path === '/' ? '' : route.path;
             const dir = path.join(buildDir, lang, routePath);
 

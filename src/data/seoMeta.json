@@ -20,9 +20,9 @@
   "pages": {
     "home": {
       "en": {
-        "title": "Keymoji – Secure Emoji Passwords You'll Never Forget",
-        "description": "Secure emoji passwords you'll actually remember. No app, no setup — generate yours free in seconds.",
-        "keywords": "emoji password, password generator, secure passwords, AI resistant, keymoji, emoji security"
+        "title": "Keymoji – Free Emoji Password Generator (Local & Memorable)",
+        "description": "Generate strong, memorable emoji passwords locally in your browser. Free, no signup, Web Crypto security, plus Chrome & Firefox extension.",
+        "keywords": "emoji password generator, memorable password generator, emoji password, secure passwords, local password generator, keymoji"
       },
       "de": {
         "title": "Keymoji – Sichere Emoji-Passwörter, die du nie vergisst",
@@ -30,9 +30,9 @@
         "keywords": "emoji passwort, passwort generator, sichere passwörter, KI resistent, keymoji, emoji sicherheit"
       },
       "de-CH": {
-        "title": "Keymoji – Sichere Emoji-Passwörter, wo du nie vergisst",
-        "description": "Sichere Emoji-Passwörter, wo du dir wirklich merksch. Kei Setup, kei App — gratis in Sekunde erstelle.",
-        "keywords": "emoji passwort, passwort generator, sichere passwörter, KI resistent, keymoji, emoji sicherheit"
+        "title": "Keymoji – Emoji-Passwort-Generator Schweiz (Lokal & Gratis)",
+        "description": "Sichere Emoji-Passwörter in Sekunden lokal im Browser erstellen. Kostenlos, ohne App oder Konto — entwickelt in der Schweiz.",
+        "keywords": "emoji passwort generator schweiz, sicheres passwort erstellen, passwort generator schweiz, emoji passwort, keymoji"
       },
       "es": {
         "title": "Keymoji – Contraseñas emoji seguras que nunca olvidarás",
@@ -107,9 +107,9 @@
         "keywords": "versionsverlauf, changelog, keymoji versionen, entwicklungsgeschichte, updates"
       },
       "de-CH": {
-        "title": "Versionsverlauf - Keymoji",
-        "description": "Schau dir die Entwicklungsgeschichte und das Changelog von Keymoji an. Sieh alle Versionen und Verbesserungen.",
-        "keywords": "versionsverlauf, changelog, keymoji versionen, entwicklungsgeschichte, updates"
+        "title": "Versionsverlauf Schweiz – Keymoji",
+        "description": "Entwicklungsverlauf und Changelog von Keymoji aus der Schweiz: alle Releases, Sicherheitsupdates und Verbesserungen im Überblick.",
+        "keywords": "versionsverlauf schweiz, changelog, keymoji versionen, entwicklungsgeschichte, updates"
       },
       "es": {
         "title": "Historial de Versiones - Keymoji",
@@ -184,9 +184,9 @@
         "keywords": "kontakt, keymoji, christopher matt, frontend entwickler, nachricht, support"
       },
       "de-CH": {
-        "title": "Kontakt - Keymoji",
-        "description": "Kontaktiere Christopher Matt, Frontend Developer. Sende eine Nachricht für Fragen oder Vorschläge zu Keymoji.",
-        "keywords": "kontakt, keymoji, christopher matt, frontend entwickler, nachricht, support"
+        "title": "Kontakt (Schweiz) – Keymoji",
+        "description": "Kontaktiere Christopher Matt in der Schweiz für Fragen, Feedback oder Anregungen rund um den Emoji-Passwort-Generator Keymoji.",
+        "keywords": "kontakt schweiz, keymoji, christopher matt, frontend entwickler, nachricht, support"
       },
       "es": {
         "title": "Contacto - Keymoji",
@@ -251,7 +251,7 @@
     },
     "blog": {
       "en": {
-        "title": "Blog - Keymoji",
+        "title": "Password Security & Emoji Passwords Blog – Keymoji",
         "description": "Read the latest blog posts and articles about Keymoji, password security, and emoji technology.",
         "keywords": "blog, articles, keymoji blog, password security, emoji technology, development"
       },
@@ -415,9 +415,9 @@
         "keywords": "keymoji datenschutz, datenschutzerklärung, dsgvo, schutz personenbezogener daten"
       },
       "de-CH": {
-        "title": "Datenschutzerklärung",
-        "description": "Erfahren Sie, wie Keymoji Ihre Daten schützt und Ihre Privatsphäre beim Emoji-Passwort-Generator sicherstellt.",
-        "keywords": "keymoji datenschutz, datenschutzerklärung, dsgvo, schutz personenbezogener daten"
+        "title": "Datenschutzerklärung (Schweiz) – Keymoji",
+        "description": "Datenschutz bei Keymoji nach Schweizer revDSG und DSGVO: Passwörter entstehen lokal im Browser, ohne Speicherung auf Servern.",
+        "keywords": "keymoji datenschutz schweiz, datenschutzerklärung, revdsg, dsgvo, schutz personenbezogener daten"
       },
       "es": {
         "title": "Política de Privacidad",
@@ -436,7 +436,7 @@
       },
       "fr": {
         "title": "Politique de Confidentialité",
-        "description": "Découvrez la politique de confidentialité de Keymoji pour comprendre comment nous protégeons vos données et assurons votre confidentialité avec notre générateur de mots de passe emoji.",
+        "description": "Découvrez comment Keymoji protège vos données et votre vie privée lors de la création de mots de passe emoji locaux et sécurisés.",
         "keywords": "keymoji confidentialité, politique de confidentialité, protection des données, rgpd, confidentialité de l'utilisateur"
       },
       "pl": {
@@ -446,7 +446,7 @@
       },
       "ru": {
         "title": "Политика Конфиденциальности",
-        "description": "Прочитайте политику конфиденциальности Keymoji, чтобы понять, как мы защищаем ваши данные и обеспечиваем конфиденциальность при использовании генератора паролей с эмодзи.",
+        "description": "Узнайте, как Keymoji защищает ваши данные и конфиденциальность при локальном создании надёжных паролей с эмодзи.",
         "keywords": "keymoji конфиденциальность, политика конфиденциальности, защита данных, гдпр, конфиденциальность пользователя"
       },
       "tr": {
@@ -492,9 +492,9 @@
         "keywords": "keymoji rechtliches, agb, nutzungsbedingungen, impressum, rechtliche informationen"
       },
       "de-CH": {
-        "title": "Impressum",
-        "description": "Rechtliche Informationen, AGB und Nutzungsrichtlinien für den Emoji-Passwort-Generator Keymoji.",
-        "keywords": "keymoji rechtliches, agb, nutzungsbedingungen, impressum, rechtliche informationen"
+        "title": "Impressum (Schweiz) – Keymoji",
+        "description": "Impressum, Anbieterkennzeichnung und rechtliche Hinweise aus der Schweiz für den Emoji-Passwort-Generator Keymoji.",
+        "keywords": "keymoji rechtliches schweiz, agb, nutzungsbedingungen, impressum schweiz, rechtliche informationen"
       },
       "es": {
         "title": "Aviso Legal",
@@ -636,7 +636,7 @@
     },
     "extension": {
       "en": {
-        "title": "Keymoji Browser Extension - Local Emoji Password Generator for Chrome & Firefox",
+        "title": "Keymoji Extension – Local Emoji Password Generator",
         "description": "Generate emoji passwords and ASCII passphrases locally in Chrome, Edge, Brave, and Firefox. Zero password storage, zero network calls.",
         "keywords": "emoji password extension, local password generator chrome, firefox password generator extension, privacy-first password generator, passphrase generator extension"
       }
@@ -686,23 +686,23 @@
       ]
     },
     "de-CH": {
-      "homeIntro": "Keymoji isch e kostenlose Emoji-Passwort-Generator: sicheri, iiprägsameni Passwörter us Emoji-Sequenze in über 15 Sproache. Kei App-Installation, kei Setup, und optional de AI Story Mode für personalisierti Gschichte hinter jedem Passwort.",
+      "homeIntro": "Keymoji ist ein kostenloser Emoji-Passwort-Generator aus der Schweiz: sichere, einprägsame Passwörter aus Emoji-Sequenzen in über 15 Sprachen. Keine App-Installation, kein Setup, und optional der AI Story Mode für personalisierte Geschichten hinter jedem Passwort.",
       "faq": [
         {
-          "question": "Was isch Keymoji?",
-          "answer": "Keymoji isch e kostenlose, emoji-basierte Passwort-Generator. Er erstellt iiprägsameni, sicheri Passwörter us Emoji-Sequenze in über 15 Sproache. Du chan zuesätzlich de AI Story Mode aktiviere, um personalisierti Emoji-Passwort-Gschichte z erstelle."
+          "question": "Was ist Keymoji?",
+          "answer": "Keymoji ist ein kostenloser, in der Schweiz entwickelter Emoji-Passwort-Generator. Er erstellt einprägsame, sichere Passwörter aus Emoji-Sequenzen in über 15 Sprachen lokal im Browser. Optional lässt sich der AI Story Mode für personalisierte Merkgeschichten aktivieren."
         },
         {
           "question": "Sind Emoji-Passwörter sicher?",
-          "answer": "Ja. Emoji-Passwörter erhöht d'Entropi vom Passwort deutlich, wil si e viil grössere Zeichesatz als Standard-ASCII verwänded. Si sind usserdem resistent gäge gängigi Wörterbuch-Angriif und KI-basierti Radeversuech."
+          "answer": "Ja. Emoji-Passwörter erhöhen die Entropie deutlich, da sie einen viel grösseren Zeichensatz als Standard-ASCII nutzen. Lange, einzigartige Emoji-Sequenzen sind dadurch resistent gegen gängige Wörterbuchangriffe."
         },
         {
-          "question": "Isch Keymoji kostenlos?",
-          "answer": "Keymoji bietet e kostenlose Stufe mit täglichem Generierigslimit und e Pro-Stufe mit unbegrenzte Generierige, AI Story Mode und erwiitereti Sicherheitsfunktione."
+          "question": "Ist Keymoji kostenlos?",
+          "answer": "Ja. Der Web-Generator und die lokale Browser-Extension für Chrome, Edge, Brave und Firefox lassen sich kostenlos nutzen — ohne Konto und ohne Speicherung von Passwörtern."
         },
         {
-          "question": "Wie funktioniert d'OTP-Aamäldig?",
-          "answer": "Keymoji nutzt es passwortloses, 7-stelligs OTP (One-Time Password), das per E-Mail gschickt wird. Gib de Code i de App ii, dich azumälde oder es Konto z erstelle — ohni Passwort."
+          "question": "Wie funktioniert die OTP-Anmeldung?",
+          "answer": "Keymoji nutzt ein passwortloses, 7-stelliges OTP (One-Time Password), das per E-Mail gesendet wird. Gib den Code in der App ein, um dich anzumelden oder ein optionales Konto nach Schweizer revDSG zu erstellen."
         }
       ]
     },
