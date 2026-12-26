@@ -1,0 +1,70 @@
+{
+    "version": "0.2.0",
+    "canonicalPath": "/extension",
+    "meta": {
+        "title": "Keymoji Browser Extension - Local Emoji Password Generator for Chrome & Firefox",
+        "description": "Generate emoji passwords and ASCII passphrases locally in Chrome, Edge, Brave, and Firefox. Zero password storage, zero network calls.",
+        "keywords": "emoji password extension, local password generator chrome, firefox password generator extension, privacy-first password generator, passphrase generator extension"
+    },
+    "hero": {
+        "heading": "Keymoji Browser Extension",
+        "lead": "Generate memorable emoji passwords and ASCII passphrases locally inside any password field on Chrome, Edge, Brave, and Firefox. Nothing is stored, logged, or sent to any server."
+    },
+    "definition": "The Keymoji Browser Extension is a local-only Manifest V3 password generator for Chromium browsers and Firefox. It detects password fields, checks field compatibility before insertion, offers an automatic ASCII passphrase fallback when a site restricts Unicode, and saves only per-hostname generation presets without ever storing passwords.",
+    "browsers": [
+        {
+            "name": "Chrome, Edge & Brave (Chromium MV3)",
+            "package": "keymoji-extension-chrome-edge-brave-v0.2.0.zip",
+            "status": "Ready for Chrome Web Store & Edge Add-ons submission",
+            "permissions": "storage, clipboardWrite, activeTab (zero web_accessible_resources)"
+        },
+        {
+            "name": "Firefox (AMO MV3)",
+            "package": "keymoji-extension-firefox-v0.2.0.zip",
+            "status": "Ready for Firefox Add-ons (AMO) submission (Firefox 140+)",
+            "permissions": "data_collection_permissions: none (strictly local execution)"
+        }
+    ],
+    "features": [
+        {
+            "title": "Non-Intrusive In-Field Keymoji Icon",
+            "description": "Anchors inside password fields using a closed Shadow DOM while reserving clearance for native password-reveal eye toggles and site buttons. Works across dynamic SPAs, RTL layouts, and open Shadow DOM forms with one-click Undo and clipboard fallback."
+        },
+        {
+            "title": "Smart Policy & Compatibility Badge",
+            "description": "Inspects HTML pattern attributes, UTF-16 maxlength limits, nearby policy hints, and Shadow DOM or cross-origin iframe context before insertion. When a site enforces ASCII-only rules or rejects emojis, switch to a local memorable passphrase in one click."
+        },
+        {
+            "title": "Domain-Scoped No-Store Ruleset",
+            "description": "Saves generation presets only (emoji vs. passphrase mode, length, separator, policy preset, or mute toggle) keyed strictly by normalized hostname. Passwords, full URLs, query parameters, and credentials are never stored."
+        },
+        {
+            "title": "Optional Clipboard Auto-Clear",
+            "description": "Opt-in 30s, 60s, or 120s timer clears copied passwords using an ephemeral in-memory SHA-256 check, without persisting plaintext or interfering with newer clipboard items."
+        }
+    ],
+    "privacyGuarantees": [
+        "100% client-side Web Crypto generation (crypto.getRandomValues with unbiased rejection sampling).",
+        "Zero password storage: generated Keymojis and Undo snapshots live strictly in volatile memory.",
+        "Zero network requests: no analytics, no account sync, no n8n webhooks, and no AI calls in the extension.",
+        "Zero web_accessible_resources: the vector icon is inlined inside a closed Shadow DOM to avoid fingerprinting."
+    ],
+    "faq": [
+        {
+            "question": "Does the Keymoji browser extension store my passwords?",
+            "answer": "No. The extension never stores generated passwords, existing field values, or account credentials. Optional per-domain rules store only generation parameters such as mode, length, and separator keyed by hostname."
+        },
+        {
+            "question": "What happens if a website does not accept emoji passwords?",
+            "answer": "The Smart Policy & Compatibility Badge checks field patterns, maxlength limits, and post-insert validation locally. If a site restricts input to ASCII characters, you can switch to a locally generated memorable ASCII passphrase with one click."
+        },
+        {
+            "question": "Does the Keymoji extension send data to any server?",
+            "answer": "No. The extension makes zero network requests, contains no analytics or tracking code, and declares data_collection_permissions: none in its Firefox manifest."
+        },
+        {
+            "question": "Which browsers are supported by Keymoji?",
+            "answer": "Keymoji provides Manifest V3 packages for Chromium-based browsers (Google Chrome, Microsoft Edge, Brave) and Mozilla Firefox (140+)."
+        }
+    ]
+}

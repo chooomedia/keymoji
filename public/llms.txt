@@ -1,0 +1,29 @@
+# Keymoji (keymoji.wtf)
+
+> Privacy-first emoji password generator and local browser extension (Chrome, Edge, Brave, Firefox). Made in Switzerland by Christopher Matt.
+
+## Core Product & Privacy Boundaries
+- Client-side password generation using Web Crypto (`crypto.getRandomValues`).
+- Generated random Keymojis and browser extension passphrases never leave the user's browser and are never stored or logged.
+- Optional AI Story Mode on the web app (Swiss Apertus AI via server proxy or user-provided API key kept local in browser).
+- Passwordless 7-digit email OTP authentication for optional web app accounts.
+- Available in 13 indexed languages (`en`, `de`, `de-CH`, `es`, `nl`, `it`, `fr`, `pl`, `ru`, `tr`, `af`, `ja`, `ko`).
+
+## Primary Pages
+- [Emoji Password Generator (Home)](https://keymoji.wtf/): Main interactive generator, localized FAQs, and Story Mode.
+- [Keymoji Browser Extension](https://keymoji.wtf/extension/): Manifest V3 extension for Chrome, Edge, Brave, and Firefox (in-field icon, Smart Policy Badge with ASCII passphrase fallback, hostname-only no-store presets, optional clipboard auto-clear, zero network calls).
+- [Blog Index](https://keymoji.wtf/blog/): Practical, source-backed password security guides (English).
+- [Version History](https://keymoji.wtf/versions/): Release changelog.
+- [Privacy Policy](https://keymoji.wtf/privacy/): Data handling and GDPR / Swiss revDSGV boundaries.
+- [Legal Notice](https://keymoji.wtf/legal/): Imprint and contact details.
+- [Author: Christopher Matt](https://keymoji.wtf/author/christopher-matt/): Creator profile and editorial ownership.
+
+## Published Pillar Guides
+- [Emoji Passwords: Memorable Security Explained](https://keymoji.wtf/blog/emoji-passwords/): How emoji passwords work, entropy vs. memorability, ASCII compatibility, and pitfalls.
+- [Password Security: Habits That Actually Stick](https://keymoji.wtf/blog/password-security/): NIST SP 800-63B-4 guidance on length, uniqueness, composition rules, and memorable formats.
+- [Passkeys and Two-Factor Authentication](https://keymoji.wtf/blog/passkeys-2fa/): WebAuthn key pairs, phishing resistance, and when 2FA plus unique passwords remain essential.
+- [Data Breaches: What To Do After a Leak](https://keymoji.wtf/blog/data-breaches/): Step-by-step containment, credential-stuffing prevention, and identity recovery checklist.
+
+## Discovery & Crawl Files
+- [XML Sitemap](https://keymoji.wtf/sitemap.xml)
+- [Robots Policy](https://keymoji.wtf/robots.txt)

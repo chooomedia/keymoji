@@ -5,7 +5,7 @@ description: "Why most password rules fail, what actually makes a password stron
 status: published
 author: christopher-matt
 datePublished: 2026-12-21
-dateModified: 2026-12-21
+dateModified: 2026-12-26
 category: "password-security"
 cluster: "password-security"
 type: pillar
@@ -48,4 +48,14 @@ Keymoji generates emoji sequences with a story attached, which gives you a perso
 
 A password manager solves uniqueness by storing a random password per service and remembering one master secret for you. It is a solid choice if you want zero memorization. If you prefer not to adopt a full manager, memorable unique passwords are the middle path.
 
-Both approaches fail in the same way if you reuse the master credential or fall back to old habits after a breach. See the data breaches cluster for what to do when something leaks.
+Both approaches fail in the same way if you reuse the master credential or fall back to old habits after a breach. See the [data breaches guide](/blog/data-breaches/) for what to do when something leaks, or use the [Keymoji Browser Extension](/extension/) to generate local emoji passwords and ASCII passphrases directly inside signup fields without storing credentials.
+
+## Frequently asked questions
+
+### Are longer passwords really better than complex short ones?
+
+Yes. NIST SP 800-63B-4 prioritizes length and uniqueness over mandatory uppercase, symbol, and digit rules because forced composition rules nudge humans toward predictable patterns.
+
+### Can I create memorable passwords without installing a full password manager?
+
+Yes. Unique passphrases or [emoji passwords](/blog/emoji-passwords/) generated locally in your browser provide a practical middle path when every account gets its own sequence and two-factor authentication is enabled on critical accounts.

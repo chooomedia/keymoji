@@ -73,3 +73,29 @@ test('Build-Output: de-CH privacy/legal nutzen deutsche Inhalte', { skip: !hasBu
         assert.match(html, /<html lang="de-CH"/);
     }
 });
+
+test('Build-Output: /extension/ Shell, SoftwareApplication-Schema, Sitemap und llms.txt vorhanden', { skip: !hasBuild }, () => {
+    const extHtml = fs.readFileSync(path.join(BUILD_DIR, 'extension', 'index.html'), 'utf8');
+    assert.match(extHtml, /<h1>Keymoji Browser Extension<\/h1>/);
+    assert.match(extHtml, /"@type":\s*"SoftwareApplication"/);
+    assert.match(extHtml, /"@type":\s*"FAQPage"/);
+    assert.match(extHtml, /rel="canonical" href="https:\/\/keymoji\.wtf\/extension\/"/);
+
+    const sitemap = fs.readFileSync(path.join(BUILD_DIR, 'sitemap.xml'), 'utf8');
+    assert.match(sitemap, /<loc>https:\/\/keymoji\.wtf\/extension\/<\/loc>/);
+
+    const llms = fs.readFileSync(path.join(BUILD_DIR, 'llms.txt'), 'utf8');
+    assert.match(llms, /https:\/\/keymoji\.wtf\/extension\//);
+    assert.match(llms, /https:\/\/keymoji\.wtf\/blog\/emoji-passwords\//);
+});
+
+test('Build-Output: homepageGraph inLanguage umfasst alle 13 indexierten Sprachen und keine Unknackbar-Verstöße', { skip: !hasBuild }, () => {
+    const home = fs.readFileSync(path.join(BUILD_DIR, 'index.html'), 'utf8');
+    assert.match(home, /"de-CH"/);
+    assert.match(home, /"af"/);
+
+    for (const langDir of ['', 'de', 'de-CH']) {
+        const html = fs.readFileSync(path.join(BUILD_DIR, langDir, 'index.html'), 'utf8');
+        assert.ok(!/Unknackbar/i.test(html), `Governance-Verstoß "Unknackbar" in ${langDir || 'root'}/index.html`);
+    }
+});

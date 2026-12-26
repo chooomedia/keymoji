@@ -9,6 +9,7 @@ const routes = [
     { path: '/versions', priority: '0.8', changefreq: 'weekly' },
     { path: '/contact', priority: '0.7', changefreq: 'monthly' },
     { path: '/blog', priority: '0.9', changefreq: 'weekly' },
+    { path: '/extension', priority: '0.9', changefreq: 'weekly', enOnly: true },
     { path: '/privacy', priority: '0.5', changefreq: 'monthly' },
     { path: '/legal', priority: '0.5', changefreq: 'monthly' }
 ];
@@ -45,6 +46,10 @@ const routeSources = {
         'src/components/Features/BlogGrid.svelte',
         'src/components/Features/BlogPost.svelte',
         'src/utils/blogApi.ts'
+    ],
+    '/extension': [
+        'src/routes/ExtensionPage.svelte',
+        'src/data/extensionLanding.json'
     ],
     '/privacy': ['src/data/staticPages.json.js'],
     '/legal': ['src/data/staticPages.json.js']
@@ -122,11 +127,11 @@ function generateSitemap(buildDir) {
     // /blog/ existiert nur ohne Sprachpräfix, es gibt keine /<lang>/blog/-
     // Seiten. Deshalb nur die englische URL und keine hreflang-Alternates
     // für den Blog (die anderen Routen bleiben wie bisher).
-    const blogIsEnglishOnly = route => route.path === '/blog';
+    const isEnglishOnlyRoute = route => route.path === '/blog' || Boolean(route.enOnly);
 
     // Generiere URLs für jede Route und Sprache
     routes.forEach(route => {
-        const langs = blogIsEnglishOnly(route) ? ['en'] : supportedLanguages;
+        const langs = isEnglishOnlyRoute(route) ? ['en'] : supportedLanguages;
         langs.forEach(lang => {
             const url = `${baseUrl}${localize(routePath(route), lang)}/`;
 
@@ -139,7 +144,7 @@ function generateSitemap(buildDir) {
     <changefreq>${route.changefreq}</changefreq>
     <priority>${route.priority}</priority>`;
 
-            if (!blogIsEnglishOnly(route)) {
+            if (!isEnglishOnlyRoute(route)) {
                 // Füge hreflang-Links hinzu
                 supportedLanguages.forEach(altLang => {
                     const altUrl = `${baseUrl}${localize(

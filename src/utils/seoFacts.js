@@ -12,6 +12,7 @@ const path = require('path');
 const { extractObjectLiteral } = require('../../scripts/lib/ts-literal');
 
 const seoMeta = require('../data/seoMeta.json');
+const extensionLanding = require('../data/extensionLanding.json');
 
 // Volle privacy/legal-Texte: gleiche Datei wie die Runtime
 // (src/routes/StaticPage.svelte, src/routes/LegalPage.svelte). Die Datei ist
@@ -116,10 +117,43 @@ function buildStaticSeoSection(routeType, lang) {
             .join('\n                ');
         return `<h1>${escapeHtml(getPageTitleFor(lang))}</h1>
             <p>${escapeHtml(content.homeIntro)}</p>
+            <p><a href="/extension/">${escapeHtml(lang === 'de' || lang === 'de-CH' ? 'Keymoji Browser-Extension für Chrome & Firefox' : 'Keymoji Browser Extension for Chrome & Firefox')}</a></p>
             <h2>FAQ</h2>
             <dl>
                 ${faqItems}
             </dl>`;
+    }
+    if (routeType === 'extension') {
+        const featureItems = (extensionLanding.features || [])
+            .map(
+                f =>
+                    `<li><strong>${escapeHtml(f.title)}:</strong> ${escapeHtml(f.description)}</li>`
+            )
+            .join('\n                ');
+        const privacyItems = (extensionLanding.privacyGuarantees || [])
+            .map(item => `<li>${escapeHtml(item)}</li>`)
+            .join('\n                ');
+        const faqItems = (extensionLanding.faq || [])
+            .map(
+                item =>
+                    `<dt>${escapeHtml(item.question)}</dt>\n                <dd>${escapeHtml(item.answer)}</dd>`
+            )
+            .join('\n                ');
+        return `<h1>${escapeHtml(extensionLanding.hero.heading)}</h1>
+            <p>${escapeHtml(extensionLanding.definition)}</p>
+            <h2>Key Features</h2>
+            <ul>
+                ${featureItems}
+            </ul>
+            <h2>Privacy Guarantees</h2>
+            <ul>
+                ${privacyItems}
+            </ul>
+            <h2>FAQ</h2>
+            <dl>
+                ${faqItems}
+            </dl>
+            <p><a href="/">Open Web Generator</a> · <a href="/blog/emoji-passwords/">Emoji Passwords Guide</a> · <a href="/privacy/">Privacy Policy</a></p>`;
     }
     if (routeType === 'privacy' || routeType === 'legal') {
         const page = staticPages[routeType];

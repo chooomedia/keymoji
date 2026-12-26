@@ -5,7 +5,7 @@ description: "How emoji passwords work, why they can be both memorable and stron
 status: published
 author: christopher-matt
 datePublished: 2026-12-21
-dateModified: 2026-12-21
+dateModified: 2026-12-26
 category: "emoji-passwords"
 cluster: "emoji-passwords"
 type: pillar
@@ -43,3 +43,27 @@ If you reuse the same emoji sequence anywhere, treat it like a reused password: 
 ## Story mode as a mnemonic
 
 Keymoji can attach a short AI-generated story to each emoji sequence. The story is a memory aid, not a secret channel: it never changes the underlying password and stays in your browser unless you explicitly enable a provider.
+
+## Emoji passwords vs. passphrases vs. random ASCII
+
+| Format | Memorability | Website compatibility | Best fit |
+| --- | --- | --- | --- |
+| Emoji password | High when paired with a visual sequence | Works on modern UTF-8 forms; rejected by ASCII-only legacy forms | Everyday accounts supporting Unicode |
+| Memorable passphrase | High (3 to 6 random words + separator) | Broad ASCII compatibility across older login forms | Banking, enterprise, or ASCII-restricted fields |
+| Random ASCII string | Low without a password manager | Broad, except where length caps apply | Managed vaults where you never type passwords manually |
+
+When a site enforces ASCII-only input or strict character-length caps, the [Keymoji Browser Extension](/extension/) detects the restriction locally before insertion and offers a one-click ASCII passphrase fallback without storing any password.
+
+## Frequently asked questions
+
+### Are emoji passwords accepted by every website?
+
+No. Modern UTF-8 services generally accept emojis, while older forms with ASCII-only regex patterns or tight UTF-16 `maxlength` limits can reject or truncate them. Checking compatibility before saving prevents lockouts.
+
+### Does Keymoji store the emoji passwords I generate?
+
+No. Random generation in the [Keymoji web generator](/) and the [Keymoji Browser Extension](/extension/) runs locally in your browser using Web Crypto (`crypto.getRandomValues`) and never sends generated passwords to a server.
+
+### How many emojis should an emoji password use?
+
+Longer sequences provide stronger protection against guessing. Using at least 6 to 9 random emojis per unique account avoids short predictable patterns, combined with two-factor authentication where available.

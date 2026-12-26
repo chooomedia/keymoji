@@ -10,6 +10,7 @@ const routes = [
     { path: '/contact', type: 'contact' },
     { path: '/account', type: 'account' },
     { path: '/blog', type: 'blog' },
+    { path: '/extension', type: 'extension', enOnly: true },
     { path: '/privacy', type: 'privacy' },
     { path: '/legal', type: 'legal' },
     // /impressum ist der deutschsprachige Alias für /legal/: gleiche Shell,
@@ -52,6 +53,7 @@ const indexedLanguages = supportedLanguages.filter(
 // Vorher stand hier eine englisch-only-Map: /de/, /fr/ etc. erhielten
 // englische Titel und Descriptions in den statischen Shells.
 const seoMeta = require('../src/data/seoMeta.json');
+const extensionLanding = require('../src/data/extensionLanding.json');
 const routeImage = '/images/keymoji-social-media-banner-10-2024-min.png';
 
 function getRouteMeta(routeType, lang) {
@@ -213,14 +215,16 @@ function generateRouteHTML(route, lang = 'en', buildAssets = { css: [], js: [] }
                   lang
               })
           )
-        : schema.ldJsonScript(
-              schema.webApplication({
-                  canonicalUrl,
-                  description: data.description,
-                  image: data.image,
-                  inLanguage: lang
-              })
-          )}
+        : route.type === 'extension'
+          ? schema.ldJsonScript(schema.extensionPageGraph(extensionLanding))
+          : schema.ldJsonScript(
+                schema.webApplication({
+                    canonicalUrl,
+                    description: data.description,
+                    image: data.image,
+                    inLanguage: lang
+                })
+            )}
     ${faqJsonLd}
 
     <!-- Preload critical resources -->

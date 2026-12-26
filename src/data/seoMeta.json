@@ -633,6 +633,13 @@
         "description": "The page you are looking for does not exist. Return to the Keymoji homepage.",
         "keywords": "page not found, 404, keymoji, error page"
       }
+    },
+    "extension": {
+      "en": {
+        "title": "Keymoji Browser Extension - Local Emoji Password Generator for Chrome & Firefox",
+        "description": "Generate emoji passwords and ASCII passphrases locally in Chrome, Edge, Brave, and Firefox. Zero password storage, zero network calls.",
+        "keywords": "emoji password extension, local password generator chrome, firefox password generator extension, privacy-first password generator, passphrase generator extension"
+      }
     }
   },
   "content": {
