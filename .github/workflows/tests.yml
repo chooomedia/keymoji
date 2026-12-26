@@ -73,11 +73,11 @@ jobs:
             - name: Checkout head
               uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-            - name: Checkout reference tree (baseline 8504fcc)
+            - name: Checkout reference tree (baseline 283135d)
               # actions/checkout löst rohe SHAs nicht auf (Branch/Tag-Check);
               # daher direkter Fetch des Voll-SHA plus Worktree.
               run: |
-                git fetch --depth=1 origin 8504fcc34c3472b004dfd609009fdb0f8f5ab765
+                git fetch --depth=1 origin 283135d5db77d13dbca60cc421393d1d6dbbc28b
                 git worktree add ref-tree FETCH_HEAD
 
             - name: Setup Node.js
