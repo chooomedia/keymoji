@@ -53,7 +53,7 @@
                 on:error={handleError}
             />
         </div>
-        <p class="text-xs text-gray-500 dark:text-gray-400 mb-3" role="status">
+        <p class="text-xs text-gray-600 dark:text-gray-300 text-center mb-4" role="status">
             {$gateState.action ? `Verification for: ${$gateState.action}` : 'Verifying...'}
         </p>
         <Button variant="secondary" size="sm" fullWidth={true} on:click={handleCancel}>

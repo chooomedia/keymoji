@@ -152,6 +152,12 @@
         width: 100%;
         min-height: 65px;
     }
+    @media (min-width: 768px) {
+        .turnstile-card {
+            min-height: 76px;
+            padding-bottom: 4px;
+        }
+    }
     .turnstile-slot {
         display: flex;
         justify-content: center;
