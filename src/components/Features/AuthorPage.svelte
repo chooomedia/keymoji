@@ -29,10 +29,10 @@
 <PageLayout pageTitle={AUTHOR.name} pageDescription={AUTHOR.bio[0]}>
     <article class="max-w-3xl mx-auto px-4 py-8">
         <!-- Breadcrumbs: Home > Author -->
-        <nav aria-label="Breadcrumb" class="text-sm text-gray-500 dark:text-gray-400 mb-6">
-            <Link to="/" class="hover:text-yellow-500">Home</Link>
+        <nav aria-label="Breadcrumb" class="text-sm text-gray-600 dark:text-gray-300 mb-6">
+            <Link to="/" class="hover:text-yellow-800 dark:hover:text-yellow-400">Home</Link>
             <span aria-hidden="true"> / </span>
-            <span aria-current="page" class="text-gray-700 dark:text-gray-200">{AUTHOR.name}</span>
+            <span aria-current="page" class="text-gray-800 dark:text-gray-100">{AUTHOR.name}</span>
         </nav>
 
         <div class="flex items-center gap-4 mb-6">
@@ -46,28 +46,28 @@
             />
             <div>
                 <p class="text-lg font-semibold text-gray-900 dark:text-white">{AUTHOR.name}</p>
-                <p class="text-sm text-gray-500 dark:text-gray-400">{AUTHOR.jobTitle}</p>
+                <p class="text-sm text-gray-600 dark:text-gray-300">{AUTHOR.jobTitle}</p>
             </div>
         </div>
 
         {#each AUTHOR.bio as paragraph}
-            <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">{paragraph}</p>
+            <p class="text-gray-800 dark:text-gray-200 leading-relaxed mb-4">{paragraph}</p>
         {/each}
 
         <!-- VertrauenSignale: Impressum, Blog, LinkedIn -->
         <nav aria-label="Author links" class="mt-8 space-y-2">
             <p>
-                <Link to="/legal/" class="text-yellow-500 hover:underline">Legal Notice (Impressum)</Link>
+                <Link to="/legal/" class="text-yellow-800 dark:text-yellow-400 hover:underline">Legal Notice (Impressum)</Link>
             </p>
             <p>
-                <Link to="/blog/" class="text-yellow-500 hover:underline">Read the blog</Link>
+                <Link to="/blog/" class="text-yellow-800 dark:text-yellow-400 hover:underline">Read the blog</Link>
             </p>
             <p>
                 <a
                     href={AUTHOR.linkedin}
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="text-yellow-500 hover:underline"
+                    class="text-yellow-800 dark:text-yellow-400 hover:underline"
                 >
                     LinkedIn profile
                 </a>
@@ -75,13 +75,13 @@
         </nav>
 
         <!-- Generator-CTA mit sprechendem Ankertext -->
-        <div class="mt-10 p-6 rounded-lg bg-gray-50 dark:bg-gray-800">
-            <p class="text-gray-700 dark:text-gray-300 mb-3">
+        <div class="mt-10 p-6 rounded-xl bg-white dark:bg-aubergine-900 border border-gray-200 dark:border-gray-700">
+            <p class="text-gray-800 dark:text-gray-200 mb-3">
                 Try what I built:
             </p>
             <Link
                 to="/"
-                class="inline-block px-5 py-2.5 bg-yellow text-black rounded-full font-semibold hover:scale-105 transition-transform"
+                class="inline-block px-5 py-2.5 bg-yellow-500 hover:bg-yellow-600 text-black rounded-full font-semibold hover:scale-105 transition-transform"
             >
                 Generate a memorable emoji password
             </Link>

@@ -13,8 +13,8 @@
         ? 'Browser-Extension für Chrome & Firefox'
         : 'Browser Extension for Chrome & Firefox';
     $: extBannerBody = isGerman
-        ? 'Erstelle Emoji-Passwörter und ASCII-Passphrasen direkt im Passwortfeld - lokal im Browser, ohne Passwörter zu speichern.'
-        : 'Generate emoji passwords and ASCII passphrases directly inside password fields - locally in your browser, with zero password storage.';
+        ? 'Lokal im Passwortfeld: standardmässig maskiert (Klick zum Anzeigen), automatischer ASCII-Passphrase-Fallback, 0 Netzwerkaufrufe.'
+        : 'Local inside password fields: masked dots by default (click to reveal), automatic hyphenated passphrase fallback, zero network calls.';
     $: extBannerCta = isGerman ? 'Extension ansehen' : 'Explore extension';
 </script>
 
@@ -23,7 +23,7 @@
         aria-labelledby="home-faq-heading"
         class="w-full max-w-2xl mx-auto mt-10 mb-6 px-4 text-left space-y-5"
     >
-        <div class="p-4 rounded-2xl bg-gray-50 dark:bg-gray-800/70 border border-gray-200 dark:border-gray-700 space-y-3">
+        <div class="p-4 rounded-2xl bg-gray-50 dark:bg-aubergine-900 border border-gray-200 dark:border-gray-700 space-y-3">
             <p class="text-sm text-gray-700 dark:text-gray-200 leading-relaxed">
                 {localizedContent.homeIntro}
             </p>
@@ -38,7 +38,7 @@
                 </div>
                 <Link
                     to="/extension/"
-                    class="inline-flex items-center px-3.5 py-1.5 rounded-full bg-yellow text-black text-xs font-semibold hover:opacity-90 transition-opacity"
+                    class="inline-flex items-center px-3.5 py-1.5 rounded-full bg-yellow-500 hover:bg-yellow-600 text-black text-xs font-semibold transition-colors"
                 >
                     {extBannerCta}
                 </Link>
@@ -54,11 +54,11 @@
                     {faqHeading}
                 </h2>
                 {#each faqItems as item}
-                    <details class="p-3.5 rounded-xl bg-white dark:bg-gray-800/80 border border-gray-200 dark:border-gray-700">
+                    <details class="p-3.5 rounded-xl bg-white dark:bg-aubergine-900 border border-gray-200 dark:border-gray-700">
                         <summary class="text-sm font-semibold text-gray-900 dark:text-white cursor-pointer">
                             {item.question}
                         </summary>
-                        <p class="mt-2 text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
+                        <p class="mt-2 text-sm text-gray-700 dark:text-gray-200 leading-relaxed">
                             {item.answer}
                         </p>
                     </details>
