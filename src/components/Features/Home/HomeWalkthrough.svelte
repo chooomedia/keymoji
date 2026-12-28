@@ -1,4 +1,5 @@
 <script>
+    import { Link } from 'svelte-routing';
     import HomeSection from './HomeSection.svelte';
 
     export let copy;
@@ -17,4 +18,12 @@
             </li>
         {/each}
     </ol>
+    <p class="mt-5 text-center">
+        <Link
+            to="/extension/"
+            class="text-sm font-semibold underline text-yellow-800 dark:text-yellow-400 hover:text-yellow-900 dark:hover:text-yellow-300"
+        >
+            {copy.linkLabel}
+        </Link>
+    </p>
 </HomeSection>

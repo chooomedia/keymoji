@@ -8,6 +8,7 @@
 //                    fallback sentence -> src/extension/data/providerRules.json
 //   walk-through  -> src/extension/content/contentScript.ts (closed Shadow DOM
 //                    trigger, masked reveal), providerRules + policy fallback
+//   cta           -> web app on this page, 15 language files in src/data/languages/
 //   privacy       -> src/utils/secureRandom.ts (crypto.getRandomValues),
 //                    src/extension/static/manifest.json (MV3, permissions),
 //                    src/data/extensionLanding.json (privacyGuarantees)
@@ -29,7 +30,7 @@ export interface HomeBadge {
 
 export interface HomeSectionsCopy {
     providers: { heading: string; lead: string; listLabel: string; pause: string; play: string };
-    walkthrough: { heading: string; lead: string; steps: HomeStep[] };
+    walkthrough: { heading: string; lead: string; steps: HomeStep[]; linkLabel: string };
     privacy: {
         heading: string;
         lead: string;
@@ -52,6 +53,7 @@ const en: HomeSectionsCopy = {
     walkthrough: {
         heading: 'How the extension works in your password field',
         lead: 'Three steps, all inside your browser.',
+        linkLabel: 'Explore the browser extension',
         steps: [
             {
                 icon: '🔒',
@@ -100,9 +102,9 @@ const en: HomeSectionsCopy = {
     faq: { heading: 'Frequently asked questions' },
     author: { label: 'Built by', profileLabel: 'About the author' },
     cta: {
-        heading: 'Keymoji in every password field',
-        body: 'The browser extension for Chrome, Edge, Brave and Firefox. Local and masked by default.',
-        button: 'Explore the extension'
+        heading: 'Keymoji for every password',
+        body: 'Create a memorable emoji password right here in the web app, in 15 languages. Nothing to install.',
+        button: 'Create a password'
     }
 };
 
@@ -117,6 +119,7 @@ const de: HomeSectionsCopy = {
     walkthrough: {
         heading: 'So arbeitet die Extension im Passwortfeld',
         lead: 'Drei Schritte, alles in deinem Browser.',
+        linkLabel: 'Browser-Extension ansehen',
         steps: [
             {
                 icon: '🔒',
@@ -165,9 +168,9 @@ const de: HomeSectionsCopy = {
     faq: { heading: 'Häufige Fragen' },
     author: { label: 'Entwickelt von', profileLabel: 'Über den Autor' },
     cta: {
-        heading: 'Keymoji in jedem Passwortfeld',
-        body: 'Die Browser-Extension für Chrome, Edge, Brave und Firefox. Lokal und standardmäßig maskiert.',
-        button: 'Extension ansehen'
+        heading: 'Keymoji für jedes Passwort',
+        body: 'Erstelle ein merkbares Emoji-Passwort direkt hier in der Web-App, in 15 Sprachen. Ohne Installation.',
+        button: 'Passwort erstellen'
     }
 };
 
