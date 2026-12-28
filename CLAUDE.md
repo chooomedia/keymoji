@@ -6,7 +6,8 @@ Emoji-Passwort-Generator mit AI Story Mode, OTP-Login und Account-Verwaltung üb
 
 - Frontend: `src/`, Svelte 3, Webpack in `webpack/`, Tailwind 2
 - Extension: `src/extension/`, Manifest V3
-- Backend: `keymoji-backend/`, eigenes Repository, im Frontend-Repo als Gitlink ohne `.gitmodules`
+- Backend: `keymoji-backend/`, eigenes Repository, im Frontend-Repo als Git-Submodule (`.gitmodules`)
+- Blog: repo-lokales Markdown in `content/posts/*.md`, zur Build-Zeit nach `build/blog/` gerendert (`scripts/generate-blog-static.js`)
 - Build: `build/`, Deploy per FTP aus GitHub Actions
 - Audit: `docs/audit/AUDIT-2026-11.md`, offene Aufgaben in `docs/audit/TODO.md`
 

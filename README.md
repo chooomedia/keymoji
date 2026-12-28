@@ -2,7 +2,7 @@
 
 > Privacy-first emoji password generation for the web and browser extensions.
 
-[![Version](https://img.shields.io/badge/version-0.8.4-blue.svg)](https://github.com/chooomedia/keymoji)
+[![Version](https://img.shields.io/badge/version-0.8.5-blue.svg)](https://github.com/chooomedia/keymoji)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Svelte](https://img.shields.io/badge/Svelte-3.59-ff3e00.svg)](https://svelte.dev)
 [![Privacy](https://img.shields.io/badge/privacy-first-green.svg)](https://keymoji.wtf/privacy)
@@ -134,10 +134,9 @@ The frontend does not need an Apertus token. See `docs/ENVIRONMENT_VARIABLES.md`
 for the full setup details.
 
 The client bundle contains no n8n host and no credentials: blog content is
-fetched at runtime from the public backend endpoint `GET /api/blog`
-(`keymoji-backend/api/blog.js`, which proxies the n8n webhook server-side), and
-the blog generator (`scripts/generate-blog-static.js`) reads the same endpoint
-at build time via `VITE_API_URL`.
+built statically from repository Markdown files in `content/posts/*.md` via
+`scripts/generate-blog-static.js`, which emits static HTML shells, per-post
+`post.json` files, and `build/blog-manifest.json`.
 
 ### Local API proxy
 
@@ -293,16 +292,16 @@ scripts/               Build, version and extension packaging helpers
 Current app version:
 
 ```text
-0.8.4 - Faster Login Feedback
+0.8.5 - Extension UX, GEO & Contrast Polish
 ```
 
 Recent highlights:
 
-- Success modal and welcome headline appear right after OTP verification; account data loads in the background.
-- Skeleton placeholders and a polite status region cover the post-login sync without layout jumps.
-- OTP verification and account creation run through the backend only, with session tokens sent as auth headers.
-- Language dropdown attaches to the header, and minimal themed scrollbars replace browser defaults.
-- Extension launch banner with countdown and reproducible store asset generation.
+- Added homepage mark showcase, Evolution of Passwords, Privacy & Compliance cards, and accordion FAQs synced 1:1 with `FAQPage` JSON-LD (`en`, `de`, `de-CH` Swiss `ss`).
+- Repaired WCAG AA dark-mode contrast and Tailwind CSS 2.2.19 token compliance across author, extension, blog, and homepage views, plus `/extension/` link on `/author/christopher-matt/`.
+- Browser extension v0.2.0 UX update: masked-by-default click-to-reveal, 30px closed Shadow DOM trigger with mount blend, and local `providerRules.json` hyphenated passphrase fallback (zero network calls).
+- Fixed SE Ranking P0–P2 issues (`hreflang`, orphan sitemap URLs, `htaccess`, `de-CH` metadata, JSON-LD) and scaffolded 4 `status: draft` SEO/GEO blog posts.
+- Hardened CI workflow (`permissions`, `concurrency`, pinned SHAs, `validate:schema`); Turnstile desktop modal polish (PR #84) merged into `main`.
 
 Full release data lives in `src/data/versions.js` and on
 [keymoji.wtf/versions](https://keymoji.wtf/versions).

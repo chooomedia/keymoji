@@ -39,13 +39,14 @@ const OFFERS = [
         price: '0',
         priceCurrency: 'CHF',
         description: 'Free tier with daily generation limit'
-    },
-    {
-        '@type': 'Offer',
-        name: 'Pro',
-        description: 'Unlimited generations + AI Story Mode + advanced security'
     }
 ];
+
+function stripContext(node) {
+    if (!node || typeof node !== 'object') return node;
+    const { '@context': _ctx, ...rest } = node;
+    return rest;
+}
 
 function absoluteUrl(value) {
     if (!value || typeof value !== 'string') return '';
@@ -70,8 +71,25 @@ function organization() {
     };
 }
 
+function webPage({ canonicalUrl, title, description, inLanguage }) {
+    return {
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        name: title,
+        url: canonicalUrl,
+        ...(description ? { description } : {}),
+        ...(inLanguage ? { inLanguage } : {}),
+        isPartOf: {
+            '@type': 'WebSite',
+            name: 'Keymoji',
+            url: `${BASE_URL}/`
+        }
+    };
+}
+
 function webApplication({ canonicalUrl, description, image, inLanguage }) {
     return {
+        '@context': 'https://schema.org',
         '@type': 'WebApplication',
         '@id': `${BASE_URL}/#webapp`,
         name: 'Keymoji',
@@ -234,6 +252,66 @@ function faqPage(questions, lang) {
     };
 }
 
+function softwareApplication({ canonicalUrl, version, description, featureList }) {
+    return {
+        '@context': 'https://schema.org',
+        '@type': 'SoftwareApplication',
+        '@id': `${BASE_URL}/extension/#software`,
+        name: 'Keymoji Browser Extension',
+        softwareVersion: version || '0.2.0',
+        url: canonicalUrl || `${BASE_URL}/extension/`,
+        description:
+            description ||
+            'Local-only Manifest V3 browser extension for Chrome, Edge, Brave, and Firefox that generates emoji passwords and ASCII passphrases inside password fields without storing passwords.',
+        applicationCategory: 'SecurityApplication',
+        operatingSystem: 'Chrome, Firefox, Edge, Brave',
+        isAccessibleForFree: true,
+        offers: {
+            '@type': 'Offer',
+            price: '0',
+            priceCurrency: 'CHF'
+        },
+        author: personReference(),
+        publisher: {
+            '@type': 'Organization',
+            name: 'Keymoji',
+            url: `${BASE_URL}/`
+        },
+        featureList: featureList || [
+            'Local Web Crypto emoji password generation',
+            'Local ASCII passphrase fallback',
+            'Smart Policy & Compatibility Badge',
+            'Domain-scoped no-store generation presets',
+            'Optional clipboard auto-clear timer',
+            'Zero password storage and zero network calls'
+        ]
+    };
+}
+
+function extensionPageGraph(extensionData) {
+    const canonicalUrl = `${BASE_URL}/extension/`;
+    const graph = [
+        stripContext(
+            softwareApplication({
+                canonicalUrl,
+                version: extensionData.version,
+                description: extensionData.definition,
+                featureList: (extensionData.features || []).map(f => f.title)
+            })
+        ),
+        stripContext(
+            breadcrumbList([
+                { name: 'Home', url: `${BASE_URL}/` },
+                { name: extensionData.hero.heading, url: canonicalUrl }
+            ])
+        )
+    ];
+    if (Array.isArray(extensionData.faq) && extensionData.faq.length > 0) {
+        graph.push(stripContext(faqPage(extensionData.faq, 'en')));
+    }
+    return { '@context': 'https://schema.org', '@graph': graph };
+}
+
 /**
  * @graph für die Startseite (build/index.html): WebApplication +
  * Organization + FAQPage. Ersetzt den statischen Block in
@@ -241,16 +319,18 @@ function faqPage(questions, lang) {
  */
 function homepageGraph(faqQuestions, lang) {
     const graph = [
-        webApplication({
-            canonicalUrl: `${BASE_URL}/`,
-            description: HOME_DESCRIPTION,
-            image: DEFAULT_IMAGE,
-            inLanguage: ['en', 'de', 'fr', 'it', 'es', 'pl', 'nl', 'ru', 'tr', 'ja', 'ko']
-        }),
-        organization()
+        stripContext(
+            webApplication({
+                canonicalUrl: `${BASE_URL}/`,
+                description: HOME_DESCRIPTION,
+                image: DEFAULT_IMAGE,
+                inLanguage: ['en', 'de', 'de-CH', 'es', 'nl', 'it', 'fr', 'pl', 'ru', 'tr', 'af', 'ja', 'ko']
+            })
+        ),
+        stripContext(organization())
     ];
     if (faqQuestions && faqQuestions.length) {
-        graph.push(faqPage(faqQuestions, lang || 'en'));
+        graph.push(stripContext(faqPage(faqQuestions, lang || 'en')));
     }
     return { '@context': 'https://schema.org', '@graph': graph };
 }
@@ -275,8 +355,12 @@ module.exports = {
     HOME_DESCRIPTION,
     HOME_FEATURES,
     absoluteUrl,
+    stripContext,
     organization,
+    webPage,
     webApplication,
+    softwareApplication,
+    extensionPageGraph,
     personReference,
     personPage,
     breadcrumbList,

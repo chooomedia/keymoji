@@ -18,7 +18,7 @@
 
     // PERFORMANCE: Lazy Loading für Routes (Code Splitting)
     // Diese Komponenten werden nur geladen, wenn die Route besucht wird
-    let BlogGrid, BlogPost, AuthorPage, VersionHistory, ContactForm, AccountManager, StaticPage, LegalPage, NotFound;
+    let BlogGrid, BlogPost, AuthorPage, ExtensionPage, VersionHistory, ContactForm, AccountManager, StaticPage, LegalPage, NotFound;
     let routesRequested = false;
     let loadingTimeout = null;
 
@@ -32,6 +32,7 @@
         { segment: 'account', message: 'Loading account...', get: () => AccountManager, lang: true },
         { segment: 'blog', message: 'Loading blog...', get: () => BlogGrid, lang: true },
         { segment: 'author/christopher-matt', message: 'Loading author page...', get: () => AuthorPage, lang: false },
+        { segment: 'extension', message: 'Loading browser extension...', get: () => ExtensionPage, lang: false },
         {
             segment: 'blog/:slug',
             message: 'Loading blog post...',
@@ -50,7 +51,7 @@
     const routeEntries = ROUTE_FAMILIES.flatMap((family) => {
         const bases = family.lang
             ? [family.segment, `${family.segment}/`, `/:lang/${family.segment}`, `/:lang/${family.segment}/`]
-            : [family.segment];
+            : [family.segment, `${family.segment}/`];
         return bases.map((base) => ({
             path: `/${base}`,
             message: family.message,
@@ -84,6 +85,11 @@
                 name: 'AuthorPage',
                 loader: () => import('../components/Features/AuthorPage.svelte'),
                 setter: (module) => { AuthorPage = module.default; }
+            },
+            {
+                name: 'ExtensionPage',
+                loader: () => import('./ExtensionPage.svelte'),
+                setter: (module) => { ExtensionPage = module.default; }
             },
             {
                 name: 'VersionHistory',
@@ -183,6 +189,7 @@
             // Map segment to page type
             switch (pageSegment) {
                 case 'blog': return 'blog';
+                case 'extension': return 'extension';
                 case 'versions': return 'versions';
                 case 'contact': return 'contact';
                 case 'account': return 'account';
@@ -197,6 +204,7 @@
             // Map segment to page type
             switch (pageSegment) {
                 case 'blog': return 'blog';
+                case 'extension': return 'extension';
                 case 'versions': return 'versions';
                 case 'contact': return 'contact';
                 case 'account': return 'account';
@@ -232,6 +240,13 @@
             const target = article ? `/blog/${article}/` : '/blog/';
             console.log('🔄 LanguageRouter: legacy localized blog path ->', target);
             navigate(target, { replace: true });
+            return;
+        }
+
+        // /xx/extension -> /extension/ : Extension-Landingpage ist englisch-only.
+        if (/^\/(de|de-CH|nl|es|it|fr|pl|ru|tr|af|ja|ko)\/extension\/?$/.test(window.location.pathname)) {
+            console.log('🔄 LanguageRouter: localized extension path -> /extension/');
+            navigate('/extension/', { replace: true });
             return;
         }
 

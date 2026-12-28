@@ -286,7 +286,7 @@
             <p class="text-red-500 dark:text-red-400 mb-4">❌ {error}</p>
             <button 
                 on:click={() => window.location.reload()} 
-                class="px-4 py-2 bg-yellow text-black rounded-full hover:scale-105 transition-transform">
+                class="px-4 py-2 bg-yellow-500 hover:bg-yellow-600 text-black rounded-full font-semibold hover:scale-105 transition-transform">
                 Retry
             </button>
         </div>
@@ -294,10 +294,10 @@
         <!-- Leer-Zustand: Manifest ohne Einträge (Build ohne freigegebene
              Artikel). Englischer Text: der Blog ist Englisch-only. -->
         <div class="flex flex-col justify-center items-center py-12 text-center">
-            <p class="text-gray-500 dark:text-gray-400 mb-4">No articles published yet.</p>
+            <p class="text-gray-600 dark:text-gray-300 mb-4">No articles published yet.</p>
             <a
                 href="/"
-                class="px-4 py-2 bg-yellow text-black rounded-full hover:scale-105 transition-transform"
+                class="px-4 py-2 bg-yellow-500 hover:bg-yellow-600 text-black rounded-full font-semibold hover:scale-105 transition-transform"
             >
                 Generate a memorable emoji password
             </a>

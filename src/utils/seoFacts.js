@@ -12,6 +12,7 @@ const path = require('path');
 const { extractObjectLiteral } = require('../../scripts/lib/ts-literal');
 
 const seoMeta = require('../data/seoMeta.json');
+const extensionLanding = require('../data/extensionLanding.json');
 
 // Volle privacy/legal-Texte: gleiche Datei wie die Runtime
 // (src/routes/StaticPage.svelte, src/routes/LegalPage.svelte). Die Datei ist
@@ -25,6 +26,41 @@ const staticPages = eval(
         extractObjectLiteral(staticPagesSrc, 'export const staticPagesData = ', 'staticPagesData') +
         ')'
 );
+
+// Neueste Release-Metadaten direkt aus src/data/versions.js lesen, damit die
+// statische /versions/-Shell nie auf einer hartkodierten Altversion stehen bleibt.
+function loadLatestVersionSummary() {
+    try {
+        const versionsSrc = fs.readFileSync(
+            path.join(__dirname, '..', 'data', 'versions.js'),
+            'utf8'
+        );
+        const versionsObj = eval(
+            '(' + extractObjectLiteral(versionsSrc, 'export const versions = ', 'versions') + ')'
+        );
+        const latestKey = Object.keys(versionsObj)[0];
+        const entry = latestKey ? versionsObj[latestKey] : null;
+        if (!latestKey || !entry) return null;
+        const highlights = [];
+        for (const section of Object.values(entry.core || {})) {
+            if (section && Array.isArray(section.improvements)) {
+                for (const item of section.improvements) {
+                    if (typeof item === 'string' && highlights.length < 4) {
+                        highlights.push(item);
+                    }
+                }
+            }
+        }
+        return {
+            version: latestKey,
+            date: entry.date || '',
+            highlights
+        };
+    } catch (err) {
+        return null;
+    }
+}
+const latestVersionSummary = loadLatestVersionSummary();
 
 // Lokalisierter Seiten-Titel für den statischen H1 (SE Ranking 23.12.: H1
 // fehlte auf Home und Blog-Index). Quelle wie in der App: die Sprachdatei
@@ -81,10 +117,43 @@ function buildStaticSeoSection(routeType, lang) {
             .join('\n                ');
         return `<h1>${escapeHtml(getPageTitleFor(lang))}</h1>
             <p>${escapeHtml(content.homeIntro)}</p>
+            <p><a href="/extension/">${escapeHtml(lang === 'de' || lang === 'de-CH' ? 'Keymoji Browser-Extension für Chrome & Firefox' : 'Keymoji Browser Extension for Chrome & Firefox')}</a></p>
             <h2>FAQ</h2>
             <dl>
                 ${faqItems}
             </dl>`;
+    }
+    if (routeType === 'extension') {
+        const featureItems = (extensionLanding.features || [])
+            .map(
+                f =>
+                    `<li><strong>${escapeHtml(f.title)}:</strong> ${escapeHtml(f.description)}</li>`
+            )
+            .join('\n                ');
+        const privacyItems = (extensionLanding.privacyGuarantees || [])
+            .map(item => `<li>${escapeHtml(item)}</li>`)
+            .join('\n                ');
+        const faqItems = (extensionLanding.faq || [])
+            .map(
+                item =>
+                    `<dt>${escapeHtml(item.question)}</dt>\n                <dd>${escapeHtml(item.answer)}</dd>`
+            )
+            .join('\n                ');
+        return `<h1>${escapeHtml(extensionLanding.hero.heading)}</h1>
+            <p>${escapeHtml(extensionLanding.definition)}</p>
+            <h2>Key Features</h2>
+            <ul>
+                ${featureItems}
+            </ul>
+            <h2>Privacy Guarantees</h2>
+            <ul>
+                ${privacyItems}
+            </ul>
+            <h2>FAQ</h2>
+            <dl>
+                ${faqItems}
+            </dl>
+            <p><a href="/">Open Web Generator</a> · <a href="/blog/emoji-passwords/">Emoji Passwords Guide</a> · <a href="/privacy/">Privacy Policy</a></p>`;
     }
     if (routeType === 'privacy' || routeType === 'legal') {
         const page = staticPages[routeType];
@@ -149,22 +218,52 @@ function generateFallbackContent(routeType, lang) {
         // Paket B: Content-HTML für #preload-content (semantisch, Styles
         // aus scripts/lib/preload-screen.js). Ohne JS sichtbar, kein
         // Noscript-Overlay mehr nötig.
+        const versionHeading = latestVersionSummary
+            ? `v${escapeHtml(latestVersionSummary.version)}${latestVersionSummary.date ? ` - ${escapeHtml(latestVersionSummary.date)}` : ''}`
+            : 'Keymoji Releases';
+        const currentLabel =
+            lang === 'de' || lang === 'de-CH' ? 'Aktuelle Version' : 'Current Version';
+        const highlights =
+            latestVersionSummary && latestVersionSummary.highlights.length > 0
+                ? latestVersionSummary.highlights
+                : [
+                      'Local emoji password generation',
+                      'Security and session hardening',
+                      'Multilingual static pre-rendering'
+                  ];
+        const itemsHtml = highlights
+            .map(item => `<li>${escapeHtml(item)}</li>`)
+            .join('\n            ');
         return `<h1>🔑 ${title}</h1>
         <p>${description}</p>
-        <h2>v0.7.7 - November 16, 2025</h2>
-        <p><strong>Current Version</strong></p>
+        <h2>${versionHeading}</h2>
+        <p><strong>${currentLabel}</strong></p>
         <ul>
-            <li>Code cleanup and quality improvements</li>
-            <li>UI/UX optimizations</li>
-            <li>Routing and static HTML generation improvements</li>
-            <li>Translation updates for all 15 languages</li>
+            ${itemsHtml}
         </ul>`;
     }
     
     // Contact page fallback
     if (routeType === 'contact') {
         const isGerman = lang === 'de' || lang === 'de-CH';
-        const title = isGerman ? 'Kontakt' : 'Contact Us';
+        const contactTitles = {
+            en: 'Contact Us',
+            de: 'Kontakt',
+            'de-CH': 'Kontakt (Schweiz)',
+            es: 'Contacto',
+            nl: 'Contact',
+            it: 'Contatti',
+            fr: 'Contact',
+            pl: 'Kontakt',
+            ru: 'Контакты',
+            tr: 'İletişim',
+            af: 'Kontak',
+            ja: 'お問い合わせ',
+            ko: '문의하기',
+            tlh: 'Contact Us',
+            sjn: 'Contact Us'
+        };
+        const title = contactTitles[lang] || contactTitles.en;
         const description = isGerman
             ? 'Haben Sie Fragen oder Feedback zu Keymoji? Kontaktieren Sie uns für Support, Vorschläge oder Zusammenarbeit.'
             : 'Have questions or feedback about Keymoji? Contact us for support, suggestions, or collaboration.';
@@ -260,10 +359,58 @@ function generateFallbackContent(routeType, lang) {
     return '';
 }
 
+const INDEXED_LOCALES = [
+    ['en', 'English', '/'],
+    ['de', 'Deutsch', '/de/'],
+    ['de-CH', 'Deutsch (CH)', '/de-CH/'],
+    ['es', 'Español', '/es/'],
+    ['nl', 'Nederlands', '/nl/'],
+    ['it', 'Italiano', '/it/'],
+    ['fr', 'Français', '/fr/'],
+    ['pl', 'Polski', '/pl/'],
+    ['ru', 'Русский', '/ru/'],
+    ['tr', 'Türkçe', '/tr/'],
+    ['af', 'Afrikaans', '/af/'],
+    ['ja', '日本語', '/ja/'],
+    ['ko', '한국어', '/ko/']
+];
+
+// Compact static <nav> inside #preload-content so HTML-only crawlers discover
+// every locale home and localized utility route without JS hydration (TODO F5).
+function buildStaticNavHtml(routeType, lang) {
+    const isIndexedNonEn =
+        lang && lang !== 'en' && lang !== 'tlh' && lang !== 'sjn';
+    const prefix = isIndexedNonEn ? `/${lang}` : '';
+    const isDe = lang === 'de' || lang === 'de-CH';
+    const pageLinks = [
+        [prefix ? `${prefix}/` : '/', isDe ? 'Startseite' : 'Home'],
+        ['/extension/', isDe ? 'Browser-Extension' : 'Browser Extension'],
+        ['/blog/', 'Blog'],
+        [`${prefix}/versions/`, isDe ? 'Versionen' : 'Versions'],
+        [`${prefix}/contact/`, isDe ? 'Kontakt' : 'Contact'],
+        [`${prefix}/privacy/`, isDe ? 'Datenschutz' : 'Privacy'],
+        [`${prefix}/legal/`, isDe ? 'Impressum' : 'Legal']
+    ]
+        .map(([href, label]) => `<a href="${href}">${escapeHtml(label)}</a>`)
+        .join(' · ');
+
+    let nav = `\n            <nav aria-label="Site navigation"><p>${pageLinks}</p></nav>`;
+    if (routeType === 'home') {
+        const langLinks = INDEXED_LOCALES.map(
+            ([code, label, href]) =>
+                `<a href="${href}" hreflang="${code}">${escapeHtml(label)}</a>`
+        ).join(' · ');
+        nav += `\n            <nav aria-label="Languages"><p>${langLinks}</p></nav>`;
+    }
+    return nav;
+}
+
 // Kombinierter Content-Slot-Text: SEO-Sektion oder Fallback, wie ihn die
 // Producer bisher übergeben haben (seoSection || generateFallbackContent).
 function buildFactsHtml(routeType, lang) {
-    return buildStaticSeoSection(routeType, lang) || generateFallbackContent(routeType, lang);
+    const body = buildStaticSeoSection(routeType, lang) || generateFallbackContent(routeType, lang);
+    if (!body) return '';
+    return `${body}${buildStaticNavHtml(routeType, lang)}`;
 }
 
 module.exports = { escapeHtml, buildStaticSeoSection, generateFallbackContent, buildFactsHtml };

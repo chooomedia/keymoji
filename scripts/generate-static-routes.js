@@ -10,6 +10,7 @@ const routes = [
     { path: '/contact', type: 'contact' },
     { path: '/account', type: 'account' },
     { path: '/blog', type: 'blog' },
+    { path: '/extension', type: 'extension', enOnly: true },
     { path: '/privacy', type: 'privacy' },
     { path: '/legal', type: 'legal' },
     // /impressum ist der deutschsprachige Alias für /legal/: gleiche Shell,
@@ -52,6 +53,7 @@ const indexedLanguages = supportedLanguages.filter(
 // Vorher stand hier eine englisch-only-Map: /de/, /fr/ etc. erhielten
 // englische Titel und Descriptions in den statischen Shells.
 const seoMeta = require('../src/data/seoMeta.json');
+const extensionLanding = require('../src/data/extensionLanding.json');
 const routeImage = '/images/keymoji-social-media-banner-10-2024-min.png';
 
 function getRouteMeta(routeType, lang) {
@@ -213,14 +215,25 @@ function generateRouteHTML(route, lang = 'en', buildAssets = { css: [], js: [] }
                   lang
               })
           )
-        : schema.ldJsonScript(
-              schema.webApplication({
-                  canonicalUrl,
-                  description: data.description,
-                  image: data.image,
-                  inLanguage: lang
-              })
-          )}
+        : route.type === 'extension'
+          ? schema.ldJsonScript(schema.extensionPageGraph(extensionLanding))
+          : route.type === 'home'
+            ? schema.ldJsonScript(
+                  schema.webApplication({
+                      canonicalUrl,
+                      description: data.description,
+                      image: data.image,
+                      inLanguage: lang
+                  })
+              )
+            : schema.ldJsonScript(
+                  schema.webPage({
+                      canonicalUrl,
+                      title: data.title,
+                      description: data.description,
+                      inLanguage: lang
+                  })
+              )}
     ${faqJsonLd}
 
     <!-- Preload critical resources -->
@@ -332,18 +345,20 @@ function generateAuthorShell(buildAssets) {
     const canonicalUrl = `${baseUrl}${author.url}`;
     const imageUrl = `${baseUrl}${author.image}`;
     const title = escapeHtml(`${author.name} - ${author.jobTitle}`);
-    const description = escapeHtml(author.bio[0]);
+    const description = escapeHtml(author.metaDescription || author.bio[0]);
 
     // Person + BreadcrumbList als @graph (scripts/lib/schema.js, einzige
     // Schema-Quelle seit P1).
     const jsonLd = schema.stringifyJsonLd({
         '@context': 'https://schema.org',
         '@graph': [
-            schema.personPage(canonicalUrl),
-            schema.breadcrumbList([
-                { name: 'Home', url: `${baseUrl}/` },
-                { name: author.name, url: canonicalUrl }
-            ])
+            schema.stripContext(schema.personPage(canonicalUrl)),
+            schema.stripContext(
+                schema.breadcrumbList([
+                    { name: 'Home', url: `${baseUrl}/` },
+                    { name: author.name, url: canonicalUrl }
+                ])
+            )
         ]
     });
 
@@ -444,6 +459,8 @@ function generateAuthorShell(buildAssets) {
             />
             ${bioHtml}
             <p>
+                <a href="/extension/">Keymoji Browser Extension</a>
+                ·
                 <a href="/legal/">Legal Notice (Impressum)</a>
                 ·
                 <a href="/blog/">Read the blog</a>
@@ -752,8 +769,10 @@ function generateStaticRoutes() {
             return;
         }
 
-        // Generiere HTML für jede Sprache
+        // Generiere HTML für jede Sprache (außer 'en': Englisch liegt ohne
+        // Präfix unter / und /<route>/; /en/* leitet per 301 dorthin um).
         supportedLanguages.forEach(lang => {
+            if (lang === 'en') return;
             const routePath = route.path === '/' ? '' : route.path;
             const dir = path.join(buildDir, lang, routePath);
 

@@ -6,7 +6,7 @@ const path = require('path');
 const rootDir = path.resolve(__dirname, '..');
 const buildDir = path.join(rootDir, 'build-extension');
 const manifestPath = path.join(buildDir, 'manifest.json');
-const extensionVersion = '0.1.0';
+const extensionVersion = '0.2.0';
 
 const packages = [
     {
