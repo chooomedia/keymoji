@@ -1,36 +1,35 @@
 const childProcess = require('child_process');
+const crypto = require('crypto');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const {
+    PACKAGES,
+    extensionVersion,
+    packageFileName
+} = require('./lib/extension-packages');
 
 const rootDir = path.resolve(__dirname, '..');
 const buildDir = path.join(rootDir, 'build-extension');
 const manifestPath = path.join(buildDir, 'manifest.json');
-const extensionVersion = '0.2.0';
+const version = extensionVersion();
 
-const packages = [
-    {
-        name: 'chrome-edge-brave',
-        fileName: `keymoji-extension-chrome-edge-brave-v${extensionVersion}.zip`,
-        transformManifest: manifest => manifest
-    },
-    {
-        name: 'firefox',
-        fileName: `keymoji-extension-firefox-v${extensionVersion}.zip`,
-        transformManifest: manifest => ({
-            ...manifest,
-            browser_specific_settings: {
-                gecko: {
-                    id: 'extension@keymoji.wtf',
-                    strict_min_version: '140.0',
-                    data_collection_permissions: {
-                        required: ['none']
-                    }
-                }
-            }
-        })
+// Optional "--out <dir>": write the zips (plus SHA256SUMS.txt) into that
+// directory instead of the repo root. CI uses it to ship the packages with
+// the site under /downloads/extension/.
+function resolveOutDir(argv) {
+    const index = argv.indexOf('--out');
+    if (index === -1) {
+        return null;
     }
-];
+    const value = argv[index + 1];
+    if (!value || value.startsWith('--')) {
+        throw new Error('--out needs a directory path');
+    }
+    return path.resolve(rootDir, value);
+}
+
+const outDir = resolveOutDir(process.argv.slice(2));
 
 function assertBuildExists() {
     if (!fs.existsSync(manifestPath)) {
@@ -63,7 +62,8 @@ function createPackage(packageConfig) {
         path.join(os.tmpdir(), `keymoji-extension-${packageConfig.name}-`)
     );
     const packageDir = path.join(tempDir, 'extension');
-    const outputPath = path.join(rootDir, packageConfig.fileName);
+    const fileName = packageFileName(packageConfig.name, version);
+    const outputPath = path.join(outDir || rootDir, fileName);
 
     copyDirectory(buildDir, packageDir);
 
@@ -80,8 +80,28 @@ function createPackage(packageConfig) {
     zipDirectory(packageDir, outputPath);
     fs.rmSync(tempDir, { recursive: true, force: true });
 
-    console.log(`Created ${packageConfig.fileName}`);
+    console.log(`Created ${fileName}`);
+    return outputPath;
+}
+
+function writeChecksums(files) {
+    const lines = files.map(file => {
+        const hash = crypto
+            .createHash('sha256')
+            .update(fs.readFileSync(file))
+            .digest('hex');
+        return `${hash}  ${path.basename(file)}`;
+    });
+    const sumsPath = path.join(outDir, 'SHA256SUMS.txt');
+    fs.writeFileSync(sumsPath, `${lines.join('\n')}\n`);
+    console.log(`Created ${path.relative(rootDir, sumsPath)}`);
 }
 
 assertBuildExists();
-packages.forEach(createPackage);
+if (outDir) {
+    fs.mkdirSync(outDir, { recursive: true });
+}
+const created = PACKAGES.map(createPackage);
+if (outDir) {
+    writeChecksums(created);
+}

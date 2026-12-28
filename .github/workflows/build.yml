@@ -68,6 +68,14 @@ jobs:
             - name: Build project
               run: npm run build
 
+            # Browser-Extension-Pakete (Chromium + Firefox) mit SHA256SUMS.txt
+            # unter /downloads/extension/ ausliefern. Version und Dateinamen
+            # kommen aus src/extension/static/manifest.json
+            # (scripts/lib/extension-packages.js), damit Links auf /extension/
+            # und Dateien nie auseinanderlaufen.
+            - name: Package browser extension downloads
+              run: npm run package:extension -- --out build/downloads/extension
+
             - name: Tailwind purge test
               run: node --test scripts/lib/tailwind-purge.test.js
 
