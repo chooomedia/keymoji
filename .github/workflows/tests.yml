@@ -93,16 +93,17 @@ jobs:
         # 151b75d (Story-Modus-Kachel mit Illustrationen, gestapelter Ablauf,
         # Install-Slide im Banner) - nur / (Höhe von main);
         # 7e6e3b6 (Datenschutz-Kacheln ohne Icon-Badge, Autorenkarte ohne
-        # Hintergrund) - nur / (Höhe von main).
+        # Hintergrund) - nur / (Höhe von main);
+        # a83175e (Sektions-Headlines in H1-Grösse, Ablauf-Karten bündig) - nur /.
         steps:
             - name: Checkout head
               uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-            - name: Checkout reference tree (baseline 7e6e3b6)
+            - name: Checkout reference tree (baseline a83175e)
               # actions/checkout löst rohe SHAs nicht auf (Branch/Tag-Check);
               # daher direkter Fetch des Voll-SHA plus Worktree.
               run: |
-                git fetch --depth=1 origin 7e6e3b6d1149698cca6ceb32c95ab53cb9218e8a
+                git fetch --depth=1 origin a83175ec4cdcec6b4b3b9fd79fda2d54669b79f1
                 git worktree add ref-tree FETCH_HEAD
 
             - name: Setup Node.js
