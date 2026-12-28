@@ -77,16 +77,20 @@ jobs:
         # Modal: Höhen sinken gegenüber b9f3840, beabsichtigter Umbau;
         # c1c76d1 (Release v0.8.5 / Stage 2, ohne 179c92c-Sektionen) - kompakte
         # HomeFaqSection auf / und Pillar-GEO-Blöcke auf /blog/emoji-passwords/
-        # erhöhen die Seitenhöhe bei unveränderten Breiten.
+        # erhöhen die Seitenhöhe bei unveränderten Breiten;
+        # 16eccba (breite Startseiten-Sektionen) - neue Sektionen unter dem
+        # Generator ausserhalb des Content-Wrappers erhöhen nur auf / die Höhe
+        # von main und verschieben den Footer; Breiten unverändert, alle
+        # anderen Seiten identisch (lokal gemessen 28.12.2026).
         steps:
             - name: Checkout head
               uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-            - name: Checkout reference tree (baseline c1c76d1)
+            - name: Checkout reference tree (baseline 16eccba)
               # actions/checkout löst rohe SHAs nicht auf (Branch/Tag-Check);
               # daher direkter Fetch des Voll-SHA plus Worktree.
               run: |
-                git fetch --depth=1 origin c1c76d1f79c005ac3b175fd28de7161421ed1332
+                git fetch --depth=1 origin 16eccba45db7bbd0ac6aee2d8bf22e5eb31fcffe
                 git worktree add ref-tree FETCH_HEAD
 
             - name: Setup Node.js
