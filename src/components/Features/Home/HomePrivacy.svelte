@@ -21,7 +21,6 @@
                 style={card.image ? `--card-image: url('${card.image}')` : undefined}
             >
                 <div class="privacy-content flex flex-col gap-3 p-5 h-full">
-                    <span class="privacy-icon" aria-hidden="true">{card.icon}</span>
                     <h3 class="text-base md:text-lg font-semibold text-gray-900 dark:text-white">{card.title}</h3>
                     <p class="text-sm text-gray-800 dark:text-gray-200 leading-relaxed">{card.body}</p>
                     <ul class="mt-auto flex flex-wrap gap-2" aria-label={card.title}>
@@ -147,23 +146,6 @@
         }
     }
 
-    .privacy-icon {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 2.75rem;
-        height: 2.75rem;
-        font-size: 1.4rem;
-        border-radius: 0.875rem;
-        background: linear-gradient(135deg, #fef08a, #facc15);
-        box-shadow: 0 6px 16px -6px rgba(234, 179, 8, 0.6);
-    }
-
-    .featured .privacy-icon {
-        width: 3.5rem;
-        height: 3.5rem;
-        font-size: 1.8rem;
-    }
 
     .privacy-chip {
         padding: 0.125rem 0.625rem;

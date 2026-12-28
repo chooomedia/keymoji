@@ -32,7 +32,6 @@ export interface HomeStep {
 }
 
 export interface PrivacyCard {
-    icon: string;
     title: string;
     body: string;
     scopes: PrivacyScope[];
@@ -101,7 +100,6 @@ const en: HomeSectionsCopy = {
         scopeLabels: { web: 'Web app', ext: 'Extension' },
         cards: [
             {
-                icon: '📖',
                 title: 'Story mode: a memory becomes your password',
                 body: 'Write a sentence you will never forget, Keymoji turns it into an emoji password. It only runs when you switch it on, and your story is sent only to the AI you pick: Swiss Apertus via Keymoji, or your own key. With a free account: 5 stories a day.',
                 scopes: ['web'],
@@ -109,21 +107,18 @@ const en: HomeSectionsCopy = {
                 image: '/images/emoji-passwords/emoji-passwords-memorable-security-w960.webp'
             },
             {
-                icon: '🎲',
                 title: 'Created on your device',
                 body: 'Random passwords come from the Web Crypto API in your browser, evenly distributed. No server is involved.',
                 scopes: ['web', 'ext'],
                 image: '/images/password-security/password-security-habits-shield-w960.webp'
             },
             {
-                icon: '📡',
                 title: 'The extension sends nothing',
                 body: 'Zero network requests, only storage, clipboardWrite and activeTab permissions on Manifest V3.',
                 scopes: ['ext'],
                 image: '/images/passkeys-2fa/passkeys-2fa-smartphone-authentication-w960.webp'
             },
             {
-                icon: '🙌',
                 title: 'No account needed',
                 body: 'Create up to 5 passwords a day without signing up. No account means no profile stored with us.',
                 scopes: ['web'],
@@ -180,7 +175,6 @@ const de: HomeSectionsCopy = {
         scopeLabels: { web: 'Web-App', ext: 'Extension' },
         cards: [
             {
-                icon: '📖',
                 title: 'Story-Modus: aus einer Erinnerung wird dein Passwort',
                 body: 'Schreib einen Satz, den du nie vergisst, Keymoji macht daraus ein Emoji-Passwort. Er läuft nur, wenn du ihn einschaltest, und deine Story geht nur an die KI deiner Wahl: Swiss Apertus über Keymoji oder dein eigener Key. Mit kostenlosem Konto: 5 Storys pro Tag.',
                 scopes: ['web'],
@@ -188,21 +182,18 @@ const de: HomeSectionsCopy = {
                 image: '/images/emoji-passwords/emoji-passwords-memorable-security-w960.webp'
             },
             {
-                icon: '🎲',
                 title: 'Auf deinem Gerät erzeugt',
                 body: 'Zufällige Passwörter entstehen mit der Web Crypto API in deinem Browser, gleichmäßig verteilt. Kein Server ist beteiligt.',
                 scopes: ['web', 'ext'],
                 image: '/images/password-security/password-security-habits-shield-w960.webp'
             },
             {
-                icon: '📡',
                 title: 'Die Extension sendet nichts',
                 body: 'Null Netzwerkanfragen, nur die Berechtigungen storage, clipboardWrite und activeTab auf Manifest V3.',
                 scopes: ['ext'],
                 image: '/images/passkeys-2fa/passkeys-2fa-smartphone-authentication-w960.webp'
             },
             {
-                icon: '🙌',
                 title: 'Kein Konto nötig',
                 body: 'Erstelle bis zu 5 Passwörter pro Tag ohne Anmeldung. Ohne Konto speichern wir kein Profil von dir.',
                 scopes: ['web'],

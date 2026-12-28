@@ -37,6 +37,7 @@
     /* Staggered offset: first step a bit left, last a bit right, centred overall. */
     .walk-step {
         --walk-shift: 6px;
+        transition: transform 0.3s ease;
     }
     .walk-step:nth-child(1) {
         transform: translateX(calc(var(--walk-shift) * -1));
@@ -44,9 +45,20 @@
     .walk-step:nth-child(3) {
         transform: translateX(var(--walk-shift));
     }
+    /* Hover/focus: back to the centred base position (after the offsets, same
+       specificity, so it wins). */
+    .walk-step:hover,
+    .walk-step:focus-within {
+        transform: translateX(0);
+    }
     @media (min-width: 768px) {
         .walk-step {
             --walk-shift: 18px;
+        }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .walk-step {
+            transition: none;
         }
     }
 </style>

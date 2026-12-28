@@ -5,7 +5,7 @@
     export let copy;
 </script>
 
-<aside class="home-tile flex flex-col items-center text-center space-y-3" aria-label={copy.profileLabel}>
+<aside class="flex flex-col items-center text-center space-y-3 p-4" aria-label={copy.profileLabel}>
     <img
         src={AUTHOR.image}
         alt={AUTHOR.imageAlt}
