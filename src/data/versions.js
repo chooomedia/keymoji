@@ -2,13 +2,12 @@ export const versions = {
     '0.8.5': {
         date: 'December 28, 2026',
         core: {
-            homepage: {
-                title: '✨ Homepage Sections, Contrast & Author Links',
+            ui: {
+                title: '🎨 Accessibility Contrast & FAQ Sync',
                 improvements: [
-                    'Added animated Keymoji mark showcase, Evolution of Passwords, Privacy & Compliance cards, and accordion FAQs to the homepage with single-column responsive layout (390/768/1280 px)',
-                    'Repaired WCAG AA dark-mode contrast and Tailwind CSS 2.2.19 token compliance across author, extension, blog, and homepage sections',
+                    'Repaired WCAG AA dark-mode contrast and Tailwind CSS 2.2.19 token compliance across author, extension, blog, and homepage FAQ views',
                     'Synced homepage and /extension/ FAQs 1:1 with FAQPage JSON-LD across en, de, and de-CH (Swiss Standard German ss orthography)',
-                    'Added /extension/ navigation link to /author/christopher-matt/ in both hydrated UI and static pre-rendered HTML'
+                    'Replaced duplicate hidden h1 in blog post markup with Schema.org meta headline so every route renders strictly one h1'
                 ]
             },
             extension: {
