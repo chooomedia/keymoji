@@ -1,0 +1,18 @@
+Logo files for the homepage marquee (src/data/emojiPasswordSites.ts).
+Trademarks remain with their owners. Logos are shown to name services that
+accepted emoji passwords in published tests; no endorsement is implied.
+
+dropbox.svg, ebay.svg, facebook.svg, quora.svg, reddit.svg, spotify.svg,
+stackoverflow.svg, x.svg
+  super-tiny-icons 0.6.0 by Terence Eden, MIT License
+  (copy: LICENSE-super-tiny-icons.txt)
+
+openai.svg
+  Icon "openai-icon" from SVG Logos by Gil Barbara (@iconify-json/logos),
+  CC0-1.0, https://github.com/gilbarbara/logos
+  Placed on a white 512 px tile to match the other files.
+
+canva.svg
+  Icon "canva" from Devicon (@iconify-json/devicon 1.2.96), MIT License,
+  https://github.com/devicons/devicon/blob/master/LICENSE
+  Placed on a white 512 px tile to match the other files.
