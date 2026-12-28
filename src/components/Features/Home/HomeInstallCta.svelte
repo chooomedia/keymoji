@@ -52,7 +52,7 @@
     class="home-card w-full md:w-27 mx-auto flex flex-col gap-4 text-left"
 >
     <div class="space-y-1">
-        <h2 id="home-install-heading" class="text-lg md:text-xl font-semibold text-gray-900 dark:text-white">
+        <h2 id="home-install-heading" class="text-xl md:text-3xl font-semibold text-gray-900 dark:text-white">
             {copy.heading}
         </h2>
         <p class="text-sm text-gray-800 dark:text-gray-200 leading-relaxed">{copy.body}</p>

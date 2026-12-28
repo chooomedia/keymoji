@@ -108,6 +108,12 @@
         transform: scale(1.07);
     }
 
+    /* Mobile: same size as the section headlines (text-xl). */
+    .privacy-card.featured h3 {
+        font-size: 1.25rem;
+        line-height: 1.75rem;
+    }
+
     @media (min-width: 768px) {
         /* Featured: two columns, two rows. Last card: full row. */
         .privacy-card.featured {
@@ -125,9 +131,10 @@
         .privacy-card.featured .privacy-content > ul {
             margin-top: 0.25rem;
         }
+        /* Same size as the section headlines and the page H1 (md:text-3xl). */
         .privacy-card.featured h3 {
-            font-size: 1.5rem;
-            line-height: 2rem;
+            font-size: 1.875rem;
+            line-height: 2.25rem;
         }
         .privacy-card.featured p {
             font-size: 1rem;

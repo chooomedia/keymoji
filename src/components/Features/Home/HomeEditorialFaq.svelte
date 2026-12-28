@@ -10,7 +10,7 @@
 
 {#if faqItems.length > 0}
     <section aria-labelledby="home-faq-heading" class="home-section text-left">
-        <h2 id="home-faq-heading" class="text-xl md:text-2xl font-semibold text-gray-900 dark:text-white">
+        <h2 id="home-faq-heading" class="text-xl md:text-3xl font-semibold text-gray-900 dark:text-white">
             {copy.heading}
         </h2>
         <div class="mt-6 grid gap-6 md:grid-cols-3">
