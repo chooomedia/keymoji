@@ -59,6 +59,7 @@
     import { sendAnalyticsEvent } from 'stores/appStores';
     import Input from '../components/UI/Input.svelte';
     import Button from '../components/UI/Button.svelte';
+    import FormNotice from '../components/UI/FormNotice.svelte';
     import ContextBadge from '../components/UI/ContextBadge.svelte';
     import LineChart from '../components/UI/LineChart.svelte';
     import ChartSkeleton from '../components/UI/ChartSkeleton.svelte';
@@ -178,6 +179,9 @@
     // Turnstile-Token kommt aus dem Modal-Gate (turnstileGateStore);
     // Fail-Closed: ohne frischen Token wird kein Magic-Link versendet.
     let accountVerificationNotice = '';
+    $: accountNoticeText =
+        $translations?.turnstileNotice?.account ||
+        'Verification was not completed - no login code was sent. Press the button to retry.';
     let showSettings = false;
     let showUserSettings = false;
     let accountCreationStep = null; // 'benefits', 'form', 'verification' - null for initial state
@@ -814,8 +818,7 @@
         if (!hasFreshToken()) {
             const token = await requestVerification('account');
             if (!token) {
-                accountVerificationNotice =
-                    'Verification was not completed - no login link was sent. Press the button to retry.';
+                accountVerificationNotice = accountNoticeText;
                 return;
             }
         }
@@ -960,8 +963,7 @@
             if (!hasFreshToken()) {
                 requestVerification('account').then(token => {
                     if (!token) {
-                        accountVerificationNotice =
-                            'Verification was not completed - no login link was sent. Press the button to retry.';
+                        accountVerificationNotice = accountNoticeText;
                     }
                 });
             }
@@ -1745,11 +1747,7 @@
 
                     <!-- Login form -->
                     <form on:submit|preventDefault={handleLogin} class="space-y-4">
-                        {#if accountVerificationNotice}
-                            <p class="text-sm text-yellow-700 dark:text-yellow-400" role="status">
-                                {accountVerificationNotice}
-                            </p>
-                        {/if}
+                        <FormNotice id="account-verification-notice" message={accountVerificationNotice} />
                         <Button
                             type="submit"
                             variant="primary"

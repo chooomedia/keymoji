@@ -810,5 +810,11 @@ export default {
         success: 'Success',
         warning: 'Warning',
         info: 'Info'
+    },
+    // Turnstile gate notices (shown below the form inputs)
+    turnstileNotice: {
+        story: 'Verification was not completed - stories will not be generated until verified.',
+        contact: 'Verification was not completed - nothing was sent. Press Send to retry.',
+        account: 'Verification was not completed - no login code was sent. Press the button to retry.'
     }
 };
