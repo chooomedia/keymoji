@@ -89,16 +89,18 @@ jobs:
         # wieder nur / (Höhe von main, Footer-Position), sonst identisch;
         # 0c13051 (Web-App-CTA mit Verlauf, Extension-Link im Ablauf) - nur /;
         # 16eda91 (PWA-Install-CTA, Datenschutz-Bento, Footer-Zeile direkt unter
-        # dem Generator) - nur / (Höhe von main, Footer-Position).
+        # dem Generator) - nur / (Höhe von main, Footer-Position);
+        # 151b75d (Story-Modus-Kachel mit Illustrationen, gestapelter Ablauf,
+        # Install-Slide im Banner) - nur / (Höhe von main).
         steps:
             - name: Checkout head
               uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-            - name: Checkout reference tree (baseline 16eda91)
+            - name: Checkout reference tree (baseline 151b75d)
               # actions/checkout löst rohe SHAs nicht auf (Branch/Tag-Check);
               # daher direkter Fetch des Voll-SHA plus Worktree.
               run: |
-                git fetch --depth=1 origin 16eda91efdc93e24da735eb1c96c0873e1f74e51
+                git fetch --depth=1 origin 151b75d3db4df3e5b6a1c6439e123deaccd1c54e
                 git worktree add ref-tree FETCH_HEAD
 
             - name: Setup Node.js
