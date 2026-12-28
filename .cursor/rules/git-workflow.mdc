@@ -29,7 +29,7 @@ feat: add OTP error state with red background in dark mode
 ## Version
 
 - `MAJOR.MINOR.PATCH` (Semantic Versioning)
-- Aktuelle Version: `0.8.1`
+- Aktuelle Version: `0.8.4`
 - `package.json` + `src/utils/version.js` immer synchron halten
 
 ## Deployment

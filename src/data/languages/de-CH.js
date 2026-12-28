@@ -20,7 +20,7 @@ export default {
     index: {
         pageTitle: 'Emoji Passwort Generator',
         pageDescription:
-            '🔑 Iiprägsammi Passwörter, kei Ufwand. 🎯 Unknackbare Emoji-Sequenze. 🌍 15+ Sprache. 🔒 DSGVO-konform.',
+            '🔑 Iiprägsammi Passwörter, kei Ufwand. 🎯 Starki Emoji-Sequenze. 🌍 15+ Sprache. 🔒 DSGVO-konform.',
         pageKeywords:
             'Keymoji, emoji passwort, passwort generator, sicherheit, online sicherheit',
         pageInstruction: [

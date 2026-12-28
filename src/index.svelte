@@ -8,6 +8,7 @@
     import { isLoggedIn, currentAccount } from 'stores/appStores';
     import PageLayout from './components/Layout/PageLayout.svelte';
     import EmojiDisplay from './components/Core/EmojiDisplay.svelte';
+    import HomeFaqSection from './components/Features/HomeFaqSection.svelte';
 
     import { translations } from './stores/contentStore.js';
     import { isDebugMode } from './utils/environment';
@@ -31,20 +32,23 @@
       // Als gerendert markieren
       isRendered = true;
       
-      console.log('🏠 Index: onMount - Component initialized');
+      if (isDebugMode()) {
+        console.log('🏠 Index: onMount - Component initialized');
+      }
       
       // CRITICAL: Session restore is handled by LanguageRouter on app start
       // Do NOT call initializeAccountFromCookies here - it causes duplicate calls
       // The session is already restored before this component mounts
       
-      // Just verify the current state
-      const accountData = get(currentAccount);
-      const loggedIn = get(isLoggedIn);
-      console.log('🏠 Index: Current state:', {
-          hasAccount: !!accountData,
-          isLoggedIn: loggedIn,
-          email: accountData?.email
-      });
+      // Just verify the current state (debug only, never log PII/email)
+      if (isDebugMode()) {
+        const accountData = get(currentAccount);
+        const loggedIn = get(isLoggedIn);
+        console.log('🏠 Index: Current state:', {
+            hasAccount: !!accountData,
+            isLoggedIn: loggedIn
+        });
+      }
       
       // Initialize user settings (this reads from localStorage, doesn't break session)
       initializeSettingsForUser();
@@ -81,7 +85,7 @@
 
     // Reaktive Übersetzungen für Home-Seite
     $: pageTitle = $translations?.index?.pageTitle || 'Emoji Passwort Generator';
-    $: pageDescription = $translations?.index?.pageDescription || '🔑 Passwörter neu gedacht. 🎯 Unknackbare Emoji-Passwörter. 🌈 Kostenlos. Sicher. Innovativ.';
+    $: pageDescription = $translations?.index?.pageDescription || '🔑 Passwörter neu gedacht. 🎯 Starke, einprägsame Emoji-Passwörter. 🌈 Kostenlos. Sicher. Lokal im Browser.';
     
     // Reaktive SEO-Updates bei Sprachänderungen
     $: if (isRendered) {
@@ -103,6 +107,9 @@
 <PageLayout {pageTitle} {pageDescription}>
     <!-- Emoji Display Component -->
     <EmojiDisplay />
+
+    <!-- Visible localized intro, extension link & FAQ matching FAQPage JSON-LD -->
+    <HomeFaqSection />
     
     <!-- Footer Information Component -->
     <FooterInfo slot="footer" />

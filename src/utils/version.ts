@@ -20,13 +20,13 @@ export interface VersionInfo {
 }
 
 // Aktuelle Version der Anwendung
-export const appVersion: string = '0.8.4';
+export const appVersion: string = '0.8.5';
 
 // Versionsinformationen mit Datum der letzten Aktualisierung
 export const versionInfo: VersionInfo = {
     version: appVersion,
-    updated: '2026-12-02',
-    codename: 'Faster Login Feedback'
+    updated: '2026-12-28',
+    codename: 'Extension UX, GEO & Contrast Polish'
 };
 
 /**

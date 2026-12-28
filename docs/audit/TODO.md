@@ -187,10 +187,8 @@ Regeln für Code-Aufgaben:
   - `devtool: false` oder `hidden-source-map`, Maps aus Deploy ausschließen.
   - Akzeptanz: Keine `.map` mit 200 auf der Live-Domain.
   - Aufwand: S.
-- [ ] **T12 VITE-Token und Env-Doku bereinigen** (Branch `docs/env-cleanup`)
-  - `VITE_N8N_APERTUS_TOKEN` aus `webpack/build.js`, `.env.example`, `README.md` und `docs/ENVIRONMENT_VARIABLES.md` entfernen.
-  - Feste Vercel-Preview-URL in `storyModeAI.ts:549` durch `VITE_API_URL` ersetzen.
-  - Akzeptanz: Kein Token im Bundle, Doku beschreibt nur den Server-Proxy.
+- [x] **T12 VITE-Token und Env-Doku bereinigen** (verifiziert am 26.12.2026)
+  - `webpack/utils/environment.js` blockt `VITE_N8N_APERTUS_TOKEN`, `N8N_APERTUS_TOKEN`, `VITE_N8N_URL` und `N8N_URL` aktiv über `CLIENT_DENYLIST`; `storyModeAI.ts` nutzt `VITE_API_URL` bzw. `https://its.keymoji.wtf/api`; `docs/ENVIRONMENT_VARIABLES.md` dokumentiert den Server-Proxy.
   - Aufwand: S.
 - [x] **T13 `.gitmodules` anlegen** (Branch `chore/submodule`)
   - URL und Pfad für `keymoji-backend`, aktuellen Commit prüfen.
@@ -209,9 +207,8 @@ Regeln für Code-Aufgaben:
   - `npm audit fix` für Dev-Abhängigkeiten, Svelte 5 separat als `chore/svelte5`.
   - Akzeptanz: Produktions-Audit ohne High und Critical, Build und Tests grün.
   - Aufwand: M bis L.
-- [ ] **T16 Extension-Rechte einschränken** (Branch `sec/extension-permissions`)
-  - `matches` auf konkrete Login-Domains oder `activeTab` mit Nutzer-Geste, `web_accessible_resources` einschränken.
-  - Akzeptanz: Extension funktioniert auf den Zielseiten, Store-Review-Kommentar dokumentiert.
+- [x] **T16 Extension-Rechte einschränken** (v0.2.0, 26.12.2026)
+  - `web_accessible_resources` komplett entfernt (SVG-Logo inline im geschlossenen Shadow DOM); `activeTab` für Hostname-only-Vorgaben im Popup ergänzt; Firefox `data_collection_permissions.required: ["none"]` beibehalten; Store-Review-Begründung in `docs/EXTENSION_PUBLISHING.md` aktualisiert.
   - Aufwand: M.
 - [ ] **T17 Logs reduzieren** (Branch `chore/log-hygiene`)
   - Env-URLs nur in Development (`src/config/api.js`), Prompt- und Antworttexte entfernen (`storyModeAI.ts`).
@@ -222,9 +219,8 @@ Regeln für Code-Aufgaben:
   - Fehlermeldung ohne interne Details. Der vorhandene Honeypot bleibt.
   - Akzeptanz: Mehr als fünf Anfragen pro Minute liefern 429, fehlendes Turnstile 403.
   - Aufwand: S.
-- [ ] **T19 `www` auf Apex und `.nvmrc`** (Branch `chore/site-config`)
-  - `www` per 301 auf Apex (M14, Code nur als Fallback), Node-Version im Repo pinnen.
-  - Akzeptanz: `https://www.keymoji.wtf/` landet auf `https://keymoji.wtf/`, CI und lokal nutzen dieselbe Node-Version.
+- [x] **T19 `www` auf Apex und `.nvmrc`** (26.12.2026)
+  - `www` per 301 auf Apex (M14 live auf Cloudflare); `.nvmrc` auf Node `20` gepinnt (passend zu `.github/workflows/tests.yml`).
   - Aufwand: S.
 
 ### Aus der Live-Analyse vom 24.11.2026 (noch nicht umsetzen)
@@ -314,8 +310,8 @@ Roadmap-Position: A, B, 1b und L sind erledigt und live. In Arbeit ist die Loade
   - `scripts/inject-csp-hashes.js` hängt `sha256-...` unquotiert an `script-src`; Browser verwerfen den Token als invalid source, das theme-boot-Inline-Skript läuft faktisch unverdeckt. Hashes als `'sha256-...'` injecten und `scripts/lib/csp-inline-hash.test.js` anpassen. Beleg: Konsolen-Meldung der Live-Seite, `docs/audit/IST-STAND-2026-12-22.md` Abschnitt 5.1.
 - [ ] **S2 Cloudflare-Injektions-Skript**
   - Live-Zeile 175: Inline-Skript mit `window.__CF$cv$params`, nach dem Build injiziert, nicht hashbar. Entscheidung: Cloudflare-Injection im Dashboard abschalten oder dokumentierte Ausnahme.
-- [ ] **S3 `font-src` in der CSP**
-  - `cdn.jsdelivr.net`-Font (`TwemojiCountryFlags.woff2`) verstößt gegen `default-src 'self'`. `font-src https://cdn.jsdelivr.net` aufnehmen oder Font self-hosten.
+- [x] **S3 `font-src` in der CSP** (26.12.2026)
+  - `font-src 'self' https://cdn.jsdelivr.net` in `deploy/htaccess.conf` ergänzt und durch Unit-Test in `scripts/lib/csp-inline-hash.test.js` abgesichert.
 - [ ] **S4 Permissions-Policy begrenzen**
   - Quelle `deploy/htaccess.conf:74`. Warnliste der beanstandeten Features erst sammeln (der Punkt ist unbestätigt), dann auf genutzte, verbreitete Features reduzieren.
 

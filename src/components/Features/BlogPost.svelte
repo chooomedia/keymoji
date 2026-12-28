@@ -280,7 +280,7 @@
                 itemscope 
                 itemtype="https://schema.org/BlogPosting"
                 class="prose max-w-none mb-4">
-                <h1 itemprop="headline" class="sr-only">{post.title}</h1>
+                <meta itemprop="headline" content={post.title} />
                 <div itemprop="articleBody">
                     {@html sanitizedContent}
                 </div>
@@ -309,7 +309,7 @@
                     <ul class="space-y-2">
                         {#each relatedPosts as related (related.slug)}
                             <li>
-                                <Link to={getBlogUrl(related.slug)} class="text-yellow-500 hover:underline">{related.title}</Link>
+                                <Link to={getBlogUrl(related.slug)} class="text-yellow-800 dark:text-yellow-400 hover:underline">{related.title}</Link>
                             </li>
                         {/each}
                     </ul>
@@ -318,7 +318,7 @@
                     <ul class="space-y-2">
                         {#each BLOG_CATEGORIES as category (category.slug)}
                             <li>
-                                <Link to={pillarUrl(category)} class="text-yellow-500 hover:underline">{category.label}</Link>
+                                <Link to={pillarUrl(category)} class="text-yellow-800 dark:text-yellow-400 hover:underline">{category.label}</Link>
                             </li>
                         {/each}
                     </ul>

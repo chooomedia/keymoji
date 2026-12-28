@@ -1,4 +1,41 @@
 export const versions = {
+    '0.8.5': {
+        date: 'December 28, 2026',
+        core: {
+            homepage: {
+                title: '✨ Homepage Sections, Contrast & Author Links',
+                improvements: [
+                    'Added animated Keymoji mark showcase, Evolution of Passwords, Privacy & Compliance cards, and accordion FAQs to the homepage with single-column responsive layout (390/768/1280 px)',
+                    'Repaired WCAG AA dark-mode contrast and Tailwind CSS 2.2.19 token compliance across author, extension, blog, and homepage sections',
+                    'Synced homepage and /extension/ FAQs 1:1 with FAQPage JSON-LD across en, de, and de-CH (Swiss Standard German ss orthography)',
+                    'Added /extension/ navigation link to /author/christopher-matt/ in both hydrated UI and static pre-rendered HTML'
+                ]
+            },
+            extension: {
+                title: '🧩 Browser Extension v0.2.0 UX & Policy Fallback',
+                improvements: [
+                    'Masked-by-default preview and password inputs with click-to-reveal and automatic revert on blur, reset, undo, close, or pagehide',
+                    'Enlarged 30px closed Shadow DOM field trigger with native eye-icon clearance and one-shot checkmark-to-logo mount animation',
+                    'Curated local providerRules.json fallback to hyphenated ASCII passphrases on sites blocking emojis — zero host_permissions, zero web_accessible_resources, zero network calls'
+                ]
+            },
+            seo: {
+                title: '🔍 SEO, GEO & Editorial Pipeline',
+                improvements: [
+                    'Fixed runtime hreflang prefix matching, eliminated orphaned sitemap URLs via static pre-hydration navigation, and removed redundant /en/ shells and global X-Robots-Tag overrides',
+                    'Differentiated de-CH Swiss Standard German metadata, localized static /contact/ H1s across 13 languages, and tightened JSON-LD WebPage/WebApplication/Person graphs',
+                    'Scaffolded 4 status: draft SEO/GEO editorial articles in content/posts/ linked to /extension/ (excluded from build and sitemap until published)'
+                ]
+            },
+            notes: {
+                title: '🛠️ Related Platform Notes',
+                improvements: [
+                    'Hardened GitHub Actions CI workflow with minimal read permissions, PR concurrency cancellation, pinned action SHAs, and automated structured-data validation',
+                    'Turnstile desktop modal polish (PR #84) merged into main'
+                ]
+            }
+        }
+    },
     '0.8.4': {
         date: 'December 2, 2026',
         core: {

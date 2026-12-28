@@ -5,7 +5,7 @@ description: "What passkeys are, how they differ from passwords, and when two-fa
 status: published
 author: christopher-matt
 datePublished: 2026-12-21
-dateModified: 2026-12-21
+dateModified: 2026-12-26
 category: "passkeys-2fa"
 cluster: "passkeys-2fa"
 type: pillar
@@ -45,3 +45,23 @@ Not every service supports passkeys. Where it does not, two-factor authenticatio
 Prefer passkeys where offered. Where only passwords and 2FA exist, enable 2FA and use a unique, memorable password. Hardware keys are the strongest option for high-risk accounts: OWASP calls multi-factor authentication the best defense against password-related attacks, and the FIDO Alliance notes that device-bound, hardware-backed passkeys offer the highest security assurance.
 
 **Sources:** OWASP Authentication Cheat Sheet - https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html; FIDO Alliance, Passkeys - https://fidoalliance.org/passkeys/
+
+## Passkeys vs. 2FA vs. unique passwords
+
+| Method | Phishing resistance | Availability | Role in everyday security |
+| --- | --- | --- | --- |
+| Passkeys (WebAuthn) | High (origin-bound cryptographic keys) | Growing across major platforms | Primary login method wherever supported |
+| Password + 2FA (TOTP / hardware key) | Medium to high (hardware keys highest) | Widely available | Pragmatic standard where passkeys are absent |
+| Unique memorable password alone | Low against phishing, high against credential stuffing | Universal | Baseline minimum; pair with 2FA whenever offered |
+
+For services that still rely on passwords alongside 2FA, the [Keymoji Browser Extension](/extension/) generates unique local emoji passwords or ASCII passphrases directly inside password fields without cloud storage.
+
+## Frequently asked questions
+
+### Do passkeys completely replace passwords today?
+
+Not yet. Adoption is growing, but many websites and legacy enterprise portals still require passwords. Using passkeys first and pairing unique passwords with 2FA everywhere else covers the gap.
+
+### Is SMS 2FA better than no 2FA?
+
+Yes, any second factor raises the barrier against reused-credential attacks, though authenticator apps (TOTP) and hardware security keys provide stronger protection against SIM swapping and phishing.
