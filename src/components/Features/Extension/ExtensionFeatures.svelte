@@ -1,7 +1,7 @@
 <script>
-    // Feature bento: the trigger is the featured card (2x2 on desktop), the
-    // rules card spans the full row. Each card gets a small decorative visual
-    // picked by feature.visual; the text carries the meaning.
+    // Feature bento on desktop: trigger (with illustration) and rules span two
+    // columns, fallback and clipboard sit beside them. Each card gets a small
+    // decorative visual picked by feature.visual; the text carries the meaning.
     import HomeSection from '../Home/HomeSection.svelte';
 
     export let copy;
@@ -18,9 +18,12 @@
     <ul class="grid gap-4 md:grid-cols-3">
         {#each features as feature}
             <li
-                class="ext-feature flex flex-col gap-4 {feature.visual === 'trigger'
-                    ? 'feature-frame shadow-xl p-5 md:p-8 md:col-span-2 md:row-span-2 is-featured'
-                    : 'home-tile'} {feature.visual === 'rules' ? 'md:col-span-3' : ''}"
+                class="flex flex-col gap-4 {feature.visual === 'trigger'
+                    ? 'feature-frame card-illustration shadow-xl p-5 md:p-8'
+                    : 'home-tile'} {feature.visual === 'trigger' || feature.visual === 'rules'
+                    ? 'md:col-span-2'
+                    : ''}"
+                style={feature.image ? `--card-image: url('${feature.image}')` : undefined}
             >
                 <div class="space-y-2">
                     <h3 class="font-semibold text-gray-900 dark:text-white {feature.visual === 'trigger'
@@ -71,12 +74,6 @@
 </HomeSection>
 
 <style>
-    @media (min-width: 768px) {
-        .is-featured {
-            min-height: 26rem;
-        }
-    }
-
     .ext-field,
     .ext-chip {
         border: 2px solid #e5e7eb;
