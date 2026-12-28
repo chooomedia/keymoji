@@ -42,6 +42,7 @@
 //   f918e00 (Marken-Logos im Laufband, 40 px) ab 28.12.2026 - nur /.
 //   3ecd366 (Install-Karte nur mit Browser-Install-API, im CI ausgeblendet)
 //   ab 28.12.2026 - nur / (Höhe von main).
+//   0afc95b (4-px-Rand der Sektionskarten) ab 28.12.2026 - nur /.
 //
 // Aufbau: zwei Build-Verzeichnisse werden ausgeliefert und gemessen.
 //   LAYOUT_NEW_DIR  (Default: build/)          neuer Build
