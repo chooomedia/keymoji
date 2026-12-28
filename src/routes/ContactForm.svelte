@@ -22,6 +22,7 @@
     import { navigateToHome } from '../utils/navigation';
     import Input from '../components/UI/Input.svelte';
     import Button from '../components/UI/Button.svelte';
+    import FormNotice from '../components/UI/FormNotice.svelte';
     import Checkbox from '../components/UI/Checkbox.svelte';
     import { isTestMode } from '../utils/environment';
     import { initializeAccountFromCookies } from '../stores/accountStore.js';
@@ -80,6 +81,9 @@
     // mehr aus einem Inline-Widget. Fail-Closed: ohne frischen Token wird
     // nichts gesendet; hier steht nur die Sichtbar-Meldung für Abbruch.
     let verificationNotice = '';
+    $: contactNoticeText =
+        $translations?.turnstileNotice?.contact ||
+        'Verification was not completed - nothing was sent. Press Send to retry.';
     let formErrors = {
         name: '',
         email: '',
@@ -150,8 +154,7 @@
         if (!hasFreshToken()) {
             const token = await requestVerification('contact');
             if (!token) {
-                verificationNotice =
-                    'Verification was not completed - nothing was sent. Press Send to retry.';
+                verificationNotice = contactNoticeText;
                 return;
             }
         }
@@ -279,8 +282,7 @@
         if (!hasFreshToken()) {
             requestVerification('contact').then(token => {
                 if (!token) {
-                    verificationNotice =
-                        'Verification was not completed - nothing was sent. Press Send to retry.';
+                    verificationNotice = contactNoticeText;
                 }
             });
         }
@@ -495,11 +497,7 @@
             </div>
         {/if}
 
-        {#if verificationNotice}
-            <p class="text-sm text-yellow-700 dark:text-yellow-400 mb-3" role="status">
-                {verificationNotice}
-            </p>
-        {/if}
+        <FormNotice id="contact-verification-notice" message={verificationNotice} className="mb-3" />
 
         <!-- Form Buttons -->
         <div class="flex flex-col sm:flex-row gap-3">
