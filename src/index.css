@@ -90,9 +90,10 @@ button:disabled {
     @apply w-full px-1 py-6 md:py-8;
 }
 
-/* Card surface for the homepage CTA, same look as the PageLayout content wrapper. */
+/* Card surface for the homepage CTA, same look as the PageLayout content wrapper
+   (width is set by the component, e.g. md:w-27 like the wrapper). */
 .home-card {
-    @apply w-full p-5 md:p-8 rounded-2xl backdrop-blur-sm bg-creme-500 dark:bg-aubergine-80 shadow-xl;
+    @apply p-4 rounded-2xl backdrop-blur-sm bg-creme-500 dark:bg-aubergine-80 shadow-xl;
 }
 
 /* Inner tiles inside a .home-card (steps, badges, FAQ items). */
