@@ -829,5 +829,11 @@ export default {
         success: 'Erfolg',
         warning: 'Warnung',
         info: 'Info'
+    },
+    // Turnstile-Hinweise (unter den Eingabefeldern)
+    turnstileNotice: {
+        story: 'Die Verifizierung wurde nicht abgeschlossen. Stories werden erst nach der Verifizierung erstellt.',
+        contact: 'Die Verifizierung wurde nicht abgeschlossen, es wurde nichts gesendet. Drücke auf Senden, um es erneut zu versuchen.',
+        account: 'Die Verifizierung wurde nicht abgeschlossen, es wurde kein Login-Code gesendet. Drücke den Button, um es erneut zu versuchen.'
     }
 };

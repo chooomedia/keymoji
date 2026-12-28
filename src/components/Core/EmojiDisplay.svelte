@@ -22,6 +22,7 @@
         isModalVisible
     } from '../../stores/modalStore';
     import { translations, currentLanguage } from '../../stores/contentStore.js';
+    import FormNotice from '../UI/FormNotice.svelte';
     import { getCurrentUserSettings, userSettings, effectiveSettings, updateSetting } from '../../stores/userSettingsStore.js';
     import { STORAGE_KEYS, storageHelpers } from '../../config/storage.js';
     import { secureRandomInt } from '../../utils/secureRandom';
@@ -118,14 +119,16 @@
     // Turnstile-Token für Story-Mode kommt aus dem Modal-Gate
     // (turnstileGateStore); Fail-Closed: ohne frischen Token keine Generierung.
     let storyVerificationNotice = '';
+    $: storyNoticeText =
+        $translations?.turnstileNotice?.story ||
+        'Verification was not completed - stories will not be generated until verified.';
 
     // Gate öffnet sich, sobald das Story-Panel sichtbar wird. Liegt ein
     // frischer Token vor (z. B. aus /account/), entfällt der Doppel-Check.
     $: if (isStoryMode && !hasFreshToken()) {
         requestVerification('story').then(token => {
             if (!token) {
-                storyVerificationNotice =
-                    'Verification was not completed - stories will not be generated until verified.';
+                storyVerificationNotice = storyNoticeText;
             }
         });
     }
@@ -596,8 +599,7 @@
       if (!hasFreshToken()) {
         const token = await requestVerification('story');
         if (!token) {
-          storyVerificationNotice =
-            'Verification was not completed - stories will not be generated until verified.';
+          storyVerificationNotice = storyNoticeText;
           return;
         }
       }
@@ -1140,15 +1142,9 @@
           disabled={$isDisabled || isGeneratingStory}
           autocomplete="off"
           rows="5"
-          aria-describedby="char-counter"
+          aria-describedby={storyVerificationNotice ? 'char-counter story-verification-notice' : 'char-counter'}
           aria-busy={isGeneratingStory}
         ></textarea>
-
-        {#if storyVerificationNotice}
-            <p class="text-sm text-yellow-700 dark:text-yellow-400 mb-2" role="status">
-                {storyVerificationNotice}
-            </p>
-        {/if}
 
         <!-- Loading Overlay für Story Generation (Fancy UX) -->
         {#if isGeneratingStory}
@@ -1322,6 +1318,11 @@
           </svg>
           <span>{displayModelShort}</span>
         </button>
+      </div>
+
+      <!-- Turnstile notice below the story inputs, not inside the field -->
+      <div class="mt-2">
+        <FormNotice id="story-verification-notice" message={storyVerificationNotice} />
       </div>
     {/if}
   
