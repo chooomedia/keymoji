@@ -459,8 +459,6 @@ function generateAuthorShell(buildAssets) {
             />
             ${bioHtml}
             <p>
-                <a href="/extension/">Keymoji Browser Extension</a>
-                ·
                 <a href="/legal/">Legal Notice (Impressum)</a>
                 ·
                 <a href="/blog/">Read the blog</a>

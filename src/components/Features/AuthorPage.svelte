@@ -54,11 +54,8 @@
             <p class="text-gray-800 dark:text-gray-200 leading-relaxed mb-4">{paragraph}</p>
         {/each}
 
-        <!-- VertrauenSignale: Impressum, Blog, Extension, LinkedIn -->
+        <!-- VertrauenSignale: Impressum, Blog, LinkedIn -->
         <nav aria-label="Author links" class="mt-8 space-y-2">
-            <p>
-                <Link to="/extension/" class="text-yellow-800 dark:text-yellow-400 hover:underline">Keymoji Browser Extension</Link>
-            </p>
             <p>
                 <Link to="/legal/" class="text-yellow-800 dark:text-yellow-400 hover:underline">Legal Notice (Impressum)</Link>
             </p>
