@@ -136,6 +136,46 @@ button:disabled {
         linear-gradient(135deg, #eab308, rgba(234, 179, 8, 0.12) 45%, #253852) border-box;
 }
 
+/* Background illustration for a card: set --card-image inline. The picture
+   sits in ::before, a fill-coloured overlay in ::after keeps text readable,
+   direct children stay above both. */
+.card-illustration {
+    --card-fill-rgb: 255, 255, 255;
+    position: relative;
+    overflow: hidden;
+}
+
+.dark .card-illustration {
+    --card-fill-rgb: 14, 30, 48;
+}
+
+.card-illustration::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: var(--card-image, none);
+    background-size: cover;
+    background-position: center;
+    transform: scale(1.02);
+}
+
+.card-illustration::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        160deg,
+        rgba(var(--card-fill-rgb), 0.96) 0%,
+        rgba(var(--card-fill-rgb), 0.9) 45%,
+        rgba(var(--card-fill-rgb), 0.55) 100%
+    );
+}
+
+.card-illustration > * {
+    position: relative;
+    z-index: 1;
+}
+
 .bg-loading .hieroglyphemojis {
     /* Smooth transition while loading */
     background-size: 0%, cover;

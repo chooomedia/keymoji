@@ -62,7 +62,8 @@
         {
             "visual": "trigger",
             "title": "A 30 px trigger in every password field",
-            "description": "A small Keymoji button sits inside the field, in a closed Shadow DOM that keeps it apart from the page's styles. It leaves the browser's own reveal eye clear in left-to-right and right-to-left layouts and in single-page apps. Values stay masked until you click."
+            "description": "A small Keymoji button sits inside the field, in a closed Shadow DOM that keeps it apart from the page's styles. It leaves the browser's own reveal eye clear in left-to-right and right-to-left layouts and in single-page apps. Values stay masked until you click.",
+            "image": "/images/emoji-passwords/emoji-passwords-memorable-security-w960.webp"
         },
         {
             "visual": "fallback",
@@ -70,14 +71,14 @@
             "description": "If a site restricts emojis, local checks on pattern, maxlength and nearby hints plus a curated rule list switch to a hyphenated ASCII passphrase. No lookup leaves your browser."
         },
         {
-            "visual": "clipboard",
-            "title": "Optional clipboard auto-clear",
-            "description": "Opt in to clear a copied password after 30, 60 or 120 seconds. Where the browser allows reading the clipboard, a SHA-256 check leaves newer items alone. Nothing is kept in plain text."
-        },
-        {
             "visual": "rules",
             "title": "Presets per site, never passwords",
             "description": "Remembers only mode, length, separator, policy preset or mute per hostname. Passwords, full URLs, query parameters and credentials are never stored."
+        },
+        {
+            "visual": "clipboard",
+            "title": "Optional clipboard auto-clear",
+            "description": "Opt in to clear a copied password after 30, 60 or 120 seconds. Where the browser allows reading the clipboard, a SHA-256 check leaves newer items alone. Nothing is kept in plain text."
         }
     ],
     "privacyGuarantees": [
