@@ -25,6 +25,8 @@
 //   16eccba (breite Startseiten-Sektionen) ab 28.12.2026 - Sektionen unter
 //   dem Generator ausserhalb des Content-Wrappers: nur auf / wachsen main
 //   und die Footer-Position, Breiten und alle anderen Seiten unverändert.
+//   1735a9f (Sektionen ohne Kartenhintergrund, Anbieter-Logos) ab 28.12.2026 -
+//   wieder nur / (Höhe von main, Footer-Position), sonst identisch.
 //
 // Aufbau: zwei Build-Verzeichnisse werden ausgeliefert und gemessen.
 //   LAYOUT_NEW_DIR  (Default: build/)          neuer Build
