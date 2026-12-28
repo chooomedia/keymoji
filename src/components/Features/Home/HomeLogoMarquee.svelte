@@ -25,7 +25,9 @@
                                     <img
                                         src={site.logo}
                                         alt={copyIndex === 0 ? site.name : ''}
-                                        class="h-8 w-auto"
+                                        width="40"
+                                        height="40"
+                                        class="w-10 h-10"
                                         loading="lazy"
                                         decoding="async"
                                     />

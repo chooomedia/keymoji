@@ -9,8 +9,10 @@
 // - Excluded on purpose: Amazon (listed as accepting by Gadget Hacks 2025, but
 //   src/extension/data/providerRules.json switches amazon.com/.de to the ASCII
 //   passphrase fallback - contradiction, unbestätigt).
-// - logo: path of the ORIGINAL logo file under public/ (official brand asset,
-//   supplied by the site owner of keymoji.wtf). Without logo the name is shown.
+// - logo: brand logo file under public/images/providers/. Source: package
+//   super-tiny-icons 0.6.0 (MIT, Terence Eden; license copy next to the files).
+//   Trademarks remain with their owners. OpenAI and Canva are not in that
+//   package: until an official file is added, the name is shown as text.
 
 export interface SiteSource {
     publisher: string;
@@ -38,14 +40,14 @@ const GADGET_HACKS: SiteSource = {
 };
 
 export const EMOJI_PASSWORD_SITES: EmojiPasswordSite[] = [
-    { name: 'Dropbox', domain: 'dropbox.com', sources: [KASPERSKY, GADGET_HACKS] },
+    { name: 'Dropbox', logo: '/images/providers/dropbox.svg', domain: 'dropbox.com', sources: [KASPERSKY, GADGET_HACKS] },
     { name: 'OpenAI (ChatGPT)', domain: 'openai.com', sources: [KASPERSKY, GADGET_HACKS] },
     { name: 'Canva', domain: 'canva.com', sources: [GADGET_HACKS] },
-    { name: 'eBay', domain: 'ebay.com', sources: [GADGET_HACKS] },
-    { name: 'Facebook', domain: 'facebook.com', sources: [GADGET_HACKS] },
-    { name: 'Quora', domain: 'quora.com', sources: [GADGET_HACKS] },
-    { name: 'Reddit', domain: 'reddit.com', sources: [GADGET_HACKS] },
-    { name: 'Spotify', domain: 'spotify.com', sources: [GADGET_HACKS] },
-    { name: 'Stack Overflow', domain: 'stackoverflow.com', sources: [GADGET_HACKS] },
-    { name: 'X', domain: 'x.com', sources: [GADGET_HACKS] }
+    { name: 'eBay', logo: '/images/providers/ebay.svg', domain: 'ebay.com', sources: [GADGET_HACKS] },
+    { name: 'Facebook', logo: '/images/providers/facebook.svg', domain: 'facebook.com', sources: [GADGET_HACKS] },
+    { name: 'Quora', logo: '/images/providers/quora.svg', domain: 'quora.com', sources: [GADGET_HACKS] },
+    { name: 'Reddit', logo: '/images/providers/reddit.svg', domain: 'reddit.com', sources: [GADGET_HACKS] },
+    { name: 'Spotify', logo: '/images/providers/spotify.svg', domain: 'spotify.com', sources: [GADGET_HACKS] },
+    { name: 'Stack Overflow', logo: '/images/providers/stackoverflow.svg', domain: 'stackoverflow.com', sources: [GADGET_HACKS] },
+    { name: 'X', logo: '/images/providers/x.svg', domain: 'x.com', sources: [GADGET_HACKS] }
 ];
