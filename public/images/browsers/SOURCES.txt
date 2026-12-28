@@ -1,0 +1,7 @@
+Browser logos for the /extension/ download cards (src/data/extensionLanding.json).
+Trademarks remain with their owners. Logos only name the browsers the
+Keymoji extension packages are built for; no endorsement is implied.
+
+chrome.svg, edge.svg, brave.svg, firefox.svg
+  super-tiny-icons 0.6.0 by Terence Eden, MIT License
+  (copy: LICENSE-super-tiny-icons.txt)

@@ -16,7 +16,7 @@
     <ul class="grid gap-4 md:grid-cols-3">
         {#each copy.cards as card}
             <li
-                class="privacy-card"
+                class="privacy-card feature-frame"
                 class:featured={card.featured}
                 style={card.image ? `--card-image: url('${card.image}')` : undefined}
             >
@@ -43,30 +43,20 @@
 </HomeSection>
 
 <style>
-    /* Gradient border via two backgrounds: card fill on the padding box,
-       golden gradient on the border box. The illustration sits in ::before,
-       a fill-coloured overlay in ::after keeps the text readable. */
+    /* Gradient border and fill come from the global .feature-frame
+       (src/index.css). The illustration sits in ::before, a fill-coloured
+       overlay in ::after keeps the text readable. */
     .privacy-card {
-        --card-fill: #ffffff;
         --card-fill-rgb: 255, 255, 255;
         position: relative;
         overflow: hidden;
-        border: 4px solid transparent;
-        border-radius: 1.25rem;
-        background:
-            linear-gradient(var(--card-fill), var(--card-fill)) padding-box,
-            linear-gradient(135deg, #facc15, rgba(250, 204, 21, 0.15) 45%, #d0d0d0) border-box;
         box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.18);
         transition: transform 0.25s ease, box-shadow 0.25s ease;
         display: flex;
     }
 
     :global(.dark) .privacy-card {
-        --card-fill: #0e1e30;
         --card-fill-rgb: 14, 30, 48;
-        background:
-            linear-gradient(var(--card-fill), var(--card-fill)) padding-box,
-            linear-gradient(135deg, #eab308, rgba(234, 179, 8, 0.12) 45%, #253852) border-box;
         box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.6);
     }
 

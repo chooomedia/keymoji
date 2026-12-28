@@ -131,7 +131,10 @@ function buildStaticSeoSection(routeType, lang) {
             )
             .join('\n                ');
         const privacyItems = (extensionLanding.privacyGuarantees || [])
-            .map(item => `<li>${escapeHtml(item)}</li>`)
+            .map(
+                item =>
+                    `<li><strong>${escapeHtml(item.title)}:</strong> ${escapeHtml(item.body)}</li>`
+            )
             .join('\n                ');
         const faqItems = (extensionLanding.faq || [])
             .map(
