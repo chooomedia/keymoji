@@ -31,6 +31,8 @@
 //   28.12.2026 - wieder nur / (Höhe von main, Footer-Position).
 //   0c13051 (Web-App-CTA mit Verlauf, Extension-Link im Ablauf) ab
 //   28.12.2026 - nur / (Höhe von main, Footer-Position).
+//   16eda91 (PWA-Install-CTA, Datenschutz-Bento, Footer-Zeile direkt unter dem
+//   Generator) ab 28.12.2026 - nur / (Höhe von main, Footer-Position).
 //
 // Aufbau: zwei Build-Verzeichnisse werden ausgeliefert und gemessen.
 //   LAYOUT_NEW_DIR  (Default: build/)          neuer Build
