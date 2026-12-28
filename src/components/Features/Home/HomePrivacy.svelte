@@ -1,34 +1,12 @@
 <script>
-    // Privacy bento grid: one featured card plus four cards, each with scope
-    // chips (web app / extension) so every claim says where it applies.
-    import { onMount } from 'svelte';
+    // Privacy bento grid: Story mode as featured card (2x2 on desktop) plus three
+    // cards. Each card has a background illustration, a readable overlay and
+    // scope chips (web app / extension) so every claim says where it applies.
     import { Link } from 'svelte-routing';
     import HomeSection from './HomeSection.svelte';
-    import emojisData from '../../../../public/emojisArray.json';
-    import { secureRandomInt } from '../../../utils/secureRandom';
 
     export let copy;
     export let lang = 'en';
-
-    // Decorative live sample in the featured card: the same local Web Crypto
-    // helper the generator uses, re-rolled every few seconds (not with
-    // prefers-reduced-motion).
-    const DEMO_LENGTH = 8;
-    const DEMO_INTERVAL_MS = 2500;
-    const pool = (emojisData && emojisData.emojis) || [];
-    let demo = [];
-
-    function rollDemo() {
-        if (pool.length === 0) return;
-        demo = Array.from({ length: DEMO_LENGTH }, () => pool[secureRandomInt(pool.length)]);
-    }
-
-    onMount(() => {
-        rollDemo();
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        const timer = setInterval(rollDemo, DEMO_INTERVAL_MS);
-        return () => clearInterval(timer);
-    });
 
     // Same URL pattern as ConsentModal.svelte (privacy route is language-prefixed).
     $: privacyUrl = lang === 'en' ? '/privacy' : `/${lang}/privacy`;
@@ -37,22 +15,21 @@
 <HomeSection id="home-privacy-heading" heading={copy.heading} lead={copy.lead}>
     <ul class="grid gap-4 md:grid-cols-3">
         {#each copy.cards as card}
-            <li class="privacy-card flex flex-col gap-3 p-5" class:featured={card.featured}>
-                <span class="privacy-icon" aria-hidden="true">{card.icon}</span>
-                <h3 class="text-base md:text-lg font-semibold text-gray-900 dark:text-white">{card.title}</h3>
-                <p class="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">{card.body}</p>
-                {#if card.featured && demo.length > 0}
-                    <div class="privacy-demo" aria-hidden="true">
-                        {#each demo as emoji}
-                            <span>{emoji}</span>
+            <li
+                class="privacy-card"
+                class:featured={card.featured}
+                style={card.image ? `--card-image: url('${card.image}')` : undefined}
+            >
+                <div class="privacy-content flex flex-col gap-3 p-5 h-full">
+                    <span class="privacy-icon" aria-hidden="true">{card.icon}</span>
+                    <h3 class="text-base md:text-lg font-semibold text-gray-900 dark:text-white">{card.title}</h3>
+                    <p class="text-sm text-gray-800 dark:text-gray-200 leading-relaxed">{card.body}</p>
+                    <ul class="mt-auto flex flex-wrap gap-2" aria-label={card.title}>
+                        {#each card.scopes as scope}
+                            <li class="privacy-chip">{copy.scopeLabels[scope]}</li>
                         {/each}
-                    </div>
-                {/if}
-                <ul class="mt-auto flex flex-wrap gap-2" aria-label={card.title}>
-                    {#each card.scopes as scope}
-                        <li class="privacy-chip">{copy.scopeLabels[scope]}</li>
-                    {/each}
-                </ul>
+                    </ul>
+                </div>
             </li>
         {/each}
     </ul>
@@ -68,9 +45,13 @@
 
 <style>
     /* Gradient border via two backgrounds: card fill on the padding box,
-       golden gradient on the border box. */
+       golden gradient on the border box. The illustration sits in ::before,
+       a fill-coloured overlay in ::after keeps the text readable. */
     .privacy-card {
         --card-fill: #ffffff;
+        --card-fill-rgb: 255, 255, 255;
+        position: relative;
+        overflow: hidden;
         border: 1px solid transparent;
         border-radius: 1.25rem;
         background:
@@ -78,14 +59,45 @@
             linear-gradient(135deg, #facc15, rgba(250, 204, 21, 0.15) 45%, #d0d0d0) border-box;
         box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.18);
         transition: transform 0.25s ease, box-shadow 0.25s ease;
+        display: flex;
     }
 
     :global(.dark) .privacy-card {
         --card-fill: #0e1e30;
+        --card-fill-rgb: 14, 30, 48;
         background:
             linear-gradient(var(--card-fill), var(--card-fill)) padding-box,
             linear-gradient(135deg, #eab308, rgba(234, 179, 8, 0.12) 45%, #253852) border-box;
         box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.6);
+    }
+
+    .privacy-card::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-image: var(--card-image, none);
+        background-size: cover;
+        background-position: center;
+        transform: scale(1.02);
+        transition: transform 0.6s ease;
+    }
+
+    .privacy-card::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+            160deg,
+            rgba(var(--card-fill-rgb), 0.96) 0%,
+            rgba(var(--card-fill-rgb), 0.9) 45%,
+            rgba(var(--card-fill-rgb), 0.55) 100%
+        );
+    }
+
+    .privacy-content {
+        position: relative;
+        z-index: 1;
+        flex: 1 1 auto;
     }
 
     .privacy-card:hover {
@@ -93,13 +105,26 @@
         box-shadow: 0 18px 40px -14px rgba(234, 179, 8, 0.45);
     }
 
-    /* Featured card spans two columns and two rows on desktop. */
+    .privacy-card:hover::before {
+        transform: scale(1.07);
+    }
+
     @media (min-width: 768px) {
+        /* Featured: two columns, two rows. Last card: full row. */
         .privacy-card.featured {
             grid-column: span 2 / span 2;
             grid-row: span 2 / span 2;
-            justify-content: center;
+        }
+        .privacy-card.featured {
+            min-height: 26rem;
+        }
+        .privacy-card.featured .privacy-content {
+            justify-content: flex-end;
             padding: 2rem;
+        }
+        /* Featured: text block sits at the bottom, chips right below it. */
+        .privacy-card.featured .privacy-content > ul {
+            margin-top: 0.25rem;
         }
         .privacy-card.featured h3 {
             font-size: 1.5rem;
@@ -107,11 +132,18 @@
         }
         .privacy-card.featured p {
             font-size: 1rem;
-            max-width: 32rem;
+            max-width: 34rem;
         }
-        /* 1 featured (2x2) + 2 side cards + last row: 1 + 2 columns. */
+        .privacy-card.featured::after {
+            background: linear-gradient(
+                0deg,
+                rgba(var(--card-fill-rgb), 0.97) 0%,
+                rgba(var(--card-fill-rgb), 0.88) 50%,
+                rgba(var(--card-fill-rgb), 0.25) 100%
+            );
+        }
         .privacy-card:last-child {
-            grid-column: span 2 / span 2;
+            grid-column: span 3 / span 3;
         }
     }
 
@@ -133,20 +165,6 @@
         font-size: 1.8rem;
     }
 
-    .privacy-demo {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 0.5rem;
-        margin: 0.5rem 0;
-        padding: 0.875rem 1rem;
-        font-size: 1.75rem;
-        line-height: 1;
-        border-radius: 9999px;
-        background: rgba(250, 204, 21, 0.12);
-        box-shadow: inset 0 0 0 1px rgba(234, 179, 8, 0.45), 0 0 28px -8px rgba(234, 179, 8, 0.55);
-    }
-
     .privacy-chip {
         padding: 0.125rem 0.625rem;
         border-radius: 9999px;
@@ -158,14 +176,16 @@
 
     :global(.dark) .privacy-chip {
         color: #fde047;
-        background: rgba(234, 179, 8, 0.14);
+        background: rgba(234, 179, 8, 0.18);
     }
 
     @media (prefers-reduced-motion: reduce) {
-        .privacy-card {
+        .privacy-card,
+        .privacy-card::before {
             transition: none;
         }
-        .privacy-card:hover {
+        .privacy-card:hover,
+        .privacy-card:hover::before {
             transform: none;
         }
     }

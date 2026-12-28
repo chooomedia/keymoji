@@ -40,6 +40,8 @@ export default {
         setupStoryModeChip: 'Activate Story Mode',
         extensionBannerText: '🔥 Use Keymoji directly in your browser',
         extensionBannerChip: 'See extension',
+        installBannerText: '📲 Keymoji as an app on your device',
+        installBannerChip: 'Install app',
         setupStoryModeDescription:
             'Connect with your AI for personalized emoji passwords.',
         setupStoryModeSwissDescription:

@@ -1,4 +1,7 @@
 <script>
+    // Extension walk-through: three steps stacked, each as wide as the main
+    // content wrapper (md:w-27) and shifted a few pixels further right, so the
+    // stack reads left to right like a path.
     import { Link } from 'svelte-routing';
     import HomeSection from './HomeSection.svelte';
 
@@ -6,15 +9,17 @@
 </script>
 
 <HomeSection id="home-walkthrough-heading" heading={copy.heading} lead={copy.lead}>
-    <ol class="grid gap-4 md:grid-cols-3">
+    <ol class="flex flex-col items-center gap-3">
         {#each copy.steps as step, index}
-            <li class="home-tile flex flex-col items-center text-center space-y-2">
-                <span class="text-3xl" aria-hidden="true">{step.icon}</span>
-                <h3 class="text-base font-semibold text-gray-900 dark:text-white">
-                    <span class="text-yellow-800 dark:text-yellow-400">{index + 1}.</span>
-                    {step.title}
-                </h3>
-                <p class="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">{step.body}</p>
+            <li class="walk-step home-tile w-full md:w-27 flex items-start gap-4 text-left">
+                <span class="text-3xl flex-shrink-0" aria-hidden="true">{step.icon}</span>
+                <div class="space-y-1">
+                    <h3 class="text-base font-semibold text-gray-900 dark:text-white">
+                        <span class="text-yellow-800 dark:text-yellow-400">{index + 1}.</span>
+                        {step.title}
+                    </h3>
+                    <p class="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">{step.body}</p>
+                </div>
             </li>
         {/each}
     </ol>
@@ -27,3 +32,21 @@
         </Link>
     </p>
 </HomeSection>
+
+<style>
+    /* Staggered offset: first step a bit left, last a bit right, centred overall. */
+    .walk-step {
+        --walk-shift: 6px;
+    }
+    .walk-step:nth-child(1) {
+        transform: translateX(calc(var(--walk-shift) * -1));
+    }
+    .walk-step:nth-child(3) {
+        transform: translateX(var(--walk-shift));
+    }
+    @media (min-width: 768px) {
+        .walk-step {
+            --walk-shift: 18px;
+        }
+    }
+</style>

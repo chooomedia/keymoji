@@ -76,3 +76,6 @@ export async function promptInstall(): Promise<InstallOutcome> {
         return 'unavailable';
     }
 }
+
+/** Event the install CTA listens to: show the manual install hint. */
+export const OPEN_INSTALL_HELP_EVENT = 'keymoji:open-install-help';
