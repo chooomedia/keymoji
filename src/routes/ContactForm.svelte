@@ -23,6 +23,7 @@
     import Input from '../components/UI/Input.svelte';
     import Button from '../components/UI/Button.svelte';
     import FormNotice from '../components/UI/FormNotice.svelte';
+    import AuthorAvatar from '../components/UI/AuthorAvatar.svelte';
     import Checkbox from '../components/UI/Checkbox.svelte';
     import { isTestMode } from '../utils/environment';
     import { initializeAccountFromCookies } from '../stores/accountStore.js';
@@ -71,11 +72,6 @@
     $: isEmailLocked = $isLoggedIn && !!$currentAccount?.email;
     let lockBadgeHovered = false;
     let honeypot = ''; // Hidden honeypot field
-    let emoijSmirkingFace = '/images/keymoji-animated-optimize-resize-160x160px.webp',
-        realAuthorImage = '/images/chris-matt-keymoji-creator-frontend-developer.png',
-        whileLoading = "😏",
-        isImageLoaded = false,
-        showRealImage = false;
     let isSubmitting = false;
     // Turnstile-Token kommt aus dem Modal-Gate (turnstileGateStore), nicht
     // mehr aus einem Inline-Widget. Fail-Closed: ohne frischen Token wird
@@ -97,10 +93,6 @@
     const MIN_MESSAGE_LENGTH = 10;
     const EMAIL_REGEX = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/;
     const REDIRECT_DELAY = 4000; // Time in ms before redirecting after success
-
-    function handleImageLoad() {
-      isImageLoaded = true;
-    }
 
     // Validation functions
     const validateEmail = (email) => EMAIL_REGEX.test(email);
@@ -326,33 +318,11 @@
 <!-- Ensure content is always visible - even if translations are loading -->
 {#if $translations?.contactForm || true}
 <PageLayout {pageTitle} {pageDescription}>
-    <!-- GIF Image in before-header slot -->
+    <!-- Intro avatar (shared with the author page) -->
     <div slot="before-header" class="flex justify-center">
-        <div 
-            class="relative w-32 h-32 cursor-pointer rounded-full overflow-hidden border-4 border-yellow-200 dark:border-yellow-600 shadow-lg transform-gpu"
-            on:mouseenter={() => {showRealImage = true; console.log('Mouse enter - showing real image');}}
-            on:mouseleave={() => {showRealImage = false; console.log('Mouse leave - showing GIF');}}
-        >
-            <!-- Animated GIF (default layer) -->
-            <img 
-                src={emoijSmirkingFace} 
-                alt={$translations?.contactForm?.smirkingFaceImageAlt || 'Keymoji emoji smirkingface'}
-                class="w-full h-full object-cover rounded-full absolute inset-0 z-0 transition-opacity duration-500 ease-in-out"
-                class:opacity-0={showRealImage}
-                on:load={() => {handleImageLoad(); console.log('GIF loaded successfully');}}
-                on:error={() => console.log('Error loading GIF')}
-            />
-            
-            <!-- Real Image (hover layer) -->
-            <img 
-                src={realAuthorImage} 
-                alt="Chris Matt - Creator of Keymoji the {$translations?.index?.pageTitle || 'Emoji Password Generator'}"
-                class="w-full h-full object-cover rounded-full absolute inset-0 z-10 transition-all duration-500 ease-in-out"
-                class:opacity-0={!showRealImage}
-                class:scale-105={showRealImage}
-                on:error={() => console.log('Error loading real author image')}
-            />
-        </div>
+        <AuthorAvatar
+            animatedAlt={$translations?.contactForm?.smirkingFaceImageAlt || 'Keymoji emoji smirking face'}
+        />
     </div>
 
     <!-- Contact Form Content -->

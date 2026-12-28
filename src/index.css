@@ -93,7 +93,7 @@ button:disabled {
 /* Homepage CTA card: warm gradient with a golden edge (mockup 28.12.2026).
    Width is set by the component (md:w-27 like the content wrapper). */
 .home-card {
-    @apply p-4 rounded-2xl shadow-xl border border-yellow-400;
+    @apply p-4 rounded-2xl shadow-xl border-4 border-yellow-400;
     background-image: linear-gradient(
         120deg,
         theme('colors.creme.500') 0%,
@@ -114,7 +114,7 @@ button:disabled {
 
 /* Inner tiles in the homepage sections (steps, badges, FAQ items). */
 .home-tile {
-    @apply p-4 rounded-xl bg-white dark:bg-aubergine-900 border border-gray-200 dark:border-gray-700;
+    @apply p-4 rounded-xl bg-white dark:bg-aubergine-900 border-4 border-gray-200 dark:border-gray-700;
 }
 
 .bg-loading .hieroglyphemojis {

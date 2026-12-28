@@ -466,7 +466,6 @@ function generateAuthorShell(buildAssets) {
                 <a href="${escapeHtml(author.linkedin)}" rel="noopener noreferrer">LinkedIn profile</a>
             </p>
             <p class="km-cta">
-                Try what I built:
                 <a href="/">Generate a memorable emoji password</a>
             </p>`)}
     </div>

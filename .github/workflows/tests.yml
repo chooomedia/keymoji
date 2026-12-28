@@ -95,16 +95,19 @@ jobs:
         # 7e6e3b6 (Datenschutz-Kacheln ohne Icon-Badge, Autorenkarte ohne
         # Hintergrund) - nur / (Höhe von main);
         # a83175e (Sektions-Headlines in H1-Grösse, Ablauf-Karten bündig) - nur /;
-        # f918e00 (Marken-Logos im Laufband, 40 px) - nur /.
+        # f918e00 (Marken-Logos im Laufband, 40 px) - nur /;
+        # 3ecd366 (Install-Karte nur mit Browser-Install-API, im CI also
+        # ausgeblendet) - nur / (Höhe von main);
+        # 0afc95b (4-px-Rand der Sektionskarten) - nur / (Höhe von main).
         steps:
             - name: Checkout head
               uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-            - name: Checkout reference tree (baseline f918e00)
+            - name: Checkout reference tree (baseline 0afc95b)
               # actions/checkout löst rohe SHAs nicht auf (Branch/Tag-Check);
               # daher direkter Fetch des Voll-SHA plus Worktree.
               run: |
-                git fetch --depth=1 origin f918e00d223ba02d682ca2069bfe739d1ae6c12b
+                git fetch --depth=1 origin 0afc95bc8338cb4639e3ee38df686cf21f5e6b79
                 git worktree add ref-tree FETCH_HEAD
 
             - name: Setup Node.js

@@ -16,7 +16,8 @@
 //                    FREE 10; stories need a free account, FREE_STORIES 5)
 //                    story mode: src/utils/storyModeAI.ts (Apertus via the
 //                    /api/story proxy, or the user's own key kept locally)
-//   install CTA   -> public/manifest.json (display: standalone)
+//   install CTA   -> public/manifest.json (display: standalone), shown only
+//                    where the browser install API exists (pwaInstallStore)
 // - Analytics: sendAnalyticsEvent only sends with analytics consent since
 //   PR #89; not claimed here until the analytics webhook works again.
 // - FAQ questions and answers are NOT here: they come from
@@ -44,11 +45,6 @@ export interface InstallCopy {
     heading: string;
     body: string;
     button: string;
-    installed: string;
-    iosHint: string;
-    macSafariHint: string;
-    fallbackHint: string;
-    dismissed: string;
 }
 
 export interface HomeSectionsCopy {
@@ -132,12 +128,7 @@ const en: HomeSectionsCopy = {
     install: {
         heading: 'Keymoji as an app',
         body: 'Install the web app on your phone, tablet or computer: its own icon, its own window, one tap away.',
-        button: 'Install app',
-        installed: 'Keymoji is installed on this device ✓',
-        iosHint: 'In Safari, tap Share ⬆️, then "Add to Home Screen".',
-        macSafariHint: 'In Safari, choose File > "Add to Dock".',
-        fallbackHint: 'Open your browser menu and choose "Install app" or "Add to Home screen".',
-        dismissed: 'No problem. You can install Keymoji any time from here.'
+        button: 'Install app'
     }
 };
 
@@ -207,12 +198,7 @@ const de: HomeSectionsCopy = {
     install: {
         heading: 'Keymoji als App',
         body: 'Installiere die Web-App auf Handy, Tablet oder Computer: eigenes Icon, eigenes Fenster, einen Tipp entfernt.',
-        button: 'App installieren',
-        installed: 'Keymoji ist auf diesem Gerät installiert ✓',
-        iosHint: 'Tippe in Safari auf Teilen ⬆️ und dann auf „Zum Home-Bildschirm“.',
-        macSafariHint: 'Wähle in Safari Ablage > „Zum Dock hinzufügen“.',
-        fallbackHint: 'Öffne das Browser-Menü und wähle „App installieren“ oder „Zum Startbildschirm hinzufügen“.',
-        dismissed: 'Kein Problem. Du kannst Keymoji jederzeit hier installieren.'
+        button: 'App installieren'
     }
 };
 

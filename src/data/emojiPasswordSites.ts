@@ -9,10 +9,9 @@
 // - Excluded on purpose: Amazon (listed as accepting by Gadget Hacks 2025, but
 //   src/extension/data/providerRules.json switches amazon.com/.de to the ASCII
 //   passphrase fallback - contradiction, unbestätigt).
-// - logo: brand logo file under public/images/providers/. Source: package
-//   super-tiny-icons 0.6.0 (MIT, Terence Eden; license copy next to the files).
-//   Trademarks remain with their owners. OpenAI and Canva are not in that
-//   package: until an official file is added, the name is shown as text.
+// - logo: brand logo file under public/images/providers/ (sources and
+//   licenses per file in public/images/providers/SOURCES.txt). Trademarks
+//   remain with their owners. Without logo the name is shown as text.
 
 export interface SiteSource {
     publisher: string;
@@ -41,8 +40,8 @@ const GADGET_HACKS: SiteSource = {
 
 export const EMOJI_PASSWORD_SITES: EmojiPasswordSite[] = [
     { name: 'Dropbox', logo: '/images/providers/dropbox.svg', domain: 'dropbox.com', sources: [KASPERSKY, GADGET_HACKS] },
-    { name: 'OpenAI (ChatGPT)', domain: 'openai.com', sources: [KASPERSKY, GADGET_HACKS] },
-    { name: 'Canva', domain: 'canva.com', sources: [GADGET_HACKS] },
+    { name: 'OpenAI (ChatGPT)', logo: '/images/providers/openai.svg', domain: 'openai.com', sources: [KASPERSKY, GADGET_HACKS] },
+    { name: 'Canva', logo: '/images/providers/canva.svg', domain: 'canva.com', sources: [GADGET_HACKS] },
     { name: 'eBay', logo: '/images/providers/ebay.svg', domain: 'ebay.com', sources: [GADGET_HACKS] },
     { name: 'Facebook', logo: '/images/providers/facebook.svg', domain: 'facebook.com', sources: [GADGET_HACKS] },
     { name: 'Quora', logo: '/images/providers/quora.svg', domain: 'quora.com', sources: [GADGET_HACKS] },
