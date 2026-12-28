@@ -51,7 +51,7 @@
         --card-fill-rgb: 255, 255, 255;
         position: relative;
         overflow: hidden;
-        border: 1px solid transparent;
+        border: 4px solid transparent;
         border-radius: 1.25rem;
         background:
             linear-gradient(var(--card-fill), var(--card-fill)) padding-box,
