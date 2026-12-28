@@ -19,9 +19,9 @@
 //   1bf17be (Turnstile-Modal-Gate) ab 25.12.2026 - das Inline-Widget
 //   fällt aus /contact/ und /account/ raus (Verifikation läuft jetzt im
 //   Modal): Höhen sinken, beabsichtigter Umbau, keine Regression.
-//   bafd091 (Release v0.8.5 / Stage 2) ab 28.12.2026 - HomeFaqSection auf /
-//   und Pillar-GEO-Blöcke auf /blog/emoji-passwords/ erhöhen die Seitenhöhe
-//   bei identischen Breiten (visuell abgenommen).
+//   c1c76d1 (Release v0.8.5 / Stage 2, ohne 179c92c-Sektionen) ab 28.12.2026 -
+//   kompakte HomeFaqSection auf / und Pillar-GEO-Blöcke auf
+//   /blog/emoji-passwords/ erhöhen die Seitenhöhe bei identischen Breiten.
 //
 // Aufbau: zwei Build-Verzeichnisse werden ausgeliefert und gemessen.
 //   LAYOUT_NEW_DIR  (Default: build/)          neuer Build
