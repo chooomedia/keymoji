@@ -106,11 +106,11 @@
                 <slot />
             </div>
 
-            <!-- Wide sections outside the narrow content wrapper (e.g. homepage) -->
-            <slot name="after-content" />
-
-            <!-- Optional Footer after content -->
+            <!-- Optional Footer after content (version, author, visits) -->
             <slot name="footer" />
+
+            <!-- Wide sections below the footer line (e.g. homepage) -->
+            <slot name="after-content" />
         </section>
     </div>
 </main>

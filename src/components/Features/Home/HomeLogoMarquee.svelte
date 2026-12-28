@@ -1,19 +1,17 @@
 <script>
     // Single-line logo marquee, moving left to right, of services that accepted
     // emoji passwords in published tests (src/data/emojiPasswordSites.ts).
-    // A11y: real list for screen readers, duplicate track aria-hidden, pause
-    // button (WCAG 2.2.2), no motion with prefers-reduced-motion.
+    // A11y: real list for screen readers, duplicate track aria-hidden, pauses on
+    // hover/focus, no motion with prefers-reduced-motion.
     import HomeSection from './HomeSection.svelte';
     import { EMOJI_PASSWORD_SITES } from '../../../data/emojiPasswordSites';
 
     export let copy;
-
-    let paused = false;
 </script>
 
 {#if EMOJI_PASSWORD_SITES.length > 0}
     <HomeSection id="home-providers-heading" heading={copy.heading} lead={copy.lead}>
-        <div class="marquee relative overflow-hidden" class:paused>
+        <div class="marquee relative overflow-hidden">
             <div class="marquee-track flex w-max">
                 {#each [0, 1] as copyIndex}
                     <ul
@@ -42,16 +40,6 @@
                 {/each}
             </div>
         </div>
-        <div class="mt-4 flex justify-center">
-            <button
-                type="button"
-                class="pause-button text-xs font-semibold underline text-yellow-800 dark:text-yellow-400 hover:text-yellow-900 dark:hover:text-yellow-300"
-                aria-pressed={paused}
-                on:click={() => (paused = !paused)}
-            >
-                {paused ? copy.play : copy.pause}
-            </button>
-        </div>
     </HomeSection>
 {/if}
 
@@ -68,8 +56,7 @@
     }
 
     .marquee:hover .marquee-track,
-    .marquee:focus-within .marquee-track,
-    .marquee.paused .marquee-track {
+    .marquee:focus-within .marquee-track {
         animation-play-state: paused;
     }
 
@@ -93,9 +80,6 @@
         }
         /* Second copy only exists for the loop. */
         .marquee-track > :global(ul:last-child) {
-            display: none;
-        }
-        .pause-button {
             display: none;
         }
     }

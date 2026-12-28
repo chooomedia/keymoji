@@ -8,7 +8,7 @@
     import HomeWalkthrough from './HomeWalkthrough.svelte';
     import HomePrivacy from './HomePrivacy.svelte';
     import HomeEditorialFaq from './HomeEditorialFaq.svelte';
-    import HomeCtaBanner from './HomeCtaBanner.svelte';
+    import HomeInstallCta from './HomeInstallCta.svelte';
 
     $: lang = $currentLanguage || 'en';
     $: copy = getHomeSectionsCopy(lang);
@@ -21,5 +21,5 @@
     <HomeWalkthrough copy={copy.walkthrough} />
     <HomePrivacy copy={copy.privacy} {lang} />
     <HomeEditorialFaq {faqItems} copy={copy.faq} authorCopy={copy.author} />
-    <HomeCtaBanner copy={copy.cta} />
+    <HomeInstallCta copy={copy.install} />
 </div>

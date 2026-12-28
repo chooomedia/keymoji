@@ -1,6 +1,6 @@
 // src/data/homeSections.ts
 // Copy for the wide homepage sections below the generator (mockup 28.12.2026:
-// provider fallback row, walk-through, privacy badges, editorial FAQ, CTA).
+// logo marquee, walk-through, privacy, editorial FAQ, PWA install CTA).
 //
 // Rules:
 // - No invented facts. Every claim maps to code or data in this repo:
@@ -8,13 +8,22 @@
 //                    fallback sentence -> src/extension/data/providerRules.json
 //   walk-through  -> src/extension/content/contentScript.ts (closed Shadow DOM
 //                    trigger, masked reveal), providerRules + policy fallback
-//   cta           -> web app on this page, 15 language files in src/data/languages/
-//   privacy       -> src/utils/secureRandom.ts (crypto.getRandomValues),
-//                    src/extension/static/manifest.json (MV3, permissions),
-//                    src/data/extensionLanding.json (privacyGuarantees)
+//   privacy       -> random mode: src/utils/secureRandom.ts (Web Crypto,
+//                    rejection sampling), used by EmojiDisplay getRandomEmojis
+//                    extension: no fetch/XHR/sendBeacon in src/extension,
+//                    permissions in src/extension/static/manifest.json
+//                    history: EmojiDisplay saveToRecentEmojis (10 items,
+//                    masked to ~30 % visible, localStorage only)
+//                    story mode: src/utils/storyModeAI.ts (Apertus via the
+//                    /api/story proxy, or the user's own key kept locally)
+//   install CTA   -> public/manifest.json (display: standalone)
+// - Analytics is NOT mentioned on purpose: page views are sent before consent
+//   (finding 28.12.2026), so no consent claim until that is fixed.
 // - FAQ questions and answers are NOT here: they come from
 //   src/data/seoMeta.json so the visible FAQ matches the FAQPage JSON-LD.
 // - Languages: en, de, de-CH. Every other language falls back to en.
+
+export type PrivacyScope = 'web' | 'ext';
 
 export interface HomeStep {
     icon: string;
@@ -22,33 +31,45 @@ export interface HomeStep {
     body: string;
 }
 
-export interface HomeBadge {
+export interface PrivacyCard {
     icon: string;
     title: string;
     body: string;
+    scopes: PrivacyScope[];
+    featured?: boolean;
+}
+
+export interface InstallCopy {
+    heading: string;
+    body: string;
+    button: string;
+    installed: string;
+    iosHint: string;
+    macSafariHint: string;
+    fallbackHint: string;
+    dismissed: string;
 }
 
 export interface HomeSectionsCopy {
-    providers: { heading: string; lead: string; listLabel: string; pause: string; play: string };
+    providers: { heading: string; lead: string; listLabel: string };
     walkthrough: { heading: string; lead: string; steps: HomeStep[]; linkLabel: string };
     privacy: {
         heading: string;
         lead: string;
-        badges: HomeBadge[];
+        cards: PrivacyCard[];
+        scopeLabels: Record<PrivacyScope, string>;
         policyLabel: string;
     };
     faq: { heading: string };
     author: { label: string; profileLabel: string };
-    cta: { heading: string; body: string; button: string };
+    install: InstallCopy;
 }
 
 const en: HomeSectionsCopy = {
     providers: {
         heading: 'Where emoji passwords work',
         lead: 'These services accepted emoji passwords in published tests. Where a site blocks emojis, the Keymoji extension switches to a hyphenated ASCII passphrase automatically.',
-        listLabel: 'Services that accept emoji passwords',
-        pause: 'Pause logo animation',
-        play: 'Play logo animation'
+        listLabel: 'Services that accept emoji passwords'
     },
     walkthrough: {
         heading: 'How the extension works in your password field',
@@ -73,38 +94,55 @@ const en: HomeSectionsCopy = {
         ]
     },
     privacy: {
-        heading: 'Privacy by design',
-        lead: 'The extension keeps generated passwords on your device.',
-        badges: [
+        heading: 'Your password stays with you',
+        lead: 'What happens to your data, in plain words.',
+        scopeLabels: { web: 'Web app', ext: 'Extension' },
+        cards: [
             {
                 icon: '🎲',
-                title: 'Web Crypto',
-                body: 'Generated locally with crypto.getRandomValues and unbiased sampling.'
-            },
-            {
-                icon: '🧩',
-                title: 'Manifest V3',
-                body: 'Only storage, clipboardWrite and activeTab permissions.'
+                title: 'Created on your device',
+                body: 'Random passwords come from the Web Crypto API in your browser, evenly distributed. No server is involved.',
+                scopes: ['web', 'ext'],
+                featured: true
             },
             {
                 icon: '📡',
-                title: 'Zero network calls',
-                body: 'The extension sends no analytics, no sync, no API lookups.'
+                title: 'The extension sends nothing',
+                body: 'Zero network requests: no analytics, no sync, no API calls.',
+                scopes: ['ext']
             },
             {
-                icon: '🗝️',
-                title: 'No password storage',
-                body: 'Generated passwords live only in memory, never saved.'
+                icon: '🧩',
+                title: 'Three permissions',
+                body: 'storage, clipboardWrite and activeTab, on Manifest V3.',
+                scopes: ['ext']
+            },
+            {
+                icon: '✨',
+                title: 'Your history stays masked',
+                body: 'The web app keeps your last 10 copies on this device only, mostly hidden as ✨.',
+                scopes: ['web']
+            },
+            {
+                icon: '🤖',
+                title: 'Story mode is your choice',
+                body: 'Only when you turn it on, your story goes to the AI you pick: Swiss Apertus or your own key.',
+                scopes: ['web']
             }
         ],
         policyLabel: 'Read the privacy policy'
     },
     faq: { heading: 'Frequently asked questions' },
     author: { label: 'Built by', profileLabel: 'About the author' },
-    cta: {
-        heading: 'Keymoji for every password',
-        body: 'Create a memorable emoji password right here in the web app, in 15 languages. Nothing to install.',
-        button: 'Create a password'
+    install: {
+        heading: 'Keymoji as an app',
+        body: 'Install the web app on your phone, tablet or computer: its own icon, its own window, one tap away.',
+        button: 'Install app',
+        installed: 'Keymoji is installed on this device ✓',
+        iosHint: 'In Safari, tap Share ⬆️, then "Add to Home Screen".',
+        macSafariHint: 'In Safari, choose File > "Add to Dock".',
+        fallbackHint: 'Open your browser menu and choose "Install app" or "Add to Home screen".',
+        dismissed: 'No problem. You can install Keymoji any time from here.'
     }
 };
 
@@ -112,9 +150,7 @@ const de: HomeSectionsCopy = {
     providers: {
         heading: 'Hier funktionieren Emoji-Passwörter',
         lead: 'Diese Dienste haben Emoji-Passwörter in veröffentlichten Tests akzeptiert. Blockiert eine Website Emojis, wechselt die Keymoji-Extension automatisch zu einer ASCII-Passphrase mit Bindestrichen.',
-        listLabel: 'Dienste, die Emoji-Passwörter akzeptieren',
-        pause: 'Logo-Animation anhalten',
-        play: 'Logo-Animation abspielen'
+        listLabel: 'Dienste, die Emoji-Passwörter akzeptieren'
     },
     walkthrough: {
         heading: 'So arbeitet die Extension im Passwortfeld',
@@ -139,38 +175,55 @@ const de: HomeSectionsCopy = {
         ]
     },
     privacy: {
-        heading: 'Datenschutz ab Werk',
-        lead: 'Die Extension behält erzeugte Passwörter auf deinem Gerät.',
-        badges: [
+        heading: 'Dein Passwort bleibt bei dir',
+        lead: 'Was mit deinen Daten passiert, in klaren Worten.',
+        scopeLabels: { web: 'Web-App', ext: 'Extension' },
+        cards: [
             {
                 icon: '🎲',
-                title: 'Web Crypto',
-                body: 'Lokal erzeugt mit crypto.getRandomValues und unverzerrter Auswahl.'
-            },
-            {
-                icon: '🧩',
-                title: 'Manifest V3',
-                body: 'Nur die Berechtigungen storage, clipboardWrite und activeTab.'
+                title: 'Auf deinem Gerät erzeugt',
+                body: 'Zufällige Passwörter entstehen mit der Web Crypto API in deinem Browser, gleichmäßig verteilt. Kein Server ist beteiligt.',
+                scopes: ['web', 'ext'],
+                featured: true
             },
             {
                 icon: '📡',
-                title: 'Null Netzwerkaufrufe',
-                body: 'Die Extension sendet keine Analytics, keinen Sync, keine API-Abfragen.'
+                title: 'Die Extension sendet nichts',
+                body: 'Null Netzwerkanfragen: keine Analytics, kein Sync, keine API-Aufrufe.',
+                scopes: ['ext']
             },
             {
-                icon: '🗝️',
-                title: 'Keine Passwort-Speicherung',
-                body: 'Erzeugte Passwörter liegen nur im Arbeitsspeicher, nie gespeichert.'
+                icon: '🧩',
+                title: 'Drei Berechtigungen',
+                body: 'storage, clipboardWrite und activeTab, auf Manifest V3.',
+                scopes: ['ext']
+            },
+            {
+                icon: '✨',
+                title: 'Dein Verlauf bleibt maskiert',
+                body: 'Die Web-App merkt sich deine letzten 10 Kopien nur auf diesem Gerät, größtenteils als ✨ verborgen.',
+                scopes: ['web']
+            },
+            {
+                icon: '🤖',
+                title: 'Story-Modus nach deiner Wahl',
+                body: 'Nur wenn du ihn einschaltest, geht deine Story an die KI deiner Wahl: Swiss Apertus oder dein eigener Key.',
+                scopes: ['web']
             }
         ],
         policyLabel: 'Datenschutzerklärung lesen'
     },
     faq: { heading: 'Häufige Fragen' },
     author: { label: 'Entwickelt von', profileLabel: 'Über den Autor' },
-    cta: {
-        heading: 'Keymoji für jedes Passwort',
-        body: 'Erstelle ein merkbares Emoji-Passwort direkt hier in der Web-App, in 15 Sprachen. Ohne Installation.',
-        button: 'Passwort erstellen'
+    install: {
+        heading: 'Keymoji als App',
+        body: 'Installiere die Web-App auf Handy, Tablet oder Computer: eigenes Icon, eigenes Fenster, einen Tipp entfernt.',
+        button: 'App installieren',
+        installed: 'Keymoji ist auf diesem Gerät installiert ✓',
+        iosHint: 'Tippe in Safari auf Teilen ⬆️ und dann auf „Zum Home-Bildschirm“.',
+        macSafariHint: 'Wähle in Safari Ablage > „Zum Dock hinzufügen“.',
+        fallbackHint: 'Öffne das Browser-Menü und wähle „App installieren“ oder „Zum Startbildschirm hinzufügen“.',
+        dismissed: 'Kein Problem. Du kannst Keymoji jederzeit hier installieren.'
     }
 };
 
