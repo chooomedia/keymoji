@@ -4,7 +4,8 @@
 //
 // Rules:
 // - No invented facts. Every claim maps to code or data in this repo:
-//   provider row  -> src/extension/data/providerRules.json
+//   logo marquee  -> src/data/emojiPasswordSites.ts (sources per site),
+//                    fallback sentence -> src/extension/data/providerRules.json
 //   walk-through  -> src/extension/content/contentScript.ts (closed Shadow DOM
 //                    trigger, masked reveal), providerRules + policy fallback
 //   privacy       -> src/utils/secureRandom.ts (crypto.getRandomValues),
@@ -27,7 +28,7 @@ export interface HomeBadge {
 }
 
 export interface HomeSectionsCopy {
-    providers: { heading: string; lead: string; listLabel: string };
+    providers: { heading: string; lead: string; listLabel: string; pause: string; play: string };
     walkthrough: { heading: string; lead: string; steps: HomeStep[] };
     privacy: {
         heading: string;
@@ -42,9 +43,11 @@ export interface HomeSectionsCopy {
 
 const en: HomeSectionsCopy = {
     providers: {
-        heading: 'Works where emojis are blocked',
-        lead: 'Some sites reject emoji in passwords. On these known sites the Keymoji extension switches to a hyphenated ASCII passphrase automatically, decided locally from a curated ruleset.',
-        listLabel: 'Sites with automatic passphrase fallback'
+        heading: 'Where emoji passwords work',
+        lead: 'These services accepted emoji passwords in published tests. Where a site blocks emojis, the Keymoji extension switches to a hyphenated ASCII passphrase automatically.',
+        listLabel: 'Services that accept emoji passwords',
+        pause: 'Pause logo animation',
+        play: 'Play logo animation'
     },
     walkthrough: {
         heading: 'How the extension works in your password field',
@@ -105,9 +108,11 @@ const en: HomeSectionsCopy = {
 
 const de: HomeSectionsCopy = {
     providers: {
-        heading: 'Funktioniert auch, wo Emojis blockiert sind',
-        lead: 'Manche Websites lehnen Emojis im Passwort ab. Auf diesen bekannten Seiten wechselt die Keymoji-Extension automatisch zu einer ASCII-Passphrase mit Bindestrichen, lokal entschieden anhand eines kuratierten Regelsatzes.',
-        listLabel: 'Websites mit automatischem Passphrasen-Fallback'
+        heading: 'Hier funktionieren Emoji-Passwörter',
+        lead: 'Diese Dienste haben Emoji-Passwörter in veröffentlichten Tests akzeptiert. Blockiert eine Website Emojis, wechselt die Keymoji-Extension automatisch zu einer ASCII-Passphrase mit Bindestrichen.',
+        listLabel: 'Dienste, die Emoji-Passwörter akzeptieren',
+        pause: 'Logo-Animation anhalten',
+        play: 'Logo-Animation abspielen'
     },
     walkthrough: {
         heading: 'So arbeitet die Extension im Passwortfeld',
