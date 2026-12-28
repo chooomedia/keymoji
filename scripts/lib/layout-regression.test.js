@@ -40,6 +40,8 @@
 //   a83175e (Sektions-Headlines in H1-Grösse, Ablauf-Karten bündig) ab
 //   28.12.2026 - nur / (Höhe von main).
 //   f918e00 (Marken-Logos im Laufband, 40 px) ab 28.12.2026 - nur /.
+//   3ecd366 (Install-Karte nur mit Browser-Install-API, im CI ausgeblendet)
+//   ab 28.12.2026 - nur / (Höhe von main).
 //
 // Aufbau: zwei Build-Verzeichnisse werden ausgeliefert und gemessen.
 //   LAYOUT_NEW_DIR  (Default: build/)          neuer Build
