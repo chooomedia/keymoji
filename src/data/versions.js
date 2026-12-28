@@ -31,7 +31,7 @@ export const versions = {
                 title: '🛠️ Related Platform Notes',
                 improvements: [
                     'Hardened GitHub Actions CI workflow with minimal read permissions, PR concurrency cancellation, pinned action SHAs, and automated structured-data validation',
-                    'Turnstile desktop modal polish (PR #84 on main) is tracked separately and pending merge into main'
+                    'Turnstile desktop modal polish (PR #84) merged into main'
                 ]
             }
         }

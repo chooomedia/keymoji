@@ -301,7 +301,7 @@ Recent highlights:
 - Repaired WCAG AA dark-mode contrast and Tailwind CSS 2.2.19 token compliance across author, extension, blog, and homepage views, plus `/extension/` link on `/author/christopher-matt/`.
 - Browser extension v0.2.0 UX update: masked-by-default click-to-reveal, 30px closed Shadow DOM trigger with mount blend, and local `providerRules.json` hyphenated passphrase fallback (zero network calls).
 - Fixed SE Ranking P0–P2 issues (`hreflang`, orphan sitemap URLs, `htaccess`, `de-CH` metadata, JSON-LD) and scaffolded 4 `status: draft` SEO/GEO blog posts.
-- Hardened CI workflow (`permissions`, `concurrency`, pinned SHAs, `validate:schema`); Turnstile desktop modal polish (PR #84 on `main`) is tracked separately and pending merge.
+- Hardened CI workflow (`permissions`, `concurrency`, pinned SHAs, `validate:schema`); Turnstile desktop modal polish (PR #84) merged into `main`.
 
 Full release data lives in `src/data/versions.js` and on
 [keymoji.wtf/versions](https://keymoji.wtf/versions).
