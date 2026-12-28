@@ -74,16 +74,19 @@ jobs:
         # Regression;
         # 1bf17be (Turnstile-Modal-Gate) - das Inline-Widget fällt aus
         # /contact/ und /account/ raus und lebt jetzt im Verifikations-
-        # Modal: Höhen sinken gegenüber b9f3840, beabsichtigter Umbau.
+        # Modal: Höhen sinken gegenüber b9f3840, beabsichtigter Umbau;
+        # bafd091 (Release v0.8.5 / Stage 2) - HomeFaqSection auf / und
+        # Pillar-GEO-Blöcke auf /blog/emoji-passwords/ erhöhen die
+        # Seitenhöhe bei unveränderten Breiten (visuell abgenommen).
         steps:
             - name: Checkout head
               uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-            - name: Checkout reference tree (baseline 1bf17be)
+            - name: Checkout reference tree (baseline bafd091)
               # actions/checkout löst rohe SHAs nicht auf (Branch/Tag-Check);
               # daher direkter Fetch des Voll-SHA plus Worktree.
               run: |
-                git fetch --depth=1 origin 1bf17beb78c57777fc3003176030b8a6373334d6
+                git fetch --depth=1 origin bafd0914d0ecdecb1f0d2274e14500e833bb0779
                 git worktree add ref-tree FETCH_HEAD
 
             - name: Setup Node.js

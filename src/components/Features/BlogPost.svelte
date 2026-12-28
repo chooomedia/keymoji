@@ -280,7 +280,7 @@
                 itemscope 
                 itemtype="https://schema.org/BlogPosting"
                 class="prose max-w-none mb-4">
-                <h1 itemprop="headline" class="sr-only">{post.title}</h1>
+                <meta itemprop="headline" content={post.title} />
                 <div itemprop="articleBody">
                     {@html sanitizedContent}
                 </div>
