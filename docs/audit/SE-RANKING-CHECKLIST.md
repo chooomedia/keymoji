@@ -19,6 +19,6 @@ Stand: 26. Dezember 2026.
    - Insbesondere `de` vs. `de-CH` Impressions/Clicks vergleichen; bei Split DACH-Titel/Intro für `de-CH` gezielt differenzieren.
 3. **Orphan-Pages-Abgleich (TODO F5)**
    - SE-Ranking-Export "Pages without internal links" 1:1 mit dem Build-Crawl abgleichen (alle Sitemap-URLs inkl. `/extension/` müssen eingehende statische Links haben).
-4. **Post-Release-Kontrolle für `/extension/` und `HomeFaqSection`**
+4. **Post-Release-Kontrolle für `/extension/` und `HomeSections` (Startseiten-Sektionen)**
    - Indexierung von `/extension/` und `/llms.txt` in GSC & SE Ranking prüfen.
    - Rich-Results-Check auf `SoftwareApplication`, `WebApplication` und sichtbare `FAQPage`-Parität.

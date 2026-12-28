@@ -9,6 +9,12 @@
     import { translations, currentLanguage } from '../../stores/contentStore.js';
     import { effectiveSettings, userSettings } from '../../stores/userSettingsStore.js';
     import { bannerDismissed, dismissBanner } from 'stores/bannerStore';
+    import {
+        canPrompt,
+        isInstalled,
+        promptInstall,
+        OPEN_INSTALL_HELP_EVENT
+    } from '../../stores/pwaInstallStore';
 
     const ANNOUNCEMENT_INTERVAL_MS = 7000;
     const ANNOUNCEMENT_FLY_DISTANCE_PX = 32;
@@ -71,7 +77,19 @@
                 $translations?.index?.extensionBannerChip ||
                 'See extension',
             action: openExtensionPromo
-        }
+        },
+        ...(!$isInstalled
+            ? [
+                  {
+                      id: 'install',
+                      text:
+                          $translations?.index?.installBannerText ||
+                          '📲 Keymoji as an app on your device',
+                      cta: $translations?.index?.installBannerChip || 'Install app',
+                      action: installApp
+                  }
+              ]
+            : [])
     ];
     $: activeAnnouncement =
         announcements[activeAnnouncementIndex % Math.max(announcements.length, 1)];
@@ -90,6 +108,20 @@
             if (accordion && !accordion.querySelector('.p-4')) btn?.click();
             setTimeout(() => accordion?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100);
         }, 400);
+    }
+
+    // Native install dialog where the browser offers one; otherwise go to the
+    // install card on the homepage, which shows the manual step (Safari etc.).
+    async function installApp() {
+        if ($canPrompt) {
+            await promptInstall();
+            return;
+        }
+        const lang = $currentLanguage || 'en';
+        const homePath = lang === 'en' ? '/' : `/${lang}/`;
+        const onHome = window.location.pathname === homePath || window.location.pathname === homePath.replace(/\/$/, '');
+        if (!onHome) navigate(homePath);
+        setTimeout(() => window.dispatchEvent(new CustomEvent(OPEN_INSTALL_HELP_EVENT)), onHome ? 0 : 400);
     }
 
     function openExtensionPromo() {

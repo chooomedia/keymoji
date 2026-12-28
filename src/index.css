@@ -84,6 +84,39 @@ button:disabled {
     @apply opacity-50 cursor-not-allowed;
 }
 
+/* Wide homepage sections (src/components/Features/Home/*): no own surface,
+   only spacing. The CTA banner uses .home-card. */
+.home-section {
+    @apply w-full px-1 py-6 md:py-8;
+}
+
+/* Homepage CTA card: warm gradient with a golden edge (mockup 28.12.2026).
+   Width is set by the component (md:w-27 like the content wrapper). */
+.home-card {
+    @apply p-4 rounded-2xl shadow-xl border border-yellow-400;
+    background-image: linear-gradient(
+        120deg,
+        theme('colors.creme.500') 0%,
+        theme('colors.yellow.100') 60%,
+        theme('colors.yellow.200') 100%
+    );
+}
+
+.dark .home-card {
+    @apply border-yellow-700;
+    background-image: linear-gradient(
+        120deg,
+        theme('colors.aubergine.900') 0%,
+        theme('colors.aubergine.800') 55%,
+        theme('colors.yellow.900') 100%
+    );
+}
+
+/* Inner tiles in the homepage sections (steps, badges, FAQ items). */
+.home-tile {
+    @apply p-4 rounded-xl bg-white dark:bg-aubergine-900 border border-gray-200 dark:border-gray-700;
+}
+
 .bg-loading .hieroglyphemojis {
     /* Smooth transition while loading */
     background-size: 0%, cover;

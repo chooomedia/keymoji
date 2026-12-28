@@ -22,6 +22,24 @@
 //   c1c76d1 (Release v0.8.5 / Stage 2, ohne 179c92c-Sektionen) ab 28.12.2026 -
 //   kompakte HomeFaqSection auf / und Pillar-GEO-Blöcke auf
 //   /blog/emoji-passwords/ erhöhen die Seitenhöhe bei identischen Breiten.
+//   16eccba (breite Startseiten-Sektionen) ab 28.12.2026 - Sektionen unter
+//   dem Generator ausserhalb des Content-Wrappers: nur auf / wachsen main
+//   und die Footer-Position, Breiten und alle anderen Seiten unverändert.
+//   1735a9f (Sektionen ohne Kartenhintergrund, Anbieter-Logos) ab 28.12.2026 -
+//   wieder nur / (Höhe von main, Footer-Position), sonst identisch.
+//   1a2df03 (Logo-Laufband statt Fallback-Zeile, CTA in Wrapper-Breite) ab
+//   28.12.2026 - wieder nur / (Höhe von main, Footer-Position).
+//   0c13051 (Web-App-CTA mit Verlauf, Extension-Link im Ablauf) ab
+//   28.12.2026 - nur / (Höhe von main, Footer-Position).
+//   16eda91 (PWA-Install-CTA, Datenschutz-Bento, Footer-Zeile direkt unter dem
+//   Generator) ab 28.12.2026 - nur / (Höhe von main, Footer-Position).
+//   151b75d (Story-Modus-Kachel mit Illustrationen, gestapelter Ablauf,
+//   Install-Slide im Banner) ab 28.12.2026 - nur / (Höhe von main).
+//   7e6e3b6 (Datenschutz-Kacheln ohne Icon-Badge, Autorenkarte ohne
+//   Hintergrund) ab 28.12.2026 - nur / (Höhe von main).
+//   a83175e (Sektions-Headlines in H1-Grösse, Ablauf-Karten bündig) ab
+//   28.12.2026 - nur / (Höhe von main).
+//   f918e00 (Marken-Logos im Laufband, 40 px) ab 28.12.2026 - nur /.
 //
 // Aufbau: zwei Build-Verzeichnisse werden ausgeliefert und gemessen.
 //   LAYOUT_NEW_DIR  (Default: build/)          neuer Build

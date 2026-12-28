@@ -77,16 +77,34 @@ jobs:
         # Modal: Höhen sinken gegenüber b9f3840, beabsichtigter Umbau;
         # c1c76d1 (Release v0.8.5 / Stage 2, ohne 179c92c-Sektionen) - kompakte
         # HomeFaqSection auf / und Pillar-GEO-Blöcke auf /blog/emoji-passwords/
-        # erhöhen die Seitenhöhe bei unveränderten Breiten.
+        # erhöhen die Seitenhöhe bei unveränderten Breiten;
+        # 16eccba (breite Startseiten-Sektionen) - neue Sektionen unter dem
+        # Generator ausserhalb des Content-Wrappers erhöhen nur auf / die Höhe
+        # von main und verschieben den Footer; Breiten unverändert, alle
+        # anderen Seiten identisch (lokal gemessen 28.12.2026);
+        # 1735a9f (Sektionen ohne Kartenhintergrund, Anbieter-Logos) - nur auf /
+        # ändern sich die Höhe von main und die Footer-Position, alle anderen
+        # Seiten identisch (lokal gemessen 28.12.2026);
+        # 1a2df03 (Logo-Laufband statt Fallback-Zeile, CTA in Wrapper-Breite) -
+        # wieder nur / (Höhe von main, Footer-Position), sonst identisch;
+        # 0c13051 (Web-App-CTA mit Verlauf, Extension-Link im Ablauf) - nur /;
+        # 16eda91 (PWA-Install-CTA, Datenschutz-Bento, Footer-Zeile direkt unter
+        # dem Generator) - nur / (Höhe von main, Footer-Position);
+        # 151b75d (Story-Modus-Kachel mit Illustrationen, gestapelter Ablauf,
+        # Install-Slide im Banner) - nur / (Höhe von main);
+        # 7e6e3b6 (Datenschutz-Kacheln ohne Icon-Badge, Autorenkarte ohne
+        # Hintergrund) - nur / (Höhe von main);
+        # a83175e (Sektions-Headlines in H1-Grösse, Ablauf-Karten bündig) - nur /;
+        # f918e00 (Marken-Logos im Laufband, 40 px) - nur /.
         steps:
             - name: Checkout head
               uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-            - name: Checkout reference tree (baseline c1c76d1)
+            - name: Checkout reference tree (baseline f918e00)
               # actions/checkout löst rohe SHAs nicht auf (Branch/Tag-Check);
               # daher direkter Fetch des Voll-SHA plus Worktree.
               run: |
-                git fetch --depth=1 origin c1c76d1f79c005ac3b175fd28de7161421ed1332
+                git fetch --depth=1 origin f918e00d223ba02d682ca2069bfe739d1ae6c12b
                 git worktree add ref-tree FETCH_HEAD
 
             - name: Setup Node.js
