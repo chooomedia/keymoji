@@ -84,16 +84,18 @@ jobs:
         # anderen Seiten identisch (lokal gemessen 28.12.2026);
         # 1735a9f (Sektionen ohne Kartenhintergrund, Anbieter-Logos) - nur auf /
         # ändern sich die Höhe von main und die Footer-Position, alle anderen
-        # Seiten identisch (lokal gemessen 28.12.2026).
+        # Seiten identisch (lokal gemessen 28.12.2026);
+        # 1a2df03 (Logo-Laufband statt Fallback-Zeile, CTA in Wrapper-Breite) -
+        # wieder nur / (Höhe von main, Footer-Position), sonst identisch.
         steps:
             - name: Checkout head
               uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-            - name: Checkout reference tree (baseline 1735a9f)
+            - name: Checkout reference tree (baseline 1a2df03)
               # actions/checkout löst rohe SHAs nicht auf (Branch/Tag-Check);
               # daher direkter Fetch des Voll-SHA plus Worktree.
               run: |
-                git fetch --depth=1 origin 1735a9fd752c98b0bc6e18c5e935e7854090a088
+                git fetch --depth=1 origin 1a2df0313f4912b3cbb3aded5c6a4502df9ba386
                 git worktree add ref-tree FETCH_HEAD
 
             - name: Setup Node.js

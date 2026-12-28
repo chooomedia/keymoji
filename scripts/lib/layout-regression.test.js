@@ -27,6 +27,8 @@
 //   und die Footer-Position, Breiten und alle anderen Seiten unverändert.
 //   1735a9f (Sektionen ohne Kartenhintergrund, Anbieter-Logos) ab 28.12.2026 -
 //   wieder nur / (Höhe von main, Footer-Position), sonst identisch.
+//   1a2df03 (Logo-Laufband statt Fallback-Zeile, CTA in Wrapper-Breite) ab
+//   28.12.2026 - wieder nur / (Höhe von main, Footer-Position).
 //
 // Aufbau: zwei Build-Verzeichnisse werden ausgeliefert und gemessen.
 //   LAYOUT_NEW_DIR  (Default: build/)          neuer Build
