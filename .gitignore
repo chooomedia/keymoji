@@ -146,6 +146,7 @@ scripts/*
 !scripts/inject-csp-hashes.js
 !scripts/check-types.js
 !scripts/ts-baseline.json
+!scripts/generate-provider-logos.js
 # Gemeinsame Build-Helper (Paket C der Blog-Neuaufstellung)
 !scripts/lib/
 !scripts/lib/pillar-data.js

@@ -84,8 +84,13 @@ button:disabled {
     @apply opacity-50 cursor-not-allowed;
 }
 
-/* Wide homepage sections (src/components/Features/Home/*): one card surface,
-   same look as the main content wrapper in PageLayout. */
+/* Wide homepage sections (src/components/Features/Home/*): no own surface,
+   only spacing. The CTA banner uses .home-card. */
+.home-section {
+    @apply w-full px-1 py-6 md:py-8;
+}
+
+/* Card surface for the homepage CTA, same look as the PageLayout content wrapper. */
 .home-card {
     @apply w-full p-5 md:p-8 rounded-2xl backdrop-blur-sm bg-creme-500 dark:bg-aubergine-80 shadow-xl;
 }

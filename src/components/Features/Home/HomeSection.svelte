@@ -5,7 +5,7 @@
     export let lead = '';
 </script>
 
-<section aria-labelledby={id} class="home-card text-left">
+<section aria-labelledby={id} class="home-section text-left">
     <h2 {id} class="text-xl md:text-2xl font-semibold text-gray-900 dark:text-white text-center">
         {heading}
     </h2>
