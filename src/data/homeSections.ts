@@ -17,8 +17,8 @@
 //                    story mode: src/utils/storyModeAI.ts (Apertus via the
 //                    /api/story proxy, or the user's own key kept locally)
 //   install CTA   -> public/manifest.json (display: standalone)
-// - Analytics is NOT mentioned on purpose: page views are sent before consent
-//   (finding 28.12.2026), so no consent claim until that is fixed.
+// - Analytics is NOT mentioned on purpose: sendAnalyticsEvent had no consent
+//   check (fix in PR #89), so no consent claim before that is merged.
 // - FAQ questions and answers are NOT here: they come from
 //   src/data/seoMeta.json so the visible FAQ matches the FAQPage JSON-LD.
 // - Languages: en, de, de-CH. Every other language falls back to en.
