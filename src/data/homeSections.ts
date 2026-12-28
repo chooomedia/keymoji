@@ -1,0 +1,176 @@
+// src/data/homeSections.ts
+// Copy for the wide homepage sections below the generator (mockup 28.12.2026:
+// provider fallback row, walk-through, privacy badges, editorial FAQ, CTA).
+//
+// Rules:
+// - No invented facts. Every claim maps to code or data in this repo:
+//   provider row  -> src/extension/data/providerRules.json
+//   walk-through  -> src/extension/content/contentScript.ts (closed Shadow DOM
+//                    trigger, masked reveal), providerRules + policy fallback
+//   privacy       -> src/utils/secureRandom.ts (crypto.getRandomValues),
+//                    src/extension/static/manifest.json (MV3, permissions),
+//                    src/data/extensionLanding.json (privacyGuarantees)
+// - FAQ questions and answers are NOT here: they come from
+//   src/data/seoMeta.json so the visible FAQ matches the FAQPage JSON-LD.
+// - Languages: en, de, de-CH. Every other language falls back to en.
+
+export interface HomeStep {
+    icon: string;
+    title: string;
+    body: string;
+}
+
+export interface HomeBadge {
+    icon: string;
+    title: string;
+    body: string;
+}
+
+export interface HomeSectionsCopy {
+    providers: { heading: string; lead: string; listLabel: string };
+    walkthrough: { heading: string; lead: string; steps: HomeStep[] };
+    privacy: {
+        heading: string;
+        lead: string;
+        badges: HomeBadge[];
+        policyLabel: string;
+    };
+    faq: { heading: string };
+    author: { label: string; profileLabel: string };
+    cta: { heading: string; body: string; button: string };
+}
+
+const en: HomeSectionsCopy = {
+    providers: {
+        heading: 'Works where emojis are blocked',
+        lead: 'Some sites reject emoji in passwords. On these known sites the Keymoji extension switches to a hyphenated ASCII passphrase automatically, decided locally from a curated ruleset.',
+        listLabel: 'Sites with automatic passphrase fallback'
+    },
+    walkthrough: {
+        heading: 'How the extension works in your password field',
+        lead: 'Three steps, all inside your browser.',
+        steps: [
+            {
+                icon: '🔒',
+                title: 'Open any password field',
+                body: 'A small Keymoji trigger appears inside the field, isolated in a closed Shadow DOM.'
+            },
+            {
+                icon: '✨',
+                title: 'Generate with one click',
+                body: 'The password is filled in as masked dots. Click to reveal it, it hides again on blur or reset.'
+            },
+            {
+                icon: '✅',
+                title: 'Matches the site rules',
+                body: 'If a site limits length or blocks emojis, Keymoji switches to a fitting ASCII passphrase.'
+            }
+        ]
+    },
+    privacy: {
+        heading: 'Privacy by design',
+        lead: 'The extension keeps generated passwords on your device.',
+        badges: [
+            {
+                icon: '🎲',
+                title: 'Web Crypto',
+                body: 'Generated locally with crypto.getRandomValues and unbiased sampling.'
+            },
+            {
+                icon: '🧩',
+                title: 'Manifest V3',
+                body: 'Only storage, clipboardWrite and activeTab permissions.'
+            },
+            {
+                icon: '📡',
+                title: 'Zero network calls',
+                body: 'The extension sends no analytics, no sync, no API lookups.'
+            },
+            {
+                icon: '🗝️',
+                title: 'No password storage',
+                body: 'Generated passwords live only in memory, never saved.'
+            }
+        ],
+        policyLabel: 'Read the privacy policy'
+    },
+    faq: { heading: 'Frequently asked questions' },
+    author: { label: 'Built by', profileLabel: 'About the author' },
+    cta: {
+        heading: 'Keymoji in every password field',
+        body: 'The browser extension for Chrome, Edge, Brave and Firefox. Local and masked by default.',
+        button: 'Explore the extension'
+    }
+};
+
+const de: HomeSectionsCopy = {
+    providers: {
+        heading: 'Funktioniert auch, wo Emojis blockiert sind',
+        lead: 'Manche Websites lehnen Emojis im Passwort ab. Auf diesen bekannten Seiten wechselt die Keymoji-Extension automatisch zu einer ASCII-Passphrase mit Bindestrichen, lokal entschieden anhand eines kuratierten Regelsatzes.',
+        listLabel: 'Websites mit automatischem Passphrasen-Fallback'
+    },
+    walkthrough: {
+        heading: 'So arbeitet die Extension im Passwortfeld',
+        lead: 'Drei Schritte, alles in deinem Browser.',
+        steps: [
+            {
+                icon: '🔒',
+                title: 'Passwortfeld öffnen',
+                body: 'Im Feld erscheint ein kleiner Keymoji-Auslöser, abgeschirmt in einem geschlossenen Shadow DOM.'
+            },
+            {
+                icon: '✨',
+                title: 'Mit einem Klick erzeugen',
+                body: 'Das Passwort wird als Punkte eingetragen. Ein Klick zeigt es an, beim Verlassen des Felds wird es wieder verborgen.'
+            },
+            {
+                icon: '✅',
+                title: 'Passt zu den Regeln der Website',
+                body: 'Begrenzt eine Seite die Länge oder blockiert Emojis, wechselt Keymoji zu einer passenden ASCII-Passphrase.'
+            }
+        ]
+    },
+    privacy: {
+        heading: 'Datenschutz ab Werk',
+        lead: 'Die Extension behält erzeugte Passwörter auf deinem Gerät.',
+        badges: [
+            {
+                icon: '🎲',
+                title: 'Web Crypto',
+                body: 'Lokal erzeugt mit crypto.getRandomValues und unverzerrter Auswahl.'
+            },
+            {
+                icon: '🧩',
+                title: 'Manifest V3',
+                body: 'Nur die Berechtigungen storage, clipboardWrite und activeTab.'
+            },
+            {
+                icon: '📡',
+                title: 'Null Netzwerkaufrufe',
+                body: 'Die Extension sendet keine Analytics, keinen Sync, keine API-Abfragen.'
+            },
+            {
+                icon: '🗝️',
+                title: 'Keine Passwort-Speicherung',
+                body: 'Erzeugte Passwörter liegen nur im Arbeitsspeicher, nie gespeichert.'
+            }
+        ],
+        policyLabel: 'Datenschutzerklärung lesen'
+    },
+    faq: { heading: 'Häufige Fragen' },
+    author: { label: 'Entwickelt von', profileLabel: 'Über den Autor' },
+    cta: {
+        heading: 'Keymoji in jedem Passwortfeld',
+        body: 'Die Browser-Extension für Chrome, Edge, Brave und Firefox. Lokal und standardmäßig maskiert.',
+        button: 'Extension ansehen'
+    }
+};
+
+// Swiss German: same copy, ß -> ss.
+const deCH: HomeSectionsCopy = JSON.parse(JSON.stringify(de).replace(/ß/g, 'ss'));
+
+const COPY: Record<string, HomeSectionsCopy> = { en, de, 'de-CH': deCH };
+
+export function getHomeSectionsCopy(lang: string | null | undefined): HomeSectionsCopy {
+    return (lang && COPY[lang]) || en;
+}

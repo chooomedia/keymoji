@@ -8,7 +8,7 @@
     import { isLoggedIn, currentAccount } from 'stores/appStores';
     import PageLayout from './components/Layout/PageLayout.svelte';
     import EmojiDisplay from './components/Core/EmojiDisplay.svelte';
-    import HomeFaqSection from './components/Features/HomeFaqSection.svelte';
+    import HomeSections from './components/Features/Home/HomeSections.svelte';
 
     import { translations } from './stores/contentStore.js';
     import { isDebugMode } from './utils/environment';
@@ -108,8 +108,8 @@
     <!-- Emoji Display Component -->
     <EmojiDisplay />
 
-    <!-- Visible localized intro, extension link & FAQ matching FAQPage JSON-LD -->
-    <HomeFaqSection />
+    <!-- Wide sections below the generator; FAQ matches the FAQPage JSON-LD -->
+    <HomeSections slot="after-content" />
     
     <!-- Footer Information Component -->
     <FooterInfo slot="footer" />

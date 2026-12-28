@@ -1,0 +1,20 @@
+<script>
+    import HomeSection from './HomeSection.svelte';
+
+    export let copy;
+</script>
+
+<HomeSection id="home-walkthrough-heading" heading={copy.heading} lead={copy.lead}>
+    <ol class="grid gap-4 md:grid-cols-3">
+        {#each copy.steps as step, index}
+            <li class="home-tile flex flex-col items-center text-center space-y-2">
+                <span class="text-3xl" aria-hidden="true">{step.icon}</span>
+                <h3 class="text-base font-semibold text-gray-900 dark:text-white">
+                    <span class="text-yellow-800 dark:text-yellow-400">{index + 1}.</span>
+                    {step.title}
+                </h3>
+                <p class="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">{step.body}</p>
+            </li>
+        {/each}
+    </ol>
+</HomeSection>

@@ -1,0 +1,25 @@
+<script>
+    // Wide homepage sections below the generator (outside PageLayout's narrow
+    // content wrapper). Order follows the mockup of 28.12.2026.
+    import { currentLanguage } from '../../../stores/contentStore.js';
+    import seoMeta from '../../../data/seoMeta.json';
+    import { getHomeSectionsCopy } from '../../../data/homeSections';
+    import HomeProviders from './HomeProviders.svelte';
+    import HomeWalkthrough from './HomeWalkthrough.svelte';
+    import HomePrivacy from './HomePrivacy.svelte';
+    import HomeEditorialFaq from './HomeEditorialFaq.svelte';
+    import HomeCtaBanner from './HomeCtaBanner.svelte';
+
+    $: lang = $currentLanguage || 'en';
+    $: copy = getHomeSectionsCopy(lang);
+    $: seoContent = (seoMeta.content && (seoMeta.content[lang] || seoMeta.content.en)) || null;
+    $: faqItems = (seoContent && seoContent.faq) || [];
+</script>
+
+<div class="w-full max-w-5xl mx-auto mt-6 space-y-6">
+    <HomeProviders copy={copy.providers} />
+    <HomeWalkthrough copy={copy.walkthrough} />
+    <HomePrivacy copy={copy.privacy} {lang} />
+    <HomeEditorialFaq {faqItems} copy={copy.faq} authorCopy={copy.author} />
+    <HomeCtaBanner copy={copy.cta} />
+</div>

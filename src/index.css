@@ -84,6 +84,17 @@ button:disabled {
     @apply opacity-50 cursor-not-allowed;
 }
 
+/* Wide homepage sections (src/components/Features/Home/*): one card surface,
+   same look as the main content wrapper in PageLayout. */
+.home-card {
+    @apply w-full p-5 md:p-8 rounded-2xl backdrop-blur-sm bg-creme-500 dark:bg-aubergine-80 shadow-xl;
+}
+
+/* Inner tiles inside a .home-card (steps, badges, FAQ items). */
+.home-tile {
+    @apply p-4 rounded-xl bg-white dark:bg-aubergine-900 border border-gray-200 dark:border-gray-700;
+}
+
 .bg-loading .hieroglyphemojis {
     /* Smooth transition while loading */
     background-size: 0%, cover;
