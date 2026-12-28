@@ -22,6 +22,7 @@ import {
 } from '../utils/languages';
 import { appVersion, formatVersion } from '../utils/version';
 import { WEBHOOKS } from '../config/api.js';
+import { isAnalyticsAllowed } from './consentStore.js';
 import {
     STORAGE_KEYS,
     storageHelpers,
@@ -445,11 +446,17 @@ export async function sendAnalyticsEvent(
     eventData: AnalyticsEventData = {}
 ): Promise<unknown | null> {
     try {
-        console.log('📊 Sending analytics event:', eventType, eventData);
-
         if (typeof window === 'undefined') {
             return null;
         }
+
+        // Consent gate: anonymous usage analytics is opt-in (ConsentModal,
+        // consentStore default analytics: false). Without consent nothing is sent.
+        if (!get(isAnalyticsAllowed)) {
+            return null;
+        }
+
+        console.log('📊 Sending analytics event:', eventType, eventData);
 
         const detailedClientInfo = getDetailedClientInfo();
 
