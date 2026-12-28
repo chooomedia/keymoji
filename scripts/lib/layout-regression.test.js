@@ -35,6 +35,8 @@
 //   Generator) ab 28.12.2026 - nur / (Höhe von main, Footer-Position).
 //   151b75d (Story-Modus-Kachel mit Illustrationen, gestapelter Ablauf,
 //   Install-Slide im Banner) ab 28.12.2026 - nur / (Höhe von main).
+//   7e6e3b6 (Datenschutz-Kacheln ohne Icon-Badge, Autorenkarte ohne
+//   Hintergrund) ab 28.12.2026 - nur / (Höhe von main).
 //
 // Aufbau: zwei Build-Verzeichnisse werden ausgeliefert und gemessen.
 //   LAYOUT_NEW_DIR  (Default: build/)          neuer Build
