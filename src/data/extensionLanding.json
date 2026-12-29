@@ -1,5 +1,5 @@
 {
-    "version": "0.2.0",
+    "version": "0.2.1",
     "canonicalPath": "/extension",
     "hero": {
         "heading": "Keymoji Browser Extension",
@@ -24,7 +24,7 @@
                     "src": "/images/browsers/brave.svg"
                 }
             ],
-            "package": "keymoji-extension-chrome-edge-brave-v0.2.0.zip",
+            "package": "keymoji-extension-chrome-edge-brave-v0.2.1.zip",
             "status": "Developer download, store listing in preparation",
             "installSteps": [
                 "Download the zip and unzip it into a folder you keep.",
@@ -43,7 +43,7 @@
                     "src": "/images/browsers/firefox.svg"
                 }
             ],
-            "package": "keymoji-extension-firefox-v0.2.0.zip",
+            "package": "keymoji-extension-firefox-v0.2.1.zip",
             "status": "Developer download, Firefox Add-ons listing in preparation",
             "installSteps": [
                 "Download the zip.",

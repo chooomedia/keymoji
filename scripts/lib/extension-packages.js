@@ -37,6 +37,12 @@ const PACKAGES = [
                     data_collection_permissions: {
                         required: ['none']
                     }
+                },
+                // data_collection_permissions needs Firefox for Android 142
+                // (desktop 140); without this AMO warns
+                // KEY_FIREFOX_ANDROID_UNSUPPORTED_BY_MIN_VERSION.
+                gecko_android: {
+                    strict_min_version: '142.0'
                 }
             }
         })

@@ -11,17 +11,17 @@ npm run package:extension
 This creates store-specific ZIP files:
 
 ```text
-keymoji-extension-chrome-edge-brave-v0.2.0.zip
-keymoji-extension-firefox-v0.2.0.zip
+keymoji-extension-chrome-edge-brave-v<version>.zip
+keymoji-extension-firefox-v<version>.zip
 ```
 
-Use `keymoji-extension-chrome-edge-brave-v0.2.0.zip` for:
+Use `keymoji-extension-chrome-edge-brave-v<version>.zip` for:
 
 - Chrome Web Store
 - Microsoft Edge Add-ons
 - Brave users via Chrome Web Store
 
-Use `keymoji-extension-firefox-v0.2.0.zip` for:
+Use `keymoji-extension-firefox-v<version>.zip` for:
 
 - Firefox Add-ons (AMO)
 
