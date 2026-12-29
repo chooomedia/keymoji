@@ -49,13 +49,8 @@ jobs:
                   else
                     echo "⚠️ WARNING: VITE_API_URL not set — Story Mode and API calls will fail on production!"
                   fi
-                  # SECURITY: Apertus webhook URL as secret (full URL)
-                  # This is the secure way - URL is hidden from codebase
-                  if [ -n "${{ secrets.WEBHOOK_APERTUS_TEST }}" ]; then
-                    echo "VITE_WEBHOOK_APERTUS_TEST=${{ secrets.WEBHOOK_APERTUS_TEST }}" >> .env.production
-                  else
-                    echo "⚠️ WARNING: WEBHOOK_APERTUS_TEST secret not set! Using fallback URL (less secure)."
-                  fi
+                  # WEBHOOK_APERTUS_TEST is no longer written: the client never read it in
+                  # production and story mode runs through /api/story (cleanup 29.12.2026).
                   
                   # SECURITY: Apertus token is now managed server-side via Vercel (N8N_APERTUS_TOKEN).
                   # The VITE_ prefix is intentionally removed — token must NOT be exposed in the client bundle.

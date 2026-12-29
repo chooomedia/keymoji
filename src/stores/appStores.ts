@@ -471,11 +471,12 @@ export async function sendAnalyticsEvent(
         );
 
         // Validate URL
-        if (
-            !analyticsUrl ||
-            typeof analyticsUrl !== 'string' ||
-            !analyticsUrl.startsWith('http')
-        ) {
+        // No endpoint configured (production until a Vercel proxy exists):
+        // skip quietly instead of logging an error on every event.
+        if (!analyticsUrl) {
+            return null;
+        }
+        if (typeof analyticsUrl !== 'string' || !analyticsUrl.startsWith('http')) {
             console.error('❌ Invalid ANALYTICS URL:', analyticsUrl);
             return null;
         }

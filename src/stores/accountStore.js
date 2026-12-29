@@ -106,8 +106,11 @@ function logAccountingEvent(event, details) {
     console.log('💰 Accounting Event:', accountingDetails);
 
     // Log to n8n accounting audit log webhook (auch in Development für Testing)
-    if (typeof window !== 'undefined') {
-        fetch(WEBHOOKS.ACCOUNTING.AUDIT_LOG, {
+    // Only when an n8n endpoint is configured (empty in production, see
+    // buildN8NUrl in src/config/api.js).
+    const auditLogUrl = WEBHOOKS.ACCOUNTING.AUDIT_LOG;
+    if (typeof window !== 'undefined' && auditLogUrl) {
+        fetch(auditLogUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(accountingDetails)
