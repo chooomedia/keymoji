@@ -11,7 +11,7 @@
 
 <HomeSection id="home-walkthrough-heading" heading={copy.heading} lead={copy.lead}>
     <ol class="flex flex-col items-center gap-3">
-        {#each copy.steps as step, index}
+        {#each copy.steps as step, index (index)}
             <li class="home-tile w-full md:w-27 flex items-start gap-4 text-left">
                 <span class="text-3xl flex-shrink-0" aria-hidden="true">{step.icon}</span>
                 <div class="space-y-1">

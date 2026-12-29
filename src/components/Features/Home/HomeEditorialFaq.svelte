@@ -15,7 +15,7 @@
         </h2>
         <div class="mt-6 grid gap-6 md:grid-cols-3">
             <div class="md:col-span-2 space-y-2">
-                {#each faqItems as item}
+                {#each faqItems as item, itemIndex (itemIndex)}
                     <details class="home-tile">
                         <summary class="text-sm font-semibold text-gray-900 dark:text-white cursor-pointer">
                             {item.question}

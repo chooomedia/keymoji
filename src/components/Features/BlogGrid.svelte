@@ -361,7 +361,7 @@
                         aria-label="Category selection menu"
                     >
                         <div class="max-h-96 overflow-y-auto custom-scrollbar">
-                            {#each categoriesWithCounts as item}
+                            {#each categoriesWithCounts as item, itemIndex (itemIndex)}
                                 <button
                                     on:click={() => {
                                         selectedCategory = item.category;

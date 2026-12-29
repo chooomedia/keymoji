@@ -107,7 +107,7 @@
     
     {#if isActive}
         <div class="space-y-6 pb-4" transition:slide={{ duration: 400 }}>
-            {#each allItems as item}
+            {#each allItems as item, itemIndex (itemIndex)}
                 <SettingsItem
                     {item}
                     {currentLanguage}

@@ -225,9 +225,9 @@
                                         </div>
                                     {:else}
                                         <!-- Full changelog version -->
-                                        {#each Object.entries(details) as [category, content]}
+                                        {#each Object.entries(details) as [category, content] (category)}
                                             {#if category !== 'date' && category !== 'note'}
-                                                {#each Object.entries(content) as [subcategory, data]}
+                                                {#each Object.entries(content) as [subcategory, data] (subcategory)}
                                                     {#if data && data.title}
                                                         <div class="bg-white/50 dark:bg-aubergine-800/50 rounded-lg p-3 border border-gray-200 dark:border-aubergine-700 {data.title === 'CRITICAL LESSON LEARNED' ? 'critical-lesson' : ''}">
                                                             <h3 class="text-sm font-semibold text-black dark:text-white mb-2 {data.title === 'CRITICAL LESSON LEARNED' ? 'critical-title' : ''}">
@@ -235,7 +235,7 @@
                                                             </h3>
                                                             {#if data.improvements && data.improvements.length > 0}
                                                                 <ul class="space-y-1.5">
-                                                                    {#each data.improvements as improvement}
+                                                                    {#each data.improvements as improvement, itemIndex (itemIndex)}
                                                                         <li class="flex items-start {data.title === 'CRITICAL LESSON LEARNED' ? 'critical-item' : ''}">
                                                                             <span class="mr-2 text-yellow-500 text-xs mt-0.5">•</span>
                                                                             <span class="text-xs text-gray-600 dark:text-gray-300 leading-relaxed">

@@ -373,7 +373,7 @@
                 aria-describedby={!isValid && validationErrors.length > 0 ? `${config.id}-error` : isValid && localValue && config.validation ? `${config.id}-success` : undefined}
                 autocomplete={getAutocompleteValue()}
             >
-                {#each config.options || [] as option}
+                {#each config.options || [] as option, itemIndex (itemIndex)}
                     <option value={option.value}>
                         {getLocalizedText(option.label)}
                     </option>
@@ -417,7 +417,7 @@
         {:else if config.type === 'radio'}
             <!-- Radio Input -->
             <div class="space-y-2">
-                {#each config.options || [] as option}
+                {#each config.options || [] as option, itemIndex (itemIndex)}
                     <div class="flex items-center space-x-3">
                         <input
                             id="{config.id}_{option.value}"
@@ -576,7 +576,7 @@
     <!-- Validation Errors -->
     {#if !isValid && validationErrors.length > 0}
         <div id={`${config.id}-error`} class="text-sm text-red-600 dark:text-red-400">
-            {#each validationErrors as error}
+            {#each validationErrors as error, itemIndex (itemIndex)}
                 <p>{error}</p>
             {/each}
         </div>

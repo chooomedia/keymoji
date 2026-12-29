@@ -14,7 +14,7 @@
 
 <HomeSection id="home-privacy-heading" heading={copy.heading} lead={copy.lead}>
     <ul class="grid gap-4 md:grid-cols-3">
-        {#each copy.cards as card}
+        {#each copy.cards as card, itemIndex (itemIndex)}
             <li
                 class="privacy-card feature-frame card-illustration"
                 class:featured={card.featured}
@@ -24,7 +24,7 @@
                     <h3 class="text-base md:text-lg font-semibold text-gray-900 dark:text-white">{card.title}</h3>
                     <p class="text-sm text-gray-800 dark:text-gray-200 leading-relaxed">{card.body}</p>
                     <ul class="mt-auto flex flex-wrap gap-2" aria-label={card.title}>
-                        {#each card.scopes as scope}
+                        {#each card.scopes as scope, itemIndex (itemIndex)}
                             <li class="privacy-chip">{copy.scopeLabels[scope]}</li>
                         {/each}
                     </ul>

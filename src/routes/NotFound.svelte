@@ -366,7 +366,7 @@
                                 handleMouseUp();
                             }}
                         >
-                            {#each recentEmojis as emoji, index}
+                            {#each recentEmojis as emoji, index (index)}
                                 <div 
                                     class="flex-shrink-0 text-2xl p-3 bg-white dark:bg-aubergine-900 rounded-lg shadow-lg hover:scale-105 focus:scale-105 transition-all cursor-pointer border border-gray-200 dark:border-gray-700 hover:shadow-xl flex items-center justify-center"
                                     in:fly={{ x: 50, duration: 300, delay: index * 50 }}
@@ -389,7 +389,7 @@
                     {$translations?.notFound?.quickNavTitle || 'Quick Navigation'}
                 </h3>
                 <div class="flex flex-wrap justify-center">
-                    {#each siteNavigation as nav}
+                    {#each siteNavigation as nav, itemIndex (itemIndex)}
                         <FeatureCard
                             icon={nav.icon}
                             title={$translations?.[nav.titleKey.split('.')[0]]?.[nav.titleKey.split('.')[1]] || nav.titleKey}

@@ -16,7 +16,7 @@
 
 <HomeSection id="ext-features-heading" heading={copy.heading} lead={copy.lead}>
     <ul class="grid gap-4 md:grid-cols-3">
-        {#each features as feature}
+        {#each features as feature, itemIndex (itemIndex)}
             <li
                 class="flex flex-col gap-4 {feature.visual === 'trigger'
                     ? 'feature-frame card-illustration shadow-xl p-5 md:p-8'
@@ -59,7 +59,7 @@
                         </div>
                     {:else if feature.visual === 'rules'}
                         <ul class="grid gap-2 md:grid-cols-3 text-sm">
-                            {#each EXAMPLE_RULES as rule}
+                            {#each EXAMPLE_RULES as rule, itemIndex (itemIndex)}
                                 <li class="ext-chip flex justify-between gap-3">
                                     <span class="text-gray-900 dark:text-white">{rule.host}</span>
                                     <span class="text-yellow-800 dark:text-yellow-400">{rule.preset}</span>

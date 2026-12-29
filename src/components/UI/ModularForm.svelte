@@ -167,7 +167,7 @@
 
 <form on:submit={handleSubmit} class="space-y-6">
     <!-- Form Sections -->
-    {#each Object.entries(groupedInputs) as [sectionKey, section]}
+    {#each Object.entries(groupedInputs) as [sectionKey, section] (sectionKey)}
         <div class="space-y-4">
             <!-- Section Header -->
             {#if section.title && sectionKey !== 'default'}
@@ -183,7 +183,7 @@
             
             <!-- Section Inputs -->
             <div class="space-y-4">
-                {#each section.inputs as inputConfig}
+                {#each section.inputs as inputConfig, itemIndex (itemIndex)}
                     <ModularInput
                         config={inputConfig}
                         {currentLanguage}

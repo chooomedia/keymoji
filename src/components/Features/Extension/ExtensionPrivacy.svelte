@@ -10,7 +10,7 @@
 
 <HomeSection id="ext-privacy-heading" heading={copy.heading}>
     <ul class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        {#each items as item}
+        {#each items as item, itemIndex (itemIndex)}
             <li class="home-tile space-y-2">
                 <h3 class="text-base font-semibold text-gray-900 dark:text-white">{item.title}</h3>
                 <p class="text-sm text-gray-800 dark:text-gray-200 leading-relaxed">{item.body}</p>

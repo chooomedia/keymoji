@@ -1158,7 +1158,7 @@
 
     <!-- Settings Sections -->
     <div class="space-y-4">
-        {#each availableSections as section}
+        {#each availableSections as section, itemIndex (itemIndex)}
             <div 
                 class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden"
                 data-accordion="{section.id}"
