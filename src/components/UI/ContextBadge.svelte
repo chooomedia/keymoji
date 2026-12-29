@@ -254,7 +254,6 @@
     ].filter(Boolean).join(' ');
 </script>
 
-<!-- svelte-ignore a11y-no-static-element-interactions -->
 <div 
     bind:this={badgeElement}
     class={containerClasses}

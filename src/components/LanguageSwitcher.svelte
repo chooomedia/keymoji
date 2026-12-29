@@ -218,8 +218,7 @@
                 break;
             case 'ArrowDown':
                 event.preventDefault();
-                const firstMenuItem = menuRef?.querySelector('[role="menuitem"]');
-                firstMenuItem?.focus();
+                menuRef?.querySelector('[role="menuitem"]')?.focus();
                 break;
         }
     }
@@ -233,13 +232,11 @@
                 break;
             case 'ArrowDown':
                 event.preventDefault();
-                const nextItem = event.target.parentElement?.nextElementSibling?.querySelector('[role="menuitem"]');
-                nextItem?.focus();
+                event.target.parentElement?.nextElementSibling?.querySelector('[role="menuitem"]')?.focus();
                 break;
             case 'ArrowUp':
                 event.preventDefault();
-                const prevItem = event.target.parentElement?.previousElementSibling?.querySelector('[role="menuitem"]');
-                prevItem?.focus();
+                event.target.parentElement?.previousElementSibling?.querySelector('[role="menuitem"]')?.focus();
                 break;
         }
     }

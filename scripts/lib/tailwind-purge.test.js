@@ -64,7 +64,7 @@ const svelteFiles = collectFiles(SRC, ['.svelte']);
 const codeFiles = collectFiles(SRC, ['.js', '.ts']);
 
 // 1. class:-Direktiven aus allen .svelte-Dateien (Token ohne `class:`-Präfix)
-const DIRECTIVE_RE = /class:([^\s<>"'`={}\[\]()]+)/g;
+const DIRECTIVE_RE = /class:([^\s<>"'`={}[\]()]+)/g;
 const directiveTokens = new Map(); // token -> erste Datei
 for (const file of svelteFiles) {
     const source = fs.readFileSync(file, 'utf8');

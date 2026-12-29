@@ -1,3 +1,4 @@
+/* global process */
 // Dev-only timing helpers for the login flow.
 // Production builds drop every mark and measure.
 

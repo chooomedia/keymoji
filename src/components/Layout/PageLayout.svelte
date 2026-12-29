@@ -116,7 +116,7 @@
 </main>
 
 <!-- Fixed Menu - AUßERHALB des main Containers für echtes fixed positioning -->
-<FixedMenu align={'bottom'} />
+<FixedMenu align="bottom" />
 <style>
     /* Paket L: Ersetzung für den Willkür-Wert der Transition-Property-Familie
        (padding), wie im Token beabsichtigt. */

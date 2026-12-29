@@ -107,7 +107,7 @@ export function getBrowserLanguage(): string {
     if (typeof window === 'undefined') return 'en';
 
     const userLanguages = navigator.languages || [
-        navigator.language || (navigator as any).userLanguage
+        navigator.language || (navigator as Navigator & { userLanguage?: string }).userLanguage
     ];
 
     // Mapping für Locale-Codes mit Region zu unseren Sprachcodes
