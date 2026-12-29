@@ -40,28 +40,8 @@ export const DEFAULT_SEO: SEOConfig = {
     pageType: 'home'
 };
 
-/**
- * Format canonical URL
- * @param url - URL to format
- * @returns Formatted canonical URL
- */
-export function formatCanonicalUrl(url: string | null | undefined): string {
-    if (!url) return '';
-
-    let canonical = url.startsWith('http') ? url : `https://keymoji.wtf${url}`;
-
-    // Add trailing slash for directories
-    if (
-        canonical &&
-        !canonical.endsWith('/') &&
-        !canonical.includes('.') &&
-        !canonical.includes('?')
-    ) {
-        canonical = `${canonical}/`;
-    }
-
-    return canonical;
-}
+// Canonical URL formatting lives in ./canonical (dependency-free, tested).
+export { formatCanonicalUrl } from './canonical';
 
 /**
  * Get full image URL for social sharing
