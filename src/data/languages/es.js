@@ -648,14 +648,7 @@ export default {
             accountSince: 'Cuenta desde {days} {unit}',
             since: 'desde {days} {unit}',
             day: 'día',
-            days: 'días',
             accountCreated: 'Cuenta creada',
-            // Sexy salesy account creation texts
-            createdTodayFree: '✨ ¡Tu cuenta FREE está lista para despegar!',
-            createdTodayPro:
-                '💎 ¡Bienvenido al club PRO – exclusivo desde hoy!',
-            createdRecentlyFree: '✨ Cuenta FREE – recién salida del horno!',
-            createdRecentlyPro: '💎 Cuenta PRO – exclusiva y nueva!',
             // Sexy salesy account creation texts
             createdTodayFree: '✨ ¡Tu cuenta FREE está lista para despegar!',
             createdTodayPro:

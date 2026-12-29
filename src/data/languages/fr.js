@@ -651,7 +651,6 @@ export default {
             accountSince: 'Compte depuis {days} {unit}',
             since: 'depuis {days} {unit}',
             day: 'jour',
-            days: 'jours',
             accountCreated: 'Compte créé',
             // Sexy salesy account creation texts
             createdTodayFree: '✨ Ton compte FREE tout neuf est prêt !',

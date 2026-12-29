@@ -69,24 +69,7 @@ function logSecurityEvent(event, details) {
 
     console.log('🔒 Security Event:', securityLog);
 
-    // In production, this would be sent to a security monitoring service
-    // NOTE: Backend endpoint /api/security/log doesn't exist yet, so we silently skip it
-    // This is expected behavior - security events are logged to console for now
-    // TODO: Create backend endpoint or use n8n webhook for security logging
-    if (
-        false && // Disabled until backend endpoint is created
-        typeof window !== 'undefined' &&
-        window.location.hostname !== 'localhost'
-    ) {
-        // Send to security monitoring service (disabled - endpoint doesn't exist)
-        fetch('/api/security/log', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(securityLog)
-        }).catch(error => {
-            // Silent - endpoint doesn't exist, this is expected
-        });
-    }
+    // Kein Backend-Endpoint für Security-Logs; Anbindung über den Vercel-Proxy ist offen (TODO-Doc).
 }
 
 // Accounting-spezifische Sicherheitsprotokollierung

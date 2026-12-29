@@ -712,7 +712,6 @@ export default {
             accountSince: 'Account since {days} {unit}',
             since: 'since {days} {unit}',
             day: 'day',
-            days: 'days',
             accountCreated: 'Account created',
             // Sexy salesy account creation texts
             createdTodayFree: '✨ Your brand new FREE account is ready!',
