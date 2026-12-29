@@ -194,7 +194,9 @@
             try {
                 const rawMeta = account?.metadata;
                 parsedMeta = typeof rawMeta === 'string' ? JSON.parse(rawMeta) : (rawMeta || {});
-            } catch {}
+            } catch {
+                // Unlesbare Metadaten: parsedMeta bleibt beim Vorgabewert.
+            }
             
             const metaName = parsedMeta?.settings?.name || parsedMeta?.name;
             if (metaName) return metaName;

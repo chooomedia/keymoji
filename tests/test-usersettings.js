@@ -14,6 +14,7 @@ import {
     settingsState
 } from '../src/stores/settingsManager.js';
 import { STORAGE_KEYS } from '../src/config/storage.js';
+import { getDefaultSettings } from '../src/utils/settingsValidation';
 
 /**
  * Test Suite für UserSettings

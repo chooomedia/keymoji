@@ -170,9 +170,9 @@ async function testAPICall() {
                     console.log('  • Data points:', parsed.usageHistory.length);
                     console.log(
                         '  • Date range:',
-                        lastDate || 'unknown',
+                        parsed.usageHistory[parsed.usageHistory.length - 1]?.date || 'unknown',
                         'to',
-                        firstDate || 'unknown'
+                        parsed.usageHistory[0]?.date || 'unknown'
                     );
                     console.log('  • Color: Yellow (FREE tier)');
                     console.log('  • Max value: 9');

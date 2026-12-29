@@ -96,5 +96,11 @@ export default tseslint.config(
             '@typescript-eslint/no-unused-vars': 'off',
             'no-unused-vars': ['warn', { argsIgnorePattern: '^_', varsIgnorePattern: '^_', caughtErrors: 'none' }]
         }
+    },
+    {
+        // CommonJS/ESM modules have their own scope; `const crypto =
+        // require('crypto')` shadows the Node global, it does not redeclare it.
+        files: ['scripts/**/*.js', 'webpack/**/*.js', '*.config.js', 'tests/**/*.js'],
+        rules: { 'no-redeclare': ['error', { builtinGlobals: false }] }
     }
 );

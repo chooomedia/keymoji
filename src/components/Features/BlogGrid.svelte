@@ -174,8 +174,7 @@
                 break;
             case 'ArrowDown':
                 event.preventDefault();
-                const firstMenuItem = dropdownRef?.querySelector('[role="menuitem"]');
-                firstMenuItem?.focus();
+                dropdownRef?.querySelector('[role="menuitem"]')?.focus();
                 break;
         }
     }
@@ -377,13 +376,11 @@
                                                 break;
                                             case 'ArrowDown':
                                                 e.preventDefault();
-                                                const nextItem = e.target.parentElement?.nextElementSibling?.querySelector('[role="menuitem"]');
-                                                nextItem?.focus();
+                                                e.target.parentElement?.nextElementSibling?.querySelector('[role="menuitem"]')?.focus();
                                                 break;
                                             case 'ArrowUp':
                                                 e.preventDefault();
-                                                const prevItem = e.target.parentElement?.previousElementSibling?.querySelector('[role="menuitem"]');
-                                                prevItem?.focus();
+                                                e.target.parentElement?.previousElementSibling?.querySelector('[role="menuitem"]')?.focus();
                                                 break;
                                         }
                                     }}

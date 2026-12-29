@@ -124,7 +124,7 @@
     const VALIDATION_PATTERNS = {
         email: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
         url: /^https?:\/\/.+/i,
-        phone: /^[\+]?[1-9][\d]{0,15}$/,
+        phone: /^[+]?[1-9][\d]{0,15}$/,
         password: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[a-zA-Z\d@$!%*?&]{8,}$/
     };
     
@@ -299,7 +299,7 @@
                 return 'email';
             case 'password':
                 return 'current-password';
-            default:
+            default: {
                 const name = config.id?.toLowerCase() || '';
                 if (name.includes('email')) return 'email';
                 if (name.includes('name') || name.includes('fullname')) return 'name';
@@ -318,6 +318,7 @@
                 if (name.includes('current-password')) return 'current-password';
                 if (name.includes('search')) return 'search';
                 return '';
+            }
         }
     }
 </script>

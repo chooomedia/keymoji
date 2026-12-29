@@ -139,7 +139,9 @@ function getCurrentDailyUsage() {
     try {
         const fromStore = get(dailyLimit);
         if (fromStore && fromStore.used !== undefined) return fromStore;
-    } catch {}
+    } catch {
+        // Store nicht lesbar: Fallback auf den localStorage-Wert unten.
+    }
     return storageHelpers.get(STORAGE_KEYS.DAILY_USAGE, null);
 }
 
