@@ -190,5 +190,10 @@
         "body": "No install needed: generate your first emoji password in the web app.",
         "button": "Open the web generator"
     },
-    "downloadPath": "/downloads/extension/"
+    "downloadPath": "/downloads/extension/",
+    "providersSection": {
+        "heading": "Works where you log in",
+        "lead": "These services accepted emoji passwords in published tests. Where a site says no, Keymoji switches to a passphrase on its own.",
+        "listLabel": "Services that accept emoji passwords"
+    }
 }

@@ -7,10 +7,12 @@
     import { EMOJI_PASSWORD_SITES } from '../../../data/emojiPasswordSites';
 
     export let copy;
+    // Heading id, unique per page (homepage and /extension/ both use this).
+    export let id = 'home-providers-heading';
 </script>
 
 {#if EMOJI_PASSWORD_SITES.length > 0}
-    <HomeSection id="home-providers-heading" heading={copy.heading} lead={copy.lead}>
+    <HomeSection {id} heading={copy.heading} lead={copy.lead}>
         <div class="marquee relative overflow-hidden">
             <div class="marquee-track flex w-max">
                 {#each [0, 1] as copyIndex}
