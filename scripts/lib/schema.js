@@ -258,7 +258,7 @@ function softwareApplication({ canonicalUrl, version, description, featureList }
         '@type': 'SoftwareApplication',
         '@id': `${BASE_URL}/extension/#software`,
         name: 'Keymoji Browser Extension',
-        softwareVersion: version || '0.2.0',
+        softwareVersion: version || '0.2.1',
         url: canonicalUrl || `${BASE_URL}/extension/`,
         description:
             description ||

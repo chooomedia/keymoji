@@ -98,6 +98,16 @@ let popoverState: PopoverState | null = null;
 let rafRepositionId: number | null = null;
 let rescanTimerId: number | null = null;
 
+// Puts template markup into a closed shadow root without innerHTML (AMO's
+// linter rejects dynamic innerHTML). Every dynamic value in the templates
+// still goes through escapeHtml(); <template> keeps <style> and SVG intact.
+function renderShadowMarkup(root: ShadowRoot, markup: string): void {
+    const template = new DOMParser()
+        .parseFromString(`<template>${markup}</template>`, 'text/html')
+        .querySelector('template');
+    root.replaceChildren(template ? document.importNode(template.content, true) : '');
+}
+
 function escapeHtml(text: string): string {
     return text
         .replace(/&/g, '&amp;')
@@ -325,7 +335,7 @@ function renderPopover(): void {
     const badge = buildBadgeInfo(state);
     const hostLabel = currentHostname ? escapeHtml(currentHostname) : '';
 
-    popoverRoot.innerHTML = `
+    renderShadowMarkup(popoverRoot, `
         <style>
             :host { all: initial; }
             * { box-sizing: border-box; }
@@ -553,7 +563,7 @@ function renderPopover(): void {
                     : ''
             }
         </div>
-    `;
+    `);
 
     popoverRoot.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -893,7 +903,7 @@ function attachIconToInput(input: HTMLInputElement): void {
     host.style.display = 'none';
 
     const root = host.attachShadow({ mode: 'closed' });
-    root.innerHTML = `
+    renderShadowMarkup(root, `
         <style>
             :host { all: initial; }
             .km-trigger {
@@ -956,7 +966,7 @@ function attachIconToInput(input: HTMLInputElement): void {
             title="${escapeHtml(t.iconTriggerLabel)}"
             aria-label="${escapeHtml(t.iconTriggerLabel)}"
         ><span class="km-layer km-check">${INLINE_CHECKMARK_SVG}</span><span class="km-layer km-logo">${INLINE_KEYMOJI_SVG}</span></button>
-    `;
+    `);
 
     const trigger = root.querySelector<HTMLButtonElement>('.km-trigger');
     trigger?.addEventListener('pointerdown', event => {
