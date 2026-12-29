@@ -137,7 +137,7 @@ export function formatAccountAge(
     const cleanTranslation = (text: string | undefined): string => {
         if (!text) return text || '';
         // Remove common prefixes: "✨ FREE:", "🔥 FREE:", "💎 PRO:", etc.
-        return text.replace(/^[✨🔥⚡💪🏆🚀]*\s*(FREE|PRO):\s*/i, '').trim();
+        return text.replace(/^[✨🔥⚡💪🏆🚀💎]*\s*(FREE|PRO):\s*/iu, '').trim();
     };
     
     let result: string;

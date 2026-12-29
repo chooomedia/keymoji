@@ -644,7 +644,6 @@ export default {
             accountSince: 'Account da {days} {unit}',
             since: 'da {days} {unit}',
             day: 'giorno',
-            days: 'giorni',
             accountCreated: 'Account creato',
             createdTodayFree: '✨ Il tuo nuovo account FREE è pronto!',
             createdTodayPro: '💎 Benvenuto nel club PRO – esclusivo da oggi!',

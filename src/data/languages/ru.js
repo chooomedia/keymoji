@@ -805,48 +805,5 @@ export default {
         success: 'Успех',
         warning: 'Предупреждение',
         info: 'Информация'
-    },
-
-    // Форма обратной связи (оптимизировано)
-    contactForm: {
-        pageTitle: 'Привет, я Кристофер',
-        pageDescription:
-            'Фронтенд-разработчик, люблю создавать удобные сайты на TypeScript, JavaScript, PHP и HTML. Не стесняйтесь написать мне сообщение!',
-        nameLabel: '🧑🏻 Ваше имя',
-        emailLabel: 'Ваш e-mail',
-        messageLabel: '✍🏻 Сообщение',
-        regenerateCaptchaButton: '🔄',
-        sendButton: '🚀 Отправить',
-        sendingButton: '📨 Отправка...',
-        successMessage: 'Успех, сообщение отправлено - Ответ: < 24ч 🚀',
-        errorMessage: 'Произошла непредвиденная ошибка 😟',
-        requestErrorMessage:
-            'Ошибка при отправке сообщения, попробуйте еще раз 🙁',
-        smirkingFaceImageAlt: 'keymoji emoji улыбающееся лицо 1f60f',
-        introductionTitle: 'Есть вопрос или интересное предложение?',
-        introductionText: 'Не стесняйтесь написать мне!',
-        privacyNotice:
-            'Ваши данные в надежных руках 🤲. Мы не передаем ваши данные третьим лицам 🔒.',
-        newsletterLabel: 'Да, я хочу подписаться на рассылку',
-        backToMainButton: 'Назад на главную',
-        footerText: 'Сделано с любовью',
-        validationErrorMessage:
-            'Пожалуйста, исправьте ошибки в форме перед отправкой 🔍',
-        sendingMessage: 'Отправка сообщения... 📨',
-        emailText: {
-            greeting: 'Добро пожаловать',
-            confirmationText:
-                'Пожалуйста, подтвердите свой запрос, чтобы Кристофер знал, что вы не бот. Вы отправили сообщение со следующими данными:',
-            doubleCheck: 'Мы получили ваше сообщение со следующими деталями:',
-            button: 'Подтвердить e-mail'
-        },
-        validation: {
-            nameRequired: 'Имя обязательно',
-            nameLength: 'Минимум 2 символа',
-            emailRequired: 'E-mail обязателен',
-            emailInvalid: 'Неверный e-mail',
-            messageRequired: 'Сообщение обязательно',
-            messageLength: 'Минимум {min} символов'
-        }
     }
 };
