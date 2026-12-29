@@ -10,7 +10,6 @@ const MANIFEST_PATH = path.resolve(
 );
 
 function extensionVersion() {
-    // eslint-disable-next-line global-require, import/no-dynamic-require
     const manifest = require(MANIFEST_PATH);
     if (typeof manifest.version !== 'string' || manifest.version === '') {
         throw new Error('Extension manifest has no version');
