@@ -20,7 +20,7 @@ export default {
     index: {
         pageTitle: 'Générateur de mots de passe Emoji',
         pageDescription:
-            '🔑 Mots de passe mémorables, sans effort. 🎯 Séquences emoji incassables. 🌍 15+ langues. 🔒 Conforme RGPD.',
+            '🔑 Mots de passe mémorables, sans effort. 🎯 Séquences emoji robustes. 🌍 15+ langues. 🔒 Conforme RGPD.',
         pageKeywords:
             'Keymoji, mot de passe emoji, générateur de mot de passe, sécurité, sécurité en ligne',
         pageInstruction: [

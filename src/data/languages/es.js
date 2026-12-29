@@ -20,7 +20,7 @@ export default {
     index: {
         pageTitle: 'Generador de Contraseñas Emoji',
         pageDescription:
-            '🔑 Contraseñas memorables, sin esfuerzo. 🎯 Secuencias emoji inquebrantables. 🌍 15+ idiomas. 🔒 Conforme al RGPD.',
+            '🔑 Contraseñas memorables, sin esfuerzo. 🎯 Secuencias emoji robustas. 🌍 15+ idiomas. 🔒 Conforme al RGPD.',
         pageKeywords:
             'Keymoji, contraseña emoji, generador de contraseñas, seguridad, seguridad en línea',
         pageInstruction: [

@@ -20,7 +20,7 @@ export default {
     index: {
         pageTitle: 'Emoji Wagwoord Generator',
         pageDescription:
-            '🔑 Gedenkwaardige wagwoorde, geen moeite. 🎯 Onkraakbare emoji-reekse. 🌍 15+ tale. 🔒 GDPR-voldoend.',
+            '🔑 Gedenkwaardige wagwoorde, geen moeite. 🎯 Sterk emoji-reekse. 🌍 15+ tale. 🔒 GDPR-voldoend.',
         pageKeywords:
             'Keymoji, emoji wagwoord, wagwoord generator, sekuriteit, aanlyn sekuriteit',
         pageInstruction: [

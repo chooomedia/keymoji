@@ -94,7 +94,7 @@ export const commonContent = {
     seo: {
         defaultTitle: 'Keymoji - Emoji Password Generator',
         defaultDescription:
-            '🔑 Passwords reimagined. 🎯 Uncrackable emoji passwords. 🌈 Free. Secure. Innovative.',
+            '🔑 Passwords reimagined. 🎯 Strong emoji passwords. 🌈 Free. Secure. Innovative.',
         defaultKeywords:
             'Keymoji, emoji password, password generator, security, online security',
         defaultImage: '/images/keymoji-social-media-banner-10-2024-min.png',
@@ -185,7 +185,7 @@ export const contentTemplate = {
     index: {
         pageTitle: 'Emoji Password Generator',
         pageDescription:
-            '🔑 Passwords reimagined. 🎯 Uncrackable emoji passwords. 🌈 Free. Secure. Innovative.',
+            '🔑 Passwords reimagined. 🎯 Strong emoji passwords. 🌈 Free. Secure. Innovative.',
         pageKeywords:
             'Keymoji, emoji password, password generator, security, online security',
         pageInstruction: [
