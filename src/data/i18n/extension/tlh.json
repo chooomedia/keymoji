@@ -1,0 +1,158 @@
+{
+    "hero": {
+        "heading": "Keymoji Browser Extension",
+        "lead": "mu'ghom Daq HochDaq emoji mu'ghommey ASCII mu'tlheghmey je chenmoH, browserlIjDaq neH: Chrome, Edge, Brave, Firefox. So'lu', mu'ghom polbe', pagh ngeH."
+    },
+    "definition": "Keymoji Browser Extension: Manifest V3 mu'ghom chenwI', browserlIjDaq neH Qap (Chromium, Firefox). closed Shadow DOM Daq 30x30 leQ lan. Da'uypa' mu'ghom So'lu'. emoji botchugh Daq, providerRules.json lo' 'ej ASCII mu'tlhegh chenmoH. network request pagh.",
+    "browsers": [
+        {
+            "name": "Chrome, Edge & Brave",
+            "status": "Developer download. store Daq ghoS.",
+            "installSteps": [
+                "zip yI'ej, folderDaq yIpoSmoH.",
+                "extensions page yIpoSmoH: chrome://extensions, edge://extensions pagh brave://extensions.",
+                "Developer mode yIchu'.",
+                "'Load unpacked' yI'uy, folder yIwIv."
+            ],
+            "note": "nIqHom chu' 'ach chu'moHbe'. version chu' tu'lu'DI', zip chu' yI'ej."
+        },
+        {
+            "name": "Firefox 140+",
+            "status": "Developer download. Firefox Add-ons Daq ghoS.",
+            "installSteps": [
+                "zip yI'ej.",
+                "about:debugging yIpoSmoH, 'This Firefox' yIwIv.",
+                "'Load Temporary Add-on' yI'uy, zip yIwIv."
+            ],
+            "note": "Firefox taghqa'DI', temporary add-on teq. Firefox Add-ons signed version poQ."
+        }
+    ],
+    "features": [
+        {
+            "title": "mu'ghom Daq HochDaq 30 px leQ",
+            "description": "Keymoji leQ mach Daq 'oH, closed Shadow DOM Daq; page style 'oHbe'. browser mInDaj (reveal eye) Sum'a' 'oHbe'. Da'uypa' So'lu'."
+        },
+        {
+            "title": "ASCII mu'tlhegh lo'meH",
+            "description": "emoji botchugh Daq, pattern, maxlength 'ej chut tetlh lo'; ASCII mu'tlhegh chenmoH. browserlIj mejbe' De'."
+        },
+        {
+            "title": "Daq chutmey, mu'ghommey ghaHbe'",
+            "description": "hostname Daq mode, length, separator, mute neH qaw. mu'ghommey, URL, credentials polbe'."
+        },
+        {
+            "title": "clipboard teqmeH (optional)",
+            "description": "DachuHchugh, 30, 60 pagh 120 lup ret mu'ghom teq. browser chaw'chugh, SHA-256 lo' 'ej De' chu' teqbe'. plain text polbe'."
+        }
+    ],
+    "privacyGuarantees": [
+        {
+            "title": "Web Crypto",
+            "body": "crypto.getRandomValues, unbiased rejection sampling. browserlIjDaq neH."
+        },
+        {
+            "title": "So'lu'",
+            "body": "Da'uypa' So'lu'. Daq DamejDI', reset, undo pagh close, So'lu' 'ej."
+        },
+        {
+            "title": "mu'ghom polbe'",
+            "body": "mu'ghommey undo je qawHaqDaq neH tu'lu'."
+        },
+        {
+            "title": "pagh ngeH",
+            "body": "host permissions pagh, web-accessible resources pagh, analytics pagh, sync pagh."
+        }
+    ],
+    "faq": [
+        {
+            "question": "mu'ghommeywIj pol'a' Keymoji Extension?",
+            "answer": "ghobe'. mu'ghommey, Daq De', credentials polbe'. hostname Daq mode, length, separator neH pol."
+        },
+        {
+            "question": "So'lu''a' mu'ghommey?",
+            "answer": "HIja'. popover Daq mu'ghom Daq je So'lu'. Da'uyDI' neH Dalegh. Daq DamejDI', reset, undo pagh close, So'lu' 'ej."
+        },
+        {
+            "question": "emoji lajbe'chugh Daq, qatlh?",
+            "answer": "Keymoji pattern, maxlength, providerRules.json lo', network request pagh. emoji lajbe'chugh, ASCII mu'tlhegh chenwI' lo'."
+        },
+        {
+            "question": "server Daq De' ngeH'a' Keymoji Extension?",
+            "answer": "ghobe'. host_permissions pagh, web_accessible_resources pagh, network request pagh. Firefox manifest: data_collection_permissions: none."
+        },
+        {
+            "question": "nuq browsermey lo'laH Keymoji?",
+            "answer": "Chromium (Google Chrome, Microsoft Edge, Brave) Mozilla Firefox (140+) je. Manifest V3."
+        },
+        {
+            "question": "chay' Keymoji Extension vIjom?",
+            "answer": "Chrome, Edge pagh Brave: zip yIpoSmoH, Developer mode yIchu', 'Load unpacked' yIwIv. Firefox: about:debugging, 'This Firefox', zip yIlo' (temporary add-on). Firefox taghqa'DI' teq."
+        }
+    ],
+    "badges": [
+        "Manifest V3",
+        "browserDaq neH"
+    ],
+    "demo": {
+        "heading": "naDev yInID",
+        "caption": "Daqvam Extension chenwI' rap lo', pageDaq neH.",
+        "blockEmojiLabel": "Daqvam emoji bot",
+        "fieldLabel": "mu'ghom",
+        "placeholder": "mu'ghom tu'lu'be'",
+        "triggerLabel": "Keymoji mu'ghom yIchenmoH",
+        "showLabel": "mu'ghom yIcha'",
+        "hideLabel": "mu'ghom yISo'",
+        "statusEmpty": "Daq Hurgh SuD leQ yI'uy.",
+        "statusMasked": "teb 'ej So'lu'. mIn yI'uy.",
+        "statusRevealed": "Dalegh. chu' DaneHchugh, yIchenmoHqa'.",
+        "statusError": "browservam Daq demo Qapbe'."
+    },
+    "downloads": {
+        "heading": "browserlIj Daq yI'ej",
+        "lead": "store Daq tu'lu'be'. Developer mode yIlo'.",
+        "buttonLabel": "zip yI'ej",
+        "stepsLabel": "chay' DajomlaH",
+        "checksumsLabel": "SHA-256 checksums"
+    },
+    "featuresSection": {
+        "heading": "mu'ghom Daq Qap chay'",
+        "lead": "loS 'ay', browserlIjDaq neH."
+    },
+    "permissionsSection": {
+        "heading": "chaw'mey Hoch QIjlu'",
+        "lead": "nuq ta'laH Extension, qatlh.",
+        "nameLabel": "chaw'",
+        "whyLabel": "qatlh"
+    },
+    "permissions": [
+        {
+            "why": "De'wI'vamDaq settings 'ej Daq chutmey pol."
+        },
+        {
+            "why": "copy Da'uyDI' mu'ghom copy; auto-clear chu'chugh, teq."
+        },
+        {
+            "why": "Keymoji popup DapoSmoHDI', tab hostname neH laD; Daq chutmey cha'."
+        },
+        {
+            "why": "pageDaq Qap, mu'ghom Daq tu' 'ej leQ lan. pagh ngeH: host permissions pagh, network request pagh."
+        }
+    ],
+    "privacySection": {
+        "heading": "De' Qan, DanuDlaH",
+        "policyLabel": "De' polchu'ghach yIlan"
+    },
+    "faqSection": {
+        "heading": "yu'mey law'"
+    },
+    "cta": {
+        "heading": "DaH Keymoji yInID",
+        "body": "jom poQbe': web appDaq emoji mu'ghom wa'DIch yIchenmoH.",
+        "button": "web chenwI' yIpoSmoH"
+    },
+    "providersSection": {
+        "heading": "DaHivDI' Qap",
+        "lead": "Daqmeyvam emoji mu'ghommey lajta' (published tests). Daq lajbe'chugh, Keymoji ASCII mu'tlhegh lo'.",
+        "listLabel": "emoji mu'ghommey lajbogh Daqmey"
+    }
+}

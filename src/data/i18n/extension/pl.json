@@ -1,0 +1,158 @@
+{
+    "hero": {
+        "heading": "Rozszerzenie przeglądarki Keymoji",
+        "lead": "Twórz łatwe do zapamiętania hasła emoji i hasła-frazy ASCII z myślnikami, lokalnie w każdym polu hasła, w Chrome, Edge, Brave i Firefox. Domyślnie ukryte, bez przechowywania haseł, bez żądań sieciowych."
+    },
+    "definition": "Rozszerzenie przeglądarki Keymoji to w pełni lokalny generator haseł w Manifest V3 dla przeglądarek Chromium i Firefox. Umieszcza przycisk 30x30 w zamkniętym Shadow DOM, utrzymuje hasła ukryte jako kropki aż do kliknięcia, automatycznie przełącza się na hasło-frazę ASCII z myślnikami dzięki lokalnym sprawdzeniom DOM i plikowi providerRules.json, gdy emoji nie są obsługiwane, i nie wykonuje żadnych żądań sieciowych.",
+    "browsers": [
+        {
+            "name": "Chrome, Edge i Brave",
+            "status": "Pobieranie dla programistów, wpis w sklepie w przygotowaniu",
+            "installSteps": [
+                "Pobierz plik zip i rozpakuj go do folderu, który zachowasz.",
+                "Otwórz stronę rozszerzeń: chrome://extensions, edge://extensions lub brave://extensions.",
+                "Włącz tryb dewelopera.",
+                "Kliknij „Załaduj rozpakowane” i wybierz rozpakowany folder."
+            ],
+            "note": "Rozpakowane instalacje nie aktualizują się same. Pobierz nowy zip, gdy pojawi się nowa wersja."
+        },
+        {
+            "name": "Firefox 140+",
+            "status": "Pobieranie dla programistów, wpis w Firefox Add-ons w przygotowaniu",
+            "installSteps": [
+                "Pobierz plik zip.",
+                "Otwórz about:debugging i wybierz „Ten Firefox”.",
+                "Kliknij „Załaduj tymczasowy dodatek” i wybierz plik zip."
+            ],
+            "note": "Firefox usuwa tymczasowe dodatki po ponownym uruchomieniu. Trwała instalacja wymaga podpisanej wersji z Firefox Add-ons."
+        }
+    ],
+    "features": [
+        {
+            "title": "Przycisk 30 px w każdym polu hasła",
+            "description": "Mały przycisk Keymoji znajduje się w polu, w zamkniętym Shadow DOM, który oddziela go od stylów strony. Oko przeglądarki do pokazywania hasła pozostaje wolne, w układach od lewej do prawej i od prawej do lewej oraz w aplikacjach jednostronicowych. Wartości pozostają ukryte do kliknięcia."
+        },
+        {
+            "title": "Sprytne przejście na hasło-frazę",
+            "description": "Jeśli strona ogranicza emoji, lokalne sprawdzenia pattern, maxlength i wskazówek przy polu oraz starannie przygotowana lista reguł przełączają na hasło-frazę ASCII z myślnikami. Żadne zapytanie nie opuszcza przeglądarki."
+        },
+        {
+            "title": "Ustawienia dla strony, nigdy hasła",
+            "description": "Zapamiętuje dla nazwy hosta tylko tryb, długość, separator, zestaw reguł lub wyciszenie. Hasła, pełne adresy URL, parametry zapytań i dane logowania nigdy nie są zapisywane."
+        },
+        {
+            "title": "Opcjonalne czyszczenie schowka",
+            "description": "Po włączeniu skopiowane hasło jest usuwane po 30, 60 lub 120 sekundach. Tam, gdzie przeglądarka pozwala czytać schowek, sprawdzenie SHA-256 pomija nowsze treści. Nic nie jest przechowywane jako zwykły tekst."
+        }
+    ],
+    "privacyGuarantees": [
+        {
+            "title": "Losowość z Web Crypto",
+            "body": "crypto.getRandomValues z nieobciążonym próbkowaniem z odrzucaniem, w całości w przeglądarce."
+        },
+        {
+            "title": "Domyślnie ukryte",
+            "body": "Podglądy i pola pokazują kropki do kliknięcia i znów zamieniają się w kropki po opuszczeniu pola, resecie, cofnięciu lub zamknięciu."
+        },
+        {
+            "title": "Bez przechowywania haseł",
+            "body": "Wygenerowane hasła i stany cofania istnieją tylko w pamięci."
+        },
+        {
+            "title": "Bez żądań sieciowych",
+            "body": "Bez uprawnień hosta, bez web-accessible resources, bez analityki, bez synchronizacji konta."
+        }
+    ],
+    "faq": [
+        {
+            "question": "Czy rozszerzenie Keymoji zapisuje moje hasła?",
+            "answer": "Nie. Rozszerzenie nigdy nie zapisuje wygenerowanych haseł, istniejących wartości pól ani danych logowania. Opcjonalne reguły dla domen zapisują tylko parametry generowania, takie jak tryb, długość i separator, przypisane do nazwy hosta."
+        },
+        {
+            "question": "Czy wygenerowane hasła są domyślnie ukryte?",
+            "answer": "Tak. Podgląd w okienku i pole hasła domyślnie pokazują kropki. Wygenerowane wartości pojawiają się dopiero po kliknięciu i wracają do kropek po opuszczeniu pola, zresetowaniu formularza, cofnięciu lub zamknięciu okienka."
+        },
+        {
+            "question": "Co się stanie, jeśli strona nie przyjmuje haseł emoji?",
+            "answer": "Keymoji sprawdza wzorce pól, limity maxlength i lokalną listę providerRules.json, bez żądań sieciowych. Gdy emoji nie są obsługiwane, automatycznie przełącza się na lokalny generator haseł-fraz ASCII z myślnikami."
+        },
+        {
+            "question": "Czy rozszerzenie Keymoji wysyła dane na jakiś serwer?",
+            "answer": "Nie. Rozszerzenie nie deklaruje host_permissions ani web_accessible_resources, nie wykonuje żądań sieciowych i ustawia data_collection_permissions: none w manifeście Firefox."
+        },
+        {
+            "question": "Jakie przeglądarki obsługuje Keymoji?",
+            "answer": "Keymoji udostępnia pakiety Manifest V3 dla przeglądarek Chromium (Google Chrome, Microsoft Edge, Brave) i Mozilla Firefox (140+)."
+        },
+        {
+            "question": "Jak zainstalować pobrane rozszerzenie Keymoji?",
+            "answer": "W Chrome, Edge lub Brave: rozpakuj pakiet, włącz tryb dewelopera na stronie rozszerzeń i wybierz „Załaduj rozpakowane”. W Firefox: otwórz about:debugging, wybierz „Ten Firefox” i załaduj zip jako tymczasowy dodatek, który Firefox usuwa po ponownym uruchomieniu, dopóki nie będzie dostępna podpisana wersja."
+        }
+    ],
+    "badges": [
+        "Manifest V3",
+        "Tylko lokalnie"
+    ],
+    "demo": {
+        "heading": "Wypróbuj tutaj",
+        "caption": "To pole używa tego samego generatora co rozszerzenie, lokalnie na tej stronie.",
+        "blockEmojiLabel": "Ta strona blokuje emoji",
+        "fieldLabel": "Hasło",
+        "placeholder": "Brak hasła",
+        "triggerLabel": "Wygeneruj hasło z Keymoji",
+        "showLabel": "Pokaż hasło",
+        "hideLabel": "Ukryj hasło",
+        "statusEmpty": "Kliknij żółty przycisk w polu.",
+        "statusMasked": "Wpisane i ukryte. Użyj oka, aby je pokazać.",
+        "statusRevealed": "Widoczne. Wygeneruj ponownie, aby dostać nowe.",
+        "statusError": "Demo nie mogło wygenerować hasła w tej przeglądarce."
+    },
+    "downloads": {
+        "heading": "Pobierz dla swojej przeglądarki",
+        "lead": "Jeszcze nie w sklepach. Do tego czasu możesz załadować rozszerzenie w trybie dewelopera.",
+        "buttonLabel": "Pobierz zip",
+        "stepsLabel": "Jak zainstalować",
+        "checksumsLabel": "Sumy kontrolne SHA-256"
+    },
+    "featuresSection": {
+        "heading": "Jak działa w polach haseł",
+        "lead": "Cztery elementy, wszystkie działają lokalnie w przeglądarce."
+    },
+    "permissionsSection": {
+        "heading": "Każde uprawnienie wyjaśnione",
+        "lead": "Co rozszerzenie może robić i dlaczego tego potrzebuje.",
+        "nameLabel": "Uprawnienie",
+        "whyLabel": "Po co"
+    },
+    "permissions": [
+        {
+            "why": "Zapisuje Twoje ustawienia i ustawienia dla stron na tym urządzeniu."
+        },
+        {
+            "why": "Kopiuje wygenerowane hasło, gdy naciśniesz kopiuj, i znów je usuwa, jeśli automatyczne czyszczenie jest włączone."
+        },
+        {
+            "why": "Odczytuje tylko nazwę hosta bieżącej karty po otwarciu okienka Keymoji, aby pokazać Twoje ustawienia dla tej strony."
+        },
+        {
+            "why": "Działa na stronach, aby znaleźć pola haseł i umieścić przycisk. Niczego nie wysyła: bez uprawnień hosta, bez żądań sieciowych."
+        }
+    ],
+    "privacySection": {
+        "heading": "Prywatność, którą możesz sprawdzić",
+        "policyLabel": "Przeczytaj politykę prywatności"
+    },
+    "faqSection": {
+        "heading": "Częste pytania"
+    },
+    "cta": {
+        "heading": "Wypróbuj Keymoji teraz",
+        "body": "Bez instalacji: wygeneruj pierwsze hasło emoji w aplikacji web.",
+        "button": "Otwórz generator web"
+    },
+    "providersSection": {
+        "heading": "Działa tam, gdzie się logujesz",
+        "lead": "Te serwisy przyjęły hasła emoji w opublikowanych testach. Gdy strona odmawia, Keymoji sam przełącza się na hasło-frazę.",
+        "listLabel": "Serwisy akceptujące hasła emoji"
+    }
+}

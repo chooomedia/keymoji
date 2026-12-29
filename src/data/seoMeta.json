@@ -639,6 +639,76 @@
         "title": "Keymoji Extension – Local Emoji Password Generator",
         "description": "Generate emoji passwords and ASCII passphrases locally in Chrome, Edge, Brave, and Firefox. Zero password storage, zero network calls.",
         "keywords": "emoji password extension, local password generator chrome, firefox password generator extension, privacy-first password generator, passphrase generator extension"
+      },
+      "de": {
+        "title": "Keymoji Extension – lokaler Emoji-Passwort-Generator",
+        "description": "Erzeuge Emoji-Passwörter und ASCII-Passphrasen lokal in Chrome, Edge, Brave und Firefox. Keine Passwort-Speicherung, keine Netzwerkanfragen.",
+        "keywords": "emoji passwort extension, lokaler passwort generator chrome, firefox passwort generator, datenschutzfreundlicher passwort generator, passphrasen generator extension"
+      },
+      "de-CH": {
+        "title": "Keymoji Browser-Extension – Emoji-Passwörter lokal",
+        "description": "Emoji-Passwörter und ASCII-Passphrasen lokal in Chrome, Edge, Brave und Firefox erzeugen. Keine Passwort-Speicherung, keine Netzwerkanfragen.",
+        "keywords": "emoji passwort extension, lokaler passwort generator chrome, firefox passwort generator, datenschutzfreundlicher passwort generator, passphrasen generator extension"
+      },
+      "es": {
+        "title": "Extensión Keymoji – generador local de contraseñas emoji",
+        "description": "Genera contraseñas emoji y frases de contraseña ASCII de forma local en Chrome, Edge, Brave y Firefox. Sin almacenar contraseñas, sin solicitudes de red.",
+        "keywords": "extensión contraseña emoji, generador de contraseñas local chrome, extensión generador de contraseñas firefox, generador de contraseñas privado, generador de frases de contraseña"
+      },
+      "nl": {
+        "title": "Keymoji-extensie – lokale emoji-wachtwoordgenerator",
+        "description": "Maak emoji-wachtwoorden en ASCII-wachtwoordzinnen lokaal in Chrome, Edge, Brave en Firefox. Geen opslag van wachtwoorden, geen netwerkverzoeken.",
+        "keywords": "emoji wachtwoord extensie, lokale wachtwoordgenerator chrome, firefox wachtwoordgenerator extensie, privacyvriendelijke wachtwoordgenerator, wachtwoordzin generator"
+      },
+      "it": {
+        "title": "Estensione Keymoji – generatore locale di password emoji",
+        "description": "Genera password emoji e passphrase ASCII in locale su Chrome, Edge, Brave e Firefox. Nessuna password salvata, nessuna richiesta di rete.",
+        "keywords": "estensione password emoji, generatore di password locale chrome, estensione generatore password firefox, generatore di password per la privacy, generatore di passphrase"
+      },
+      "fr": {
+        "title": "Extension Keymoji – générateur local de mots de passe emoji",
+        "description": "Mots de passe emoji et phrases de passe ASCII générés localement dans Chrome, Edge, Brave et Firefox. Aucun stockage, aucune requête réseau.",
+        "keywords": "extension mot de passe emoji, générateur de mot de passe local chrome, extension générateur de mot de passe firefox, générateur de mot de passe respectueux de la vie privée, générateur de phrase de passe"
+      },
+      "pl": {
+        "title": "Rozszerzenie Keymoji – lokalny generator haseł emoji",
+        "description": "Twórz hasła emoji i hasła-frazy ASCII lokalnie w Chrome, Edge, Brave i Firefox. Bez przechowywania haseł, bez żądań sieciowych.",
+        "keywords": "rozszerzenie hasło emoji, lokalny generator haseł chrome, rozszerzenie generator haseł firefox, prywatny generator haseł, generator haseł-fraz"
+      },
+      "ru": {
+        "title": "Расширение Keymoji – локальный генератор паролей из эмодзи",
+        "description": "Создавайте пароли из эмодзи и ASCII-парольные фразы локально в Chrome, Edge, Brave и Firefox. Без хранения паролей, без сетевых запросов.",
+        "keywords": "расширение пароль эмодзи, локальный генератор паролей chrome, расширение генератор паролей firefox, приватный генератор паролей, генератор парольных фраз"
+      },
+      "tr": {
+        "title": "Keymoji Uzantısı – yerel emoji şifre oluşturucu",
+        "description": "Chrome, Edge, Brave ve Firefox'ta emoji şifreleri ve ASCII parola ifadelerini yerel olarak oluştur. Şifre saklama yok, ağ isteği yok.",
+        "keywords": "emoji şifre uzantısı, yerel şifre oluşturucu chrome, firefox şifre oluşturucu uzantısı, gizlilik odaklı şifre oluşturucu, parola ifadesi oluşturucu"
+      },
+      "af": {
+        "title": "Keymoji-uitbreiding – plaaslike emoji-wagwoordgenerator",
+        "description": "Skep emoji-wagwoorde en ASCII-wagfrases plaaslik in Chrome, Edge, Brave en Firefox. Geen wagwoordberging, geen netwerkversoeke.",
+        "keywords": "emoji wagwoord uitbreiding, plaaslike wagwoordgenerator chrome, firefox wagwoordgenerator uitbreiding, privaatheidsvriendelike wagwoordgenerator, wagfrase generator"
+      },
+      "ja": {
+        "title": "Keymoji拡張機能 – ローカルの絵文字パスワード生成ツール",
+        "description": "Chrome、Edge、Brave、Firefoxで絵文字パスワードとASCIIパスフレーズをローカルに生成。パスワードを保存せず、ネットワーク通信もありません。",
+        "keywords": "絵文字パスワード 拡張機能, ローカル パスワード生成 chrome, firefox パスワード生成 拡張機能, プライバシー重視 パスワード生成, パスフレーズ生成"
+      },
+      "ko": {
+        "title": "Keymoji 확장 프로그램 – 로컬 이모지 비밀번호 생성기",
+        "description": "Chrome, Edge, Brave, Firefox에서 이모지 비밀번호와 ASCII 암호 문구를 로컬로 생성하세요. 비밀번호 저장 없음, 네트워크 요청 없음.",
+        "keywords": "이모지 비밀번호 확장 프로그램, 로컬 비밀번호 생성기 chrome, firefox 비밀번호 생성기 확장 프로그램, 개인정보 보호 비밀번호 생성기, 암호 문구 생성기"
+      },
+      "tlh": {
+        "title": "Keymoji Extension – emoji mu'ghom chenwI'",
+        "description": "browserlIjDaq emoji mu'ghommey ASCII mu'tlheghmey je yIchenmoH: Chrome, Edge, Brave, Firefox. mu'ghom polbe', pagh ngeH.",
+        "keywords": "emoji password extension, local password generator, Keymoji, tlhIngan Hol"
+      },
+      "sjn": {
+        "title": "Keymoji Extension – echad gwedh emoji",
+        "description": "Echad gwedh emoji ah ASCII-beth mi browser lín: Chrome, Edge, Brave, Firefox. Ú-tiriol gwedh, ú-anna nad.",
+        "keywords": "emoji password extension, local password generator, Keymoji, Sindarin"
       }
     }
   },

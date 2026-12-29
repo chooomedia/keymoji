@@ -125,12 +125,18 @@ test('Build-Output: English-only Seiten ohne hreflang, eindeutige de/de-CH Metad
     const extractTitle = html => (html.match(/<title>(.*?)<\/title>/) || [])[1] || '';
     const extractDesc = html => (html.match(/<meta\s+name="description"\s+content="([^"]*)"/) || [])[1] || '';
 
-    for (const rel of ['extension/index.html', 'blog/index.html', 'blog/emoji-passwords/index.html', 'author/christopher-matt/index.html']) {
+    for (const rel of ['blog/index.html', 'blog/emoji-passwords/index.html', 'author/christopher-matt/index.html']) {
         const html = fs.readFileSync(path.join(BUILD_DIR, rel), 'utf8');
         assert.ok(!/rel="alternate"\s+hreflang="/.test(html), `${rel} darf keine hreflang-Alternates tragen`);
     }
 
-    for (const sub of ['', 'versions', 'contact', 'privacy', 'legal']) {
+    // /extension/ is localized since 29.12.2026: hreflang to every indexed language.
+    const extHtml = fs.readFileSync(path.join(BUILD_DIR, 'extension', 'index.html'), 'utf8');
+    assert.ok(/hreflang="fr" href="https:\/\/keymoji\.wtf\/fr\/extension\/"/.test(extHtml), 'extension: hreflang fr fehlt');
+    const frExt = fs.readFileSync(path.join(BUILD_DIR, 'fr', 'extension', 'index.html'), 'utf8');
+    assert.notStrictEqual(extractTitle(frExt), extractTitle(extHtml), 'fr/extension: Title nicht übersetzt');
+
+    for (const sub of ['', 'versions', 'contact', 'privacy', 'legal', 'extension']) {
         const deHtml = fs.readFileSync(path.join(BUILD_DIR, 'de', sub, 'index.html'), 'utf8');
         const chHtml = fs.readFileSync(path.join(BUILD_DIR, 'de-CH', sub, 'index.html'), 'utf8');
         assert.notStrictEqual(extractTitle(deHtml), extractTitle(chHtml), `de vs de-CH doppelter Title auf /${sub}`);

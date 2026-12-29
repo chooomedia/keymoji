@@ -1,0 +1,158 @@
+{
+    "hero": {
+        "heading": "Extensión de navegador Keymoji",
+        "lead": "Genera contraseñas emoji fáciles de recordar y frases de contraseña ASCII con guiones, de forma local en cualquier campo de contraseña, en Chrome, Edge, Brave y Firefox. Ocultas por defecto, sin almacenar contraseñas, sin solicitudes de red."
+    },
+    "definition": "La extensión de navegador Keymoji es un generador de contraseñas totalmente local con Manifest V3 para navegadores Chromium y Firefox. Coloca un activador de 30x30 en un Shadow DOM cerrado, mantiene las contraseñas ocultas con puntos hasta que haces clic, cambia automáticamente a una frase de contraseña ASCII con guiones mediante comprobaciones locales del DOM y el archivo providerRules.json cuando no se admiten emojis, y no hace ninguna solicitud de red.",
+    "browsers": [
+        {
+            "name": "Chrome, Edge y Brave",
+            "status": "Descarga para desarrolladores, ficha de la tienda en preparación",
+            "installSteps": [
+                "Descarga el zip y descomprímelo en una carpeta que conserves.",
+                "Abre la página de extensiones: chrome://extensions, edge://extensions o brave://extensions.",
+                "Activa el modo de desarrollador.",
+                "Haz clic en «Cargar descomprimida» y elige la carpeta descomprimida."
+            ],
+            "note": "Las instalaciones descomprimidas no se actualizan solas. Descarga el nuevo zip cuando haya una versión nueva."
+        },
+        {
+            "name": "Firefox 140+",
+            "status": "Descarga para desarrolladores, ficha en Firefox Add-ons en preparación",
+            "installSteps": [
+                "Descarga el zip.",
+                "Abre about:debugging y elige «Este Firefox».",
+                "Haz clic en «Cargar complemento temporal» y elige el zip."
+            ],
+            "note": "Firefox elimina los complementos temporales al reiniciarse. Para una instalación permanente necesitas la versión firmada de Firefox Add-ons."
+        }
+    ],
+    "features": [
+        {
+            "title": "Un activador de 30 px en cada campo de contraseña",
+            "description": "Un pequeño botón de Keymoji se coloca dentro del campo, en un Shadow DOM cerrado que lo separa de los estilos de la página. Deja libre el ojo del navegador para mostrar la contraseña, en diseños de izquierda a derecha y de derecha a izquierda y en aplicaciones de una sola página. Los valores permanecen ocultos hasta que haces clic."
+        },
+        {
+            "title": "Alternativa inteligente con frase de contraseña",
+            "description": "Si un sitio restringe los emojis, las comprobaciones locales de pattern, maxlength y pistas cercanas, junto con una lista de reglas cuidada, cambian a una frase de contraseña ASCII con guiones. Ninguna consulta sale de tu navegador."
+        },
+        {
+            "title": "Ajustes por sitio, nunca contraseñas",
+            "description": "Solo recuerda por nombre de host el modo, la longitud, el separador, el ajuste de reglas o el silencio. Nunca se guardan contraseñas, URL completas, parámetros de consulta ni credenciales."
+        },
+        {
+            "title": "Borrado opcional del portapapeles",
+            "description": "Si lo activas, una contraseña copiada se borra tras 30, 60 o 120 segundos. Donde el navegador permite leer el portapapeles, una comprobación SHA-256 respeta los contenidos más recientes. Nada se guarda en texto plano."
+        }
+    ],
+    "privacyGuarantees": [
+        {
+            "title": "Azar de Web Crypto",
+            "body": "crypto.getRandomValues con muestreo por rechazo sin sesgo, todo dentro de tu navegador."
+        },
+        {
+            "title": "Oculta por defecto",
+            "body": "Las vistas previas y los campos muestran puntos hasta que haces clic, y vuelven a puntos al salir del campo, restablecer, deshacer o cerrar."
+        },
+        {
+            "title": "Sin almacenar contraseñas",
+            "body": "Las contraseñas generadas y los estados para deshacer solo viven en memoria."
+        },
+        {
+            "title": "Sin solicitudes de red",
+            "body": "Sin permisos de host, sin web-accessible resources, sin analítica, sin sincronización de cuentas."
+        }
+    ],
+    "faq": [
+        {
+            "question": "¿La extensión Keymoji guarda mis contraseñas?",
+            "answer": "No. La extensión nunca guarda contraseñas generadas, valores existentes de los campos ni credenciales. Las reglas opcionales por dominio solo guardan parámetros de generación como el modo, la longitud y el separador, asociados al nombre de host."
+        },
+        {
+            "question": "¿Las contraseñas generadas están ocultas por defecto?",
+            "answer": "Sí. La vista previa del popover y el campo de contraseña muestran puntos por defecto. Los valores generados solo aparecen al hacer clic para mostrarlos y vuelven a puntos al salir del campo, restablecer el formulario, deshacer o cerrar el popover."
+        },
+        {
+            "question": "¿Qué pasa si un sitio web no acepta contraseñas emoji?",
+            "answer": "Keymoji comprueba los patterns de los campos, los límites de maxlength y una lista local providerRules.json, sin solicitudes de red. Si no se admiten emojis, cambia automáticamente al generador local de frases de contraseña ASCII con guiones."
+        },
+        {
+            "question": "¿La extensión Keymoji envía datos a algún servidor?",
+            "answer": "No. La extensión no declara host_permissions ni web_accessible_resources, no hace solicitudes de red y define data_collection_permissions: none en su manifiesto de Firefox."
+        },
+        {
+            "question": "¿Qué navegadores admite Keymoji?",
+            "answer": "Keymoji ofrece paquetes Manifest V3 para navegadores Chromium (Google Chrome, Microsoft Edge, Brave) y Mozilla Firefox (140+)."
+        },
+        {
+            "question": "¿Cómo instalo la extensión Keymoji descargada?",
+            "answer": "En Chrome, Edge o Brave: descomprime el paquete, activa el modo de desarrollador en la página de extensiones y elige «Cargar descomprimida». En Firefox: abre about:debugging, elige «Este Firefox» y carga el zip como complemento temporal, que Firefox elimina al reiniciarse hasta que esté disponible la versión firmada."
+        }
+    ],
+    "badges": [
+        "Manifest V3",
+        "Solo local"
+    ],
+    "demo": {
+        "heading": "Pruébalo aquí",
+        "caption": "Este campo usa el mismo generador que la extensión, de forma local en esta página.",
+        "blockEmojiLabel": "Este sitio bloquea los emojis",
+        "fieldLabel": "Contraseña",
+        "placeholder": "Aún no hay contraseña",
+        "triggerLabel": "Generar una contraseña con Keymoji",
+        "showLabel": "Mostrar contraseña",
+        "hideLabel": "Ocultar contraseña",
+        "statusEmpty": "Haz clic en el botón amarillo dentro del campo.",
+        "statusMasked": "Rellenada y oculta. Usa el ojo para verla.",
+        "statusRevealed": "Visible. Vuelve a generar para obtener otra.",
+        "statusError": "La demo no pudo generar una contraseña en este navegador."
+    },
+    "downloads": {
+        "heading": "Descarga para tu navegador",
+        "lead": "Aún no está en las tiendas. Mientras tanto, puedes cargar la extensión en modo de desarrollador.",
+        "buttonLabel": "Descargar zip",
+        "stepsLabel": "Cómo instalarla",
+        "checksumsLabel": "Sumas de verificación SHA-256"
+    },
+    "featuresSection": {
+        "heading": "Cómo funciona en los campos de contraseña",
+        "lead": "Cuatro piezas, todas funcionando localmente en tu navegador."
+    },
+    "permissionsSection": {
+        "heading": "Cada permiso, explicado",
+        "lead": "Qué puede hacer la extensión y por qué lo necesita.",
+        "nameLabel": "Permiso",
+        "whyLabel": "Para qué"
+    },
+    "permissions": [
+        {
+            "why": "Guarda tus ajustes y preferencias por sitio en este dispositivo."
+        },
+        {
+            "why": "Copia una contraseña generada cuando pulsas copiar y la borra de nuevo si el borrado automático está activado."
+        },
+        {
+            "why": "Lee solo el nombre de host de la pestaña actual al abrir la ventana de Keymoji, para mostrar tus ajustes de ese sitio."
+        },
+        {
+            "why": "Se ejecuta en las páginas para encontrar campos de contraseña y colocar el activador. No envía nada: sin permisos de host, sin solicitudes de red."
+        }
+    ],
+    "privacySection": {
+        "heading": "Privacidad que puedes comprobar",
+        "policyLabel": "Leer la política de privacidad"
+    },
+    "faqSection": {
+        "heading": "Preguntas frecuentes"
+    },
+    "cta": {
+        "heading": "Prueba Keymoji ahora",
+        "body": "Sin instalar nada: genera tu primera contraseña emoji en la app web.",
+        "button": "Abrir el generador web"
+    },
+    "providersSection": {
+        "heading": "Funciona donde inicias sesión",
+        "lead": "Estos servicios aceptaron contraseñas emoji en pruebas publicadas. Si un sitio dice que no, Keymoji cambia por sí solo a una frase de contraseña.",
+        "listLabel": "Servicios que aceptan contraseñas emoji"
+    }
+}

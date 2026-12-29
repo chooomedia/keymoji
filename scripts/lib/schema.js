@@ -288,8 +288,9 @@ function softwareApplication({ canonicalUrl, version, description, featureList }
     };
 }
 
-function extensionPageGraph(extensionData) {
-    const canonicalUrl = `${BASE_URL}/extension/`;
+function extensionPageGraph(extensionData, lang = 'en') {
+    // Localized since 29.12.2026: /<lang>/extension/ for every non-English page.
+    const canonicalUrl = `${BASE_URL}${lang === 'en' ? '' : `/${lang}`}/extension/`;
     const graph = [
         stripContext(
             softwareApplication({
@@ -301,13 +302,13 @@ function extensionPageGraph(extensionData) {
         ),
         stripContext(
             breadcrumbList([
-                { name: 'Home', url: `${BASE_URL}/` },
+                { name: 'Home', url: `${BASE_URL}${lang === 'en' ? '' : `/${lang}`}/` },
                 { name: extensionData.hero.heading, url: canonicalUrl }
             ])
         )
     ];
     if (Array.isArray(extensionData.faq) && extensionData.faq.length > 0) {
-        graph.push(stripContext(faqPage(extensionData.faq, 'en')));
+        graph.push(stripContext(faqPage(extensionData.faq, lang)));
     }
     return { '@context': 'https://schema.org', '@graph': graph };
 }

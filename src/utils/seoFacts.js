@@ -12,7 +12,7 @@ const path = require('path');
 const { extractObjectLiteral } = require('../../scripts/lib/ts-literal');
 
 const seoMeta = require('../data/seoMeta.json');
-const extensionLanding = require('../data/extensionLanding.json');
+const { loadExtensionLanding } = require('../../scripts/lib/extension-landing-i18n');
 
 // Volle privacy/legal-Texte: gleiche Datei wie die Runtime
 // (src/routes/StaticPage.svelte, src/routes/LegalPage.svelte). Die Datei ist
@@ -89,6 +89,13 @@ function getPageTitleFor(lang) {
     return languageTitleCache[lang];
 }
 
+// URL prefix for localized routes: '' for English and the non-indexed
+// tlh/sjn (their static links point at the English pages), '/<lang>' else.
+function localizedPrefix(lang) {
+    const isIndexedNonEn = lang && lang !== 'en' && lang !== 'tlh' && lang !== 'sjn';
+    return isIndexedNonEn ? `/${lang}` : '';
+}
+
 function escapeHtml(value) {
     return String(value)
         .replace(/&/g, '&amp;')
@@ -117,13 +124,16 @@ function buildStaticSeoSection(routeType, lang) {
             .join('\n                ');
         return `<h1>${escapeHtml(getPageTitleFor(lang))}</h1>
             <p>${escapeHtml(content.homeIntro)}</p>
-            <p><a href="/extension/">${escapeHtml(lang === 'de' || lang === 'de-CH' ? 'Keymoji Browser-Extension für Chrome & Firefox' : 'Keymoji Browser Extension for Chrome & Firefox')}</a></p>
+            <p><a href="${localizedPrefix(lang)}/extension/">${escapeHtml(lang === 'de' || lang === 'de-CH' ? 'Keymoji Browser-Extension für Chrome & Firefox' : 'Keymoji Browser Extension for Chrome & Firefox')}</a></p>
             <h2>FAQ</h2>
             <dl>
                 ${faqItems}
             </dl>`;
     }
     if (routeType === 'extension') {
+        // Localized since 29.12.2026 (src/data/i18n/extension/<lang>.json).
+        const extensionLanding = loadExtensionLanding(lang);
+        const prefix = localizedPrefix(lang);
         const featureItems = (extensionLanding.features || [])
             .map(
                 f =>
@@ -144,19 +154,19 @@ function buildStaticSeoSection(routeType, lang) {
             .join('\n                ');
         return `<h1>${escapeHtml(extensionLanding.hero.heading)}</h1>
             <p>${escapeHtml(extensionLanding.definition)}</p>
-            <h2>Key Features</h2>
+            <h2>${escapeHtml(extensionLanding.featuresSection.heading)}</h2>
             <ul>
                 ${featureItems}
             </ul>
-            <h2>Privacy Guarantees</h2>
+            <h2>${escapeHtml(extensionLanding.privacySection.heading)}</h2>
             <ul>
                 ${privacyItems}
             </ul>
-            <h2>FAQ</h2>
+            <h2>${escapeHtml(extensionLanding.faqSection.heading)}</h2>
             <dl>
                 ${faqItems}
             </dl>
-            <p><a href="/">Open Web Generator</a> · <a href="/blog/emoji-passwords/">Emoji Passwords Guide</a> · <a href="/privacy/">Privacy Policy</a></p>`;
+            <p><a href="${prefix}/">${escapeHtml(extensionLanding.cta.button)}</a> · <a href="/blog/emoji-passwords/">Emoji Passwords Guide</a> · <a href="${prefix}/privacy/">${escapeHtml(extensionLanding.privacySection.policyLabel)}</a></p>`;
     }
     if (routeType === 'privacy' || routeType === 'legal') {
         const page = staticPages[routeType];
@@ -381,13 +391,11 @@ const INDEXED_LOCALES = [
 // Compact static <nav> inside #preload-content so HTML-only crawlers discover
 // every locale home and localized utility route without JS hydration (TODO F5).
 function buildStaticNavHtml(routeType, lang) {
-    const isIndexedNonEn =
-        lang && lang !== 'en' && lang !== 'tlh' && lang !== 'sjn';
-    const prefix = isIndexedNonEn ? `/${lang}` : '';
+    const prefix = localizedPrefix(lang);
     const isDe = lang === 'de' || lang === 'de-CH';
     const pageLinks = [
         [prefix ? `${prefix}/` : '/', isDe ? 'Startseite' : 'Home'],
-        ['/extension/', isDe ? 'Browser-Extension' : 'Browser Extension'],
+        [`${prefix}/extension/`, isDe ? 'Browser-Extension' : 'Browser Extension'],
         ['/blog/', 'Blog'],
         [`${prefix}/versions/`, isDe ? 'Versionen' : 'Versions'],
         [`${prefix}/contact/`, isDe ? 'Kontakt' : 'Contact'],

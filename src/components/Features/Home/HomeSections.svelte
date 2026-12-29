@@ -18,7 +18,7 @@
 
 <div class="w-full max-w-5xl mx-auto mt-6 space-y-6">
     <HomeLogoMarquee copy={copy.providers} />
-    <HomeWalkthrough copy={copy.walkthrough} />
+    <HomeWalkthrough copy={copy.walkthrough} {lang} />
     <HomePrivacy copy={copy.privacy} {lang} />
     <HomeEditorialFaq {faqItems} copy={copy.faq} authorCopy={copy.author} />
     <HomeInstallCta copy={copy.install} />

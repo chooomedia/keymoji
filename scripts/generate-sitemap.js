@@ -9,7 +9,7 @@ const routes = [
     { path: '/versions', priority: '0.8', changefreq: 'weekly' },
     { path: '/contact', priority: '0.7', changefreq: 'monthly' },
     { path: '/blog', priority: '0.9', changefreq: 'weekly' },
-    { path: '/extension', priority: '0.9', changefreq: 'weekly', enOnly: true },
+    { path: '/extension', priority: '0.9', changefreq: 'weekly' },
     { path: '/privacy', priority: '0.5', changefreq: 'monthly' },
     { path: '/legal', priority: '0.5', changefreq: 'monthly' }
 ];
@@ -49,7 +49,8 @@ const routeSources = {
     ],
     '/extension': [
         'src/routes/ExtensionPage.svelte',
-        'src/data/extensionLanding.json'
+        'src/data/extensionLanding.json',
+        'src/data/i18n/extension'
     ],
     '/privacy': ['src/data/staticPages.json.js'],
     '/legal': ['src/data/staticPages.json.js']

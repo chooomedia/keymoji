@@ -1,6 +1,8 @@
 <script>
     import { Link } from 'svelte-routing';
     import HomeSection from '../Home/HomeSection.svelte';
+    import { currentLanguage } from '../../../stores/contentStore.js';
+    import { localizedPath } from '../../../utils/sharedHelpers';
 
     export let copy;
     export let items = [];
@@ -17,7 +19,7 @@
     </ul>
     <p class="mt-6 text-center">
         <Link
-            to="/privacy/"
+            to={localizedPath($currentLanguage, '/privacy/')}
             class="text-sm font-semibold underline text-yellow-800 dark:text-yellow-400 hover:text-yellow-900 dark:hover:text-yellow-300"
         >
             {copy.policyLabel}

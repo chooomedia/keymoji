@@ -1,0 +1,158 @@
+{
+    "hero": {
+        "heading": "Keymoji-browserextensie",
+        "lead": "Maak makkelijk te onthouden emoji-wachtwoorden en ASCII-wachtwoordzinnen met koppeltekens, lokaal in elk wachtwoordveld, in Chrome, Edge, Brave en Firefox. Standaard verborgen, geen opslag van wachtwoorden, geen netwerkverzoeken."
+    },
+    "definition": "De Keymoji-browserextensie is een volledig lokale wachtwoordgenerator op Manifest V3 voor Chromium-browsers en Firefox. Ze plaatst een knop van 30x30 in een gesloten Shadow DOM, houdt wachtwoorden als puntjes verborgen tot je klikt, schakelt via lokale DOM-controles en het bestand providerRules.json automatisch over op een ASCII-wachtwoordzin met koppeltekens waar emoji niet worden ondersteund, en doet geen netwerkverzoeken.",
+    "browsers": [
+        {
+            "name": "Chrome, Edge en Brave",
+            "status": "Download voor ontwikkelaars, storevermelding in voorbereiding",
+            "installSteps": [
+                "Download de zip en pak hem uit in een map die je bewaart.",
+                "Open de extensiepagina: chrome://extensions, edge://extensions of brave://extensions.",
+                "Zet de ontwikkelaarsmodus aan.",
+                "Klik op 'Uitgepakte extensie laden' en kies de uitgepakte map."
+            ],
+            "note": "Uitgepakte installaties werken zichzelf niet bij. Download de nieuwe zip zodra er een nieuwe versie is."
+        },
+        {
+            "name": "Firefox 140+",
+            "status": "Download voor ontwikkelaars, vermelding op Firefox Add-ons in voorbereiding",
+            "installSteps": [
+                "Download de zip.",
+                "Open about:debugging en kies 'Deze Firefox'.",
+                "Klik op 'Tijdelijke add-on laden' en kies de zip."
+            ],
+            "note": "Firefox verwijdert tijdelijke add-ons bij een herstart. Voor een blijvende installatie heb je de ondertekende versie van Firefox Add-ons nodig."
+        }
+    ],
+    "features": [
+        {
+            "title": "Een knop van 30 px in elk wachtwoordveld",
+            "description": "Een kleine Keymoji-knop zit in het veld, in een gesloten Shadow DOM die hem scheidt van de stijlen van de pagina. Het oog van de browser om het wachtwoord te tonen blijft vrij, in lay-outs van links naar rechts en van rechts naar links en in single-page-apps. Waarden blijven verborgen tot je klikt."
+        },
+        {
+            "title": "Slimme terugval op een wachtwoordzin",
+            "description": "Beperkt een site emoji, dan schakelen lokale controles van pattern, maxlength en hints bij het veld plus een zorgvuldig samengestelde regellijst over op een ASCII-wachtwoordzin met koppeltekens. Geen enkele opvraging verlaat je browser."
+        },
+        {
+            "title": "Instellingen per site, nooit wachtwoorden",
+            "description": "Onthoudt per hostnaam alleen modus, lengte, scheidingsteken, regelvoorinstelling of dempen. Wachtwoorden, volledige URL's, queryparameters en inloggegevens worden nooit opgeslagen."
+        },
+        {
+            "title": "Optioneel klembord wissen",
+            "description": "Als je wilt, wordt een gekopieerd wachtwoord na 30, 60 of 120 seconden gewist. Waar de browser het lezen van het klembord toestaat, laat een SHA-256-controle nieuwere inhoud met rust. Niets wordt als platte tekst bewaard."
+        }
+    ],
+    "privacyGuarantees": [
+        {
+            "title": "Toeval uit Web Crypto",
+            "body": "crypto.getRandomValues met onvertekende rejection sampling, volledig in je browser."
+        },
+        {
+            "title": "Standaard verborgen",
+            "body": "Voorbeelden en velden tonen puntjes tot je klikt, en worden weer puntjes bij het verlaten van het veld, resetten, ongedaan maken of sluiten."
+        },
+        {
+            "title": "Geen opslag van wachtwoorden",
+            "body": "Gegenereerde wachtwoorden en ongedaan-maakstappen bestaan alleen in het geheugen."
+        },
+        {
+            "title": "Geen netwerkverzoeken",
+            "body": "Geen hostrechten, geen web-accessible resources, geen analyse, geen accountsynchronisatie."
+        }
+    ],
+    "faq": [
+        {
+            "question": "Slaat de Keymoji-extensie mijn wachtwoorden op?",
+            "answer": "Nee. De extensie slaat nooit gegenereerde wachtwoorden, bestaande veldwaarden of inloggegevens op. Optionele regels per domein bewaren alleen generatie-instellingen zoals modus, lengte en scheidingsteken, gekoppeld aan de hostnaam."
+        },
+        {
+            "question": "Zijn gegenereerde wachtwoorden standaard verborgen?",
+            "answer": "Ja. Het voorbeeld in de popover en het wachtwoordveld tonen standaard puntjes. Gegenereerde waarden verschijnen alleen als je klikt om ze te tonen en worden weer puntjes bij het verlaten van het veld, het resetten van het formulier, ongedaan maken of het sluiten van de popover."
+        },
+        {
+            "question": "Wat gebeurt er als een website geen emoji-wachtwoorden accepteert?",
+            "answer": "Keymoji controleert de patterns van velden, maxlength-grenzen en een lokale lijst providerRules.json, zonder netwerkverzoeken. Worden emoji niet ondersteund, dan schakelt het automatisch over op de lokale generator voor ASCII-wachtwoordzinnen met koppeltekens."
+        },
+        {
+            "question": "Stuurt de Keymoji-extensie gegevens naar een server?",
+            "answer": "Nee. De extensie declareert geen host_permissions en geen web_accessible_resources, doet geen netwerkverzoeken en zet data_collection_permissions: none in haar Firefox-manifest."
+        },
+        {
+            "question": "Welke browsers ondersteunt Keymoji?",
+            "answer": "Keymoji levert Manifest V3-pakketten voor Chromium-browsers (Google Chrome, Microsoft Edge, Brave) en Mozilla Firefox (140+)."
+        },
+        {
+            "question": "Hoe installeer ik de gedownloade Keymoji-extensie?",
+            "answer": "In Chrome, Edge of Brave: pak het pakket uit, zet de ontwikkelaarsmodus aan op de extensiepagina en kies 'Uitgepakte extensie laden'. In Firefox: open about:debugging, kies 'Deze Firefox' en laad de zip als tijdelijke add-on, die Firefox bij een herstart verwijdert tot de ondertekende versie beschikbaar is."
+        }
+    ],
+    "badges": [
+        "Manifest V3",
+        "Alleen lokaal"
+    ],
+    "demo": {
+        "heading": "Probeer het hier",
+        "caption": "Dit veld gebruikt dezelfde generator als de extensie, lokaal op deze pagina.",
+        "blockEmojiLabel": "Deze site blokkeert emoji",
+        "fieldLabel": "Wachtwoord",
+        "placeholder": "Nog geen wachtwoord",
+        "triggerLabel": "Wachtwoord maken met Keymoji",
+        "showLabel": "Wachtwoord tonen",
+        "hideLabel": "Wachtwoord verbergen",
+        "statusEmpty": "Klik op de gele knop in het veld.",
+        "statusMasked": "Ingevuld en verborgen. Gebruik het oog om het te tonen.",
+        "statusRevealed": "Zichtbaar. Maak opnieuw voor een nieuw wachtwoord.",
+        "statusError": "De demo kon in deze browser geen wachtwoord maken."
+    },
+    "downloads": {
+        "heading": "Download voor je browser",
+        "lead": "Nog niet in de stores. Tot die tijd laad je de extensie in de ontwikkelaarsmodus.",
+        "buttonLabel": "Zip downloaden",
+        "stepsLabel": "Zo installeer je hem",
+        "checksumsLabel": "SHA-256-controlesommen"
+    },
+    "featuresSection": {
+        "heading": "Zo werkt het in wachtwoordvelden",
+        "lead": "Vier onderdelen, allemaal lokaal in je browser."
+    },
+    "permissionsSection": {
+        "heading": "Elk recht uitgelegd",
+        "lead": "Wat de extensie mag en waarom ze dat nodig heeft.",
+        "nameLabel": "Recht",
+        "whyLabel": "Waarvoor"
+    },
+    "permissions": [
+        {
+            "why": "Bewaart je instellingen en voorinstellingen per site op dit apparaat."
+        },
+        {
+            "why": "Kopieert een gegenereerd wachtwoord als je op kopiëren drukt, en wist het weer als automatisch wissen aanstaat."
+        },
+        {
+            "why": "Leest alleen de hostnaam van het huidige tabblad als je de Keymoji-popup opent, om je instellingen voor die site te tonen."
+        },
+        {
+            "why": "Draait op pagina's om wachtwoordvelden te vinden en de knop te plaatsen. Verstuurt niets: geen hostrechten, geen netwerkverzoeken."
+        }
+    ],
+    "privacySection": {
+        "heading": "Privacy die je kunt controleren",
+        "policyLabel": "Lees het privacybeleid"
+    },
+    "faqSection": {
+        "heading": "Veelgestelde vragen"
+    },
+    "cta": {
+        "heading": "Probeer Keymoji nu",
+        "body": "Zonder installatie: maak je eerste emoji-wachtwoord in de webapp.",
+        "button": "Webgenerator openen"
+    },
+    "providersSection": {
+        "heading": "Werkt waar je inlogt",
+        "lead": "Deze diensten accepteerden emoji-wachtwoorden in gepubliceerde tests. Zegt een site nee, dan schakelt Keymoji zelf over op een wachtwoordzin.",
+        "listLabel": "Diensten die emoji-wachtwoorden accepteren"
+    }
+}
