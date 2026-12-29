@@ -6,11 +6,14 @@
 // Meldung untereinander. Läuft nur manuell (Workflow "IndexNow"), damit nicht
 // jeder Deploy alle URLs meldet (429 = Spam-Verdacht).
 //
-// Ablauf: Key-Datei aus public/ lesen, prüfen, dass sie live unter
-// https://keymoji.wtf/<key>.txt mit identischem Inhalt erreichbar ist,
-// Sitemap laden, alle <loc> in einem POST melden (max. 10'000 laut Spec).
+// Ablauf: Key-Datei aus public/ lesen, URLs aus der gebauten Sitemap
+// (build/sitemap.xml, identisch mit dem Deploy) lesen, alle <loc> in einem
+// POST melden (max. 10'000 laut Spec). Die Live-Sitemap wird nicht geladen:
+// Cloudflare Bot Fight Mode beantwortet Anfragen von GitHub-Runnern mit 403
+// (Lauf 52640997573). Ob die Key-Datei live passt, prüft IndexNow selbst
+// (Antwort 403 bei falschem Key).
 //
-// Aufruf: node scripts/indexnow-submit.js [--dry-run]
+// Aufruf: node scripts/indexnow-submit.js [--sitemap build/sitemap.xml] [--dry-run]
 'use strict';
 
 const fs = require('fs');
@@ -47,27 +50,28 @@ function parseSitemap(xml) {
     return [...new Set(urls)].filter(url => url.startsWith(`${SITE}/`));
 }
 
-async function fetchText(url) {
-    const response = await fetch(url, { redirect: 'error' });
-    if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
-    return response.text();
+function argValue(argv, name, fallback) {
+    const index = argv.indexOf(name);
+    if (index === -1) return fallback;
+    const value = argv[index + 1];
+    if (!value || value.startsWith('--')) throw new Error(`${name} braucht einen Wert`);
+    return value;
 }
 
 async function main() {
-    const dryRun = process.argv.includes('--dry-run');
-    const key = findKey(path.join(__dirname, '..', 'public'));
+    const argv = process.argv.slice(2);
+    const dryRun = argv.includes('--dry-run');
+    const rootDir = path.join(__dirname, '..');
+    const sitemapPath = path.resolve(rootDir, argValue(argv, '--sitemap', 'build/sitemap.xml'));
+    const key = findKey(path.join(rootDir, 'public'));
     const keyLocation = `${SITE}/${key}.txt`;
 
-    const liveKey = (await fetchText(keyLocation)).trim();
-    if (liveKey !== key) {
-        throw new Error(`Live-Key-Datei ${keyLocation} enthält einen anderen Wert. Erst deployen.`);
-    }
-
-    const urlList = parseSitemap(await fetchText(`${SITE}/sitemap.xml`));
+    if (!fs.existsSync(sitemapPath)) throw new Error(`${sitemapPath} fehlt, erst npm run build`);
+    const urlList = parseSitemap(fs.readFileSync(sitemapPath, 'utf8'));
     if (urlList.length === 0) throw new Error('Sitemap ohne URLs');
     if (urlList.length > MAX_URLS) throw new Error(`${urlList.length} URLs, Maximum ${MAX_URLS} pro Anfrage`);
 
-    console.log(`[indexnow] ${urlList.length} URLs aus der Live-Sitemap`);
+    console.log(`[indexnow] ${urlList.length} URLs aus ${path.relative(rootDir, sitemapPath)}`);
     if (dryRun) {
         console.log('[indexnow] Probelauf, nichts gesendet');
         return;

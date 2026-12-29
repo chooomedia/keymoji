@@ -1,7 +1,7 @@
 name: IndexNow
 
 # Manuell nach einem Deploy mit SEO-relevanten Änderungen auslösen. Meldet
-# alle URLs der Live-Sitemap an IndexNow (Bing und weitere Suchmaschinen).
+# alle URLs der gebauten Sitemap an IndexNow (Bing und weitere Suchmaschinen).
 # Bewusst nicht automatisch bei jedem Deploy (429 = Spam-Verdacht).
 on:
   workflow_dispatch:
@@ -27,6 +27,15 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: '.nvmrc'
+          cache: 'npm'
+
+      # Sitemap aus dem Build statt live: Cloudflare Bot Fight Mode blockt
+      # GitHub-Runner (HTTP 403, Lauf 52640997573).
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps
+
+      - name: Build
+        run: npm run build
 
       - name: Submit to IndexNow
         env:
