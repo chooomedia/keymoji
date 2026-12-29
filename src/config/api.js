@@ -192,9 +192,15 @@ if (
     console.log('🔗 [Config] N8N_URL:', debugUrl);
 }
 
-// Helper function to build n8n webhook URLs dynamically
+// Helper function to build n8n webhook URLs dynamically.
+// Without a configured n8n base URL there is no endpoint: return '' so callers
+// skip the request instead of posting to a relative path on keymoji.wtf.
+// The production bundle never receives VITE_N8N_URL (webpack/build.js defines
+// no env on purpose: n8n URLs must not be public), so direct n8n calls
+// (analytics, accounting audit log) stay off until a Vercel proxy exists.
 const buildN8NUrl = path => {
     const baseUrl = getN8NUrlDynamic();
+    if (!baseUrl) return '';
     // Ensure path starts with /
     const cleanPath = path.startsWith('/') ? path : `/${path}`;
     return `${baseUrl}${cleanPath}`;
@@ -207,13 +213,11 @@ export const WEBHOOKS = {
         READ: `${API_URL}/account`, // READ account data from Google Sheets
         UPDATE: `${API_URL}/account/update`, // Vercel proxy → n8n webhook
         MAGIC_LINK_SEND: `${API_URL}/magic-link/send`,
-        MAGIC_LINK_VERIFY: `${API_URL}/magic-link/verify`,
-        get AUDIT_LOG() {
-            return buildN8NUrl('/xn--moji-pb73c-accounting-audit-log');
-        }
+        MAGIC_LINK_VERIFY: `${API_URL}/magic-link/verify`
     },
 
-    // Analytics & User Counter — via Vercel proxy (no VITE_N8N_URL needed client-side)
+    // User counter via the Vercel proxy; analytics posts directly to n8n and
+    // is therefore off in production (see buildN8NUrl).
     USER_COUNTER: `${API_URL}/counter`,
     get ANALYTICS() {
         return buildN8NUrl('/xn--moji-pb73c-analytics');
@@ -224,63 +228,14 @@ export const WEBHOOKS = {
         SEND_MAIL: `${API_URL}/contact`
     },
 
-    // Story Generator (AI)
-    get STORY_GENERATOR() {
-        return buildN8NUrl('/xn--moji-pb73c-story-generator');
-    },
-
-    // Apertus (Swiss LLM) via n8n
-    // SECURITY: Full URL must be set via VITE_WEBHOOK_APERTUS_TEST environment variable (GitHub Secrets / Vercel env)
-    get APERTUS() {
-        // Try to get full URL from environment variable first (secure secret)
-        const envUrl =
-            (typeof import.meta !== 'undefined' && import.meta.env?.VITE_WEBHOOK_APERTUS_TEST) ||
-            undefined;
-
-        if (envUrl) {
-            // Clean the URL (remove quotes, whitespace, etc.)
-            let cleanedUrl = String(envUrl).trim();
-            cleanedUrl = cleanedUrl.replace(/^["']|["']$/g, '');
-            cleanedUrl = cleanedUrl.replace(/%22/g, '');
-            cleanedUrl = cleanedUrl.replace(/["']/g, '');
-
-            // Validate URL format
-            if (
-                cleanedUrl &&
-                cleanedUrl.length > 0 &&
-                cleanedUrl !== '""' &&
-                cleanedUrl !== "''" &&
-                (cleanedUrl.startsWith('http://') || cleanedUrl.startsWith('https://'))
-            ) {
-                const finalUrl = cleanedUrl.replace(/\/$/, '');
-                console.log(
-                    '✅ [Config] Using VITE_WEBHOOK_APERTUS_TEST from environment (SECRET)'
-                );
-                return finalUrl;
-            }
-        }
-
-        // Fallback: Build URL from base URL + path (less secure, but works)
-        // This is used if VITE_WEBHOOK_APERTUS_TEST is not set
-        console.warn(
-            '⚠️ [SECURITY] VITE_WEBHOOK_APERTUS_TEST not set. Using fallback. Set as GitHub Secret for production security!'
-        );
-        return buildN8NUrl('/apertus-test');
-    },
+    // Story mode runs through the Vercel proxy /api/story (src/utils/storyModeAI.ts).
+    // The direct n8n STORY_GENERATOR/APERTUS webhooks were unused and are removed
+    // (29.12.2026), so no webhook secret can end up in the bundle.
 
     // Accounting & Financial Security
     ACCOUNTING: {
         get AUDIT_LOG() {
             return buildN8NUrl('/xn--moji-pb73c-accounting-audit-log');
-        },
-        get SECURITY_LOG() {
-            return buildN8NUrl('/xn--moji-pb73c-accounting-security-log');
-        },
-        get VALIDATION() {
-            return buildN8NUrl('/xn--moji-pb73c-accounting-validation');
-        },
-        get RATE_LIMIT() {
-            return buildN8NUrl('/xn--moji-pb73c-accounting-rate-limit');
         }
     },
 

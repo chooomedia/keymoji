@@ -47,9 +47,8 @@ jobs:
                   # /api/blog auf; ohne Eintrag greift der öffentliche Default
                   # https://its.keymoji.wtf/api. WEBHOOK_TEST_BASE entfällt:
                   # nirgends gelesen.
-                  if [ -n "${{ secrets.WEBHOOK_APERTUS_TEST }}" ]; then
-                    echo "VITE_WEBHOOK_APERTUS_TEST=${{ secrets.WEBHOOK_APERTUS_TEST }}" >> .env.production
-                  fi
+                  # WEBHOOK_APERTUS_TEST is no longer written: the client never read it in
+                  # production and story mode runs through /api/story (cleanup 29.12.2026).
                   # SECURITY: Apertus token is now server-side only via Vercel proxy (/api/story).
                   echo "✅ Apertus token is handled server-side via Vercel — no client-side secret needed."
 
