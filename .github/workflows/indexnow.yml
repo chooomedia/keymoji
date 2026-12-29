@@ -1,0 +1,39 @@
+name: IndexNow
+
+# Manuell nach einem Deploy mit SEO-relevanten Änderungen auslösen. Meldet
+# alle URLs der Live-Sitemap an IndexNow (Bing und weitere Suchmaschinen).
+# Bewusst nicht automatisch bei jedem Deploy (429 = Spam-Verdacht).
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Probelauf ohne Senden'
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  submit:
+    name: Submit sitemap URLs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: '.nvmrc'
+
+      - name: Submit to IndexNow
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          if [ "$DRY_RUN" = "true" ]; then
+            node scripts/indexnow-submit.js --dry-run
+          else
+            node scripts/indexnow-submit.js
+          fi
