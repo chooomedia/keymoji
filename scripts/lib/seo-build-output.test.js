@@ -185,7 +185,7 @@ test('Build-Output: English-only Seiten ohne hreflang, eindeutige de/de-CH Metad
         assert.ok(!hit, `/${rel} steht in der Sitemap, wird aber per 301 umgeleitet (${hit})`);
     }
 });
-test('sitemap pages: unique titles (20-65 chars), one unique H1, title differs from H1', () => {
+test('sitemap pages: unique titles (20-65 chars), one unique H1, title differs from H1', { skip: !hasBuild }, () => {
     // SE Ranking 29.12.2026: duplicate/short titles, duplicate H1,
     // identical title and H1. Checked on the static shells crawlers see.
     const decode = s => s.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').trim();
