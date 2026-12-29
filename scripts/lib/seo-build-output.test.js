@@ -169,5 +169,19 @@ test('Build-Output: English-only Seiten ohne hreflang, eindeutige de/de-CH Metad
 
     const htaccess = fs.readFileSync(path.join(__dirname, '..', '..', 'deploy', 'htaccess.conf'), 'utf8');
     assert.ok(!/Header set X-Robots-Tag "index, follow"/.test(htaccess), 'deploy/htaccess.conf darf kein globales X-Robots-Tag setzen');
-    assert.match(htaccess, /\/extension\/\?\$\s+\/extension\/\s+\[R=301,L\]/);
+
+    // Keine 301-Regel darf eine URL aus der Sitemap umleiten (Regression
+    // nach PR #97: /xx/extension/ war gebaut und in der Sitemap, wurde live
+    // aber per 301 auf /extension/ umgeleitet).
+    const sitemap = fs.readFileSync(path.join(BUILD_DIR, 'sitemap.xml'), 'utf8');
+    const smPaths = [...sitemap.matchAll(/<loc>https:\/\/keymoji\.wtf\/([^<]*)<\/loc>/g)].map(m => m[1]);
+    // HTTPS-Erzwingung (RewriteCond %{HTTPS} off) betrifft nur http://, nicht die Sitemap-URLs.
+    const redirects = [...htaccess.matchAll(/((?:^RewriteCond[^\n]*\n)*)^RewriteRule\s+(\S+)\s+\S+\s+\[[^\]]*R=301[^\]]*\]/gm)]
+        .filter(m => !/%\{HTTPS\}/.test(m[1]))
+        .map(m => new RegExp(m[2]));
+    assert.ok(redirects.length > 0, 'keine 301-Regeln gefunden, Parser prüfen');
+    for (const rel of smPaths) {
+        const hit = redirects.find(re => re.test(rel));
+        assert.ok(!hit, `/${rel} steht in der Sitemap, wird aber per 301 umgeleitet (${hit})`);
+    }
 });
