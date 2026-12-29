@@ -47,9 +47,9 @@ const MIME = {
 function policyFromHtaccess(file) {
     if (!fs.existsSync(file)) return null;
     const match = fs.readFileSync(file, 'utf8').match(
-        /Header set Content-Security-Policy-Report-Only\s+"([^"]+)"/
+        /Header set (Content-Security-Policy(?:-Report-Only)?)\s+"([^"]+)"/
     );
-    return match ? match[1] : null;
+    return match ? { header: match[1], value: match[2] } : null;
 }
 
 function startServer(policy) {
@@ -70,7 +70,7 @@ function startServer(policy) {
         const ext = path.extname(filePath).toLowerCase();
         res.writeHead(200, {
             'Content-Type': MIME[ext] || 'application/octet-stream',
-            'Content-Security-Policy-Report-Only': policy
+            [policy.header]: policy.value
         });
         fs.createReadStream(filePath).pipe(res);
     });
@@ -93,7 +93,7 @@ function firstBlogPost() {
 
 const testPages = ['/'];
 
-test('CSP: gebaute Seiten mit Policy - null script-src-Verstöße', { skip: (!playwright || !hasBuild || !CHROME_PATH || !policyFromHtaccess(htaccess)) && 'Playwright, build/, CHROME_PATH oder build/.htaccess fehlen' }, async () => {
+test('CSP: gebaute Seiten mit Policy - keine CSP-Verstöße', { skip: (!playwright || !hasBuild || !CHROME_PATH || !policyFromHtaccess(htaccess)) && 'Playwright, build/, CHROME_PATH oder build/.htaccess fehlen' }, async () => {
     const policy = policyFromHtaccess(htaccess);
     const blogPost = firstBlogPost();
     const pages = [
@@ -116,7 +116,8 @@ test('CSP: gebaute Seiten mit Policy - null script-src-Verstöße', { skip: (!pl
             const page = await browser.newPage();
             page.on('console', (msg) => {
                 const text = msg.text();
-                if (/Content Security Policy/i.test(text) && /script-src/i.test(text)) {
+                // Alle Direktiven: seit der Erzwingung blockiert jeder Verstoss.
+                if (/Content Security Policy/i.test(text)) {
                     violations.push(`${pagePath}: ${text}`);
                 }
             });
@@ -131,5 +132,5 @@ test('CSP: gebaute Seiten mit Policy - null script-src-Verstöße', { skip: (!pl
         await browser.close();
         server.close();
     }
-    assert.deepStrictEqual(violations, [], 'script-src-Verstöße mit Policy:');
+    assert.deepStrictEqual(violations, [], 'CSP-Verstöße mit Policy:');
 });

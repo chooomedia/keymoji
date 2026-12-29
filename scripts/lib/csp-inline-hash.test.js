@@ -38,7 +38,7 @@ function hashesOf(jsSource) {
 
 function policyOf(policyText) {
     const match = policyText.match(CSP_LINE_RE);
-    assert.ok(match, 'Policy ohne "Header set Content-Security-Policy-Report-Only"-Zeile');
+    assert.ok(match, 'Policy ohne "Header set Content-Security-Policy"-Zeile');
     return match[1];
 }
 
