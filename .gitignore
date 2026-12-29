@@ -144,6 +144,7 @@ scripts/*
 !scripts/validate-publer-analytics-export.js
 !scripts/validate-content.js
 !scripts/inject-csp-hashes.js
+!scripts/indexnow-submit.js
 !scripts/check-types.js
 !scripts/ts-baseline.json
 # Gemeinsame Build-Helper (Paket C der Blog-Neuaufstellung)
