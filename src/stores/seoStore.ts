@@ -49,6 +49,22 @@ export const seo: Readable<SEOConfig> = derived(
     }
 );
 
+// Per-page meta for routes whose title is not a seoMeta.json page type
+// (blog articles). SEO.svelte applies it only while its path matches the
+// current URL, so a stale entry never leaks onto the next page.
+export interface PageMeta {
+    path: string;
+    title: string;
+    description?: string;
+    noindex?: boolean;
+}
+
+export const pageMeta: Writable<PageMeta | null> = writable(null);
+
+export function setPageMeta(meta: PageMeta): void {
+    pageMeta.set({ ...meta, path: formatCanonicalUrl(meta.path) });
+}
+
 // Function to update SEO settings
 export function updateSeo(newSettings: Partial<SEOConfig>): void {
     seoSettings.update(currentSettings => {

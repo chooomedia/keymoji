@@ -12,6 +12,7 @@
         getPageDescription,
         getPageKeywords
     } from '../utils/seo';
+    import { pageMeta } from '../stores/seoStore';
   
     export let title = '';
     export let description = '';
@@ -28,11 +29,14 @@
     let pageKeywords = '';
     let alternateUrls = [];
     
+    $: override = $pageMeta && url && $pageMeta.path === formatCanonicalUrl(url) ? $pageMeta : null;
+    $: effectiveNoindex = noindex || Boolean(override?.noindex);
+
     // Get language-specific meta content with fallbacks
     $: {
         // SEO-optimierte Titel mit Fallbacks - jetzt mit Sprachunterstützung
-        pageTitle = title || getPageTitle(pageType, $currentLanguage) || DEFAULT_SEO.title;
-        pageDescription = description || getPageDescription(pageType, $currentLanguage) || DEFAULT_SEO.description;
+        pageTitle = title || override?.title || getPageTitle(pageType, $currentLanguage) || DEFAULT_SEO.title;
+        pageDescription = description || override?.description || getPageDescription(pageType, $currentLanguage) || DEFAULT_SEO.description;
         pageKeywords = keywords || getPageKeywords(pageType, $currentLanguage) || DEFAULT_SEO.keywords;
     }
   
@@ -50,7 +54,7 @@
             canonical: canonical || formatCanonicalUrl(url),
             image,
             type,
-            noindex
+            noindex: effectiveNoindex
         };
         
         updateMetaTags(seoData, $currentLanguage);
@@ -67,7 +71,7 @@
             canonical: canonical || formatCanonicalUrl(url),
             image,
             type,
-            noindex
+            noindex: effectiveNoindex
         };
         
         updateMetaTags(seoData, $currentLanguage);

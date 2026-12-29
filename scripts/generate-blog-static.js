@@ -32,6 +32,7 @@ const { loadAuthor } = require('./lib/author-data');
 const { renderPreloadShell, extractCriticalCss } = require('./lib/loader-ssr');
 const CRITICAL_LOADER_CSS = extractCriticalCss(path.join(__dirname, '..', 'build'));
 const { themeBootScriptTag } = require('./lib/theme-boot');
+const { blogDocumentTitle } = require('../src/utils/blogTitle');
 const authorData = loadAuthor();
 
 // Autoren-Slug aus dem Frontmatter → Anzeigename. Aktuell gibt es genau einen
@@ -244,6 +245,7 @@ ${items}
 
 function generateShellHtml({ post, canonicalUrl, buildAssets, relatedPosts, pillarLinks }) {
     const title = escapeHtml(post.title);
+    const documentTitle = escapeHtml(blogDocumentTitle(post.title));
     const safeDescription = escapeHtml(post.description);
     const imageUrl = escapeHtml(
         post.image && post.image.src
@@ -328,7 +330,7 @@ function generateShellHtml({ post, canonicalUrl, buildAssets, relatedPosts, pill
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
     <!-- Primary Meta Tags -->
-    <title>${title}</title>
+    <title>${documentTitle}</title>
     <meta name="description" content="${safeDescription}">
     <meta name="author" content="${escapeHtml(resolveAuthorName(post.author))}">
     <meta name="robots" content="index, follow">

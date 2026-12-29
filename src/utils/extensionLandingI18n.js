@@ -69,8 +69,16 @@ function textPaths(value, pathParts = []) {
 }
 
 // Swiss German uses the German text with ß -> ss (same rule as the homepage).
+// The H1 gets its own wording so /de-CH/extension/ does not duplicate the
+// /de/extension/ heading (SE Ranking 29.12.2026: Duplicate H1).
+const SWISS_HERO_HEADING = 'Keymoji Browser-Extension für die Schweiz';
+
 function toSwissGerman(overlay) {
-    return JSON.parse(JSON.stringify(overlay).replace(/ß/g, 'ss'));
+    const swiss = JSON.parse(JSON.stringify(overlay).replace(/ß/g, 'ss'));
+    if (swiss && swiss.hero && typeof swiss.hero.heading === 'string') {
+        swiss.hero.heading = SWISS_HERO_HEADING;
+    }
+    return swiss;
 }
 
 module.exports = { NON_TEXT_KEYS, mergeExtensionLanding, textPaths, toSwissGerman };

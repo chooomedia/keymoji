@@ -97,12 +97,12 @@
     },
     "versions": {
       "en": {
-        "title": "Version History - Keymoji",
+        "title": "Version History - Keymoji Emoji Password Generator",
         "description": "Check out the development history and changelog of Keymoji. See all versions and improvements.",
         "keywords": "version history, changelog, keymoji versions, development history, updates"
       },
       "de": {
-        "title": "Versionsverlauf - Keymoji",
+        "title": "Versionsverlauf - Keymoji Emoji-Passwort-Generator",
         "description": "Schau dir die Entwicklungsgeschichte und das Changelog von Keymoji an. Sieh alle Versionen und Verbesserungen.",
         "keywords": "versionsverlauf, changelog, keymoji versionen, entwicklungsgeschichte, updates"
       },
@@ -112,17 +112,17 @@
         "keywords": "versionsverlauf schweiz, changelog, keymoji versionen, entwicklungsgeschichte, updates"
       },
       "es": {
-        "title": "Historial de Versiones - Keymoji",
+        "title": "Historial de Versiones - Keymoji Generador de contraseñas emoji",
         "description": "Consulta el historial de desarrollo y changelog de Keymoji. Ve todas las versiones y mejoras.",
         "keywords": "historial de versiones, changelog, versiones keymoji, historial de desarrollo, actualizaciones"
       },
       "nl": {
-        "title": "Versiegeschiedenis - Keymoji",
+        "title": "Versiegeschiedenis - Keymoji Emoji-wachtwoordgenerator",
         "description": "Bekijk de ontwikkelingsgeschiedenis en changelog van Keymoji. Zie alle versies en verbeteringen.",
         "keywords": "versiegeschiedenis, changelog, keymoji versies, ontwikkelingsgeschiedenis, updates"
       },
       "it": {
-        "title": "Cronologia Versioni - Keymoji",
+        "title": "Cronologia Versioni - Keymoji Generatore di password emoji",
         "description": "Controlla la cronologia di sviluppo e il changelog di Keymoji. Vedi tutte le versioni e i miglioramenti.",
         "keywords": "cronologia versioni, changelog, versioni keymoji, cronologia sviluppo, aggiornamenti"
       },
@@ -132,54 +132,54 @@
         "keywords": "historique des versions, changelog, versions keymoji, historique de développement, mises à jour"
       },
       "pl": {
-        "title": "Historia Wersji - Keymoji",
+        "title": "Historia Wersji - Keymoji Generator haseł emoji",
         "description": "Sprawdź historię rozwoju i changelog Keymoji. Zobacz wszystkie wersje i ulepszenia.",
         "keywords": "historia wersji, changelog, wersje keymoji, historia rozwoju, aktualizacje"
       },
       "ru": {
-        "title": "История Версий - Keymoji",
+        "title": "История Версий - Keymoji Генератор паролей эмодзи",
         "description": "Ознакомьтесь с историей разработки и changelog Keymoji. Посмотрите все версии и улучшения.",
         "keywords": "история версий, changelog, версии keymoji, история разработки, обновления"
       },
       "tr": {
-        "title": "Sürüm Geçmişi - Keymoji",
+        "title": "Sürüm Geçmişi - Keymoji Emoji şifre oluşturucu",
         "description": "Keymoji'nin geliştirme geçmişini ve changelog'unu inceleyin. Tüm sürümleri ve iyileştirmeleri görün.",
         "keywords": "sürüm geçmişi, changelog, keymoji sürümleri, geliştirme geçmişi, güncellemeler"
       },
       "af": {
-        "title": "Weergawe Geskiedenis - Keymoji",
+        "title": "Weergawe Geskiedenis - Keymoji Emoji-wagwoordgenerator",
         "description": "Kyk na die ontwikkelingsgeskiedenis en changelog van Keymoji. Sien alle weergawes en verbeterings.",
         "keywords": "weergawe geskiedenis, changelog, keymoji weergawes, ontwikkelingsgeskiedenis, opdaterings"
       },
       "ja": {
-        "title": "バージョン履歴 - Keymoji",
+        "title": "バージョン履歴 - Keymoji 絵文字パスワードジェネレーター",
         "description": "Keymojiの開発履歴とchangelogをご確認ください。すべてのバージョンと改善点をご覧ください。",
         "keywords": "バージョン履歴、changelog、keymojiバージョン、開発履歴、アップデート"
       },
       "ko": {
-        "title": "버전 기록 - Keymoji",
+        "title": "버전 기록 - Keymoji 이모지 비밀번호 생성기",
         "description": "Keymoji의 개발 역사와 changelog를 확인하세요. 모든 버전과 개선사항을 보세요.",
         "keywords": "버전 기록, changelog, keymoji 버전, 개발 역사, 업데이트"
       },
       "tlh": {
-        "title": "Version History - Keymoji",
+        "title": "Version History - Keymoji Emoji Password Generator",
         "description": "Check out the development history and changelog of Keymoji. See all versions and improvements.",
         "keywords": "version history, changelog, keymoji versions, development history, updates"
       },
       "sjn": {
-        "title": "Version History - Keymoji",
+        "title": "Version History - Keymoji Emoji Password Generator",
         "description": "Check out the development history and changelog of Keymoji. See all versions and improvements.",
         "keywords": "version history, changelog, keymoji versions, development history, updates"
       }
     },
     "contact": {
       "en": {
-        "title": "Contact - Keymoji",
+        "title": "Contact - Keymoji Emoji Password Generator",
         "description": "Get in touch with Christopher Matt, Frontend Developer. Send a message for questions or suggestions about Keymoji.",
         "keywords": "contact, keymoji, christopher matt, frontend developer, message, support"
       },
       "de": {
-        "title": "Kontakt - Keymoji",
+        "title": "Kontakt - Keymoji Emoji-Passwort-Generator",
         "description": "Kontaktiere Christopher Matt, Frontend Developer. Sende eine Nachricht für Fragen oder Vorschläge zu Keymoji.",
         "keywords": "kontakt, keymoji, christopher matt, frontend entwickler, nachricht, support"
       },
@@ -189,62 +189,62 @@
         "keywords": "kontakt schweiz, keymoji, christopher matt, frontend entwickler, nachricht, support"
       },
       "es": {
-        "title": "Contacto - Keymoji",
+        "title": "Contacto - Keymoji Generador de contraseñas emoji",
         "description": "Ponte en contacto con Christopher Matt, Desarrollador Frontend. Envía un mensaje para preguntas o sugerencias sobre Keymoji.",
         "keywords": "contacto, keymoji, christopher matt, desarrollador frontend, mensaje, soporte"
       },
       "nl": {
-        "title": "Contact - Keymoji",
+        "title": "Contact - Keymoji Emoji-wachtwoordgenerator",
         "description": "Neem contact op met Christopher Matt, Frontend Developer. Stuur een bericht voor vragen of suggesties over Keymoji.",
         "keywords": "contact, keymoji, christopher matt, frontend developer, bericht, ondersteuning"
       },
       "it": {
-        "title": "Contatto - Keymoji",
+        "title": "Contatto - Keymoji Generatore di password emoji",
         "description": "Metti in contatto con Christopher Matt, Sviluppatore Frontend. Invia un messaggio per domande o suggerimenti su Keymoji.",
         "keywords": "contatto, keymoji, christopher matt, sviluppatore frontend, messaggio, supporto"
       },
       "fr": {
-        "title": "Contact - Keymoji",
+        "title": "Contact - Keymoji Générateur de mots de passe emoji",
         "description": "Contactez Christopher Matt, Développeur Frontend. Envoyez un message pour des questions ou suggestions sur Keymoji.",
         "keywords": "contact, keymoji, christopher matt, développeur frontend, message, support"
       },
       "pl": {
-        "title": "Kontakt - Keymoji",
+        "title": "Kontakt - Keymoji Generator haseł emoji",
         "description": "Skontaktuj się z Christopher Matt, Frontend Developer. Wyślij wiadomość z pytaniami lub sugestiami dotyczącymi Keymoji.",
         "keywords": "kontakt, keymoji, christopher matt, programista frontend, wiadomość, wsparcie"
       },
       "ru": {
-        "title": "Контакты - Keymoji",
+        "title": "Контакты - Keymoji Генератор паролей эмодзи",
         "description": "Свяжитесь с Christopher Matt, Frontend Developer. Отправьте сообщение с вопросами или предложениями о Keymoji.",
         "keywords": "контакты, keymoji, christopher matt, фронтенд разработчик, сообщение, поддержка"
       },
       "tr": {
-        "title": "İletişim - Keymoji",
+        "title": "İletişim - Keymoji Emoji şifre oluşturucu",
         "description": "Christopher Matt, Frontend Developer ile iletişime geçin. Keymoji hakkında sorular veya öneriler için mesaj gönderin.",
         "keywords": "iletişim, keymoji, christopher matt, frontend geliştirici, mesaj, destek"
       },
       "af": {
-        "title": "Kontak - Keymoji",
+        "title": "Kontak - Keymoji Emoji-wagwoordgenerator",
         "description": "Kontak Christopher Matt, Frontend Developer. Stuur 'n boodskap vir vrae of voorstelle oor Keymoji.",
         "keywords": "kontak, keymoji, christopher matt, frontend ontwikkelaar, boodskap, ondersteuning"
       },
       "ja": {
-        "title": "お問い合わせ - Keymoji",
+        "title": "お問い合わせ - Keymoji 絵文字パスワードジェネレーター",
         "description": "フロントエンド開発者Christopher Mattにお問い合わせください。Keymojiについての質問や提案のメッセージをお送りください。",
         "keywords": "お問い合わせ、keymoji、christopher matt、フロントエンド開発者、メッセージ、サポート"
       },
       "ko": {
-        "title": "연락처 - Keymoji",
+        "title": "연락처 - Keymoji 이모지 비밀번호 생성기",
         "description": "프론트엔드 개발자 Christopher Matt에게 연락하세요. Keymoji에 대한 질문이나 제안을 위한 메시지를 보내주세요.",
         "keywords": "연락처, keymoji, christopher matt, 프론트엔드 개발자, 메시지, 지원"
       },
       "tlh": {
-        "title": "Contact - Keymoji",
+        "title": "Contact - Keymoji Emoji Password Generator",
         "description": "Get in touch with Christopher Matt, Frontend Developer. Send a message for questions or suggestions about Keymoji.",
         "keywords": "contact, keymoji, christopher matt, frontend developer, message, support"
       },
       "sjn": {
-        "title": "Contact - Keymoji",
+        "title": "Contact - Keymoji Emoji Password Generator",
         "description": "Get in touch with Christopher Matt, Frontend Developer. Send a message for questions or suggestions about Keymoji.",
         "keywords": "contact, keymoji, christopher matt, frontend developer, message, support"
       }
@@ -405,12 +405,12 @@
     },
     "privacy": {
       "en": {
-        "title": "Privacy Policy",
+        "title": "Privacy Policy - Keymoji Emoji Password Generator",
         "description": "Read Keymoji's privacy policy to understand how we protect your data and ensure your privacy when using our emoji password generator.",
         "keywords": "keymoji privacy, privacy policy, data protection, GDPR, user privacy"
       },
       "de": {
-        "title": "Datenschutzerklärung",
+        "title": "Datenschutzerklärung - Keymoji Emoji-Passwort-Generator",
         "description": "Erfahren Sie, wie Keymoji Ihre Daten schützt und Ihre Privatsphäre beim Emoji-Passwort-Generator sicherstellt.",
         "keywords": "keymoji datenschutz, datenschutzerklärung, dsgvo, schutz personenbezogener daten"
       },
@@ -420,74 +420,74 @@
         "keywords": "keymoji datenschutz schweiz, datenschutzerklärung, revdsg, dsgvo, schutz personenbezogener daten"
       },
       "es": {
-        "title": "Política de Privacidad",
+        "title": "Política de Privacidad - Keymoji Generador de contraseñas emoji",
         "description": "Lee la política de privacidad de Keymoji para entender cómo protegemos tus datos y aseguramos tu privacidad con nuestro generador de contraseñas emoji.",
         "keywords": "keymoji privacidad, política de privacidad, protección de datos, rgpd, privacidad del usuario"
       },
       "nl": {
-        "title": "Privacybeleid",
+        "title": "Privacybeleid - Keymoji Emoji-wachtwoordgenerator",
         "description": "Lees het privacybeleid van Keymoji om te begrijpen hoe we je gegevens beschermen en je privacy waarborgen bij onze emoji-wachtwoordgenerator.",
         "keywords": "keymoji privacy, privacybeleid, gegevensbescherming, avg, gebruikersprivacy"
       },
       "it": {
-        "title": "Informativa sulla Privacy",
+        "title": "Informativa sulla Privacy - Keymoji Generatore di password emoji",
         "description": "Leggi l'informativa sulla privacy di Keymoji per capire come proteggiamo i tuoi dati e garantiamo la tua privacy con il nostro generatore di password emoji.",
         "keywords": "keymoji privacy, informativa sulla privacy, protezione dei dati, gdpr, privacy dell'utente"
       },
       "fr": {
-        "title": "Politique de Confidentialité",
+        "title": "Politique de Confidentialité - Keymoji",
         "description": "Découvrez comment Keymoji protège vos données et votre vie privée lors de la création de mots de passe emoji locaux et sécurisés.",
         "keywords": "keymoji confidentialité, politique de confidentialité, protection des données, rgpd, confidentialité de l'utilisateur"
       },
       "pl": {
-        "title": "Polityka Prywatności",
+        "title": "Polityka Prywatności - Keymoji Generator haseł emoji",
         "description": "Przeczytaj politykę prywatności Keymoji, aby zrozumieć, jak chronimy Twoje dane i zapewniamy prywatność podczas korzystania z generatora haseł emoji.",
         "keywords": "keymoji prywatność, polityka prywatności, ochrona danych, rodo, prywatność użytkownika"
       },
       "ru": {
-        "title": "Политика Конфиденциальности",
+        "title": "Политика Конфиденциальности - Keymoji Генератор паролей эмодзи",
         "description": "Узнайте, как Keymoji защищает ваши данные и конфиденциальность при локальном создании надёжных паролей с эмодзи.",
         "keywords": "keymoji конфиденциальность, политика конфиденциальности, защита данных, гдпр, конфиденциальность пользователя"
       },
       "tr": {
-        "title": "Gizlilik Politikası",
+        "title": "Gizlilik Politikası - Keymoji Emoji şifre oluşturucu",
         "description": "Keymoji'nin gizlilik politikasını okuyarak verilerinizi nasıl koruduğumuzu ve emoji şifre oluşturucumuzda gizliliğinizi nasıl güvenceye aldığımızı öğrenin.",
         "keywords": "keymoji gizlilik, gizlilik politikası, veri koruma, gdpr, kullanıcı gizliliği"
       },
       "af": {
-        "title": "Privaatheidbeleid",
+        "title": "Privaatheidbeleid - Keymoji Emoji-wagwoordgenerator",
         "description": "Lees Keymoji se privaatheidbeleid om te verstaan hoe ons jou data beskerm en jou privaatheid waarborg met ons emoji-wagwoordgenerator.",
         "keywords": "keymoji privaatheid, privaatheidbeleid, data beskerming, avg, gebruiker privaatheid"
       },
       "ja": {
-        "title": "プライバシーポリシー",
+        "title": "プライバシーポリシー - Keymoji 絵文字パスワードジェネレーター",
         "description": "Keymojiのプライバシーポリシーを読み、絵文字パスワードジェネレーターでデータをどのように保護し、プライバシーをどのように確保しているかを理解してください。",
         "keywords": "keymoji プライバシー、プライバシーポリシー、データ保護、gdpr、ユーザープライバシー"
       },
       "ko": {
-        "title": "개인정보 보호정책",
+        "title": "개인정보 보호정책 - Keymoji 이모지 비밀번호 생성기",
         "description": "Keymoji의 개인정보 보호정책을 읽고 이모지 비밀번호 생성기로 데이터를 어떻게 보호하며 프라이버시를 어떻게 보장하는지 확인하세요.",
         "keywords": "keymoji 개인정보, 개인정보 보호정책, 데이터 보호, gdpr, 사용자 프라이버시"
       },
       "tlh": {
-        "title": "Privacy Policy",
+        "title": "Privacy Policy - Keymoji Emoji Password Generator",
         "description": "Read Keymoji's privacy policy to understand how we protect your data and ensure your privacy when using our emoji password generator.",
         "keywords": "keymoji privacy, privacy policy, data protection, GDPR, user privacy"
       },
       "sjn": {
-        "title": "Privacy Policy",
+        "title": "Privacy Policy - Keymoji Emoji Password Generator",
         "description": "Read Keymoji's privacy policy to understand how we protect your data and ensure your privacy when using our emoji password generator.",
         "keywords": "keymoji privacy, privacy policy, data protection, GDPR, user privacy"
       }
     },
     "legal": {
       "en": {
-        "title": "Legal Notice",
+        "title": "Legal Notice - Keymoji Emoji Password Generator",
         "description": "Read Keymoji's terms and conditions, legal information, and usage guidelines for our emoji password generator service.",
         "keywords": "keymoji legal, terms and conditions, legal information, usage guidelines"
       },
       "de": {
-        "title": "Impressum",
+        "title": "Impressum - Keymoji Emoji-Passwort-Generator",
         "description": "Rechtliche Informationen, AGB und Nutzungsrichtlinien für den Emoji-Passwort-Generator Keymoji.",
         "keywords": "keymoji rechtliches, agb, nutzungsbedingungen, impressum, rechtliche informationen"
       },
@@ -497,62 +497,62 @@
         "keywords": "keymoji rechtliches schweiz, agb, nutzungsbedingungen, impressum schweiz, rechtliche informationen"
       },
       "es": {
-        "title": "Aviso Legal",
+        "title": "Aviso Legal - Keymoji Generador de contraseñas emoji",
         "description": "Lee las condiciones, la información legal y las directrices de uso del servicio de generador de contraseñas emoji de Keymoji.",
         "keywords": "keymoji legal, términos y condiciones, información legal, directrices de uso"
       },
       "nl": {
-        "title": "Juridische Mededeling",
+        "title": "Juridische Mededeling - Keymoji Emoji-wachtwoordgenerator",
         "description": "Lees de voorwaarden, juridische informatie en gebruiksrichtlijnen voor de emoji-wachtwoordgenerator van Keymoji.",
         "keywords": "keymoji juridisch, algemene voorwaarden, juridische informatie, gebruiksrichtlijnen"
       },
       "it": {
-        "title": "Note Legali",
+        "title": "Note Legali - Keymoji Generatore di password emoji",
         "description": "Leggi i termini, le informazioni legali e le linee guida per l'uso del servizio generatore di password emoji di Keymoji.",
         "keywords": "keymoji legale, termini e condizioni, informazioni legali, linee guida per l'uso"
       },
       "fr": {
-        "title": "Mentions Légales",
+        "title": "Mentions Légales - Keymoji Générateur de mots de passe emoji",
         "description": "Découvrez les conditions, les informations légales et les directives d'utilisation du service de générateur de mots de passe emoji de Keymoji.",
         "keywords": "keymoji légal, conditions générales, informations légales, directives d'utilisation"
       },
       "pl": {
-        "title": "Informacje Prawne",
+        "title": "Informacje Prawne - Keymoji Generator haseł emoji",
         "description": "Przeczytaj warunki, informacje prawne i wytyczne dotyczące korzystania z usługi generatora haseł emoji Keymoji.",
         "keywords": "keymoji prawny, warunki i postanowienia, informacje prawne, wytyczne dotyczące użytkowania"
       },
       "ru": {
-        "title": "Юридическая Информация",
+        "title": "Юридическая Информация - Keymoji Генератор паролей эмодзи",
         "description": "Прочитайте условия, юридическую информацию и правила использования сервиса генератора паролей с эмодзи Keymoji.",
         "keywords": "keymoji юридическая информация, условия и положения, правовая информация, правила использования"
       },
       "tr": {
-        "title": "Yasal Uyarı",
+        "title": "Yasal Uyarı - Keymoji Emoji şifre oluşturucu",
         "description": "Keymoji'nin emoji şifre oluşturucu hizmeti için koşulları, yasal bilgileri ve kullanım yönergelerini okuyun.",
         "keywords": "keymoji yasal, şartlar ve koşullar, yasal bilgiler, kullanım yönergeleri"
       },
       "af": {
-        "title": "Wettige Kennisgewing",
+        "title": "Wettige Kennisgewing - Keymoji Emoji-wagwoordgenerator",
         "description": "Lees die voorwaardes, wettige inligting en gebruiksriglyne vir Keymoji se emoji-wagwoordgenerator-diens.",
         "keywords": "keymoji wettig, voorwaardes en bepaalings, wettige inligting, gebruiksriglyne"
       },
       "ja": {
-        "title": "法的通知",
+        "title": "法的通知 - Keymoji 絵文字パスワードジェネレーター",
         "description": "Keymojiの絵文字パスワードジェネレーターサービスの利用規約、法的情報、利用ガイドラインをお読みください。",
         "keywords": "keymoji 法的情報、利用規約、法的情報、利用ガイドライン"
       },
       "ko": {
-        "title": "법적 고지",
+        "title": "법적 고지 - Keymoji 이모지 비밀번호 생성기",
         "description": "Keymoji 이모지 비밀번호 생성기 서비스의 약관, 법적 정보, 사용 지침을 읽어보세요.",
         "keywords": "keymoji 법적, 약관 및 조건, 법적 정보, 사용 지침"
       },
       "tlh": {
-        "title": "Legal Notice",
+        "title": "Legal Notice - Keymoji Emoji Password Generator",
         "description": "Read Keymoji's terms and conditions, legal information, and usage guidelines for our emoji password generator service.",
         "keywords": "keymoji legal, terms and conditions, legal information, usage guidelines"
       },
       "sjn": {
-        "title": "Legal Notice",
+        "title": "Legal Notice - Keymoji Emoji Password Generator",
         "description": "Read Keymoji's terms and conditions, legal information, and usage guidelines for our emoji password generator service.",
         "keywords": "keymoji legal, terms and conditions, legal information, usage guidelines"
       }
