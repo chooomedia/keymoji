@@ -22,7 +22,26 @@
 //   PR #89; not claimed here until the analytics webhook works again.
 // - FAQ questions and answers are NOT here: they come from
 //   src/data/seoMeta.json so the visible FAQ matches the FAQPage JSON-LD.
-// - Languages: en, de, de-CH. Every other language falls back to en.
+// - Languages: text per language lives in src/data/i18n/home/<lang>.ts
+//   (strings only, typed as HomeSectionsText so TypeScript enforces complete
+//   translations). Structure (icons, scopes, images) is defined once below.
+//   de-CH is derived from de (ß -> ss). tlh (Klingon) and sjn (Sindarin) are
+//   approximate fan translations: technical terms stay English.
+
+import af from './i18n/home/af';
+import de from './i18n/home/de';
+import en from './i18n/home/en';
+import es from './i18n/home/es';
+import fr from './i18n/home/fr';
+import it from './i18n/home/it';
+import ja from './i18n/home/ja';
+import ko from './i18n/home/ko';
+import nl from './i18n/home/nl';
+import pl from './i18n/home/pl';
+import ru from './i18n/home/ru';
+import sjn from './i18n/home/sjn';
+import tlh from './i18n/home/tlh';
+import tr from './i18n/home/tr';
 
 export type PrivacyScope = 'web' | 'ext';
 
@@ -62,151 +81,113 @@ export interface HomeSectionsCopy {
     install: InstallCopy;
 }
 
-const en: HomeSectionsCopy = {
-    providers: {
-        heading: 'Where emoji passwords work',
-        lead: 'These services accepted emoji passwords in published tests. Where a site blocks emojis, the Keymoji extension switches to a hyphenated ASCII passphrase automatically.',
-        listLabel: 'Services that accept emoji passwords'
-    },
+interface TextOnly {
+    title: string;
+    body: string;
+}
+
+// Strings only, one file per language in src/data/i18n/home/.
+export interface HomeSectionsText {
+    providers: HomeSectionsCopy['providers'];
     walkthrough: {
-        heading: 'How the extension works in your password field',
-        lead: 'Three steps, all inside your browser.',
-        linkLabel: 'Explore the browser extension',
-        steps: [
-            {
-                icon: '🔒',
-                title: 'Open any password field',
-                body: 'A small Keymoji trigger appears inside the field, isolated in a closed Shadow DOM.'
-            },
-            {
-                icon: '✨',
-                title: 'Generate with one click',
-                body: 'The password is filled in as masked dots. Click to reveal it, it hides again on blur or reset.'
-            },
-            {
-                icon: '✅',
-                title: 'Matches the site rules',
-                body: 'If a site limits length or blocks emojis, Keymoji switches to a fitting ASCII passphrase.'
-            }
-        ]
-    },
+        heading: string;
+        lead: string;
+        linkLabel: string;
+        steps: [TextOnly, TextOnly, TextOnly];
+    };
     privacy: {
-        heading: 'Your password stays with you',
-        lead: 'What happens to your data, in plain words.',
-        scopeLabels: { web: 'Web app', ext: 'Extension' },
+        heading: string;
+        lead: string;
+        scopeLabels: Record<PrivacyScope, string>;
         cards: [
-            {
-                title: 'Story mode: a memory becomes your password',
-                body: 'Write a sentence you will never forget, Keymoji turns it into an emoji password. It only runs when you switch it on, and your story is sent only to the AI you pick: Swiss Apertus via Keymoji, or your own key. With a free account: 5 stories a day.',
-                scopes: ['web'],
-                featured: true,
-                image: '/images/emoji-passwords/emoji-passwords-memorable-security-w960.webp'
-            },
-            {
-                title: 'Created on your device',
-                body: 'Random passwords come from the Web Crypto API in your browser, evenly distributed. No server is involved.',
-                scopes: ['web', 'ext'],
-                image: '/images/password-security/password-security-habits-shield-w960.webp'
-            },
-            {
-                title: 'The extension sends nothing',
-                body: 'Zero network requests, only storage, clipboardWrite and activeTab permissions on Manifest V3.',
-                scopes: ['ext'],
-                image: '/images/passkeys-2fa/passkeys-2fa-smartphone-authentication-w960.webp'
-            },
-            {
-                title: 'No account needed',
-                body: 'Create up to 5 passwords a day without signing up. No account means no profile stored with us.',
-                scopes: ['web'],
-                image: '/images/data-breaches/data-breaches-identity-protection-recovery-w960.webp'
-            }
-        ],
-        policyLabel: 'Read the privacy policy'
+            TextOnly,
+            TextOnly,
+            TextOnly,
+            TextOnly
+        ];
+        policyLabel: string;
+    };
+    faq: HomeSectionsCopy['faq'];
+    author: HomeSectionsCopy['author'];
+    install: InstallCopy;
+}
+
+const STEP_ICONS = ['🔒', '✨', '✅'] as const;
+
+// Order matches the cards in every text file: story mode (featured), created
+// on your device, the extension sends nothing, no account needed.
+const PRIVACY_CARD_META: Omit<PrivacyCard, 'title' | 'body'>[] = [
+    {
+        scopes: ['web'],
+        featured: true,
+        image: '/images/emoji-passwords/emoji-passwords-memorable-security-w960.webp'
     },
-    faq: { heading: 'Frequently asked questions' },
-    author: { label: 'Built by', profileLabel: 'About the author' },
-    install: {
-        heading: 'Keymoji as an app',
-        body: 'Install the web app on your phone, tablet or computer: its own icon, its own window, one tap away.',
-        button: 'Install app'
+    {
+        scopes: ['web', 'ext'],
+        image: '/images/password-security/password-security-habits-shield-w960.webp'
+    },
+    {
+        scopes: ['ext'],
+        image: '/images/passkeys-2fa/passkeys-2fa-smartphone-authentication-w960.webp'
+    },
+    {
+        scopes: ['web'],
+        image: '/images/data-breaches/data-breaches-identity-protection-recovery-w960.webp'
     }
+];
+
+function buildCopy(text: HomeSectionsText): HomeSectionsCopy {
+    return {
+        ...text,
+        walkthrough: {
+            ...text.walkthrough,
+            steps: text.walkthrough.steps.map((step, index) => ({
+                icon: STEP_ICONS[index] ?? '',
+                title: step.title,
+                body: step.body
+            }))
+        },
+        privacy: {
+            ...text.privacy,
+            cards: text.privacy.cards.map((card, index) => ({
+                scopes: ['web'],
+                ...PRIVACY_CARD_META[index],
+                title: card.title,
+                body: card.body
+            }))
+        }
+    };
+}
+
+// Swiss German: same text as German, ß -> ss.
+const deCH: HomeSectionsText = JSON.parse(JSON.stringify(de).replace(/ß/g, 'ss'));
+
+const TEXT: Record<string, HomeSectionsText> = {
+    en,
+    de,
+    'de-CH': deCH,
+    af,
+    es,
+    fr,
+    it,
+    ja,
+    ko,
+    nl,
+    pl,
+    ru,
+    tr,
+    tlh,
+    sjn
 };
 
-const de: HomeSectionsCopy = {
-    providers: {
-        heading: 'Hier funktionieren Emoji-Passwörter',
-        lead: 'Diese Dienste haben Emoji-Passwörter in veröffentlichten Tests akzeptiert. Blockiert eine Website Emojis, wechselt die Keymoji-Extension automatisch zu einer ASCII-Passphrase mit Bindestrichen.',
-        listLabel: 'Dienste, die Emoji-Passwörter akzeptieren'
-    },
-    walkthrough: {
-        heading: 'So arbeitet die Extension im Passwortfeld',
-        lead: 'Drei Schritte, alles in deinem Browser.',
-        linkLabel: 'Browser-Extension ansehen',
-        steps: [
-            {
-                icon: '🔒',
-                title: 'Passwortfeld öffnen',
-                body: 'Im Feld erscheint ein kleiner Keymoji-Auslöser, abgeschirmt in einem geschlossenen Shadow DOM.'
-            },
-            {
-                icon: '✨',
-                title: 'Mit einem Klick erzeugen',
-                body: 'Das Passwort wird als Punkte eingetragen. Ein Klick zeigt es an, beim Verlassen des Felds wird es wieder verborgen.'
-            },
-            {
-                icon: '✅',
-                title: 'Passt zu den Regeln der Website',
-                body: 'Begrenzt eine Seite die Länge oder blockiert Emojis, wechselt Keymoji zu einer passenden ASCII-Passphrase.'
-            }
-        ]
-    },
-    privacy: {
-        heading: 'Dein Passwort bleibt bei dir',
-        lead: 'Was mit deinen Daten passiert, in klaren Worten.',
-        scopeLabels: { web: 'Web-App', ext: 'Extension' },
-        cards: [
-            {
-                title: 'Story-Modus: aus einer Erinnerung wird dein Passwort',
-                body: 'Schreib einen Satz, den du nie vergisst, Keymoji macht daraus ein Emoji-Passwort. Er läuft nur, wenn du ihn einschaltest, und deine Story geht nur an die KI deiner Wahl: Swiss Apertus über Keymoji oder dein eigener Key. Mit kostenlosem Konto: 5 Storys pro Tag.',
-                scopes: ['web'],
-                featured: true,
-                image: '/images/emoji-passwords/emoji-passwords-memorable-security-w960.webp'
-            },
-            {
-                title: 'Auf deinem Gerät erzeugt',
-                body: 'Zufällige Passwörter entstehen mit der Web Crypto API in deinem Browser, gleichmäßig verteilt. Kein Server ist beteiligt.',
-                scopes: ['web', 'ext'],
-                image: '/images/password-security/password-security-habits-shield-w960.webp'
-            },
-            {
-                title: 'Die Extension sendet nichts',
-                body: 'Null Netzwerkanfragen, nur die Berechtigungen storage, clipboardWrite und activeTab auf Manifest V3.',
-                scopes: ['ext'],
-                image: '/images/passkeys-2fa/passkeys-2fa-smartphone-authentication-w960.webp'
-            },
-            {
-                title: 'Kein Konto nötig',
-                body: 'Erstelle bis zu 5 Passwörter pro Tag ohne Anmeldung. Ohne Konto speichern wir kein Profil von dir.',
-                scopes: ['web'],
-                image: '/images/data-breaches/data-breaches-identity-protection-recovery-w960.webp'
-            }
-        ],
-        policyLabel: 'Datenschutzerklärung lesen'
-    },
-    faq: { heading: 'Häufige Fragen' },
-    author: { label: 'Entwickelt von', profileLabel: 'Über den Autor' },
-    install: {
-        heading: 'Keymoji als App',
-        body: 'Installiere die Web-App auf Handy, Tablet oder Computer: eigenes Icon, eigenes Fenster, einen Tipp entfernt.',
-        button: 'App installieren'
-    }
-};
+const COPY: Record<string, HomeSectionsCopy> = Object.fromEntries(
+    Object.entries(TEXT).map(([lang, text]) => [lang, buildCopy(text)])
+);
 
-// Swiss German: same copy, ß -> ss.
-const deCH: HomeSectionsCopy = JSON.parse(JSON.stringify(de).replace(/ß/g, 'ss'));
+export const HOME_SECTIONS_LANGUAGES = Object.keys(TEXT);
 
-const COPY: Record<string, HomeSectionsCopy> = { en, de, 'de-CH': deCH };
+const EN_COPY = buildCopy(en);
 
 export function getHomeSectionsCopy(lang: string | null | undefined): HomeSectionsCopy {
-    return (lang && COPY[lang]) || en;
+    return (lang && COPY[lang]) || EN_COPY;
 }
