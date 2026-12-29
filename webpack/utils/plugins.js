@@ -13,6 +13,14 @@ const plugins = {
 // Unterstützt sowohl process.env.* als auch import.meta.env.* (Vite-Stil)
 // mode ist optional und liefert import.meta.env.MODE/PROD/DEV (Vite-Stil),
 // damit der einzige DefinePlugin-Owner alle Build-Flags abdeckt.
+// Build-Zeitpunkt für og:updated_time (src/utils/timestamp.js). Ersetzt die
+// früher bei jedem Build neu geschriebene und eingecheckte timestamp.js.
+function buildTimeDefinitions() {
+    return {
+        __KEYMOJI_BUILD_TIME__: JSON.stringify(new Date().toISOString())
+    };
+}
+
 function createEnvForDefinePlugin(env, mode) {
     const processEnv = {};
     const importMetaEnv = {};
@@ -56,7 +64,8 @@ function createEnvForDefinePlugin(env, mode) {
 
     // Erstelle DefinePlugin-Konfiguration
     const defineConfig = {
-        'process.env': processEnv
+        'process.env': processEnv,
+        ...buildTimeDefinitions()
     };
     
     // Füge import.meta.env hinzu (nur wenn VITE_ Variablen vorhanden)
@@ -74,6 +83,7 @@ function createEnvForDefinePlugin(env, mode) {
 }
 
 module.exports = {
+    buildTimeDefinitions,
     common: [],
     start: [
         new plugins.Define(createEnvForDefinePlugin(environment.development, 'development')),

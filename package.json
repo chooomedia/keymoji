@@ -20,7 +20,6 @@
         "dev": "webpack serve --config webpack/start.js",
         "test": "node scripts/check-types.js",
         "typecheck": "node scripts/check-types.js",
-        "prebuild": "node scripts/update-timestamp.js",
         "build": "webpack --config webpack/build.js && node scripts/generate-static-routes.js && node scripts/generate-blog-static.js && node scripts/optimize-build.js",
         "build:extension": "webpack --config webpack/extension.js",
         "package:extension": "npm run build:extension && node scripts/package-extension.js",

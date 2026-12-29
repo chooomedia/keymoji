@@ -1,11 +1,8 @@
 name: Version & Tagging
 
 on:
-  push:
-    branches: [ staging, frontend, master ]
-    paths:
-      - 'package.json'
-      - 'src/utils/version.js'
+  # Früher zusätzlich push auf staging/frontend/master; diese Branches gibt es
+  # nicht mehr (Aufräumen 29.12.2026). Nur noch manuell auslösbar.
   workflow_dispatch:
     inputs:
       version_type:
@@ -18,21 +15,30 @@ on:
           - minor
           - major
 
+permissions:
+  contents: write
+
 jobs:
   check-version:
     name: Check Version Consistency
     runs-on: ubuntu-latest
+    # Ohne dieses Mapping war needs.check-version.outputs.exists immer leer
+    # und "Create Version Tag" lief nie (actionlint, 29.12.2026).
+    outputs:
+      exists: ${{ steps.check_tag.outputs.exists }}
+      tag: ${{ steps.check_tag.outputs.tag }}
+      version: ${{ steps.check_tag.outputs.version }}
     
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0  # Fetch all history for tags
       
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '20.x'
+          node-version-file: '.nvmrc'
       
       - name: Check version consistency
         run: |
@@ -74,15 +80,15 @@ jobs:
     
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           token: ${{ secrets.GITHUB_TOKEN }}
       
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '20.x'
+          node-version-file: '.nvmrc'
       
       - name: Get version
         id: version
@@ -98,22 +104,17 @@ jobs:
           git tag -a "${{ steps.version.outputs.tag }}" -m "Version ${{ steps.version.outputs.version }}"
           git push origin "${{ steps.version.outputs.tag }}"
       
+      # actions/create-release@v1 ist archiviert und läuft nicht mehr auf
+      # Node 24; die gh-CLI ist auf GitHub-Runnern vorinstalliert.
       - name: Create GitHub Release
-        uses: actions/create-release@v1
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          tag_name: ${{ steps.version.outputs.tag }}
-          release_name: Release ${{ steps.version.outputs.tag }}
-          body: |
-            ## Version ${{ steps.version.outputs.version }}
-            
-            Automated release from CI/CD pipeline.
-            
-            ### Changes
-            See commit history for detailed changes.
-          draft: false
-          prerelease: false
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.version.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          gh release create "$TAG" \
+            --title "Release $TAG" \
+            --notes "Version $VERSION. See commit history for detailed changes."
 
   bump-version:
     name: Bump Version (Manual)
@@ -122,15 +123,15 @@ jobs:
     
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           fetch-depth: 0
       
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '20.x'
+          node-version-file: '.nvmrc'
       
       - name: Install dependencies
         run: npm ci --legacy-peer-deps

@@ -1,11 +1,18 @@
 /**
  * Timestamp utilities for the application
  * - Centralized timestamp management
- * - Build-time timestamp generation
+ * - Build time injected by webpack DefinePlugin
  * - Last update tracking
  */
 
-export const updatedTime = '2026-12-22T15:37:22.324Z';
+/* global __KEYMOJI_BUILD_TIME__ */
+// Injected at build time by webpack DefinePlugin
+// (webpack/utils/plugins.js#buildTimeDefinitions), so this file no longer
+// changes on every build. Falls back to "now" outside webpack (tests, scripts).
+export const updatedTime =
+    typeof __KEYMOJI_BUILD_TIME__ === 'string'
+        ? __KEYMOJI_BUILD_TIME__
+        : new Date().toISOString();
 
 /**
  * Get the current timestamp in ISO format

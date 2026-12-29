@@ -27,14 +27,14 @@ jobs:
 
         steps:
             - name: Checkout repository
-              uses: actions/checkout@v4
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
                   ref: ${{ github.event.inputs.branch }}
 
             - name: Set up Node.js
-              uses: actions/setup-node@v4
+              uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
               with:
-                  node-version: '20'
+                  node-version-file: '.nvmrc'
                   cache: 'npm'
 
             - name: Install dependencies
@@ -73,7 +73,7 @@ jobs:
             - name: 📂 Deploy via FTP (attempt 1)
               id: ftp_deploy_1
               continue-on-error: true
-              uses: SamKirkland/FTP-Deploy-Action@v4.3.4
+              uses: SamKirkland/FTP-Deploy-Action@3a9c65ae0fc12ac924ccef8afc26941cc43aad0b # v4.4.0
               with:
                   server: ${{ secrets.HOST }}
                   username: ${{ secrets.USERNAME }}
@@ -101,7 +101,7 @@ jobs:
               if: steps.ftp_deploy_1.outcome == 'failure'
               id: ftp_deploy_2
               continue-on-error: true
-              uses: SamKirkland/FTP-Deploy-Action@v4.3.4
+              uses: SamKirkland/FTP-Deploy-Action@3a9c65ae0fc12ac924ccef8afc26941cc43aad0b # v4.4.0
               with:
                   server: ${{ secrets.HOST }}
                   username: ${{ secrets.USERNAME }}
@@ -127,7 +127,7 @@ jobs:
 
             - name: 📂 Deploy via FTP (attempt 3 - final)
               if: steps.ftp_deploy_1.outcome == 'failure' && steps.ftp_deploy_2.outcome == 'failure'
-              uses: SamKirkland/FTP-Deploy-Action@v4.3.4
+              uses: SamKirkland/FTP-Deploy-Action@3a9c65ae0fc12ac924ccef8afc26941cc43aad0b # v4.4.0
               with:
                   server: ${{ secrets.HOST }}
                   username: ${{ secrets.USERNAME }}
