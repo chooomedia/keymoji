@@ -64,7 +64,7 @@
                 
                 <!-- Page Numbers - Alle in einer Zeile, sauber ausgerichtet -->
                 <div class="flex items-center justify-center gap-1.5">
-                    {#each visiblePages as page}
+                    {#each visiblePages as page, itemIndex (itemIndex)}
                         {#if page === '...'}
                             <span class="flex items-center justify-center w-10 h-10 text-gray-500 dark:text-gray-400 font-medium text-sm">
                                 ...

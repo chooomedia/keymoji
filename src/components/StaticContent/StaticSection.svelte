@@ -22,7 +22,7 @@
     
     <!-- Section Content -->
     <div class="space-y-6">
-        {#each content as item}
+        {#each content as item, itemIndex (itemIndex)}
             {#if item.type === 'text'}
                 <p class="text-gray-900 dark:text-white leading-relaxed">
                     {item.value}
@@ -35,7 +35,7 @@
                 
             {:else if item.type === 'list'}
                 <ul class="space-y-3 list-disc pl-6">
-                    {#each item.items as listItem}
+                    {#each item.items as listItem, itemIndex (itemIndex)}
                         <li class="text-gray-900 dark:text-white">
                             {#if listItem.label}
                                 <strong class="text-black dark:text-white">{listItem.label}:</strong>
@@ -83,7 +83,7 @@
                     {/if}
                     {#if item.items}
                         <ul class="mt-4 space-y-2">
-                            {#each item.items as cardItem}
+                            {#each item.items as cardItem, itemIndex (itemIndex)}
                                 <li class="text-gray-900 dark:text-white">
                                     {#if cardItem.label}
                                         <strong class="text-black dark:text-white">{cardItem.label}:</strong>
@@ -131,7 +131,7 @@
                     {/if}
                     {#if item.items}
                         <ul class="space-y-2 list-disc pl-6">
-                            {#each item.items as warningItem}
+                            {#each item.items as warningItem, itemIndex (itemIndex)}
                                 <li class="text-gray-900 dark:text-white">
                                     {warningItem}
                                 </li>
@@ -154,7 +154,7 @@
                     {/if}
                     {#if item.items}
                         <ul class="mt-3 space-y-2 list-disc pl-6">
-                            {#each item.items as infoItem}
+                            {#each item.items as infoItem, itemIndex (itemIndex)}
                                 <li class="text-gray-900 dark:text-white">
                                     {#if infoItem.label}
                                         <strong class="text-black dark:text-white">{infoItem.label}:</strong>
@@ -184,7 +184,7 @@
                 
             {:else if item.type === 'grid'}
                 <div class="grid grid-cols-1 md:grid-cols-{columns} gap-6">
-                    {#each item.items as gridItem}
+                    {#each item.items as gridItem, itemIndex (itemIndex)}
                         <div class="bg-gray-50 dark:bg-aubergine-900 p-6 rounded-lg border border-gray-200 dark:border-aubergine-700">
                             {#if gridItem.title}
                                 <h4 class="text-lg font-semibold text-black dark:text-white mb-3">
@@ -218,7 +218,7 @@
             {:else if item.type === 'contact'}
                 <div class="bg-blue-50 dark:bg-aubergine-900 border-2 border-blue-500 dark:border-blue-600/40 p-6 rounded-lg">
                     <div class="space-y-3">
-                        {#each item.items as contactItem}
+                        {#each item.items as contactItem, itemIndex (itemIndex)}
                             <p class="text-gray-900 dark:text-white">
                                 <strong class="text-black dark:text-white">{contactItem.label}:</strong>
                                 {#if contactItem.navigate}

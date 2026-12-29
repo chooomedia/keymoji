@@ -38,7 +38,7 @@
             <span aria-current="page" class="text-gray-800 dark:text-gray-100">{AUTHOR.name}</span>
         </nav>
 
-        {#each AUTHOR.bio as paragraph}
+        {#each AUTHOR.bio as paragraph, itemIndex (itemIndex)}
             <p class="text-gray-800 dark:text-gray-200 leading-relaxed mb-4">{paragraph}</p>
         {/each}
 

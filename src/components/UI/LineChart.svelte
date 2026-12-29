@@ -372,7 +372,7 @@
                 
                 <!-- Grid lines -->
                 {#if showGrid}
-                    {#each gridLines as line}
+                    {#each gridLines as line, itemIndex (itemIndex)}
                         <line
                             x1="0"
                             y1={line.y}
@@ -445,7 +445,7 @@
                 
                 <!-- Data points for first line - Rendered BEFORE story line (background) -->
                 {#if showPoints && !allZero}
-                    {#each validData as point, i}
+                    {#each validData as point, i (i)}
                         {@const x = xScale(i)}
                         {@const y = yScale(point.value)}
                         {@const pointColor = getPointColor(point.value)}
@@ -533,7 +533,7 @@
                 
                 <!-- Data points for second line (Story Usage) - Rendered AFTER story line (foreground) -->
                 {#if showPoints && hasData2 && !allZero2}
-                    {#each validData2 as point, i}
+                    {#each validData2 as point, i (i)}
                         {@const x = xScale(i)}
                         {@const y = yScale(point.value || 0)}
                         
@@ -574,7 +574,7 @@
                 
                 <!-- X-axis labels (show every Nth label to avoid crowding) -->
                 {#if showLabels}
-                    {#each validData as point, i}
+                    {#each validData as point, i (i)}
                         {@const x = xScale(i)}
                         {@const showLabel = dataPoints <= 14 || i % Math.ceil(dataPoints / 10) === 0}
                         {#if showLabel}

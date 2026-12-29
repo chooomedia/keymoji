@@ -160,7 +160,7 @@
             style="left: {x}px; top: {y}px;"
             transition:scale={{ duration: 150, start: 0.95 }}
         >
-            {#each menuItems as item}
+            {#each menuItems as item, itemIndex (itemIndex)}
                 <button
                     on:click={item.action}
                     class="w-full px-4 py-2 text-left text-sm flex items-center space-x-3 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-150 {item.color}"
