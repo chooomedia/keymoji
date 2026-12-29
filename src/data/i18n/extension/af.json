@@ -1,0 +1,158 @@
+{
+    "hero": {
+        "heading": "Keymoji-blaaieruitbreiding",
+        "lead": "Skep onthoubare emoji-wagwoorde en ASCII-wagfrases met koppeltekens plaaslik in enige wagwoordveld, in Chrome, Edge, Brave en Firefox. By verstek versteek, geen wagwoordberging, geen netwerkversoeke."
+    },
+    "definition": "Die Keymoji-blaaieruitbreiding is 'n suiwer plaaslike wagwoordgenerator op Manifest V3 vir Chromium-blaaiers en Firefox. Dit plaas 'n 30x30-knoppie in 'n geslote Shadow DOM, hou wagwoorde as kolletjies versteek totdat jy klik, skakel via plaaslike DOM-kontroles en die lêer providerRules.json outomaties oor na 'n ASCII-wagfrase met koppeltekens waar emoji's nie ondersteun word nie, en maak geen netwerkversoeke nie.",
+    "browsers": [
+        {
+            "name": "Chrome, Edge en Brave",
+            "status": "Ontwikkelaar-aflaai, winkelinskrywing word voorberei",
+            "installSteps": [
+                "Laai die zip af en pak dit uit in 'n vouer wat jy hou.",
+                "Maak die uitbreidingsbladsy oop: chrome://extensions, edge://extensions of brave://extensions.",
+                "Skakel ontwikkelaarmodus aan.",
+                "Klik op 'Load unpacked' en kies die uitgepakte vouer."
+            ],
+            "note": "Uitgepakte installasies werk nie self by nie. Laai die nuwe zip af wanneer 'n nuwe weergawe uitkom."
+        },
+        {
+            "name": "Firefox 140+",
+            "status": "Ontwikkelaar-aflaai, Firefox Add-ons-inskrywing word voorberei",
+            "installSteps": [
+                "Laai die zip af.",
+                "Maak about:debugging oop en kies 'This Firefox'.",
+                "Klik op 'Load Temporary Add-on' en kies die zip."
+            ],
+            "note": "Firefox verwyder tydelike byvoegings wanneer dit herbegin. Vir 'n permanente installasie het jy die getekende weergawe van Firefox Add-ons nodig."
+        }
+    ],
+    "features": [
+        {
+            "title": "'n 30 px-knoppie in elke wagwoordveld",
+            "description": "'n Klein Keymoji-knoppie sit in die veld, in 'n geslote Shadow DOM wat dit van die bladsy se style skei. Die blaaier se eie oog om die wagwoord te wys bly vry, in links-na-regs- en regs-na-links-uitlegte en in enkelbladsy-toepassings. Waardes bly versteek totdat jy klik."
+        },
+        {
+            "title": "Slim wagfrase-uitweg",
+            "description": "As 'n webwerf emoji's beperk, skakel plaaslike kontroles van pattern, maxlength en wenke by die veld, plus 'n versorgde reëllys, oor na 'n ASCII-wagfrase met koppeltekens. Geen navraag verlaat jou blaaier nie."
+        },
+        {
+            "title": "Voorinstellings per webwerf, nooit wagwoorde nie",
+            "description": "Onthou per gasheernaam net modus, lengte, skeidingsteken, reëlvoorinstelling of demp. Wagwoorde, volledige URL's, navraagparameters en aanmeldbewyse word nooit gestoor nie."
+        },
+        {
+            "title": "Opsionele uitvee van die knipbord",
+            "description": "As jy dit aanskakel, word 'n gekopieerde wagwoord na 30, 60 of 120 sekondes uitgevee. Waar die blaaier dit toelaat om die knipbord te lees, laat 'n SHA-256-kontrole nuwer inhoud uit. Niks word as gewone teks gehou nie."
+        }
+    ],
+    "privacyGuarantees": [
+        {
+            "title": "Toeval uit Web Crypto",
+            "body": "crypto.getRandomValues met onbevooroordeelde verwerpingsteekproefneming, heeltemal in jou blaaier."
+        },
+        {
+            "title": "By verstek versteek",
+            "body": "Voorskoue en velde wys kolletjies totdat jy klik, en word weer kolletjies wanneer jy die veld verlaat, terugstel, ontdoen of toemaak."
+        },
+        {
+            "title": "Geen wagwoordberging nie",
+            "body": "Geskepte wagwoorde en ontdoen-stappe bestaan net in die geheue."
+        },
+        {
+            "title": "Geen netwerkversoeke nie",
+            "body": "Geen gasheertoestemmings, geen web-accessible resources, geen analise, geen rekeningsinchronisasie nie."
+        }
+    ],
+    "faq": [
+        {
+            "question": "Stoor die Keymoji-uitbreiding my wagwoorde?",
+            "answer": "Nee. Die uitbreiding stoor nooit geskepte wagwoorde, bestaande veldwaardes of aanmeldbewyse nie. Opsionele reëls per domein stoor net skeppingsinstellings soos modus, lengte en skeidingsteken, gekoppel aan die gasheernaam."
+        },
+        {
+            "question": "Is geskepte wagwoorde by verstek versteek?",
+            "answer": "Ja. Die voorskou in die opspringvenster en die wagwoordveld wys by verstek kolletjies. Geskepte waardes verskyn net wanneer jy klik om dit te wys, en word weer kolletjies wanneer jy die veld verlaat, die vorm terugstel, ontdoen of die venster toemaak."
+        },
+        {
+            "question": "Wat gebeur as 'n webwerf nie emoji-wagwoorde aanvaar nie?",
+            "answer": "Keymoji kontroleer veldpatrone, maxlength-grense en 'n plaaslike providerRules.json-lys, sonder netwerkversoeke. As emoji's nie ondersteun word nie, skakel dit outomaties oor na die plaaslike generator vir ASCII-wagfrases met koppeltekens."
+        },
+        {
+            "question": "Stuur die Keymoji-uitbreiding data na 'n bediener?",
+            "answer": "Nee. Die uitbreiding verklaar geen host_permissions of web_accessible_resources nie, maak geen netwerkversoeke nie en stel data_collection_permissions: none in sy Firefox-manifes."
+        },
+        {
+            "question": "Watter blaaiers ondersteun Keymoji?",
+            "answer": "Keymoji bied Manifest V3-pakkette vir Chromium-blaaiers (Google Chrome, Microsoft Edge, Brave) en Mozilla Firefox (140+)."
+        },
+        {
+            "question": "Hoe installeer ek die afgelaaide Keymoji-uitbreiding?",
+            "answer": "In Chrome, Edge of Brave: pak die pakket uit, skakel ontwikkelaarmodus aan op die uitbreidingsbladsy en kies 'Load unpacked'. In Firefox: maak about:debugging oop, kies 'This Firefox' en laai die zip as 'n tydelike byvoeging, wat Firefox by herbegin verwyder totdat die getekende weergawe beskikbaar is."
+        }
+    ],
+    "badges": [
+        "Manifest V3",
+        "Net plaaslik"
+    ],
+    "demo": {
+        "heading": "Probeer dit hier",
+        "caption": "Hierdie veld gebruik dieselfde generator as die uitbreiding, plaaslik op hierdie bladsy.",
+        "blockEmojiLabel": "Hierdie webwerf blokkeer emoji's",
+        "fieldLabel": "Wagwoord",
+        "placeholder": "Nog geen wagwoord nie",
+        "triggerLabel": "Skep 'n wagwoord met Keymoji",
+        "showLabel": "Wys wagwoord",
+        "hideLabel": "Versteek wagwoord",
+        "statusEmpty": "Klik op die geel knoppie in die veld.",
+        "statusMasked": "Ingevul en versteek. Gebruik die oog om dit te wys.",
+        "statusRevealed": "Sigbaar. Skep weer vir 'n nuwe een.",
+        "statusError": "Die demo kon nie 'n wagwoord in hierdie blaaier skep nie."
+    },
+    "downloads": {
+        "heading": "Laai af vir jou blaaier",
+        "lead": "Nog nie in die winkels nie. Tot dan kan jy die uitbreiding in ontwikkelaarmodus laai.",
+        "buttonLabel": "Laai zip af",
+        "stepsLabel": "Hoe om te installeer",
+        "checksumsLabel": "SHA-256-kontrolesomme"
+    },
+    "featuresSection": {
+        "heading": "Hoe dit in wagwoordvelde werk",
+        "lead": "Vier dele, almal plaaslik in jou blaaier."
+    },
+    "permissionsSection": {
+        "heading": "Elke toestemming verduidelik",
+        "lead": "Wat die uitbreiding mag doen, en hoekom dit dit nodig het.",
+        "nameLabel": "Toestemming",
+        "whyLabel": "Hoekom"
+    },
+    "permissions": [
+        {
+            "why": "Stoor jou instellings en voorinstellings per webwerf op hierdie toestel."
+        },
+        {
+            "why": "Kopieer 'n geskepte wagwoord wanneer jy op kopieer druk, en vee dit weer uit as outomatiese uitvee aan is."
+        },
+        {
+            "why": "Lees net die gasheernaam van die huidige oortjie wanneer jy die Keymoji-opspringvenster oopmaak, om jou instellings vir daardie webwerf te wys."
+        },
+        {
+            "why": "Loop op bladsye om wagwoordvelde te vind en die knoppie te plaas. Stuur niks nie: geen gasheertoestemmings, geen netwerkversoeke."
+        }
+    ],
+    "privacySection": {
+        "heading": "Privaatheid wat jy kan nagaan",
+        "policyLabel": "Lees die privaatheidsbeleid"
+    },
+    "faqSection": {
+        "heading": "Algemene vrae"
+    },
+    "cta": {
+        "heading": "Probeer Keymoji nou",
+        "body": "Geen installasie nodig nie: skep jou eerste emoji-wagwoord in die webtoep.",
+        "button": "Maak die webgenerator oop"
+    },
+    "providersSection": {
+        "heading": "Werk waar jy aanmeld",
+        "lead": "Hierdie dienste het emoji-wagwoorde in gepubliseerde toetse aanvaar. As 'n webwerf nee sê, skakel Keymoji self oor na 'n wagfrase.",
+        "listLabel": "Dienste wat emoji-wagwoorde aanvaar"
+    }
+}

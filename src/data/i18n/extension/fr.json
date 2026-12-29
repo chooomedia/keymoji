@@ -1,0 +1,158 @@
+{
+    "hero": {
+        "heading": "Extension de navigateur Keymoji",
+        "lead": "Générez des mots de passe emoji mémorables et des phrases de passe ASCII avec tirets, localement dans chaque champ de mot de passe, sur Chrome, Edge, Brave et Firefox. Masqués par défaut, aucun stockage de mot de passe, aucune requête réseau."
+    },
+    "definition": "L'extension de navigateur Keymoji est un générateur de mots de passe entièrement local sous Manifest V3 pour les navigateurs Chromium et Firefox. Elle place un déclencheur de 30x30 dans un Shadow DOM fermé, garde les mots de passe masqués par des points jusqu'au clic, passe automatiquement à une phrase de passe ASCII avec tirets grâce à des vérifications locales du DOM et au fichier providerRules.json lorsque les emojis ne sont pas acceptés, et n'effectue aucune requête réseau.",
+    "browsers": [
+        {
+            "name": "Chrome, Edge et Brave",
+            "status": "Téléchargement développeur, fiche du store en préparation",
+            "installSteps": [
+                "Téléchargez le zip et décompressez-le dans un dossier que vous conservez.",
+                "Ouvrez la page des extensions : chrome://extensions, edge://extensions ou brave://extensions.",
+                "Activez le mode développeur.",
+                "Cliquez sur « Charger l'extension non empaquetée » et choisissez le dossier décompressé."
+            ],
+            "note": "Les installations non empaquetées ne se mettent pas à jour seules. Téléchargez le nouveau zip à chaque nouvelle version."
+        },
+        {
+            "name": "Firefox 140+",
+            "status": "Téléchargement développeur, fiche Firefox Add-ons en préparation",
+            "installSteps": [
+                "Téléchargez le zip.",
+                "Ouvrez about:debugging et choisissez « Ce Firefox ».",
+                "Cliquez sur « Charger un module complémentaire temporaire » et choisissez le zip."
+            ],
+            "note": "Firefox supprime les modules temporaires au redémarrage. Une installation permanente nécessite la version signée de Firefox Add-ons."
+        }
+    ],
+    "features": [
+        {
+            "title": "Un déclencheur de 30 px dans chaque champ",
+            "description": "Un petit bouton Keymoji se place dans le champ, dans un Shadow DOM fermé qui le sépare des styles de la page. L'œil du navigateur pour afficher le mot de passe reste libre, en mise en page de gauche à droite comme de droite à gauche et dans les applications monopages. Les valeurs restent masquées jusqu'au clic."
+        },
+        {
+            "title": "Phrase de passe de secours intelligente",
+            "description": "Si un site limite les emojis, des vérifications locales de pattern, maxlength et des indications autour du champ, plus une liste de règles soignée, basculent vers une phrase de passe ASCII avec tirets. Aucune requête ne quitte votre navigateur."
+        },
+        {
+            "title": "Réglages par site, jamais de mots de passe",
+            "description": "Ne retient par nom d'hôte que le mode, la longueur, le séparateur, le préréglage de règles ou la mise en sourdine. Mots de passe, URL complètes, paramètres de requête et identifiants ne sont jamais enregistrés."
+        },
+        {
+            "title": "Effacement optionnel du presse-papiers",
+            "description": "Sur demande, un mot de passe copié est effacé après 30, 60 ou 120 secondes. Lorsque le navigateur autorise la lecture du presse-papiers, une vérification SHA-256 épargne les contenus plus récents. Rien n'est conservé en clair."
+        }
+    ],
+    "privacyGuarantees": [
+        {
+            "title": "Hasard Web Crypto",
+            "body": "crypto.getRandomValues avec échantillonnage par rejet non biaisé, entièrement dans votre navigateur."
+        },
+        {
+            "title": "Masqué par défaut",
+            "body": "Aperçus et champs restent en points jusqu'au clic, puis redeviennent des points en quittant le champ, en réinitialisant, en annulant ou en fermant."
+        },
+        {
+            "title": "Aucun stockage de mot de passe",
+            "body": "Les mots de passe générés et les états d'annulation ne vivent qu'en mémoire."
+        },
+        {
+            "title": "Aucune requête réseau",
+            "body": "Aucune autorisation d'hôte, aucune web-accessible resource, aucune analyse, aucune synchronisation de compte."
+        }
+    ],
+    "faq": [
+        {
+            "question": "L'extension Keymoji enregistre-t-elle mes mots de passe ?",
+            "answer": "Non. L'extension n'enregistre jamais les mots de passe générés, les valeurs existantes des champs ni les identifiants. Les règles optionnelles par domaine ne conservent que des paramètres de génération comme le mode, la longueur et le séparateur, associés au nom d'hôte."
+        },
+        {
+            "question": "Les mots de passe générés sont-ils masqués par défaut ?",
+            "answer": "Oui. L'aperçu de la fenêtre et le champ de mot de passe restent en points par défaut. Les valeurs générées n'apparaissent que lorsque vous cliquez pour les afficher et redeviennent des points en quittant le champ, en réinitialisant le formulaire, en annulant ou en fermant la fenêtre."
+        },
+        {
+            "question": "Que se passe-t-il si un site n'accepte pas les mots de passe emoji ?",
+            "answer": "Keymoji vérifie les patterns des champs, les limites maxlength et une liste locale providerRules.json, sans aucune requête réseau. Si les emojis ne sont pas acceptés, il passe automatiquement au générateur local de phrases de passe ASCII avec tirets."
+        },
+        {
+            "question": "L'extension Keymoji envoie-t-elle des données à un serveur ?",
+            "answer": "Non. L'extension ne déclare aucune host_permissions ni web_accessible_resources, n'effectue aucune requête réseau et définit data_collection_permissions: none dans son manifeste Firefox."
+        },
+        {
+            "question": "Quels navigateurs Keymoji prend-il en charge ?",
+            "answer": "Keymoji fournit des paquets Manifest V3 pour les navigateurs Chromium (Google Chrome, Microsoft Edge, Brave) et Mozilla Firefox (140+)."
+        },
+        {
+            "question": "Comment installer l'extension Keymoji téléchargée ?",
+            "answer": "Dans Chrome, Edge ou Brave : décompressez le paquet, activez le mode développeur sur la page des extensions et choisissez « Charger l'extension non empaquetée ». Dans Firefox : ouvrez about:debugging, choisissez « Ce Firefox » et chargez le zip comme module temporaire, que Firefox supprime au redémarrage jusqu'à la sortie de la version signée."
+        }
+    ],
+    "badges": [
+        "Manifest V3",
+        "Uniquement local"
+    ],
+    "demo": {
+        "heading": "Essayez ici",
+        "caption": "Ce champ utilise le même générateur que l'extension, localement dans cette page.",
+        "blockEmojiLabel": "Ce site bloque les emojis",
+        "fieldLabel": "Mot de passe",
+        "placeholder": "Pas encore de mot de passe",
+        "triggerLabel": "Générer un mot de passe avec Keymoji",
+        "showLabel": "Afficher le mot de passe",
+        "hideLabel": "Masquer le mot de passe",
+        "statusEmpty": "Cliquez sur le bouton jaune dans le champ.",
+        "statusMasked": "Rempli et masqué. Utilisez l'œil pour l'afficher.",
+        "statusRevealed": "Affiché. Générez à nouveau pour en obtenir un autre.",
+        "statusError": "La démo n'a pas pu générer de mot de passe dans ce navigateur."
+    },
+    "downloads": {
+        "heading": "Télécharger pour votre navigateur",
+        "lead": "Pas encore dans les stores. En attendant, chargez l'extension en mode développeur.",
+        "buttonLabel": "Télécharger le zip",
+        "stepsLabel": "Installation",
+        "checksumsLabel": "Sommes de contrôle SHA-256"
+    },
+    "featuresSection": {
+        "heading": "Comment elle fonctionne dans les champs de mot de passe",
+        "lead": "Quatre éléments, tous exécutés localement dans votre navigateur."
+    },
+    "permissionsSection": {
+        "heading": "Chaque autorisation expliquée",
+        "lead": "Ce que l'extension peut faire, et pourquoi.",
+        "nameLabel": "Autorisation",
+        "whyLabel": "Pourquoi"
+    },
+    "permissions": [
+        {
+            "why": "Enregistre vos réglages et préréglages par site sur cet appareil."
+        },
+        {
+            "why": "Copie un mot de passe généré quand vous appuyez sur copier, et l'efface si l'effacement automatique est activé."
+        },
+        {
+            "why": "Lit uniquement le nom d'hôte de l'onglet actif à l'ouverture de la fenêtre Keymoji, pour afficher vos réglages pour ce site."
+        },
+        {
+            "why": "S'exécute sur les pages pour trouver les champs de mot de passe et placer le déclencheur. N'envoie rien : aucune autorisation d'hôte, aucune requête réseau."
+        }
+    ],
+    "privacySection": {
+        "heading": "Une confidentialité vérifiable",
+        "policyLabel": "Lire la politique de confidentialité"
+    },
+    "faqSection": {
+        "heading": "Questions fréquentes"
+    },
+    "cta": {
+        "heading": "Essayez Keymoji maintenant",
+        "body": "Sans installation : générez votre premier mot de passe emoji dans l'application web.",
+        "button": "Ouvrir le générateur web"
+    },
+    "providersSection": {
+        "heading": "Fonctionne là où vous vous connectez",
+        "lead": "Ces services ont accepté des mots de passe emoji lors de tests publiés. Si un site refuse, Keymoji passe de lui-même à une phrase de passe.",
+        "listLabel": "Services qui acceptent les mots de passe emoji"
+    }
+}

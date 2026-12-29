@@ -1,11 +1,6 @@
 {
     "version": "0.2.0",
     "canonicalPath": "/extension",
-    "meta": {
-        "title": "Keymoji Extension – Local Emoji Password Generator",
-        "description": "Generate emoji passwords and ASCII passphrases locally in Chrome, Edge, Brave, and Firefox. Zero password storage, zero network calls.",
-        "keywords": "emoji password extension, local password generator chrome, firefox password generator extension, privacy-first password generator, passphrase generator extension"
-    },
     "hero": {
         "heading": "Keymoji Browser Extension",
         "lead": "Generate memorable emoji passwords and hyphenated ASCII passphrases locally inside any password field on Chrome, Edge, Brave, and Firefox. Masked by default, zero password storage, zero network calls."
@@ -171,7 +166,7 @@
         },
         {
             "name": "activeTab",
-            "why": "Temporary access to the tab you are on, granted only when you click the Keymoji toolbar button."
+            "why": "Reads only the hostname of the current tab when you open the Keymoji popup, to show your presets for that site."
         },
         {
             "name": "content script (all sites)",

@@ -5,6 +5,8 @@
     // directly before the downloads.
     import { Link } from 'svelte-routing';
     import { getHomeSectionsCopy } from '../../../data/homeSections';
+    import { currentLanguage } from '../../../stores/contentStore.js';
+    import { localizedPath } from '../../../utils/sharedHelpers';
     import HomeEditorialFaq from '../Home/HomeEditorialFaq.svelte';
     import HomeLogoMarquee from '../Home/HomeLogoMarquee.svelte';
     import ExtensionDownloads from './ExtensionDownloads.svelte';
@@ -14,8 +16,7 @@
 
     export let data;
 
-    // The page is English-only (enOnly route), like its data.
-    const authorCopy = getHomeSectionsCopy('en').author;
+    $: authorCopy = getHomeSectionsCopy($currentLanguage).author;
 </script>
 
 <div class="w-full max-w-5xl mx-auto mt-6 space-y-6">
@@ -34,7 +35,7 @@
             <p class="text-sm text-gray-800 dark:text-gray-200 leading-relaxed">{data.cta.body}</p>
         </div>
         <Link
-            to="/"
+            to={localizedPath($currentLanguage, '/')}
             class="inline-flex w-full items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-yellow-500 hover:bg-yellow-600 text-black text-sm font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-yellow-400"
         >
             {data.cta.button}

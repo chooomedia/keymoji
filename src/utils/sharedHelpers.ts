@@ -364,3 +364,13 @@ export default {
     storageHelper,
     sendAnalyticsEvent
 };
+
+/**
+ * Internal link for the current language: English stays unprefixed, every
+ * other language gets its prefix ("/privacy/" -> "/fr/privacy/", "/" -> "/fr/").
+ */
+export function localizedPath(lang: string | null | undefined, path: string): string {
+    const clean = path.startsWith('/') ? path : `/${path}`;
+    if (!lang || lang === 'en') return clean;
+    return `/${lang}${clean}`;
+}

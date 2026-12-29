@@ -1,0 +1,158 @@
+{
+    "hero": {
+        "heading": "Keymoji Browser Extension",
+        "lead": "Echad gwedh emoji ah ASCII-beth mi ilphen gwedh-sad, mi browser lín erin: Chrome, Edge, Brave, Firefox. Delu, ú-tiriol gwedh, ú-anna nad."
+    },
+    "definition": "Keymoji Browser Extension: echad gwedh mi Manifest V3, badra mi browser lín erin (Chromium, Firefox). Tîw 30x30 mi Shadow DOM. I gwedh delu nan tirich. Ir sad ú-anna emoji, providerRules.json a ASCII-beth. Ú-network request.",
+    "browsers": [
+        {
+            "name": "Chrome, Edge & Brave",
+            "status": "Developer download. Store: ú-sí.",
+            "installSteps": [
+                "Mapo i zip, a edro mi folder.",
+                "Edro extensions page: chrome://extensions, edge://extensions egor brave://extensions.",
+                "Edro Developer mode.",
+                "'Load unpacked', a newo i folder."
+            ],
+            "note": "Ú-ceria ad. Ir version vinui, mapo zip vinui."
+        },
+        {
+            "name": "Firefox 140+",
+            "status": "Developer download. Firefox Add-ons: ú-sí.",
+            "installSteps": [
+                "Mapo i zip.",
+                "Edro about:debugging, 'This Firefox'.",
+                "'Load Temporary Add-on', a newo i zip."
+            ],
+            "note": "Ir Firefox echuia, i add-on gwanna. Signed version Firefox Add-ons boe."
+        }
+    ],
+    "features": [
+        {
+            "title": "Tîw 30 px mi ilphen gwedh-sad",
+            "description": "Keymoji-tîw nîn mi sad, hollen mi Shadow DOM. I hen browser (reveal eye) ú-hollen. I gwedh delu nan tirich."
+        },
+        {
+            "title": "ASCII-beth, ir emoji ú-anner",
+            "description": "Ir sad ú-anna emoji: pattern, maxlength ah rule list, a ASCII-beth. Ú-nad avánar browser lín."
+        },
+        {
+            "title": "Hen-sad, ú-gwedh",
+            "description": "Ristatha mode, length, separator, mute erin hostname. Ú-tiriol gwedh, URL, credentials."
+        },
+        {
+            "title": "Clipboard, gwanna (optional)",
+            "description": "Ir aníral: 30, 60 egor 120 lû, i gwedh gwanna. SHA-256 ú-dagra nad vinui. Ú-plain text."
+        }
+    ],
+    "privacyGuarantees": [
+        {
+            "title": "Web Crypto",
+            "body": "crypto.getRandomValues, unbiased rejection sampling, mi browser lín erin."
+        },
+        {
+            "title": "Delu",
+            "body": "Delu nan tirich. Ir avánich, reset, undo egor close, delu ad."
+        },
+        {
+            "title": "Ú-tiriol gwedh",
+            "body": "Gwedh ah undo mi memory erin."
+        },
+        {
+            "title": "Ú-anna nad",
+            "body": "Ú-host permissions, ú-web-accessible resources, ú-analytics, ú-sync."
+        }
+    ],
+    "faq": [
+        {
+            "question": "Tiriol Keymoji Extension i gwedh nín?",
+            "answer": "Baw. Ú-tiriol gwedh, nad mi sad, credentials. Mode, length, separator erin hostname."
+        },
+        {
+            "question": "Delu i gwedh?",
+            "answer": "Ma. Popover ah gwedh-sad delu. Ir tirich, cenich. Ir avánich, reset, undo egor close, delu ad."
+        },
+        {
+            "question": "Man cerir, ir sad ú-anna gwedh emoji?",
+            "answer": "Keymoji tíra pattern, maxlength, providerRules.json; ú-network request. Ir emoji ú-anner, ASCII-beth."
+        },
+        {
+            "question": "Anna Keymoji Extension nad na server?",
+            "answer": "Baw. Ú-host_permissions, ú-web_accessible_resources, ú-network request. Firefox manifest: data_collection_permissions: none."
+        },
+        {
+            "question": "Man browser?",
+            "answer": "Chromium (Google Chrome, Microsoft Edge, Brave) ah Mozilla Firefox (140+). Manifest V3."
+        },
+        {
+            "question": "Sut panno i Keymoji Extension?",
+            "answer": "Chrome, Edge egor Brave: edro i zip, Developer mode, 'Load unpacked'. Firefox: about:debugging, 'This Firefox', i zip (temporary add-on). Ir Firefox echuia, gwanna."
+        }
+    ],
+    "badges": [
+        "Manifest V3",
+        "Mi browser erin"
+    ],
+    "demo": {
+        "heading": "Tiro sí",
+        "caption": "Sad hen badra sui i Extension, mi page hen erin.",
+        "blockEmojiLabel": "Sad hen ú-anna emoji",
+        "fieldLabel": "Gwedh",
+        "placeholder": "Ú-gwedh",
+        "triggerLabel": "Echad gwedh mi Keymoji",
+        "showLabel": "Tiro i gwedh",
+        "hideLabel": "Delio i gwedh",
+        "statusEmpty": "Tiro i tîw malen mi sad.",
+        "statusMasked": "Pannen a delu. Tiro i hen.",
+        "statusRevealed": "Cenich. Echad ad, an gwedh vinui.",
+        "statusError": "I demo ú-echant gwedh mi browser hen."
+    },
+    "downloads": {
+        "heading": "Mapo an browser lín",
+        "lead": "Ú-sí mi store. Tolo, Developer mode.",
+        "buttonLabel": "Mapo zip",
+        "stepsLabel": "Sut panno",
+        "checksumsLabel": "SHA-256 checksums"
+    },
+    "featuresSection": {
+        "heading": "Sut badra mi gwedh-sad",
+        "lead": "Canad ranath, mi browser lín erin."
+    },
+    "permissionsSection": {
+        "heading": "Ilphen permission",
+        "lead": "Man cerir i Extension, a manen.",
+        "nameLabel": "Permission",
+        "whyLabel": "Manen"
+    },
+    "permissions": [
+        {
+            "why": "Tiriol settings ah hen-sad mi ceren hen."
+        },
+        {
+            "why": "Copy i gwedh ir tirich copy; ir auto-clear, gwanna."
+        },
+        {
+            "why": "Ir edrich i Keymoji popup, hostname erin, an hen-sad."
+        },
+        {
+            "why": "Badra mi pages, an hirad gwedh-sad. Ú-anna nad: ú-host permissions, ú-network request."
+        }
+    ],
+    "privacySection": {
+        "heading": "Tirio, a cenich",
+        "policyLabel": "Tiro i polith naid"
+    },
+    "faqSection": {
+        "heading": "Maeg ganeth"
+    },
+    "cta": {
+        "heading": "Tiro Keymoji sí",
+        "body": "Ú-panno: echad gwedh emoji mi web app.",
+        "button": "Edro web"
+    },
+    "providersSection": {
+        "heading": "Badra ias minich",
+        "lead": "Sedd hain gwedh emoji ganner (published tests). Ir sad ú-anna, Keymoji ASCII-beth anna.",
+        "listLabel": "Sedd i gwedh emoji ganner"
+    }
+}

@@ -1,0 +1,158 @@
+{
+    "hero": {
+        "heading": "Keymoji 브라우저 확장 프로그램",
+        "lead": "기억하기 쉬운 이모지 비밀번호와 하이픈으로 연결된 ASCII 암호 문구를 Chrome, Edge, Brave, Firefox의 모든 비밀번호 입력란에서 로컬로 생성합니다. 기본적으로 가려지며, 비밀번호 저장도 네트워크 요청도 없습니다."
+    },
+    "definition": "Keymoji 브라우저 확장 프로그램은 Chromium 브라우저와 Firefox를 위한 완전 로컬 Manifest V3 비밀번호 생성기입니다. 닫힌 Shadow DOM 안에 30x30 버튼을 두고, 클릭하기 전까지 비밀번호를 점으로 가리며, 이모지를 지원하지 않는 곳에서는 로컬 DOM 검사와 providerRules.json 파일로 하이픈 연결 ASCII 암호 문구로 자동 전환하고, 네트워크 요청은 전혀 하지 않습니다.",
+    "browsers": [
+        {
+            "name": "Chrome, Edge, Brave",
+            "status": "개발자용 다운로드, 스토어 등록 준비 중",
+            "installSteps": [
+                "zip 파일을 내려받아 보관할 폴더에 압축을 풉니다.",
+                "확장 프로그램 페이지를 엽니다: chrome://extensions, edge://extensions 또는 brave://extensions.",
+                "개발자 모드를 켭니다.",
+                "'압축해제된 확장 프로그램을 로드합니다'를 클릭하고 압축을 푼 폴더를 선택합니다."
+            ],
+            "note": "압축을 풀어 설치한 확장 프로그램은 자동으로 업데이트되지 않습니다. 새 버전이 나오면 새 zip 파일을 내려받으세요."
+        },
+        {
+            "name": "Firefox 140+",
+            "status": "개발자용 다운로드, Firefox Add-ons 등록 준비 중",
+            "installSteps": [
+                "zip 파일을 내려받습니다.",
+                "about:debugging을 열고 '이 Firefox'를 선택합니다.",
+                "'임시 부가 기능 로드'를 클릭하고 zip 파일을 선택합니다."
+            ],
+            "note": "Firefox는 다시 시작할 때 임시 부가 기능을 제거합니다. 영구 설치에는 Firefox Add-ons의 서명된 버전이 필요합니다."
+        }
+    ],
+    "features": [
+        {
+            "title": "모든 비밀번호 입력란에 30px 버튼",
+            "description": "작은 Keymoji 버튼이 입력란 안에 놓이며, 페이지 스타일과 분리된 닫힌 Shadow DOM 안에 있습니다. 비밀번호를 보여 주는 브라우저의 눈 아이콘은 왼쪽에서 오른쪽, 오른쪽에서 왼쪽 레이아웃과 단일 페이지 앱에서도 가려지지 않습니다. 값은 클릭하기 전까지 가려져 있습니다."
+        },
+        {
+            "title": "똑똑한 암호 문구 전환",
+            "description": "사이트가 이모지를 제한하면 pattern, maxlength, 입력란 주변 힌트에 대한 로컬 검사와 엄선된 규칙 목록으로 하이픈 연결 ASCII 암호 문구로 전환합니다. 어떤 조회도 브라우저 밖으로 나가지 않습니다."
+        },
+        {
+            "title": "사이트별 설정, 비밀번호는 절대 저장 안 함",
+            "description": "호스트 이름별로 모드, 길이, 구분자, 규칙 프리셋, 음소거만 기억합니다. 비밀번호, 전체 URL, 쿼리 매개변수, 로그인 정보는 절대 저장하지 않습니다."
+        },
+        {
+            "title": "선택형 클립보드 자동 지우기",
+            "description": "켜면 복사한 비밀번호를 30초, 60초 또는 120초 후에 지웁니다. 브라우저가 클립보드 읽기를 허용하는 경우 SHA-256 검사로 더 새로운 내용은 그대로 둡니다. 평문으로 보관하는 것은 없습니다."
+        }
+    ],
+    "privacyGuarantees": [
+        {
+            "title": "Web Crypto 난수",
+            "body": "편향 없는 거부 샘플링을 쓰는 crypto.getRandomValues, 모두 브라우저 안에서 처리합니다."
+        },
+        {
+            "title": "기본적으로 가려짐",
+            "body": "미리보기와 입력란은 클릭하기 전까지 점으로 보이며, 입력란을 벗어나거나 초기화, 실행 취소, 닫기를 하면 다시 점으로 돌아갑니다."
+        },
+        {
+            "title": "비밀번호 저장 없음",
+            "body": "생성한 비밀번호와 실행 취소 상태는 메모리에만 존재합니다."
+        },
+        {
+            "title": "네트워크 요청 없음",
+            "body": "호스트 권한 없음, web-accessible resources 없음, 분석 없음, 계정 동기화 없음."
+        }
+    ],
+    "faq": [
+        {
+            "question": "Keymoji 확장 프로그램이 비밀번호를 저장하나요?",
+            "answer": "아니요. 확장 프로그램은 생성한 비밀번호, 입력란의 기존 값, 로그인 정보를 절대 저장하지 않습니다. 선택형 도메인별 규칙은 호스트 이름에 연결된 모드, 길이, 구분자 같은 생성 설정만 저장합니다."
+        },
+        {
+            "question": "생성한 비밀번호는 기본적으로 가려지나요?",
+            "answer": "네. 팝오버 미리보기와 비밀번호 입력란은 기본적으로 점으로 보입니다. 생성한 값은 보기 위해 클릭할 때만 나타나며, 입력란을 벗어나거나 양식 초기화, 실행 취소, 팝오버 닫기를 하면 다시 점으로 돌아갑니다."
+        },
+        {
+            "question": "웹사이트가 이모지 비밀번호를 받지 않으면 어떻게 되나요?",
+            "answer": "Keymoji는 입력란 패턴, maxlength 제한, 로컬 providerRules.json 목록을 네트워크 요청 없이 확인합니다. 이모지를 지원하지 않으면 하이픈 연결 ASCII 암호 문구를 만드는 로컬 생성기로 자동 전환합니다."
+        },
+        {
+            "question": "Keymoji 확장 프로그램이 서버로 데이터를 보내나요?",
+            "answer": "아니요. 확장 프로그램은 host_permissions와 web_accessible_resources를 선언하지 않고, 네트워크 요청을 하지 않으며, Firefox 매니페스트에 data_collection_permissions: none을 설정합니다."
+        },
+        {
+            "question": "Keymoji는 어떤 브라우저를 지원하나요?",
+            "answer": "Keymoji는 Chromium 브라우저(Google Chrome, Microsoft Edge, Brave)와 Mozilla Firefox(140 이상)용 Manifest V3 패키지를 제공합니다."
+        },
+        {
+            "question": "내려받은 Keymoji 확장 프로그램은 어떻게 설치하나요?",
+            "answer": "Chrome, Edge, Brave에서는 패키지의 압축을 풀고, 확장 프로그램 페이지에서 개발자 모드를 켠 뒤 '압축해제된 확장 프로그램을 로드합니다'를 선택합니다. Firefox에서는 about:debugging을 열고 '이 Firefox'를 선택한 뒤 zip 파일을 임시 부가 기능으로 로드합니다. 서명된 버전이 나오기 전까지 Firefox는 다시 시작할 때 이를 제거합니다."
+        }
+    ],
+    "badges": [
+        "Manifest V3",
+        "로컬 전용"
+    ],
+    "demo": {
+        "heading": "여기서 체험하기",
+        "caption": "이 입력란은 확장 프로그램과 같은 생성기를 이 페이지에서 로컬로 실행합니다.",
+        "blockEmojiLabel": "이 사이트는 이모지를 막습니다",
+        "fieldLabel": "비밀번호",
+        "placeholder": "아직 비밀번호가 없습니다",
+        "triggerLabel": "Keymoji로 비밀번호 생성",
+        "showLabel": "비밀번호 보기",
+        "hideLabel": "비밀번호 숨기기",
+        "statusEmpty": "입력란 안의 노란 버튼을 클릭하세요.",
+        "statusMasked": "입력되었고 가려져 있습니다. 눈 아이콘으로 보세요.",
+        "statusRevealed": "표시 중입니다. 새 비밀번호를 원하면 다시 생성하세요.",
+        "statusError": "이 브라우저에서는 데모가 비밀번호를 생성하지 못했습니다."
+    },
+    "downloads": {
+        "heading": "내 브라우저용 다운로드",
+        "lead": "아직 스토어에는 없습니다. 그때까지는 개발자 모드로 확장 프로그램을 로드할 수 있습니다.",
+        "buttonLabel": "zip 다운로드",
+        "stepsLabel": "설치 방법",
+        "checksumsLabel": "SHA-256 체크섬"
+    },
+    "featuresSection": {
+        "heading": "비밀번호 입력란에서 작동하는 방식",
+        "lead": "네 가지 구성 요소, 모두 브라우저에서 로컬로 실행됩니다."
+    },
+    "permissionsSection": {
+        "heading": "모든 권한 설명",
+        "lead": "확장 프로그램이 할 수 있는 일과 그 이유.",
+        "nameLabel": "권한",
+        "whyLabel": "용도"
+    },
+    "permissions": [
+        {
+            "why": "설정과 사이트별 프리셋을 이 기기에 저장합니다."
+        },
+        {
+            "why": "복사를 누르면 생성한 비밀번호를 복사하고, 자동 지우기가 켜져 있으면 다시 지웁니다."
+        },
+        {
+            "why": "Keymoji 팝업을 열 때 현재 탭의 호스트 이름만 읽어 그 사이트의 설정을 보여 줍니다."
+        },
+        {
+            "why": "비밀번호 입력란을 찾아 버튼을 두기 위해 페이지에서 실행됩니다. 아무것도 보내지 않습니다: 호스트 권한 없음, 네트워크 요청 없음."
+        }
+    ],
+    "privacySection": {
+        "heading": "직접 확인할 수 있는 개인정보 보호",
+        "policyLabel": "개인정보 처리방침 읽기"
+    },
+    "faqSection": {
+        "heading": "자주 묻는 질문"
+    },
+    "cta": {
+        "heading": "지금 Keymoji 사용해 보기",
+        "body": "설치 없이: 웹 앱에서 첫 이모지 비밀번호를 만들어 보세요.",
+        "button": "웹 생성기 열기"
+    },
+    "providersSection": {
+        "heading": "로그인하는 곳에서 작동합니다",
+        "lead": "이 서비스들은 공개된 테스트에서 이모지 비밀번호를 받아들였습니다. 사이트가 거부하면 Keymoji가 스스로 암호 문구로 전환합니다.",
+        "listLabel": "이모지 비밀번호를 허용하는 서비스"
+    }
+}

@@ -1,0 +1,158 @@
+{
+    "hero": {
+        "heading": "Keymoji Tarayıcı Uzantısı",
+        "lead": "Akılda kalıcı emoji şifreleri ve tireli ASCII parola ifadelerini her şifre alanında yerel olarak oluştur; Chrome, Edge, Brave ve Firefox'ta. Varsayılan olarak gizli, şifre saklama yok, ağ isteği yok."
+    },
+    "definition": "Keymoji Tarayıcı Uzantısı, Chromium tarayıcıları ve Firefox için Manifest V3 üzerinde tamamen yerel çalışan bir şifre oluşturucudur. Kapalı bir Shadow DOM içine 30x30 bir düğme yerleştirir, şifreleri tıklayana kadar noktalarla gizler, emojilerin desteklenmediği yerlerde yerel DOM kontrolleri ve providerRules.json dosyasıyla otomatik olarak tireli bir ASCII parola ifadesine geçer ve hiçbir ağ isteği yapmaz.",
+    "browsers": [
+        {
+            "name": "Chrome, Edge ve Brave",
+            "status": "Geliştirici indirmesi, mağaza sayfası hazırlanıyor",
+            "installSteps": [
+                "Zip dosyasını indir ve saklayacağın bir klasöre çıkar.",
+                "Uzantılar sayfasını aç: chrome://extensions, edge://extensions veya brave://extensions.",
+                "Geliştirici modunu aç.",
+                "'Paketlenmemiş öğe yükle'ye tıkla ve çıkarılan klasörü seç."
+            ],
+            "note": "Paketlenmemiş kurulumlar kendiliğinden güncellenmez. Yeni sürüm çıktığında yeni zip dosyasını indir."
+        },
+        {
+            "name": "Firefox 140+",
+            "status": "Geliştirici indirmesi, Firefox Add-ons sayfası hazırlanıyor",
+            "installSteps": [
+                "Zip dosyasını indir.",
+                "about:debugging sayfasını aç ve 'Bu Firefox'u seç.",
+                "'Geçici eklenti yükle'ye tıkla ve zip dosyasını seç."
+            ],
+            "note": "Firefox yeniden başlatıldığında geçici eklentileri kaldırır. Kalıcı kurulum için Firefox Add-ons'taki imzalı sürüm gerekir."
+        }
+    ],
+    "features": [
+        {
+            "title": "Her şifre alanında 30 px'lik bir düğme",
+            "description": "Küçük bir Keymoji düğmesi alanın içinde, onu sayfanın stillerinden ayıran kapalı bir Shadow DOM içinde durur. Tarayıcının şifreyi gösteren gözü soldan sağa ve sağdan sola düzenlerde ve tek sayfalı uygulamalarda serbest kalır. Değerler tıklayana kadar gizli kalır."
+        },
+        {
+            "title": "Akıllı parola ifadesi yedeği",
+            "description": "Bir site emojileri kısıtlarsa pattern, maxlength ve alan yakınındaki ipuçlarının yerel kontrolleri ile özenle hazırlanmış bir kural listesi tireli bir ASCII parola ifadesine geçer. Hiçbir sorgu tarayıcından çıkmaz."
+        },
+        {
+            "title": "Site başına ayarlar, asla şifre değil",
+            "description": "Ana bilgisayar adı başına yalnızca modu, uzunluğu, ayırıcıyı, kural ön ayarını veya sessize almayı hatırlar. Şifreler, tam URL'ler, sorgu parametreleri ve oturum bilgileri asla saklanmaz."
+        },
+        {
+            "title": "İsteğe bağlı pano temizleme",
+            "description": "İstersen kopyalanan bir şifre 30, 60 veya 120 saniye sonra silinir. Tarayıcının panoyu okumaya izin verdiği yerlerde bir SHA-256 kontrolü daha yeni içeriklere dokunmaz. Hiçbir şey düz metin olarak tutulmaz."
+        }
+    ],
+    "privacyGuarantees": [
+        {
+            "title": "Web Crypto rastgeleliği",
+            "body": "Yansız reddetme örneklemeli crypto.getRandomValues, tamamen tarayıcında."
+        },
+        {
+            "title": "Varsayılan olarak gizli",
+            "body": "Önizlemeler ve alanlar tıklayana kadar nokta gösterir; alandan çıkınca, sıfırlayınca, geri alınca veya kapatınca yeniden noktaya döner."
+        },
+        {
+            "title": "Şifre saklama yok",
+            "body": "Oluşturulan şifreler ve geri alma durumları yalnızca bellekte yaşar."
+        },
+        {
+            "title": "Ağ isteği yok",
+            "body": "Ana bilgisayar izni yok, web-accessible resources yok, analiz yok, hesap eşitleme yok."
+        }
+    ],
+    "faq": [
+        {
+            "question": "Keymoji uzantısı şifrelerimi saklar mı?",
+            "answer": "Hayır. Uzantı oluşturulan şifreleri, alanlardaki mevcut değerleri veya oturum bilgilerini asla saklamaz. İsteğe bağlı alan adı kuralları yalnızca ana bilgisayar adına bağlı mod, uzunluk ve ayırıcı gibi oluşturma ayarlarını saklar."
+        },
+        {
+            "question": "Oluşturulan şifreler varsayılan olarak gizli mi?",
+            "answer": "Evet. Açılır penceredeki önizleme ve şifre alanı varsayılan olarak nokta gösterir. Oluşturulan değerler yalnızca göstermek için tıkladığında görünür ve alandan çıkınca, formu sıfırlayınca, geri alınca veya pencereyi kapatınca yeniden noktaya döner."
+        },
+        {
+            "question": "Bir site emoji şifreleri kabul etmezse ne olur?",
+            "answer": "Keymoji alan kalıplarını, maxlength sınırlarını ve yerel bir providerRules.json listesini ağ isteği olmadan kontrol eder. Emojiler desteklenmiyorsa otomatik olarak tireli ASCII parola ifadeleri için yerel oluşturucuya geçer."
+        },
+        {
+            "question": "Keymoji uzantısı bir sunucuya veri gönderir mi?",
+            "answer": "Hayır. Uzantı host_permissions ve web_accessible_resources bildirmez, ağ isteği yapmaz ve Firefox manifestinde data_collection_permissions: none ayarlar."
+        },
+        {
+            "question": "Keymoji hangi tarayıcıları destekler?",
+            "answer": "Keymoji, Chromium tarayıcıları (Google Chrome, Microsoft Edge, Brave) ve Mozilla Firefox (140+) için Manifest V3 paketleri sunar."
+        },
+        {
+            "question": "İndirilen Keymoji uzantısını nasıl kurarım?",
+            "answer": "Chrome, Edge veya Brave'de: paketi çıkar, uzantılar sayfasında geliştirici modunu aç ve 'Paketlenmemiş öğe yükle'yi seç. Firefox'ta: about:debugging sayfasını aç, 'Bu Firefox'u seç ve zip dosyasını geçici eklenti olarak yükle; imzalı sürüm çıkana kadar Firefox bunu yeniden başlatmada kaldırır."
+        }
+    ],
+    "badges": [
+        "Manifest V3",
+        "Yalnızca yerel"
+    ],
+    "demo": {
+        "heading": "Burada dene",
+        "caption": "Bu alan, uzantının kullandığı aynı oluşturucuyu bu sayfada yerel olarak çalıştırır.",
+        "blockEmojiLabel": "Bu site emojileri engelliyor",
+        "fieldLabel": "Şifre",
+        "placeholder": "Henüz şifre yok",
+        "triggerLabel": "Keymoji ile şifre oluştur",
+        "showLabel": "Şifreyi göster",
+        "hideLabel": "Şifreyi gizle",
+        "statusEmpty": "Alanın içindeki sarı düğmeye tıkla.",
+        "statusMasked": "Dolduruldu ve gizlendi. Göstermek için gözü kullan.",
+        "statusRevealed": "Görünüyor. Yenisi için tekrar oluştur.",
+        "statusError": "Demo bu tarayıcıda şifre oluşturamadı."
+    },
+    "downloads": {
+        "heading": "Tarayıcın için indir",
+        "lead": "Henüz mağazalarda değil. O zamana kadar uzantıyı geliştirici modunda yükleyebilirsin.",
+        "buttonLabel": "Zip indir",
+        "stepsLabel": "Nasıl kurulur",
+        "checksumsLabel": "SHA-256 sağlama toplamları"
+    },
+    "featuresSection": {
+        "heading": "Şifre alanlarında nasıl çalışır",
+        "lead": "Dört parça, hepsi tarayıcında yerel olarak çalışır."
+    },
+    "permissionsSection": {
+        "heading": "Her izin açıklandı",
+        "lead": "Uzantının ne yapabileceği ve neden buna ihtiyaç duyduğu.",
+        "nameLabel": "İzin",
+        "whyLabel": "Neden"
+    },
+    "permissions": [
+        {
+            "why": "Ayarlarını ve site başına ön ayarlarını bu cihazda saklar."
+        },
+        {
+            "why": "Kopyala'ya bastığında oluşturulan şifreyi kopyalar ve otomatik temizleme açıksa yeniden siler."
+        },
+        {
+            "why": "Keymoji açılır penceresini açtığında yalnızca geçerli sekmenin ana bilgisayar adını okur, o sitenin ayarlarını göstermek için."
+        },
+        {
+            "why": "Şifre alanlarını bulmak ve düğmeyi yerleştirmek için sayfalarda çalışır. Hiçbir şey göndermez: ana bilgisayar izni yok, ağ isteği yok."
+        }
+    ],
+    "privacySection": {
+        "heading": "Kontrol edebileceğin gizlilik",
+        "policyLabel": "Gizlilik politikasını oku"
+    },
+    "faqSection": {
+        "heading": "Sık sorulan sorular"
+    },
+    "cta": {
+        "heading": "Keymoji'yi şimdi dene",
+        "body": "Kurulum gerekmez: ilk emoji şifreni web uygulamasında oluştur.",
+        "button": "Web oluşturucuyu aç"
+    },
+    "providersSection": {
+        "heading": "Giriş yaptığın yerlerde çalışır",
+        "lead": "Bu hizmetler yayımlanmış testlerde emoji şifreleri kabul etti. Bir site hayır derse Keymoji kendiliğinden bir parola ifadesine geçer.",
+        "listLabel": "Emoji şifreleri kabul eden hizmetler"
+    }
+}

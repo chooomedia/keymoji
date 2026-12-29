@@ -63,7 +63,7 @@ function startServer(dir) {
     return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(server)));
 }
 
-const PAGES = ['/', '/contact/', '/blog/', '/extension/', '/blog/emoji-passwords/', '/de-CH/contact/'];
+const PAGES = ['/', '/contact/', '/blog/', '/extension/', '/fr/extension/', '/blog/emoji-passwords/', '/de-CH/contact/'];
 
 test(
     'H1-Handoff: nie mehr als ein h1 im DOM, nach dem Handoff genau einer',
@@ -119,7 +119,8 @@ test(
                         lang: l.getAttribute('hreflang') || '',
                         href: l.getAttribute('href') || ''
                     }));
-                    const isEnOnly = pp === '/blog/' || pp === '/blog/emoji-passwords/' || pp === '/extension/';
+                    // /extension/ is localized since 29.12.2026 and carries hreflang.
+                    const isEnOnly = pp === '/blog/' || pp === '/blog/emoji-passwords/';
                     return {
                         ...window.__h1,
                         final: document.querySelectorAll('h1').length,
@@ -129,7 +130,7 @@ test(
                         badHreflang: isEnOnly
                             ? hreflangLinks.length
                             : hreflangLinks.filter(l =>
-                                  /keymoji\.wtf\/(de|de-CH|nl|es|it|fr|pl|ru|tr|af|ja|ko)\/(de-CH|blog|extension)/.test(
+                                  /keymoji\.wtf\/(de|de-CH|nl|es|it|fr|pl|ru|tr|af|ja|ko)\/(de-CH|blog)/.test(
                                       l.href
                                   )
                               ).length

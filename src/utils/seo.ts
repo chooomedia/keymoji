@@ -133,7 +133,8 @@ export function generateAlternateUrls(url: string): AlternateUrl[] {
 
     // English-only routes have no localized counterparts and must not emit
     // hreflang alternates (prevents 404 targets and homepage hreflang leaks).
-    const englishOnlyPrefixes = ['/blog', '/extension', '/author', '/impressum'];
+    // /extension/ is localized since 29.12.2026 (src/data/i18n/extension).
+    const englishOnlyPrefixes = ['/blog', '/author', '/impressum'];
     if (
         englishOnlyPrefixes.some(
             prefix => cleanPath === prefix || cleanPath.startsWith(`${prefix}/`)

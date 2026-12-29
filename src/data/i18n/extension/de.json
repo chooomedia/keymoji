@@ -1,0 +1,158 @@
+{
+    "hero": {
+        "heading": "Keymoji Browser-Extension",
+        "lead": "Erzeuge einprägsame Emoji-Passwörter und ASCII-Passphrasen mit Bindestrichen lokal in jedem Passwortfeld, in Chrome, Edge, Brave und Firefox. Standardmäßig verborgen, keine Passwort-Speicherung, keine Netzwerkanfragen."
+    },
+    "definition": "Die Keymoji Browser-Extension ist ein rein lokaler Passwort-Generator auf Manifest V3 für Chromium-Browser und Firefox. Sie setzt einen 30x30-Auslöser in einem geschlossenen Shadow DOM ins Passwortfeld, hält Passwörter als Punkte verborgen, bis du klickst, wechselt per lokaler DOM-Prüfung und kuratierter providerRules.json automatisch zu einer ASCII-Passphrase mit Bindestrichen, wo Emojis nicht erlaubt sind, und stellt keine Netzwerkanfragen.",
+    "browsers": [
+        {
+            "name": "Chrome, Edge & Brave",
+            "status": "Entwickler-Download, Store-Eintrag in Vorbereitung",
+            "installSteps": [
+                "Lade die Zip-Datei herunter und entpacke sie in einen Ordner, den du behältst.",
+                "Öffne die Erweiterungsseite: chrome://extensions, edge://extensions oder brave://extensions.",
+                "Schalte den Entwicklermodus ein.",
+                "Klicke auf „Entpackte Erweiterung laden“ und wähle den entpackten Ordner."
+            ],
+            "note": "Entpackte Installationen aktualisieren sich nicht selbst. Lade bei einer neuen Version die neue Zip-Datei herunter."
+        },
+        {
+            "name": "Firefox 140+",
+            "status": "Entwickler-Download, Eintrag bei Firefox Add-ons in Vorbereitung",
+            "installSteps": [
+                "Lade die Zip-Datei herunter.",
+                "Öffne about:debugging und wähle „Dieser Firefox“.",
+                "Klicke auf „Temporäres Add-on laden“ und wähle die Zip-Datei."
+            ],
+            "note": "Firefox entfernt temporäre Add-ons beim Neustart. Für eine dauerhafte Installation brauchst du die signierte Version von Firefox Add-ons."
+        }
+    ],
+    "features": [
+        {
+            "title": "Ein 30-px-Auslöser in jedem Passwortfeld",
+            "description": "Ein kleiner Keymoji-Button sitzt im Feld, in einem geschlossenen Shadow DOM, das ihn von den Styles der Seite trennt. Das Auge des Browsers zum Anzeigen bleibt frei, in Links-nach-rechts- und Rechts-nach-links-Layouts und in Single-Page-Apps. Werte bleiben verborgen, bis du klickst."
+        },
+        {
+            "title": "Kluge Passphrasen-Alternative",
+            "description": "Schränkt eine Seite Emojis ein, wechseln lokale Prüfungen von pattern, maxlength und Hinweisen am Feld plus eine kuratierte Regelliste zu einer ASCII-Passphrase mit Bindestrichen. Keine Abfrage verlässt deinen Browser."
+        },
+        {
+            "title": "Vorgaben pro Seite, nie Passwörter",
+            "description": "Merkt sich pro Hostname nur Modus, Länge, Trennzeichen, Regel-Vorgabe oder Stummschaltung. Passwörter, vollständige URLs, Query-Parameter und Zugangsdaten werden nie gespeichert."
+        },
+        {
+            "title": "Optionales Leeren der Zwischenablage",
+            "description": "Auf Wunsch wird ein kopiertes Passwort nach 30, 60 oder 120 Sekunden gelöscht. Wo der Browser das Lesen der Zwischenablage erlaubt, lässt eine SHA-256-Prüfung neuere Inhalte in Ruhe. Nichts wird im Klartext gespeichert."
+        }
+    ],
+    "privacyGuarantees": [
+        {
+            "title": "Zufall aus Web Crypto",
+            "body": "crypto.getRandomValues mit unverzerrtem Rejection Sampling, komplett in deinem Browser."
+        },
+        {
+            "title": "Standardmäßig verborgen",
+            "body": "Vorschau und Feld zeigen Punkte, bis du klickst, und werden beim Verlassen, Zurücksetzen, Rückgängigmachen oder Schließen wieder zu Punkten."
+        },
+        {
+            "title": "Keine Passwort-Speicherung",
+            "body": "Erzeugte Passwörter und Rückgängig-Stände liegen nur im Arbeitsspeicher."
+        },
+        {
+            "title": "Keine Netzwerkanfragen",
+            "body": "Keine Host-Berechtigungen, keine web-accessible resources, keine Analyse, kein Konto-Abgleich."
+        }
+    ],
+    "faq": [
+        {
+            "question": "Speichert die Keymoji Browser-Extension meine Passwörter?",
+            "answer": "Nein. Die Extension speichert weder erzeugte Passwörter noch vorhandene Feldwerte oder Zugangsdaten. Optionale Regeln pro Domain speichern nur Erzeugungs-Parameter wie Modus, Länge und Trennzeichen, zugeordnet zum Hostnamen."
+        },
+        {
+            "question": "Sind erzeugte Passwörter im Browser standardmäßig verborgen?",
+            "answer": "Ja. Die Vorschau im Popover und das Passwortfeld zeigen standardmäßig Punkte. Erzeugte Werte erscheinen nur, wenn du zum Anzeigen klickst, und werden beim Verlassen des Felds, Zurücksetzen des Formulars, Rückgängigmachen oder Schließen des Popovers wieder zu Punkten."
+        },
+        {
+            "question": "Was passiert, wenn eine Website keine Emoji-Passwörter akzeptiert?",
+            "answer": "Keymoji prüft pattern-Vorgaben, maxlength-Grenzen und eine kuratierte lokale providerRules.json, ohne Netzwerkanfragen. Werden Emojis nicht unterstützt, wechselt Keymoji automatisch zum lokalen Generator für ASCII-Passphrasen mit Bindestrichen."
+        },
+        {
+            "question": "Sendet die Keymoji-Extension Daten an einen Server?",
+            "answer": "Nein. Die Extension deklariert keine host_permissions und keine web_accessible_resources, stellt keine Netzwerkanfragen und setzt im Firefox-Manifest data_collection_permissions: none."
+        },
+        {
+            "question": "Welche Browser unterstützt Keymoji?",
+            "answer": "Keymoji bietet Manifest-V3-Pakete für Chromium-Browser (Google Chrome, Microsoft Edge, Brave) und Mozilla Firefox (ab 140)."
+        },
+        {
+            "question": "Wie installiere ich die heruntergeladene Keymoji-Extension?",
+            "answer": "In Chrome, Edge oder Brave: Paket entpacken, auf der Erweiterungsseite den Entwicklermodus einschalten und „Entpackte Erweiterung laden“ wählen. In Firefox: about:debugging öffnen, „Dieser Firefox“ wählen und die Zip-Datei als temporäres Add-on laden. Firefox entfernt es beim Neustart, bis die signierte Store-Version verfügbar ist."
+        }
+    ],
+    "badges": [
+        "Manifest V3",
+        "Nur lokal"
+    ],
+    "demo": {
+        "heading": "Hier ausprobieren",
+        "caption": "Dieses Feld nutzt denselben Generator wie die Extension, lokal auf dieser Seite.",
+        "blockEmojiLabel": "Diese Seite blockiert Emojis",
+        "fieldLabel": "Passwort",
+        "placeholder": "Noch kein Passwort",
+        "triggerLabel": "Passwort mit Keymoji erzeugen",
+        "showLabel": "Passwort anzeigen",
+        "hideLabel": "Passwort verbergen",
+        "statusEmpty": "Klicke auf den gelben Button im Feld.",
+        "statusMasked": "Eingetragen und verborgen. Mit dem Auge anzeigen.",
+        "statusRevealed": "Angezeigt. Erneut erzeugen für ein neues.",
+        "statusError": "Die Demo konnte in diesem Browser kein Passwort erzeugen."
+    },
+    "downloads": {
+        "heading": "Download für deinen Browser",
+        "lead": "Noch nicht in den Stores. Bis dahin lädst du die Extension im Entwicklermodus.",
+        "buttonLabel": "Zip herunterladen",
+        "stepsLabel": "So installierst du sie",
+        "checksumsLabel": "SHA-256-Prüfsummen"
+    },
+    "featuresSection": {
+        "heading": "So arbeitet sie im Passwortfeld",
+        "lead": "Vier Bausteine, alle lokal in deinem Browser."
+    },
+    "permissionsSection": {
+        "heading": "Jede Berechtigung erklärt",
+        "lead": "Was die Extension darf und wofür sie es braucht.",
+        "nameLabel": "Berechtigung",
+        "whyLabel": "Wofür"
+    },
+    "permissions": [
+        {
+            "why": "Speichert deine Einstellungen und Vorgaben pro Seite auf diesem Gerät."
+        },
+        {
+            "why": "Kopiert ein erzeugtes Passwort, wenn du auf Kopieren drückst, und löscht es wieder, wenn das automatische Leeren an ist."
+        },
+        {
+            "why": "Liest beim Öffnen des Keymoji-Popups nur den Hostnamen des aktuellen Tabs, um deine Vorgaben für diese Seite zu zeigen."
+        },
+        {
+            "why": "Läuft auf Seiten, um Passwortfelder zu finden und den Auslöser zu setzen. Sendet nichts: keine Host-Berechtigungen, keine Netzwerkanfragen."
+        }
+    ],
+    "privacySection": {
+        "heading": "Datenschutz, den du prüfen kannst",
+        "policyLabel": "Datenschutzerklärung lesen"
+    },
+    "faqSection": {
+        "heading": "Häufige Fragen"
+    },
+    "cta": {
+        "heading": "Keymoji jetzt ausprobieren",
+        "body": "Ohne Installation: Erzeuge dein erstes Emoji-Passwort in der Web-App.",
+        "button": "Web-Generator öffnen"
+    },
+    "providersSection": {
+        "heading": "Funktioniert dort, wo du dich anmeldest",
+        "lead": "Diese Dienste haben Emoji-Passwörter in veröffentlichten Tests akzeptiert. Sagt eine Seite nein, wechselt Keymoji von selbst zu einer Passphrase.",
+        "listLabel": "Dienste, die Emoji-Passwörter akzeptieren"
+    }
+}
