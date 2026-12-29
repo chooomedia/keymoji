@@ -102,7 +102,7 @@
             <slot name="before-content" />
 
             <!-- Main Content Box - Mit Hintergrund für Modularität -->
-            <div class="content-wrapper p-4 w-full md:w-27 rounded-2xl backdrop-blur-sm bg-creme-500 dark:bg-aubergine-80 backdrop-opacity-60 shadow-xl">
+            <div class="content-wrapper p-4 w-full md:w-27 rounded-2xl rounded-t-5xl backdrop-blur-sm bg-creme-500 dark:bg-aubergine-80 backdrop-opacity-60 shadow-xl">
                 <slot />
             </div>
 

@@ -286,7 +286,8 @@ module.exports = {
                 71: '71px'
             },
             borderRadius: {
-                '4xl': '2rem'
+                '4xl': '2rem',
+                '5xl': '2.5rem'
             },
             inset: {
                 m41: '-41px',
