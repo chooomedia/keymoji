@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // scripts/inject-csp-hashes.js
 //
-// Ergänzt die Content-Security-Policy (Content-Security-Policy-Report-Only)
+// Ergänzt die Content-Security-Policy (erzwungen oder Report-Only)
 // in der .htaccess um sha256-Hashes aller ausführbaren Inline-Scripts, die im
 // Buildvorkommen (HTML-Dateien unter buildDir) stehen.
 //
@@ -9,7 +9,7 @@
 //   node scripts/inject-csp-hashes.js build/.htaccess build
 //
 // Warum: Die Policy bleibt als einzige Quelle in deploy/htaccess.conf
-// (Report-Only, kein Enforce). Inline-Scripts dürfen ohne 'unsafe-inline'
+// (seit 29.12.2026 erzwungen). Inline-Scripts dürfen ohne 'unsafe-inline'
 // nur über Hashes laufen; die Hashes entstehen hier aus dem fertigen Build,
 // damit sie exakt zum ausgelieferten HTML passen. Datenblöcke
 // (type="application/ld+json", type="application/json") sind keine
@@ -22,7 +22,8 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-const CSP_LINE_RE = /Header set Content-Security-Policy-Report-Only "([^"]*)"/;
+// Gilt für die erzwungene Policy und für Report-Only; Gruppe 1 ist die Policy.
+const CSP_LINE_RE = /Header set Content-Security-Policy(?:-Report-Only)? "([^"]*)"/;
 const INLINE_SCRIPT_RE = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
 // Nur diese Typen (bzw. kein Typ) sind ausführbarer JavaScript-Code.
 const EXECUTABLE_TYPE_RE = /^(?:text\/javascript|application\/javascript|module)$/i;
@@ -79,7 +80,7 @@ function main() {
     const lineMatch = content.match(CSP_LINE_RE);
     if (!lineMatch) {
         console.error(
-            '❌ [csp-hashes] Keine "Header set Content-Security-Policy-Report-Only"-Zeile gefunden.'
+            '❌ [csp-hashes] Keine "Header set Content-Security-Policy"-Zeile gefunden.'
         );
         process.exit(1);
     }
@@ -111,9 +112,9 @@ function main() {
     sources.push(...missing.map(quoted));
     const newScriptSrc = `script-src ${sources.join(' ')}`;
     const newPolicy = policy.replace(/script-src\s+[^;]+/, newScriptSrc);
-    const updated = content.replace(
-        CSP_LINE_RE,
-        `Header set Content-Security-Policy-Report-Only "${newPolicy}"`
+    // Header-Namen beibehalten, nur die Policy in Anführungszeichen ersetzen.
+    const updated = content.replace(CSP_LINE_RE, (line, oldPolicy) =>
+        line.replace(`"${oldPolicy}"`, `"${newPolicy}"`)
     );
     fs.writeFileSync(htaccessPath, updated);
     console.log(

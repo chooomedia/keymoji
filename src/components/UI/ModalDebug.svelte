@@ -1,5 +1,6 @@
 <!-- src/components/UI/ModalDebug.svelte -->
 <script>
+    import { BROWSER_ICONS } from '../../data/browserIcons';
     import { createEventDispatcher } from 'svelte';
     import { slide, fade } from 'svelte/transition';
     import { 
@@ -43,12 +44,7 @@
     const EDGE_EXTENSION_URL = 'https://microsoftedge.microsoft.com/addons/';
     const FIREFOX_EXTENSION_URL = 'https://addons.mozilla.org/firefox/';
 
-    const browserIcons = {
-        chrome: 'https://upload.wikimedia.org/wikipedia/commons/e/e1/Google_Chrome_icon_%28February_2022%29.svg',
-        edge: 'https://upload.wikimedia.org/wikipedia/commons/9/98/Microsoft_Edge_logo_%282019%29.svg',
-        firefox: 'https://upload.wikimedia.org/wikipedia/commons/a/a0/Firefox_logo%2C_2019.svg',
-        brave: 'https://upload.wikimedia.org/wikipedia/commons/9/9d/Brave_lion_icon.svg'
-    };
+    const browserIcons = BROWSER_ICONS;
 
     // Active tab state
     let activeTab = 'account';
