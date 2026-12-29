@@ -18,6 +18,7 @@ const SOURCE_PATHS = [
     '.nvmrc',
     'package.json',
     'package-lock.json',
+    'tsconfig.json',
     'webpack/extension.js',
     'src/extension',
     'public/emojisArray.json',
