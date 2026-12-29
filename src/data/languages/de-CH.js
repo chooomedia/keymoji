@@ -18,7 +18,7 @@ export default {
         closeMainMenu: 'Hauptmenü schliesse'
     },
     index: {
-        pageTitle: 'Emoji Passwort Generator',
+        pageTitle: 'Emoji-Passwort-Generator Schweiz',
         pageDescription:
             '🔑 Iiprägsammi Passwörter, kei Ufwand. 🎯 Starki Emoji-Sequenze. 🌍 15+ Sprache. 🔒 DSGVO-konform.',
         pageKeywords:

@@ -15,7 +15,8 @@
     import { fade } from 'svelte/transition';
     import { cubicInOut } from 'svelte/easing';
     import { Link, navigate } from 'svelte-routing';
-    import { updateSeo } from '../../stores/seoStore';
+    import { setPageMeta } from '../../stores/seoStore';
+    import { blogDocumentTitle } from '../../utils/blogTitle';
     import { fetchBlogPost, fetchBlogPosts } from '../../utils/blogApi';
     import { getBlogUrl, getBlogShareUrl, getHomeUrl } from '../../utils/blogNavigation';
     import { blogLikesStore } from '../../stores/blogLikesStore';
@@ -24,7 +25,6 @@
     import BlogPostImage from './BlogPostImage.svelte';
     import BlogPostMeta from './BlogPostMeta.svelte';
     import ShareButtons from './ShareButtons.svelte';
-    import { formatCanonicalUrl } from '../../utils/seo';
     import { BLOG_CATEGORIES, pillarUrl } from '../../data/blogCategories';
     import BlogPostSkeleton from './BlogPostSkeleton.svelte';
     import { navigateToBlogPost } from '../../utils/blogNavigation';
@@ -158,14 +158,10 @@
                 }
         
         // Update SEO for blog post
-          const canonicalUrl = formatCanonicalUrl(window.location.pathname);
-          updateSeo({
-            title: post.title,
-            description: post.excerpt || (post.content ? post.content.replace(/<[^>]*>/g, '').substring(0, 160) : ''),
-            url: window.location.pathname,
-            pageType: 'blog',
-            image: post.image,
-            canonical: canonicalUrl
+          setPageMeta({
+            path: window.location.pathname,
+            title: blogDocumentTitle(post.title),
+            description: post.excerpt || (post.content ? post.content.replace(/<[^>]*>/g, '').substring(0, 160) : '')
           });
           
           // JSON-LD (BlogPosting + BreadcrumbList) steht bereits im statischen
@@ -181,12 +177,10 @@
           // Server liefert bei unbekannten Slugs 404/410, aber wenn die SPA
           // diesen Zweig je mit HTTP 200 erreicht, darf die Seite nicht
           // indexiert werden (E1).
-          updateSeo({
+          setPageMeta({
+            path: window.location.pathname,
             title: postNotFoundText,
             description: postNotFoundText,
-            url: window.location.pathname,
-            pageType: 'blog',
-            canonical: formatCanonicalUrl(window.location.pathname),
             noindex: true
           });
         }

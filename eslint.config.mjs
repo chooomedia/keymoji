@@ -69,7 +69,7 @@ export default tseslint.config(
     },
     {
         // Shared CommonJS modules inside src/ used by both browser and Node.
-        files: ['src/utils/seoFacts.js', 'src/utils/extensionLandingI18n.js'],
+        files: ['src/utils/seoFacts.js', 'src/utils/extensionLandingI18n.js', 'src/utils/blogTitle.js'],
         languageOptions: {
             sourceType: 'commonjs',
             globals: { ...globals.node }

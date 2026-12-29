@@ -6,19 +6,16 @@
     // scripts/generate-static-routes.js (Person-JSON-LD für Crawler).
     import { onMount } from 'svelte';
     import { Link } from 'svelte-routing';
-    import { updateSeo } from '../../stores/seoStore';
+    import { setPageMeta } from '../../stores/seoStore';
     import PageLayout from '../Layout/PageLayout.svelte';
     import AuthorAvatar from '../UI/AuthorAvatar.svelte';
     import { AUTHOR } from '../../data/author';
-    import { formatCanonicalUrl } from '../../utils/seo';
 
     onMount(() => {
-        updateSeo({
+        setPageMeta({
+            path: window.location.pathname,
             title: `${AUTHOR.name} - ${AUTHOR.jobTitle}`,
-            description: AUTHOR.metaDescription,
-            url: window.location.pathname,
-            pageType: 'blog',
-            canonical: formatCanonicalUrl(window.location.pathname)
+            description: AUTHOR.metaDescription
         });
 
         // Person + BreadcrumbList (JSON-LD) stehen im statischen Shell-HTML
