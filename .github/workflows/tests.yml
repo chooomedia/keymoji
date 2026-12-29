@@ -15,18 +15,43 @@ concurrency:
     cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+    secret-scan:
+        name: Secret Scan
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: Checkout code (full history)
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  fetch-depth: 0
+                  persist-credentials: false
+
+            # gitleaks als offizielles Release-Binary, per SHA-256 geprüft
+            # (keine Drittanbieter-Action). Falsch-Positive: .gitleaksignore.
+            - name: Install gitleaks
+              env:
+                  GITLEAKS_VERSION: 8.30.1
+                  GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+              run: |
+                  curl -sSfL -o gitleaks.tgz "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+                  echo "${GITLEAKS_SHA256}  gitleaks.tgz" | sha256sum -c -
+                  tar -xzf gitleaks.tgz gitleaks
+
+            - name: Scan git history
+              run: ./gitleaks git --redact --no-banner --exit-code 1 .
+
     typecheck:
         name: TypeScript Check
         runs-on: ubuntu-latest
 
         steps:
             - name: Checkout code
-              uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
             - name: Setup Node.js
-              uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+              uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
               with:
-                  node-version: '20.x'
+                  node-version-file: '.nvmrc'
                   cache: 'npm'
 
             - name: Install dependencies
@@ -41,12 +66,12 @@ jobs:
 
         steps:
             - name: Checkout code
-              uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
             - name: Setup Node.js
-              uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+              uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
               with:
-                  node-version: '20.x'
+                  node-version-file: '.nvmrc'
                   cache: 'npm'
 
             - name: Install dependencies
@@ -101,7 +126,7 @@ jobs:
         # 0afc95b (4-px-Rand der Sektionskarten) - nur / (Höhe von main).
         steps:
             - name: Checkout head
-              uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
             - name: Checkout reference tree (baseline 0afc95b)
               # actions/checkout löst rohe SHAs nicht auf (Branch/Tag-Check);
@@ -111,9 +136,9 @@ jobs:
                 git worktree add ref-tree FETCH_HEAD
 
             - name: Setup Node.js
-              uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+              uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
               with:
-                node-version: '20.x'
+                node-version-file: '.nvmrc'
                 cache: 'npm'
 
             - name: Install dependencies (head)
@@ -154,7 +179,7 @@ jobs:
 
             - name: Upload footer alignment screenshots
               if: always()
-              uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
               with:
                 name: footer-alignment-screenshots
                 path: docs/audit/screenshots/package1/after
@@ -167,7 +192,7 @@ jobs:
 
             - name: Upload blog column screenshots
               if: always()
-              uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
               with:
                 name: blog-column-screenshots
                 path: docs/audit/screenshots/blogcolumn/after
@@ -180,7 +205,7 @@ jobs:
 
             - name: Upload scrollbar screenshots
               if: always()
-              uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
               with:
                 name: scrollbar-screenshots
                 path: docs/audit/screenshots/scrollbar/after
@@ -193,7 +218,7 @@ jobs:
 
             - name: Upload blog image screenshots
               if: always()
-              uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
               with:
                 name: blog-image-screenshots
                 path: docs/audit/screenshots/blogimages/after
@@ -205,12 +230,12 @@ jobs:
 
         steps:
             - name: Checkout code
-              uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
             - name: Setup Node.js
-              uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+              uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
               with:
-                  node-version: '20.x'
+                  node-version-file: '.nvmrc'
                   cache: 'npm'
 
             - name: Install dependencies

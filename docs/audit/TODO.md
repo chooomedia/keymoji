@@ -221,6 +221,7 @@ Regeln für Code-Aufgaben:
   - Aufwand: S.
 - [x] **T19 `www` auf Apex und `.nvmrc`** (26.12.2026)
   - `www` per 301 auf Apex (M14 live auf Cloudflare); `.nvmrc` auf Node `20` gepinnt (passend zu `.github/workflows/tests.yml`).
+  - 29.12.2026: `.nvmrc` auf Node `24` (Active LTS bis 30.04.2028); alle Workflows lesen die Version per `node-version-file: '.nvmrc'`.
   - Aufwand: S.
 
 ### Aus der Live-Analyse vom 24.11.2026 (noch nicht umsetzen)
@@ -297,8 +298,10 @@ Roadmap-Position: A, B, 1b und L sind erledigt und live. In Arbeit ist die Loade
 - [x] **L1 Loader-Komponente (Phase 3)**
   - `LoadingScreen.svelte` als einziger Loading-Screen: SSR zur Build-Zeit, Injection in alle Producer, Fakten aus `src/data/seoMeta.json` in die Komponente, ein Shared-Ready-Store, Routing-Cleanup in `LanguageRouter.svelte`, `preload-screen.js` entfernen.
   - Erledigt: PR #67 (Merge `4589d0b`) brachte eine Full-width-Regression (ungescopetes Critical CSS); Revert PR #68 (`4bc8721`), Fix-forward PR #69 (Merge `456e813`), live verifiziert. Details: Incident-Abschnitt unten.
-- [ ] **L2 `src/utils/timestamp.js`_build-Artefakt_**
+- [x] **L2 `src/utils/timestamp.js`_build-Artefakt_** (29.12.2026)
   - Wird von `scripts/update-timestamp.js` bei jedem Build geschrieben und eingecheckt. Auf Build-Zeit-Injection ohne Repo-Datei umstellen.
+  - Erledigt: `__KEYMOJI_BUILD_TIME__` per DefinePlugin (`webpack/utils/plugins.js#buildTimeDefinitions`), `scripts/update-timestamp.js` und `prebuild` entfernt.
+  - Befund dabei: Der Prod-Build bindet `plugins.build` nicht ein, `process.env.*`/`import.meta.env.*` sind im Prod-Bundle nicht definiert. Offen, eigener PR.
 - [ ] **L3 Vorbestehende Typecheck-Fehler abbauen**
   - `src/utils/storyModeAI.ts` und weitere 14 Dateien; der Baseline-Mechanismus in `scripts/check-types.js` (81 Einträge) versteckt sie. Schrittweise senken.
 - [ ] **L4 Webpack-Cache-Flakiness**

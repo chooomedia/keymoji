@@ -2,9 +2,9 @@ name: Build
 
 on:
     push:
-        branches: [staging, frontend, master, main]
+        branches: [main]
     pull_request:
-        branches: [staging, frontend, master, main]
+        branches: [main]
     workflow_dispatch:
 
 # OPTIMIZATION: Verhindere doppelte Builds
@@ -24,12 +24,12 @@ jobs:
 
         steps:
             - name: Checkout code
-              uses: actions/checkout@v4
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
             - name: Setup Node.js
-              uses: actions/setup-node@v4
+              uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
               with:
-                  node-version: '20.x'
+                  node-version-file: '.nvmrc'
                   cache: 'npm'
 
             - name: Install dependencies
@@ -94,7 +94,7 @@ jobs:
               run: node --test scripts/lib/csp-inline-hash.test.js
 
             - name: Upload build artifacts
-              uses: actions/upload-artifact@v4
+              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
               with:
                   name: build-artifacts
                   path: |
@@ -187,10 +187,10 @@ jobs:
 
         steps:
             - name: Checkout repository
-              uses: actions/checkout@v4
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
             - name: Download build artifacts
-              uses: actions/download-artifact@v4
+              uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
               with:
                   name: build-artifacts
                   path: ./build
@@ -212,7 +212,7 @@ jobs:
             - name: 📂 Deploy via FTP (attempt 1)
               id: ftp_deploy_1
               continue-on-error: true
-              uses: SamKirkland/FTP-Deploy-Action@v4.3.4
+              uses: SamKirkland/FTP-Deploy-Action@3a9c65ae0fc12ac924ccef8afc26941cc43aad0b # v4.4.0
               with:
                   server: ${{ secrets.HOST }}
                   username: ${{ secrets.USERNAME }}
@@ -240,7 +240,7 @@ jobs:
               if: steps.ftp_deploy_1.outcome == 'failure'
               id: ftp_deploy_2
               continue-on-error: true
-              uses: SamKirkland/FTP-Deploy-Action@v4.3.4
+              uses: SamKirkland/FTP-Deploy-Action@3a9c65ae0fc12ac924ccef8afc26941cc43aad0b # v4.4.0
               with:
                   server: ${{ secrets.HOST }}
                   username: ${{ secrets.USERNAME }}
@@ -266,7 +266,7 @@ jobs:
 
             - name: 📂 Deploy via FTP (attempt 3 - final)
               if: steps.ftp_deploy_1.outcome == 'failure' && steps.ftp_deploy_2.outcome == 'failure'
-              uses: SamKirkland/FTP-Deploy-Action@v4.3.4
+              uses: SamKirkland/FTP-Deploy-Action@3a9c65ae0fc12ac924ccef8afc26941cc43aad0b # v4.4.0
               with:
                   server: ${{ secrets.HOST }}
                   username: ${{ secrets.USERNAME }}

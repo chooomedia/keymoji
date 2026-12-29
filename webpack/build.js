@@ -17,7 +17,7 @@ const TerserPlugin = require('terser-webpack-plugin');
 const CopyPlugin = require('copy-webpack-plugin');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
 const path = require('path');
-const { paths } = require('./utils');
+const { paths, plugins } = require('./utils');
 
 module.exports = merge(common, {
     mode: 'production', // Webpack-Prod-Modus: Optimierungen + Client-Define (optimization.nodeEnv).
@@ -253,9 +253,11 @@ module.exports = merge(common, {
                 'apple-mobile-web-app-status-bar-style': 'default'
             }
         }),
-        // DefinePlugin läuft ausschließlich über webpack/utils/plugins.js
-        // (einziger Owner für process.env und import.meta.env inkl.
-        // MODE/PROD/DEV; NODE_ENV wird dort explizit ausgeschlossen).
+        // Einziger DefinePlugin im Prod-Build: der Build-Zeitpunkt
+        // (webpack/utils/plugins.js#buildTimeDefinitions). plugins.build wird
+        // hier NICHT eingebunden, process.env.* und import.meta.env.* sind im
+        // Prod-Bundle daher nicht definiert (Befund 29.12.2026, offen).
+        new webpack.DefinePlugin(plugins.buildTimeDefinitions()),
         // optimization.nodeEnv ('production' via mode) ersetzt process.env.NODE_ENV
         // NUR im Client-Bundle-Code, nicht im Node-Build-Prozess.
         // Tote Keys (BUILD_TIME, __SEO_ENABLED__, __PRELOAD_ENABLED__) und
@@ -269,29 +271,13 @@ module.exports = merge(common, {
         // (Scope Hoisting verwirft bei Svelte dev=false Module => __webpack_require__(null)).
     ],
 
-    cache: {
-        type: 'filesystem',
-        // Stabile Version + vollständige buildDependencies: der Cache trifft
-        // wieder über Builds hinweg (vorher: version=Date.now() => jeder Build
-        // lief kalt) und invalidiert bei jeder relevanten Config- oder
-        // Dependency-Änderung korrekt.
-        buildDependencies: {
-            config: [
-                __filename,
-                path.resolve(__dirname, 'common.js'),
-                // Paket A: tailwind.config.js steuert den Purge; ohne diesen
-                // Eintrag serviert der Filesystem-Cache alte CSS-Transforms.
-                path.resolve(__dirname, '..', 'tailwind.config.js'),
-                path.resolve(__dirname, 'utils', 'environment.js'),
-                path.resolve(__dirname, 'utils', 'plugins.js'),
-                path.resolve(__dirname, '..', 'package.json'),
-                path.resolve(__dirname, '..', 'package-lock.json')
-            ]
-        },
-        compression: 'gzip',
-        name: `production-cache`,
-        version: 'production-1'
-    },
+    // Kein Filesystem-Cache im Produktions-Build: svelte-loader (emitCss)
+    // hält das CSS jeder Komponente nur im Speicher. Kommt das JS-Modul aus
+    // dem Cache, fehlt das virtuelle CSS und postcss-loader bricht mit
+    // "PostCSS received undefined instead of CSS string" ab (reproduziert
+    // 29.12.2026 mit zwei warmen Builds; sveltejs/svelte-loader#189).
+    // CI baut ohnehin kalt, lokal kostet das nur Build-Zeit.
+    cache: false,
 
     // SEO-optimierte Performance-Einstellungen
     performance: {
