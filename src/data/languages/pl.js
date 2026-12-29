@@ -20,7 +20,7 @@ export default {
     index: {
         pageTitle: 'Generator Haseł Emoji',
         pageDescription:
-            '🔑 Łatwe do zapamiętania hasła, zero wysiłku. 🎯 Niełamliwe sekwencje emoji. 🌍 15+ języków. 🔒 Zgodne z RODO.',
+            '🔑 Łatwe do zapamiętania hasła, zero wysiłku. 🎯 Silne sekwencje emoji. 🌍 15+ języków. 🔒 Zgodne z RODO.',
         pageKeywords:
             'Keymoji, hasło emoji, generator haseł, bezpieczeństwo, bezpieczeństwo online',
         pageInstruction: [

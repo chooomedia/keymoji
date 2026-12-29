@@ -20,7 +20,7 @@ export default {
     index: {
         pageTitle: '絵文字パスワードジェネレーター',
         pageDescription:
-            '🔑 覚えやすいパスワード、手間ゼロ。🎯 解読不可能な絵文字シーケンス。🌍 15以上の言語。🔒 GDPR準拠。',
+            '🔑 覚えやすいパスワード、手間ゼロ。🎯 強力な絵文字シーケンス。🌍 15以上の言語。🔒 GDPR準拠。',
         pageKeywords:
             'Keymoji, 絵文字パスワード, パスワードジェネレーター, セキュリティ, オンラインセキュリティ',
         pageInstruction: [

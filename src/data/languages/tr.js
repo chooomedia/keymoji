@@ -20,7 +20,7 @@ export default {
     index: {
         pageTitle: 'Emoji Şifre Üreticisi',
         pageDescription:
-            '🔑 Akılda kalıcı şifreler, sıfır çaba. 🎯 Kırılamaz emoji dizileri. 🌍 15+ dil. 🔒 GDPR uyumlu.',
+            '🔑 Akılda kalıcı şifreler, sıfır çaba. 🎯 Güçlü emoji dizileri. 🌍 15+ dil. 🔒 GDPR uyumlu.',
         pageKeywords:
             'Keymoji, emoji şifre, şifre üreticisi, güvenlik, çevrimiçi güvenlik',
         pageInstruction: [

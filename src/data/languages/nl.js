@@ -20,7 +20,7 @@ export default {
     index: {
         pageTitle: 'Emoji Wachtwoord Generator',
         pageDescription:
-            '🔑 Gedenkwaardige wachtwoorden, moeiteloos. 🎯 Onkraakbare emoji-reeksen. 🌍 15+ talen. 🔒 AVG-conform.',
+            '🔑 Gedenkwaardige wachtwoorden, moeiteloos. 🎯 Sterke emoji-reeksen. 🌍 15+ talen. 🔒 AVG-conform.',
         pageKeywords:
             'Keymoji, emoji wachtwoord, wachtwoord generator, beveiliging, online beveiliging',
         pageInstruction: [
