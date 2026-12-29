@@ -127,7 +127,7 @@ The privacy policy must stay consistent with the extension behavior:
 
 ### Chrome Web Store
 
-- Upload `keymoji-extension-chrome-edge-brave-v0.1.0.zip`.
+- Upload `keymoji-extension-chrome-edge-brave-v<version>.zip`.
 - Complete Privacy Practices with the single purpose and permission justifications above.
 - Data collection: declare that the extension does not collect or transmit user data outside the local browser.
 - Host/content-script access is needed for password-field detection on websites.
@@ -139,19 +139,21 @@ The privacy policy must stay consistent with the extension behavior:
 
 ### Microsoft Edge Add-ons
 
-- Upload `keymoji-extension-chrome-edge-brave-v0.1.0.zip`.
+- Upload `keymoji-extension-chrome-edge-brave-v<version>.zip`.
 - Complete the Partner Center Privacy page.
 - Use the same single purpose and permission justifications as Chrome.
 - Declare no remote code and no data transmission outside the local browser.
 
 ### Firefox Add-ons (AMO)
 
-- Upload `keymoji-extension-firefox-v0.1.0.zip`.
+- Upload `keymoji-extension-firefox-v<version>.zip`.
 - The Firefox manifest includes:
   - `browser_specific_settings.gecko.id`
   - `browser_specific_settings.gecko.strict_min_version`
   - `browser_specific_settings.gecko.data_collection_permissions.required: ["none"]`
 - If future versions add analytics, remote sync, or any data transmission, update this manifest and the privacy policy before submission.
+- Source code: the package is minified (webpack + Terser), so AMO requires the sources. Run `npm run package:extension-source` on a clean, committed tree; it writes `keymoji-extension-source-v<version>.zip` (via `git archive` from `HEAD`). Upload it when AMO asks for source code. Build steps for the reviewer are in `src/extension/SOURCE-BUILD.md`, which is part of the archive.
+- In "Notes for Reviewers": point to `SOURCE-BUILD.md`, Node 24, `npm ci --legacy-peer-deps && npm run package:extension`.
 
 ## Required Store Assets
 
@@ -168,6 +170,7 @@ The privacy policy must stay consistent with the extension behavior:
 - [ ] `npm run package:extension` succeeds
 - [ ] `npm run generate:extension-assets` succeeds
 - [ ] ZIP files are created for Chromium and Firefox
+- [ ] Source ZIP for AMO created with `npm run package:extension-source` and rebuilt once from the extracted archive
 - [ ] `build-extension/manifest.json` has the correct version
 - [ ] Extension loads via `chrome://extensions`
 - [ ] Extension loads via `brave://extensions`
