@@ -75,7 +75,7 @@
                     {value}
                     placeholder={copy.placeholder}
                     aria-describedby="ext-demo-status"
-                    class="w-full h-12 pl-3 pr-24 rounded-xl border-4 bg-white dark:bg-aubergine-800 text-gray-900 dark:text-white text-lg focus:outline-none focus:ring-2 focus:ring-yellow-400 {value
+                    class="w-full h-12 pl-3 pr-24 rounded-input border-4 bg-white dark:bg-aubergine-800 text-gray-900 dark:text-white text-lg focus:outline-none focus:ring-2 focus:ring-yellow-400 {value
                         ? 'border-yellow-400 dark:border-yellow-600'
                         : 'border-gray-200 dark:border-gray-700'}"
                 />

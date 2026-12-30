@@ -12,7 +12,7 @@
   export let extraClass = '';
   
   // Handle different input types with separate components
-  const baseClasses = "w-full bg-white dark:bg-aubergine-900 dark:text-white rounded-xl border transition-all duration-200 placeholder-gray-light dark:placeholder-gray-light p-4";
+  const baseClasses = "w-full bg-white dark:bg-aubergine-900 dark:text-white rounded-input border transition-all duration-200 placeholder-gray-light dark:placeholder-gray-light p-4";
   
   // State-specific classes
   const stateClasses = {

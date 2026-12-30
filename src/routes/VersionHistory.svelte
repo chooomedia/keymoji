@@ -175,7 +175,7 @@
                             <!-- Collapsible Version Header - Elegant & Filigran -->
                             <button
                                 on:click={() => toggleVersion(version)}
-                                class="w-full text-left bg-creme-200 dark:bg-aubergine-900 rounded-xl p-3.5 hover:bg-creme-300 dark:hover:bg-aubergine-800 transition-all duration-200 cursor-pointer focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:ring-offset-2"
+                                class="w-full text-left bg-creme-200 dark:bg-aubergine-900 rounded-card p-3.5 hover:bg-creme-300 dark:hover:bg-aubergine-800 transition-all duration-200 cursor-pointer focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:ring-offset-2"
                                 aria-expanded={isExpanded}
                                 aria-controls={`version-${version}-content`}
                             >
@@ -218,7 +218,7 @@
                                 >
                                     {#if details.note}
                                         <!-- Simple note version (for minor iterations) -->
-                                        <div class="bg-white/50 dark:bg-aubergine-800/50 rounded-lg p-3 border border-gray-200 dark:border-aubergine-700">
+                                        <div class="bg-white/50 dark:bg-aubergine-800/50 rounded-card p-3 border border-gray-200 dark:border-aubergine-700">
                                             <p class="text-sm text-gray-600 dark:text-gray-300 italic">
                                                 {details.note}
                                             </p>
@@ -229,7 +229,7 @@
                                             {#if category !== 'date' && category !== 'note'}
                                                 {#each Object.entries(content) as [subcategory, data] (subcategory)}
                                                     {#if data && data.title}
-                                                        <div class="bg-white/50 dark:bg-aubergine-800/50 rounded-lg p-3 border border-gray-200 dark:border-aubergine-700 {data.title === 'CRITICAL LESSON LEARNED' ? 'critical-lesson' : ''}">
+                                                        <div class="bg-white/50 dark:bg-aubergine-800/50 rounded-card p-3 border border-gray-200 dark:border-aubergine-700 {data.title === 'CRITICAL LESSON LEARNED' ? 'critical-lesson' : ''}">
                                                             <h3 class="text-sm font-semibold text-black dark:text-white mb-2 {data.title === 'CRITICAL LESSON LEARNED' ? 'critical-title' : ''}">
                                                                 {data.title}
                                                             </h3>

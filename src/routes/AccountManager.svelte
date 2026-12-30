@@ -1647,7 +1647,7 @@
                                             on:focus={(e) => e.target.select()}
                                             aria-label="Ziffer {i + 1} von 7"
                                             class="otp-digit w-10 h-12 text-center text-xl font-bold
-                                                   rounded-xl border-2 transition-all duration-200
+                                                   rounded-input border-2 transition-all duration-200
                                                    focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:border-transparent
                                                    disabled:opacity-50 disabled:cursor-not-allowed
                                                    {otpError
