@@ -113,7 +113,7 @@ export function getCookie(name: string): string | null {
                 .split('=')
                 .map(c => c.trim());
             if (cookieName === name) {
-                return decodeURIComponent(cookieValue);
+                return decodeURIComponent(String(cookieValue));
             }
         }
         return null;

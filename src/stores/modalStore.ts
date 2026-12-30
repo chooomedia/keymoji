@@ -46,7 +46,7 @@ export interface ModalData {
         text: string;
         action: () => void;
     };
-    onClose?: () => void;
+    onClose?: (() => void) | null;
     duration?: number | null;
     email?: string;
     name?: string;
@@ -171,7 +171,7 @@ const MODAL_PRIORITIES: Record<ModalType, number> = {
 /**
  * Debug-Logging für Modal-Aktionen
  */
-function debugLog(action: string, data: Record<string, unknown> = {}): void {
+function debugLog(action: string, data: object = {}): void {
     if (isDevelopment()) {
         devLog(`🔔 Modal ${action}:`, {
             timestamp: new Date().toISOString(),

@@ -22,6 +22,7 @@ export interface SEOConfig {
     noindex: boolean;
     canonical: string;
     pageType: string;
+    url?: string;
 }
 
 /**
@@ -275,12 +276,12 @@ export function updateMetaTags(seoData: SEOConfig, currentLanguage: string): voi
             if (isProperty) {
                 const propertyMatch = selector.match(/property="([^"]+)"/);
                 if (propertyMatch) {
-                    element.setAttribute('property', propertyMatch[1]);
+                    element.setAttribute('property', propertyMatch[1]!);
                 }
             } else {
                 const nameMatch = selector.match(/name="([^"]+)"/);
                 if (nameMatch) {
-                    element.setAttribute('name', nameMatch[1]);
+                    element.setAttribute('name', nameMatch[1]!);
                 }
             }
 

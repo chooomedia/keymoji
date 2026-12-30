@@ -81,7 +81,7 @@ export function getSupportedLanguageCodes(): string[] {
 export function getLanguageByCode(langCode: string | null | undefined): Language {
     return (
         supportedLanguages.find(lang => lang.code === langCode) ||
-        supportedLanguages[0]
+        supportedLanguages[0]!
     );
 }
 
@@ -141,14 +141,14 @@ export function getBrowserLanguage(): string {
     for (let lang of userLanguages) {
         // Prüfe zuerst den vollständigen Locale-Code (z.B. de-CH)
         if (localeToLanguageMap[lang]) {
-            const mappedLang = localeToLanguageMap[lang];
+            const mappedLang = localeToLanguageMap[lang]!;
             if (isLanguageSupported(mappedLang)) {
                 return mappedLang;
             }
         }
 
         // Fallback: Prüfe nur den Sprachcode (z.B. de)
-        lang = lang.split('-')[0].toLowerCase();
+        lang = lang.split('-')[0]!.toLowerCase();
         if (isLanguageSupported(lang)) return lang;
     }
 

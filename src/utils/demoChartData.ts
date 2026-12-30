@@ -67,8 +67,8 @@ export function isDemoData(history: UsageHistoryEntry[] | null | undefined): boo
     }
 
     // Check if first entry matches demo data
-    const firstEntry = history[0];
-    const firstDemo = DEMO_USAGE_HISTORY[0];
+    const firstEntry = history[0]!;
+    const firstDemo = DEMO_USAGE_HISTORY[0]!;
 
     return (
         firstEntry.date === firstDemo.date &&
