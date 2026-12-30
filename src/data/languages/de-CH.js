@@ -135,7 +135,9 @@ export default {
         updateAvailable: 'E neui Version isch verfügbar!',
         manualRefreshNeeded:
             'Neui Version aktiviert. Lade jetzt neu für di neuste Features.',
-        updateSuccess: 'App erfolgreich aktualisiert! 🎉'
+        updateSuccess: 'App erfolgreich aktualisiert! 🎉',
+        reloadButton: 'Neu laden',
+        dismissButton: 'Schliessen'
     },
     notFound: {
         pageTitle: '404 - Site nöd gfunde',

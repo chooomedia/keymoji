@@ -80,7 +80,13 @@
         "webpack": "^5.102.1",
         "webpack-cli": "^5.1.4",
         "webpack-dev-server": "^5.2.2",
-        "webpack-merge": "^5.7.3"
+        "webpack-merge": "^5.7.3",
+        "workbox-core": "^7.4.1",
+        "workbox-expiration": "^7.4.1",
+        "workbox-precaching": "^7.4.1",
+        "workbox-routing": "^7.4.1",
+        "workbox-strategies": "^7.4.1",
+        "workbox-webpack-plugin": "^7.4.1"
     },
     "dependencies": {
         "@tailwindcss/typography": "0.4.1",

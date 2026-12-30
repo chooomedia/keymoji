@@ -16,6 +16,7 @@ const CssMinimizerPlugin = require('css-minimizer-webpack-plugin');
 const TerserPlugin = require('terser-webpack-plugin');
 const CopyPlugin = require('copy-webpack-plugin');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
+const { InjectManifest } = require('workbox-webpack-plugin');
 const path = require('path');
 const { paths, plugins } = require('./utils');
 
@@ -248,6 +249,16 @@ module.exports = merge(common, {
         // SEO-optimierte Performance-Plugins
         // ModuleConcatenationPlugin entfernt: siehe optimization.concatenateModules
         // (Scope Hoisting verwirft bei Svelte dev=false Module => __webpack_require__(null)).
+        // Service Worker (docs/SERVICE-WORKER.md): precached werden nur die
+        // initialen, gehashten JS/CSS-Dateien der App-Shell; Lazy-Chunks
+        // (*.chunk.js/css) cached der Worker erst bei Bedarf.
+        new InjectManifest({
+            swSrc: path.resolve(__dirname, '../src/service-worker.ts'),
+            swDest: 'service-worker.js',
+            include: [/^static\/(js|css)\/[^/]+\.(js|css)$/],
+            exclude: [/\.chunk\.(js|css)$/, /\.map$/, /\.LICENSE\.txt$/],
+            maximumFileSizeToCacheInBytes: 1024 * 1024
+        })
     ],
 
     // Kein Filesystem-Cache im Produktions-Build: svelte-loader (emitCss)

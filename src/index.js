@@ -7,6 +7,7 @@ import { appVersion } from './utils/version';
 import { get } from 'svelte/store';
 import { closeModal, isModalVisible } from './stores/modalStore';
 import { routeReady } from './stores/routeReadyStore';
+import { registerServiceWorker } from './utils/serviceWorker';
 
 function displayKeymojiConsoleArt() {
     if (!isProduction()) return; // Nur im Build anzeigen
@@ -362,6 +363,9 @@ function initializeApp() {
 
 // Initialize App with error handling
 const app = initializeApp();
+
+// Production only, after the load event (docs/SERVICE-WORKER.md)
+registerServiceWorker();
 
 // Setup cleanup on page unload
 // Note: 'unload' is deprecated - using 'pagehide' instead (more reliable, works with BFCache)

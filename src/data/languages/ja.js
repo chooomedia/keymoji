@@ -128,7 +128,9 @@ export default {
         updateAvailable: '新しいバージョンが利用可能です！',
         manualRefreshNeeded:
             '新しいバージョンがアクティブになりました。最新機能のために今すぐリロードしてください。',
-        updateSuccess: 'アプリが正常に更新されました！🎉'
+        updateSuccess: 'アプリが正常に更新されました！🎉',
+        reloadButton: '再読み込み',
+        dismissButton: '閉じる'
     },
     notFound: {
         pageTitle: '404 - ページが見つかりません',
