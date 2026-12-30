@@ -37,10 +37,10 @@
 
     // Performance-State
     let backgroundLoaded = false;
-    let supportsWebP = false;
+    const supportsWebP = false;
 
     // Reactive background properties mit WebP-Support
-    $: finalBgSrc = supportsWebP ? hieroglyphicEmojisWebP : hieroglyphicEmojisSrc;
+    const finalBgSrc = supportsWebP ? hieroglyphicEmojisWebP : hieroglyphicEmojisSrc;
     $: bgImage = `background-image: url("${finalBgSrc}"), ${$darkMode ? darkGradient : lightGradient}`;
     $: bgBlendMode = $darkMode ? 'multiply' : 'hue';
 </script>

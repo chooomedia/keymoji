@@ -29,7 +29,7 @@
     // Calculated values (responsive)
     $: svgWidth = containerWidth || 400;
     $: svgHeight = height;
-    $: padding = { top: 20, right: 15, bottom: 40, left: 35 }; // Optimized: minimal side padding for maximum chart width
+    const padding = { top: 20, right: 15, bottom: 40, left: 35 }; // Optimized: minimal side padding for maximum chart width
     $: chartWidth = svgWidth - padding.left - padding.right;
     $: chartHeight = svgHeight - padding.top - padding.bottom;
     
@@ -104,11 +104,13 @@
     $: allZero2 = hasData2 && validData2 !== null && validData2.every(p => (p.value || 0) === 0);
     
     // Scale calculations
+    // eslint-disable-next-line svelte/no-reactive-functions -- neue Funktion bei Änderung von maxValue/chartHeight lässt das Template neu rechnen
     $: yScale = (value) => {
         const ratio = value / maxValue;
         return chartHeight - (ratio * chartHeight);
     };
     
+    // eslint-disable-next-line svelte/no-reactive-functions -- neue Funktion bei Änderung von dataPoints/chartWidth lässt das Template neu rechnen
     $: xScale = (index) => {
         if (dataPoints <= 1) return chartWidth / 2;
         return (index / (dataPoints - 1)) * chartWidth;

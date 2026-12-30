@@ -276,6 +276,7 @@
                 class="prose max-w-none mb-4">
                 <meta itemprop="headline" content={post.title} />
                 <div itemprop="articleBody">
+                    <!-- eslint-disable-next-line svelte/no-at-html-tags -- mit DOMPurify bereinigt -->
                     {@html sanitizedContent}
                 </div>
             </article>

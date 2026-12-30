@@ -56,6 +56,7 @@
              Artikel-Liste; Styles über #preload-content in src/index.css. Der
              Slot bleibt auch leer sichtbar im Markup stehen (generate-blog-
              static.js befüllt ihn per Regex), :empty blendet ihn aus. -->
+        <!-- eslint-disable-next-line svelte/no-at-html-tags -- factsHtml wird im Repo erzeugt -->
         <div id="preload-content">{@html factsHtml}</div>
     {/if}
 </div>

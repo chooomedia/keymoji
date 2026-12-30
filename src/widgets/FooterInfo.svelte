@@ -64,6 +64,7 @@
                 viewBox="0 0 24 24"
                 fill="currentColor"
                 aria-hidden="true">
+                <!-- eslint-disable-next-line svelte/no-at-html-tags -- statisches SVG aus src/assets/shapes.js -->
                 {@html linkedinIcon}
             </svg>
         </a>

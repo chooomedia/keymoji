@@ -167,13 +167,13 @@ export function generateColorClasses(
 /**
  * Debounce Function (Performance-Optimierung für Input-Events)
  */
-export function debounce<T extends (...args: any[]) => any>(
-    func: T,
+export function debounce<A extends unknown[]>(
+    func: (...args: A) => unknown,
     wait: number,
     immediate: boolean = false
-): (...args: Parameters<T>) => void {
+): (...args: A) => void {
     let timeoutId: ReturnType<typeof setTimeout> | null = null;
-    return function executedFunction(...args: Parameters<T>) {
+    return function executedFunction(...args: A) {
         const later = () => {
             timeoutId = null;
             if (!immediate) func(...args);
@@ -190,12 +190,12 @@ export function debounce<T extends (...args: any[]) => any>(
 /**
  * Throttle Function (Performance-Optimierung für Scroll/Resize Events)
  */
-export function throttle<T extends (...args: any[]) => any>(
-    func: T,
+export function throttle<A extends unknown[]>(
+    func: (...args: A) => unknown,
     limit: number
-): (...args: Parameters<T>) => void {
+): (...args: A) => void {
     let inThrottle: boolean = false;
-    return function executedFunction(...args: Parameters<T>) {
+    return function executedFunction(this: unknown, ...args: A) {
         if (!inThrottle) {
             func.apply(this, args);
             inThrottle = true;

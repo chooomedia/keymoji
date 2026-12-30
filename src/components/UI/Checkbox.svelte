@@ -105,6 +105,7 @@
             class:opacity-50={disabled}
         >
             {#if labelHtml}
+                <!-- eslint-disable-next-line svelte/no-at-html-tags -- labelHtml kommt aus Repo-Übersetzungen, nie aus Nutzereingaben -->
                 {@html labelHtml}
             {:else}
                 {label}

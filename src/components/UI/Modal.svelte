@@ -484,6 +484,7 @@
                     <div class="flex items-center space-x-3">
                         {#if $modalData?.showSpinner}
                             <div class="text-2xl">
+                                <!-- eslint-disable-next-line svelte/no-at-html-tags -- statisches Spinner-Markup -->
                                 {@html Spinner()}
                             </div>
                         {:else if $modalData?.icon}
@@ -569,6 +570,7 @@
                             {/if}
                             {#if $modalData.content.html}
                                 <div class="text-gray-700 dark:text-gray-300 leading-relaxed">
+                                    <!-- eslint-disable-next-line svelte/no-at-html-tags -- Modal-HTML kommt nur aus Repo-Code und Repo-Übersetzungen -->
                                     {@html $modalData.content.html}
                                 </div>
                             {/if}
@@ -592,6 +594,7 @@
                                                         referrerpolicy="no-referrer"
                                                     />
                                                 {:else if browser.icon}
+                                                    <!-- eslint-disable-next-line svelte/no-at-html-tags -- statisches Icon-Markup aus dem Repo -->
                                                     {@html browser.icon}
                                                 {/if}
                                             </span>
