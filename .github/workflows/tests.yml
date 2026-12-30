@@ -148,16 +148,18 @@ jobs:
         # ausgeblendet) - nur / (Höhe von main);
         # 0afc95b (4-px-Rand der Sektionskarten) - nur / (Höhe von main);
         # 0fad823 (Artikel "1Password Breach" veröffentlicht) - nur /blog/ (eine
-        # Karte mehr in der Liste, Höhe von main), Breiten unverändert.
+        # Karte mehr in der Liste, Höhe von main), Breiten unverändert;
+        # b83a1d7 (Header mobil pt-4 wie Desktop) - nur 390 px: Inhalt und
+        # Footer 24 px höher, Höhe von main 24 px kleiner.
         steps:
             - name: Checkout head
               uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-            - name: Checkout reference tree (baseline 0fad823)
+            - name: Checkout reference tree (baseline b83a1d7)
               # actions/checkout löst rohe SHAs nicht auf (Branch/Tag-Check);
               # daher direkter Fetch des Voll-SHA plus Worktree.
               run: |
-                git fetch --depth=1 origin 0fad8237a9eab85cd423b47c5622958bd84011a0
+                git fetch --depth=1 origin b83a1d72a3c61c289eda29533e324a359d702ddf
                 git worktree add ref-tree FETCH_HEAD
 
             - name: Setup Node.js
