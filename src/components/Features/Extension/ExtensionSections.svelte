@@ -2,8 +2,8 @@
     // Wide /extension/ sections below the demo (outside PageLayout's narrow
     // content wrapper), same frame as the homepage sections. Order follows
     // the approved mockup of 28.12.2026; provider marquee added 29.12.2026
-    // directly before the downloads; real screenshots added 30.12.2026 as the
-    // first section, right after the interactive demo.
+    // directly before the downloads. Screenshots live in the hero slider
+    // (ExtensionHero.svelte) since 30.12.2026.
     import { Link } from 'svelte-routing';
     import { getHomeSectionsCopy } from '../../../data/homeSections';
     import { currentLanguage } from '../../../stores/contentStore.js';
@@ -14,7 +14,6 @@
     import ExtensionFeatures from './ExtensionFeatures.svelte';
     import ExtensionPermissions from './ExtensionPermissions.svelte';
     import ExtensionPrivacy from './ExtensionPrivacy.svelte';
-    import ExtensionScreenshots from './ExtensionScreenshots.svelte';
 
     export let data;
 
@@ -22,7 +21,6 @@
 </script>
 
 <div class="w-full max-w-5xl mx-auto mt-6 space-y-6">
-    <ExtensionScreenshots copy={data.screenshotsSection} />
     <HomeLogoMarquee id="ext-providers-heading" copy={data.providersSection} />
     <ExtensionDownloads copy={data.downloads} browsers={data.browsers} downloadPath={data.downloadPath} />
     <ExtensionFeatures copy={data.featuresSection} features={data.features} />

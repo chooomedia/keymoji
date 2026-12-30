@@ -1,0 +1,182 @@
+<script>
+    // Screenshot slider for the /extension/ hero. CSS scroll snap does the
+    // sliding (touch, trackpad, keyboard on the focused track); the round
+    // buttons and dots only scroll to a slide. No autoplay (WCAG 2.2.2).
+    // Images: scripts/generate-extension-store-assets.js, 1040x1140 WebP.
+    import { onMount } from 'svelte';
+
+    export let slides = [];
+    export let label = 'Screenshots';
+
+    const IMAGE_WIDTH = 1040;
+    const IMAGE_HEIGHT = 1140;
+
+    let track;
+    let current = 0;
+
+    function scrollToSlide(index) {
+        if (!track) return;
+        const target = Math.max(0, Math.min(slides.length - 1, index));
+        const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        track.scrollTo({ left: target * track.clientWidth, behavior: smooth ? 'smooth' : 'auto' });
+    }
+
+    function updateCurrent() {
+        if (!track || !track.clientWidth) return;
+        current = Math.round(track.scrollLeft / track.clientWidth);
+    }
+
+    onMount(updateCurrent);
+</script>
+
+{#if slides.length}
+    <div class="w-full" role="region" aria-roledescription="carousel" aria-label={label}>
+        <div
+            bind:this={track}
+            on:scroll={updateCurrent}
+            class="slider-track flex overflow-x-auto rounded-card"
+            tabindex="0"
+            aria-label={label}
+        >
+            {#each slides as slide, slideIndex (slideIndex)}
+                <figure
+                    class="slider-slide flex-shrink-0 w-full flex flex-col gap-3"
+                    role="group"
+                    aria-roledescription="slide"
+                    aria-label="{slideIndex + 1} / {slides.length}"
+                >
+                    <img
+                        src={slide.image}
+                        alt={slide.alt}
+                        width={IMAGE_WIDTH}
+                        height={IMAGE_HEIGHT}
+                        loading={slideIndex === 0 ? 'eager' : 'lazy'}
+                        decoding="async"
+                        class="w-full h-auto rounded-card"
+                    />
+                    <figcaption class="px-2 text-sm text-gray-800 dark:text-gray-200 leading-relaxed text-center">
+                        {slide.caption}
+                    </figcaption>
+                </figure>
+            {/each}
+        </div>
+
+        {#if slides.length > 1}
+            <div class="mt-4 flex items-center justify-center gap-4">
+                <button
+                    type="button"
+                    class="slider-button"
+                    aria-label="Previous"
+                    disabled={current === 0}
+                    on:click={() => scrollToSlide(current - 1)}
+                >
+                    <span aria-hidden="true">←</span>
+                </button>
+                <ol class="flex items-center gap-2">
+                    {#each slides as _slide, dotIndex (dotIndex)}
+                        <li>
+                            <button
+                                type="button"
+                                class="slider-dot {dotIndex === current ? 'slider-dot-active' : ''}"
+                                aria-label="{dotIndex + 1} / {slides.length}"
+                                aria-current={dotIndex === current ? 'true' : undefined}
+                                on:click={() => scrollToSlide(dotIndex)}
+                            ></button>
+                        </li>
+                    {/each}
+                </ol>
+                <button
+                    type="button"
+                    class="slider-button"
+                    aria-label="Next"
+                    disabled={current === slides.length - 1}
+                    on:click={() => scrollToSlide(current + 1)}
+                >
+                    <span aria-hidden="true">→</span>
+                </button>
+            </div>
+        {/if}
+    </div>
+{/if}
+
+<style>
+    .slider-track {
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+    }
+
+    .slider-track::-webkit-scrollbar {
+        display: none;
+    }
+
+    .slider-track:focus-visible {
+        outline: 2px solid #facc15;
+        outline-offset: 4px;
+    }
+
+    .slider-slide {
+        scroll-snap-align: center;
+    }
+
+    .slider-button {
+        width: 2.75rem;
+        height: 2.75rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 9999px;
+        background: #ffffff;
+        color: #111827;
+        font-size: 1.125rem;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+        transition: transform 150ms ease;
+    }
+
+    .slider-button:hover:not(:disabled) {
+        transform: scale(1.06);
+    }
+
+    .slider-button:focus-visible {
+        outline: 2px solid #facc15;
+        outline-offset: 2px;
+    }
+
+    .slider-button:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+    }
+
+    :global(.dark) .slider-button {
+        background: #0e1e30;
+        color: #ffffff;
+    }
+
+    .slider-dot {
+        width: 0.625rem;
+        height: 0.625rem;
+        border-radius: 9999px;
+        background: rgba(17, 24, 39, 0.25);
+        transition: width 200ms ease, background-color 200ms ease;
+    }
+
+    .slider-dot-active {
+        width: 1.5rem;
+        background: #eab308;
+    }
+
+    :global(.dark) .slider-dot:not(.slider-dot-active) {
+        background: rgba(255, 255, 255, 0.3);
+    }
+
+    .slider-dot:focus-visible {
+        outline: 2px solid #facc15;
+        outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .slider-button,
+        .slider-dot {
+            transition: none;
+        }
+    }
+</style>

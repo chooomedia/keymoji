@@ -24,7 +24,7 @@
                                     height="40"
                                     loading="lazy"
                                     decoding="async"
-                                    class="w-10 h-10 rounded-xl"
+                                    class="w-10 h-10 rounded-full"
                                 />
                             </li>
                         {/each}

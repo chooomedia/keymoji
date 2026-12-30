@@ -1,7 +1,11 @@
 {
     "hero": {
         "heading": "Keymoji Browser Extension",
-        "lead": "Echad gwedh emoji ah ASCII-beth mi ilphen gwedh-sad, mi browser lín erin: Chrome, Edge, Brave, Firefox. Delu, ú-tiriol gwedh, ú-anna nad."
+        "lead": "Echad gwedh emoji ah ASCII-beth mi ilphen gwedh-sad, mi browser lín erin: Chrome, Edge, Brave, Firefox. Delu, ú-tiriol gwedh, ú-anna nad.",
+        "downloadButton": "Mabo",
+        "webAppButton": "Gwedh-tharn",
+        "browsersLabel": "Pannen mi",
+        "breadcrumbHome": "Bar"
     },
     "definition": "Keymoji Browser Extension: echad gwedh mi Manifest V3, badra mi browser lín erin (Chromium, Firefox). Tîw 30x30 mi Shadow DOM. I gwedh delu nan tirich. Ir sad ú-anna emoji, providerRules.json a ASCII-beth. Ú-network request.",
     "browsers": [
@@ -93,20 +97,6 @@
         "Manifest V3",
         "Mi browser erin"
     ],
-    "demo": {
-        "heading": "Tiro sí",
-        "caption": "Sad hen badra sui i Extension, mi page hen erin.",
-        "blockEmojiLabel": "Sad hen ú-anna emoji",
-        "fieldLabel": "Gwedh",
-        "placeholder": "Ú-gwedh",
-        "triggerLabel": "Echad gwedh mi Keymoji",
-        "showLabel": "Tiro i gwedh",
-        "hideLabel": "Delio i gwedh",
-        "statusEmpty": "Tiro i tîw malen mi sad.",
-        "statusMasked": "Pannen a delu. Tiro i hen.",
-        "statusRevealed": "Cenich. Echad ad, an gwedh vinui.",
-        "statusError": "I demo ú-echant gwedh mi browser hen."
-    },
     "downloads": {
         "heading": "Mapo an browser lín",
         "lead": "Ú-sí mi store. Tolo, Developer mode.",
@@ -160,8 +150,20 @@
         "lead": "Emmil thenin i Extension mi sad-esta.",
         "items": [
             {
-                "caption": "Dago i Keymoji mi gwedh-sad a tiro gwedh-emoji vinui.",
+                "caption": "Tiro na gwedh-sad: i Keymoji tíra vi.",
+                "alt": "Sad-esta, i Keymoji mi gwedh-sad"
+            },
+            {
+                "caption": "Dago i Keymoji: gwedh-emoji vinui ceren mi sad lín a dartha thurin.",
+                "alt": "Keymoji or gwedh-sad, gwedh thurin a Insert, New a Copy"
+            },
+            {
+                "caption": "Tiro i gwedh-emoji ab i yuil.",
                 "alt": "Keymoji or gwedh-sad, sui gwedh-emoji ceren a Insert, New a Copy"
+            },
+            {
+                "caption": "I sad ú-aníra emoji? Pedo gwedh-thîw na-thîn.",
+                "alt": "Keymoji mi passphrase, gwedh na-thîn"
             },
             {
                 "caption": "Insert pantha i sad ab i dagnir lín erin. Undo deria i gwedh iaur.",

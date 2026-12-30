@@ -1,7 +1,11 @@
 {
     "hero": {
         "heading": "Keymoji-blaaieruitbreiding",
-        "lead": "Skep onthoubare emoji-wagwoorde en ASCII-wagfrases met koppeltekens plaaslik in enige wagwoordveld, in Chrome, Edge, Brave en Firefox. By verstek versteek, geen wagwoordberging, geen netwerkversoeke."
+        "lead": "Skep onthoubare emoji-wagwoorde en ASCII-wagfrases met koppeltekens plaaslik in enige wagwoordveld, in Chrome, Edge, Brave en Firefox. By verstek versteek, geen wagwoordberging, geen netwerkversoeke.",
+        "downloadButton": "Aflaai",
+        "webAppButton": "Web-generator",
+        "browsersLabel": "Werk in",
+        "breadcrumbHome": "Tuis"
     },
     "definition": "Die Keymoji-blaaieruitbreiding is 'n suiwer plaaslike wagwoordgenerator op Manifest V3 vir Chromium-blaaiers en Firefox. Dit plaas 'n 30x30-knoppie in 'n geslote Shadow DOM, hou wagwoorde as kolletjies versteek totdat jy klik, skakel via plaaslike DOM-kontroles en die lêer providerRules.json outomaties oor na 'n ASCII-wagfrase met koppeltekens waar emoji's nie ondersteun word nie, en maak geen netwerkversoeke nie.",
     "browsers": [
@@ -93,20 +97,6 @@
         "Manifest V3",
         "Net plaaslik"
     ],
-    "demo": {
-        "heading": "Probeer dit hier",
-        "caption": "Hierdie veld gebruik dieselfde generator as die uitbreiding, plaaslik op hierdie bladsy.",
-        "blockEmojiLabel": "Hierdie webwerf blokkeer emoji's",
-        "fieldLabel": "Wagwoord",
-        "placeholder": "Nog geen wagwoord nie",
-        "triggerLabel": "Skep 'n wagwoord met Keymoji",
-        "showLabel": "Wys wagwoord",
-        "hideLabel": "Versteek wagwoord",
-        "statusEmpty": "Klik op die geel knoppie in die veld.",
-        "statusMasked": "Ingevul en versteek. Gebruik die oog om dit te wys.",
-        "statusRevealed": "Sigbaar. Skep weer vir 'n nuwe een.",
-        "statusError": "Die demo kon nie 'n wagwoord in hierdie blaaier skep nie."
-    },
     "downloads": {
         "heading": "Laai af vir jou blaaier",
         "lead": "Nog nie in die winkels nie. Tot dan kan jy die uitbreiding in ontwikkelaarmodus laai.",
@@ -160,8 +150,20 @@
         "lead": "Regte skermskote van die uitbreiding op 'n aanmeldvorm.",
         "items": [
             {
-                "caption": "Klik op die Keymoji-ikoon in 'n wagwoordveld en bekyk 'n nuwe emoji-wagwoord.",
+                "caption": "Fokus op 'n wagwoordveld: die Keymoji-ikoon verskyn daarin.",
+                "alt": "Aanmeldvorm met die Keymoji-ikoon aan die regterkant van die gefokusde wagwoordveld"
+            },
+            {
+                "caption": "Klik op die ikoon: 'n nuwe emoji-wagwoord word plaaslik geskep en bly versteek.",
+                "alt": "Keymoji-opspringvenster onder die wagwoordveld met 'n versteekte wagwoord en knoppies vir Invoeg, Nuut en Kopieer"
+            },
+            {
+                "caption": "Bekyk die emoji-wagwoord voordat jy dit gebruik.",
                 "alt": "Keymoji-opspringvenster onder 'n wagwoordveld met 'n gegenereerde emoji-wagwoord en knoppies vir Invoeg, Nuut en Kopieer"
+            },
+            {
+                "caption": "Blokkeer die webwerf emoji's? Skakel oor na 'n wagfrase met koppeltekens.",
+                "alt": "Keymoji-opspringvenster in wagfrase-modus met 'n woord-wagfrase met koppeltekens"
             },
             {
                 "caption": "Invoeg vul die veld eers ná jou klik. Ontdoen herstel die vorige waarde.",

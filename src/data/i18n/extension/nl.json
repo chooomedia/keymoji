@@ -1,7 +1,11 @@
 {
     "hero": {
         "heading": "Keymoji-browserextensie",
-        "lead": "Maak makkelijk te onthouden emoji-wachtwoorden en ASCII-wachtwoordzinnen met koppeltekens, lokaal in elk wachtwoordveld, in Chrome, Edge, Brave en Firefox. Standaard verborgen, geen opslag van wachtwoorden, geen netwerkverzoeken."
+        "lead": "Maak makkelijk te onthouden emoji-wachtwoorden en ASCII-wachtwoordzinnen met koppeltekens, lokaal in elk wachtwoordveld, in Chrome, Edge, Brave en Firefox. Standaard verborgen, geen opslag van wachtwoorden, geen netwerkverzoeken.",
+        "downloadButton": "Downloaden",
+        "webAppButton": "Webgenerator",
+        "browsersLabel": "Werkt in",
+        "breadcrumbHome": "Home"
     },
     "definition": "De Keymoji-browserextensie is een volledig lokale wachtwoordgenerator op Manifest V3 voor Chromium-browsers en Firefox. Ze plaatst een knop van 30x30 in een gesloten Shadow DOM, houdt wachtwoorden als puntjes verborgen tot je klikt, schakelt via lokale DOM-controles en het bestand providerRules.json automatisch over op een ASCII-wachtwoordzin met koppeltekens waar emoji niet worden ondersteund, en doet geen netwerkverzoeken.",
     "browsers": [
@@ -93,20 +97,6 @@
         "Manifest V3",
         "Alleen lokaal"
     ],
-    "demo": {
-        "heading": "Probeer het hier",
-        "caption": "Dit veld gebruikt dezelfde generator als de extensie, lokaal op deze pagina.",
-        "blockEmojiLabel": "Deze site blokkeert emoji",
-        "fieldLabel": "Wachtwoord",
-        "placeholder": "Nog geen wachtwoord",
-        "triggerLabel": "Wachtwoord maken met Keymoji",
-        "showLabel": "Wachtwoord tonen",
-        "hideLabel": "Wachtwoord verbergen",
-        "statusEmpty": "Klik op de gele knop in het veld.",
-        "statusMasked": "Ingevuld en verborgen. Gebruik het oog om het te tonen.",
-        "statusRevealed": "Zichtbaar. Maak opnieuw voor een nieuw wachtwoord.",
-        "statusError": "De demo kon in deze browser geen wachtwoord maken."
-    },
     "downloads": {
         "heading": "Download voor je browser",
         "lead": "Nog niet in de stores. Tot die tijd laad je de extensie in de ontwikkelaarsmodus.",
@@ -160,8 +150,20 @@
         "lead": "Echte screenshots van de extensie op een aanmeldformulier.",
         "items": [
             {
-                "caption": "Klik op het Keymoji-icoon in een wachtwoordveld en bekijk een nieuw emoji-wachtwoord.",
+                "caption": "Zet de focus op een wachtwoordveld: het Keymoji-icoon verschijnt erin.",
+                "alt": "Aanmeldformulier met het Keymoji-icoon aan de rechterrand van het actieve wachtwoordveld"
+            },
+            {
+                "caption": "Klik op het icoon: er ontstaat lokaal een nieuw emoji-wachtwoord dat verborgen blijft.",
+                "alt": "Keymoji-pop-up onder het wachtwoordveld met een verborgen wachtwoord en de knoppen Invoegen, Nieuw en Kopiëren"
+            },
+            {
+                "caption": "Bekijk het emoji-wachtwoord voordat je het gebruikt.",
                 "alt": "Keymoji-pop-up onder een wachtwoordveld met een gegenereerd emoji-wachtwoord en de knoppen Invoegen, Nieuw en Kopiëren"
+            },
+            {
+                "caption": "Blokkeert de site emoji? Schakel over naar een wachtwoordzin met streepjes.",
+                "alt": "Keymoji-pop-up in wachtwoordzin-modus met een zin van woorden met streepjes"
             },
             {
                 "caption": "Invoegen vult het veld pas na je klik. Ongedaan maken zet de vorige waarde terug.",

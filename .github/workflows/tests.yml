@@ -154,16 +154,18 @@ jobs:
         # 2e1f7db (größere Autorenkarte, Blog ohne Innenabstand unten) - nur
         # Höhen auf / und /blog/..., Breiten unverändert;
         # 7d26683 (kürzerer Blog-CTA in einer Zeile) - nur Höhen der
-        # Blogseiten und der Autorenseite.
+        # Blogseiten und der Autorenseite;
+        # a60417e (/extension/ mit Hero und Slider statt Demo und
+        # Screenshot-Sektion) - /extension/ in allen Sprachen neu aufgebaut.
         steps:
             - name: Checkout head
               uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-            - name: Checkout reference tree (baseline 7d26683)
+            - name: Checkout reference tree (baseline a60417e)
               # actions/checkout löst rohe SHAs nicht auf (Branch/Tag-Check);
               # daher direkter Fetch des Voll-SHA plus Worktree.
               run: |
-                git fetch --depth=1 origin 7d26683c8d4a3622dc68f94729c1ae058e6a8193
+                git fetch --depth=1 origin a60417efbae176486ce3749496e785ff690491f0
                 git worktree add ref-tree FETCH_HEAD
 
             - name: Setup Node.js

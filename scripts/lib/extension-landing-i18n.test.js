@@ -45,5 +45,5 @@ test('every language has /extension/ SEO meta within 60/155 characters', () => {
 test('de-CH is derived from de without ß', () => {
     const deCH = loadExtensionLanding('de-CH');
     assert.ok(!JSON.stringify(deCH).includes('ß'));
-    assert.equal(deCH.demo.heading, loadExtensionLanding('de').demo.heading);
+    assert.equal(deCH.hero.downloadButton, loadExtensionLanding('de').hero.downloadButton);
 });

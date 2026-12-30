@@ -1,7 +1,11 @@
 {
     "hero": {
         "heading": "Keymoji Browser-Extension",
-        "lead": "Erzeuge einprägsame Emoji-Passwörter und ASCII-Passphrasen mit Bindestrichen lokal in jedem Passwortfeld, in Chrome, Edge, Brave und Firefox. Standardmäßig verborgen, keine Passwort-Speicherung, keine Netzwerkanfragen."
+        "lead": "Erzeuge einprägsame Emoji-Passwörter und ASCII-Passphrasen mit Bindestrichen lokal in jedem Passwortfeld, in Chrome, Edge, Brave und Firefox. Standardmäßig verborgen, keine Passwort-Speicherung, keine Netzwerkanfragen.",
+        "downloadButton": "Download",
+        "webAppButton": "Web-Generator",
+        "browsersLabel": "Läuft in",
+        "breadcrumbHome": "Startseite"
     },
     "definition": "Die Keymoji Browser-Extension ist ein rein lokaler Passwort-Generator auf Manifest V3 für Chromium-Browser und Firefox. Sie setzt einen 30x30-Auslöser in einem geschlossenen Shadow DOM ins Passwortfeld, hält Passwörter als Punkte verborgen, bis du klickst, wechselt per lokaler DOM-Prüfung und kuratierter providerRules.json automatisch zu einer ASCII-Passphrase mit Bindestrichen, wo Emojis nicht erlaubt sind, und stellt keine Netzwerkanfragen.",
     "browsers": [
@@ -93,20 +97,6 @@
         "Manifest V3",
         "Nur lokal"
     ],
-    "demo": {
-        "heading": "Hier ausprobieren",
-        "caption": "Dieses Feld nutzt denselben Generator wie die Extension, lokal auf dieser Seite.",
-        "blockEmojiLabel": "Diese Seite blockiert Emojis",
-        "fieldLabel": "Passwort",
-        "placeholder": "Noch kein Passwort",
-        "triggerLabel": "Passwort mit Keymoji erzeugen",
-        "showLabel": "Passwort anzeigen",
-        "hideLabel": "Passwort verbergen",
-        "statusEmpty": "Klicke auf den gelben Button im Feld.",
-        "statusMasked": "Eingetragen und verborgen. Mit dem Auge anzeigen.",
-        "statusRevealed": "Angezeigt. Erneut erzeugen für ein neues.",
-        "statusError": "Die Demo konnte in diesem Browser kein Passwort erzeugen."
-    },
     "downloads": {
         "heading": "Download für deinen Browser",
         "lead": "Noch nicht in den Stores. Bis dahin lädst du die Extension im Entwicklermodus.",
@@ -160,8 +150,20 @@
         "lead": "Echte Screenshots der Extension auf einem Anmeldeformular.",
         "items": [
             {
-                "caption": "Klick auf das Keymoji-Icon im Passwortfeld und sieh dir ein neues Emoji-Passwort an.",
+                "caption": "Fokus auf ein Passwortfeld: Das Keymoji-Icon erscheint darin.",
+                "alt": "Anmeldeformular mit dem Keymoji-Icon am rechten Rand des fokussierten Passwortfelds"
+            },
+            {
+                "caption": "Klick auf das Icon: Ein neues Emoji-Passwort entsteht lokal und bleibt verborgen.",
+                "alt": "Keymoji-Popover unter dem Passwortfeld mit verborgenem Passwort und den Buttons Einfügen, Neu und Kopieren"
+            },
+            {
+                "caption": "Sieh dir das Emoji-Passwort an, bevor du es nutzt.",
                 "alt": "Keymoji-Popover unter einem Passwortfeld mit einem erzeugten Emoji-Passwort und den Buttons Einfügen, Neu und Kopieren"
+            },
+            {
+                "caption": "Seite blockiert Emojis? Wechsle zu einer Passphrase mit Bindestrichen.",
+                "alt": "Keymoji-Popover im Passphrase-Modus mit einer Wort-Passphrase mit Bindestrichen"
             },
             {
                 "caption": "Einfügen füllt das Feld erst nach deinem Klick. Rückgängig stellt den alten Wert wieder her.",

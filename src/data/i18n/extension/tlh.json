@@ -1,7 +1,11 @@
 {
     "hero": {
         "heading": "Keymoji Browser Extension",
-        "lead": "mu'ghom Daq HochDaq emoji mu'ghommey ASCII mu'tlheghmey je chenmoH, browserlIjDaq neH: Chrome, Edge, Brave, Firefox. So'lu', mu'ghom polbe', pagh ngeH."
+        "lead": "mu'ghom Daq HochDaq emoji mu'ghommey ASCII mu'tlheghmey je chenmoH, browserlIjDaq neH: Chrome, Edge, Brave, Firefox. So'lu', mu'ghom polbe', pagh ngeH.",
+        "downloadButton": "Download",
+        "webAppButton": "Web Generator",
+        "browsersLabel": "Qap:",
+        "breadcrumbHome": "juH"
     },
     "definition": "Keymoji Browser Extension: Manifest V3 mu'ghom chenwI', browserlIjDaq neH Qap (Chromium, Firefox). closed Shadow DOM Daq 30x30 leQ lan. Da'uypa' mu'ghom So'lu'. emoji botchugh Daq, providerRules.json lo' 'ej ASCII mu'tlhegh chenmoH. network request pagh.",
     "browsers": [
@@ -93,20 +97,6 @@
         "Manifest V3",
         "browserDaq neH"
     ],
-    "demo": {
-        "heading": "naDev yInID",
-        "caption": "Daqvam Extension chenwI' rap lo', pageDaq neH.",
-        "blockEmojiLabel": "Daqvam emoji bot",
-        "fieldLabel": "mu'ghom",
-        "placeholder": "mu'ghom tu'lu'be'",
-        "triggerLabel": "Keymoji mu'ghom yIchenmoH",
-        "showLabel": "mu'ghom yIcha'",
-        "hideLabel": "mu'ghom yISo'",
-        "statusEmpty": "Daq Hurgh SuD leQ yI'uy.",
-        "statusMasked": "teb 'ej So'lu'. mIn yI'uy.",
-        "statusRevealed": "Dalegh. chu' DaneHchugh, yIchenmoHqa'.",
-        "statusError": "browservam Daq demo Qapbe'."
-    },
     "downloads": {
         "heading": "browserlIj Daq yI'ej",
         "lead": "store Daq tu'lu'be'. Developer mode yIlo'.",
@@ -160,8 +150,20 @@
         "lead": "Extension mItlhvam lagh nIv, ghItlh 'ay'Daq.",
         "items": [
             {
-                "caption": "mu'ghom Daq Keymoji Degh yIqIp 'ej emoji mu'ghom chu' yIlegh.",
+                "caption": "mu'ghom Daq yIbuS: Keymoji Degh 'ang.",
+                "alt": "ghItlh 'ay', mu'ghom Daq Keymoji Degh"
+            },
+            {
+                "caption": "Degh yIqIp: emoji mu'ghom chu' chenmoH Qe' 'ej So'lu'.",
+                "alt": "mu'ghom Daq bIngDaq Keymoji, mu'ghom So'lu'bogh, Insert, New, Copy je"
+            },
+            {
+                "caption": "emoji mu'ghom yIlegh, yIlo'pa'.",
                 "alt": "mu'ghom Daq bIngDaq Keymoji, emoji mu'ghom chenmoHlu'pu'bogh, Insert, New, Copy je"
+            },
+            {
+                "caption": "emoji bot Daq? mu'tlhegh yIwIv.",
+                "alt": "Keymoji passphrase, mu'mey Hutlh"
             },
             {
                 "caption": "Daqqip neH Daq teb Insert. Undo lo'DI' ngo' mu'ghom chegh.",
