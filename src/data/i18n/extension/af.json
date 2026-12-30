@@ -154,5 +154,19 @@
         "heading": "Werk waar jy aanmeld",
         "lead": "Hierdie dienste het emoji-wagwoorde in gepubliseerde toetse aanvaar. As 'n webwerf nee sê, skakel Keymoji self oor na 'n wagfrase.",
         "listLabel": "Dienste wat emoji-wagwoorde aanvaar"
+    },
+    "screenshotsSection": {
+        "heading": "So lyk dit in jou blaaier",
+        "lead": "Regte skermskote van die uitbreiding op 'n aanmeldvorm.",
+        "items": [
+            {
+                "caption": "Klik op die Keymoji-ikoon in 'n wagwoordveld en bekyk 'n nuwe emoji-wagwoord.",
+                "alt": "Keymoji-opspringvenster onder 'n wagwoordveld met 'n gegenereerde emoji-wagwoord en knoppies vir Invoeg, Nuut en Kopieer"
+            },
+            {
+                "caption": "Invoeg vul die veld eers ná jou klik. Ontdoen herstel die vorige waarde.",
+                "alt": "Wagwoordveld deur Keymoji ingevul, die opspringvenster wys Ingevoeg en 'n Ontdoen-knoppie"
+            }
+        ]
     }
 }

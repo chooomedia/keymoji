@@ -154,5 +154,19 @@
         "heading": "Funktioniert dort, wo du dich anmeldest",
         "lead": "Diese Dienste haben Emoji-Passwörter in veröffentlichten Tests akzeptiert. Sagt eine Seite nein, wechselt Keymoji von selbst zu einer Passphrase.",
         "listLabel": "Dienste, die Emoji-Passwörter akzeptieren"
+    },
+    "screenshotsSection": {
+        "heading": "So sieht sie in deinem Browser aus",
+        "lead": "Echte Screenshots der Extension auf einem Anmeldeformular.",
+        "items": [
+            {
+                "caption": "Klick auf das Keymoji-Icon im Passwortfeld und sieh dir ein neues Emoji-Passwort an.",
+                "alt": "Keymoji-Popover unter einem Passwortfeld mit einem erzeugten Emoji-Passwort und den Buttons Einfügen, Neu und Kopieren"
+            },
+            {
+                "caption": "Einfügen füllt das Feld erst nach deinem Klick. Rückgängig stellt den alten Wert wieder her.",
+                "alt": "Von Keymoji ausgefülltes Passwortfeld, das Popover zeigt Eingefügt und einen Rückgängig-Button"
+            }
+        ]
     }
 }

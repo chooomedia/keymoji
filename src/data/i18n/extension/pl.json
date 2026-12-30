@@ -154,5 +154,19 @@
         "heading": "Działa tam, gdzie się logujesz",
         "lead": "Te serwisy przyjęły hasła emoji w opublikowanych testach. Gdy strona odmawia, Keymoji sam przełącza się na hasło-frazę.",
         "listLabel": "Serwisy akceptujące hasła emoji"
+    },
+    "screenshotsSection": {
+        "heading": "Tak wygląda w twojej przeglądarce",
+        "lead": "Prawdziwe zrzuty ekranu rozszerzenia na formularzu rejestracji.",
+        "items": [
+            {
+                "caption": "Kliknij ikonę Keymoji w polu hasła i zobacz podgląd nowego hasła emoji.",
+                "alt": "Okienko Keymoji pod polem hasła z wygenerowanym hasłem emoji i przyciskami Wstaw, Nowe i Kopiuj"
+            },
+            {
+                "caption": "Wstaw wypełnia pole dopiero po twoim kliknięciu. Cofnij przywraca poprzednią wartość.",
+                "alt": "Pole hasła wypełnione przez Keymoji, okienko pokazuje Wstawiono i przycisk Cofnij"
+            }
+        ]
     }
 }

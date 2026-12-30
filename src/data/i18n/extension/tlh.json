@@ -154,5 +154,19 @@
         "heading": "DaHivDI' Qap",
         "lead": "Daqmeyvam emoji mu'ghommey lajta' (published tests). Daq lajbe'chugh, Keymoji ASCII mu'tlhegh lo'.",
         "listLabel": "emoji mu'ghommey lajbogh Daqmey"
+    },
+    "screenshotsSection": {
+        "heading": "browserlIjDaq Dochvam Daghaj",
+        "lead": "Extension mItlhvam lagh nIv, ghItlh 'ay'Daq.",
+        "items": [
+            {
+                "caption": "mu'ghom Daq Keymoji Degh yIqIp 'ej emoji mu'ghom chu' yIlegh.",
+                "alt": "mu'ghom Daq bIngDaq Keymoji, emoji mu'ghom chenmoHlu'pu'bogh, Insert, New, Copy je"
+            },
+            {
+                "caption": "Daqqip neH Daq teb Insert. Undo lo'DI' ngo' mu'ghom chegh.",
+                "alt": "Keymoji teb mu'ghom Daq, Inserted Undo je 'ang"
+            }
+        ]
     }
 }

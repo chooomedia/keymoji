@@ -154,5 +154,19 @@
         "heading": "Badra ias minich",
         "lead": "Sedd hain gwedh emoji ganner (published tests). Ir sad ú-anna, Keymoji ASCII-beth anna.",
         "listLabel": "Sedd i gwedh emoji ganner"
+    },
+    "screenshotsSection": {
+        "heading": "Sut thîr mi browser lín",
+        "lead": "Emmil thenin i Extension mi sad-esta.",
+        "items": [
+            {
+                "caption": "Dago i Keymoji mi gwedh-sad a tiro gwedh-emoji vinui.",
+                "alt": "Keymoji or gwedh-sad, sui gwedh-emoji ceren a Insert, New a Copy"
+            },
+            {
+                "caption": "Insert pantha i sad ab i dagnir lín erin. Undo deria i gwedh iaur.",
+                "alt": "Gwedh-sad pannen gan Keymoji, i Keymoji tíra Inserted a Undo"
+            }
+        ]
     }
 }

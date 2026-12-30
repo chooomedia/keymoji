@@ -154,5 +154,19 @@
         "heading": "Fonctionne là où vous vous connectez",
         "lead": "Ces services ont accepté des mots de passe emoji lors de tests publiés. Si un site refuse, Keymoji passe de lui-même à une phrase de passe.",
         "listLabel": "Services qui acceptent les mots de passe emoji"
+    },
+    "screenshotsSection": {
+        "heading": "Voici à quoi elle ressemble dans ton navigateur",
+        "lead": "Captures d'écran réelles de l'extension sur un formulaire d'inscription.",
+        "items": [
+            {
+                "caption": "Clique sur l'icône Keymoji dans un champ de mot de passe et prévisualise un nouveau mot de passe emoji.",
+                "alt": "Fenêtre Keymoji sous un champ de mot de passe, avec un mot de passe emoji généré et les boutons Insérer, Nouveau et Copier"
+            },
+            {
+                "caption": "Insérer remplit le champ seulement après ton clic. Annuler rétablit la valeur précédente.",
+                "alt": "Champ de mot de passe rempli par Keymoji, la fenêtre affiche Inséré et un bouton Annuler"
+            }
+        ]
     }
 }

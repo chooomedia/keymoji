@@ -154,5 +154,19 @@
         "heading": "Giriş yaptığın yerlerde çalışır",
         "lead": "Bu hizmetler yayımlanmış testlerde emoji şifreleri kabul etti. Bir site hayır derse Keymoji kendiliğinden bir parola ifadesine geçer.",
         "listLabel": "Emoji şifreleri kabul eden hizmetler"
+    },
+    "screenshotsSection": {
+        "heading": "Tarayıcında böyle görünür",
+        "lead": "Uzantının bir kayıt formundaki gerçek ekran görüntüleri.",
+        "items": [
+            {
+                "caption": "Bir şifre alanındaki Keymoji simgesine tıkla ve yeni bir emoji şifreyi önizle.",
+                "alt": "Şifre alanının altında Keymoji penceresi, oluşturulmuş bir emoji şifre ile Ekle, Yeni ve Kopyala düğmeleri"
+            },
+            {
+                "caption": "Ekle alanı yalnızca tıklamandan sonra doldurur. Geri al önceki değeri geri getirir.",
+                "alt": "Keymoji tarafından doldurulmuş şifre alanı, pencerede Eklendi ve bir Geri al düğmesi görünüyor"
+            }
+        ]
     }
 }
