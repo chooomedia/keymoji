@@ -32,17 +32,22 @@ The Firefox package adds `browser_specific_settings.gecko.data_collection_permis
 Run:
 
 ```bash
-npm run generate:extension-assets
+npm run build:extension
+CHROME_PATH=/path/to/chrome npm run generate:extension-assets
 ```
 
-This creates reproducible listing assets in `store-assets/extension/`:
+The script loads the real extension from `build-extension/` in Chrome, opens a local example sign-up form and captures the actual flow (icon, popover, preview, passphrase mode, inserted). Promo tiles are rendered in Chrome as well and reuse the real popover screenshot.
+
+Requirements: Playwright resolvable via `require('playwright')` (for example through `NODE_PATH`) and a Chrome or Chromium build that accepts `--load-extension`.
+
+This creates listing assets in `store-assets/extension/`:
 
 - Chrome screenshots: `store-assets/extension/chrome/`
 - Edge screenshots: `store-assets/extension/edge/`
 - Firefox screenshots: `store-assets/extension/firefox/`
 - Chrome promo tiles: `store-assets/extension/promo/`
 
-The generated files are ignored by Git because they are deterministic build artifacts. The workflow and design rules are documented in `docs/EXTENSION_LAUNCH_PLAYBOOK.md`.
+The generated files are ignored by Git because they are build artifacts. The workflow and design rules are documented in `docs/EXTENSION_LAUNCH_PLAYBOOK.md`.
 
 ## Local Test
 

@@ -1,97 +1,99 @@
+/**
+ * Store-Assets der Browser-Extension aus der echten Extension erzeugen.
+ *
+ * Lädt build-extension/ in Chrome, öffnet ein lokales Beispiel-Formular und
+ * fotografiert den echten Ablauf (Icon im Passwortfeld, Popover, Vorschau,
+ * Passphrase-Modus, eingefügtes Passwort). Die Promo-Kacheln werden ebenfalls
+ * in Chrome gerendert und nutzen den echten Popover-Screenshot.
+ *
+ * Voraussetzungen:
+ *   npm run build:extension
+ *   Playwright erreichbar (require('playwright'), z. B. über NODE_PATH)
+ *   CHROME_PATH=<Pfad zu Chrome oder Chromium>
+ *
+ * Aufruf: npm run generate:extension-assets
+ */
 const fs = require('fs');
+const http = require('http');
+const os = require('os');
 const path = require('path');
-const sharp = require('sharp');
 
 const rootDir = path.resolve(__dirname, '..');
+const extensionDir = path.join(rootDir, 'build-extension');
 const outputDir = path.join(rootDir, 'store-assets', 'extension');
-const logoPath = path.join(
-    rootDir,
-    'src',
-    'extension',
-    'static',
-    'icons',
-    'keymoji-logo.svg'
-);
+const logoPath = path.join(rootDir, 'src', 'extension', 'static', 'icons', 'keymoji-logo.svg');
+const FORM_HOST = 'signup.example.com';
 
 const BRAND = {
     aubergine: '#0e1e30',
-    aubergineSoft: '#16283d',
     creme: '#fefefa',
-    yellow: '#eab308',
     yellowLight: '#facc15',
-    gray: '#e5e7eb',
-    grayText: '#d1d5db',
-    darkText: '#111827',
-    success: '#10b981'
+    grayText: '#d1d5db'
 };
+const FONT_STACK = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 
-const FONT_STACK =
-    'Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-
-const scenes = [
+// Reihenfolge = Storyboard in docs/EXTENSION_LAUNCH_PLAYBOOK.md
+const STEPS = [
+    { id: 'icon-in-password-field', action: page => page.click('#password') },
+    { id: 'popover', action: (page, ui) => ui.click('data-keymoji-host') },
+    { id: 'preview', action: (page, ui) => ui.click('data-action', 'toggle-preview') },
+    { id: 'passphrase-mode', action: (page, ui) => ui.click('data-mode', 'passphrase') },
     {
-        id: 'popup',
-        eyebrow: 'Keymoji Extension',
-        title: 'Create secure emoji passwords locally',
-        body: 'Generate a memorable Keymoji in one click, with no account and no tracking in the extension.',
-        ui: 'popup'
-    },
-    {
-        id: 'password-prompt',
-        eyebrow: 'Password fields',
-        title: 'Keymoji appears only when you need it',
-        body: 'Focus a password field, review the prompt, then decide if Keymoji should insert a new password.',
-        ui: 'prompt'
-    },
-    {
-        id: 'explicit-confirmation',
-        eyebrow: 'User controlled',
-        title: 'Insert only after confirmation',
-        body: 'The content script never fills a field by itself. A click is required before anything is inserted.',
-        ui: 'confirm'
-    },
-    {
-        id: 'settings',
-        eyebrow: 'Local preferences',
-        title: 'Keep the extension calm and configurable',
-        body: 'Choose your Keymoji level, password-field prompt behavior, and copy preference locally.',
-        ui: 'settings'
-    },
-    {
-        id: 'privacy',
-        eyebrow: 'Privacy-first MVP',
-        title: 'No generated Keymojis on servers',
-        body: 'Generated Keymojis stay in your browser. The MVP has no extension analytics, no AI backend, and no n8n calls.',
-        ui: 'privacy'
+        id: 'inserted',
+        action: async (page, ui) => {
+            await ui.click('data-mode', 'emoji');
+            await ui.click('data-action', 'insert');
+        },
+        verify: async page => {
+            const length = await page.evaluate(() => globalThis.document.getElementById('password').value.length);
+            if (!length) throw new Error('Insert hat das Passwortfeld nicht gefüllt.');
+        }
     }
 ];
 
-const exportTargets = [
+const TARGETS = [
+    { store: 'chrome', width: 1280, height: 800 },
+    { store: 'edge', width: 1280, height: 800 },
+    { store: 'firefox', width: 1200, height: 900 }
+];
+
+const PROMOS = [
     {
-        store: 'chrome',
-        width: 1280,
-        height: 800,
-        scenes
+        file: 'chrome-small-promo-tile-440x280.png',
+        width: 440,
+        height: 280,
+        title: 'Keymoji for your browser',
+        subtitle: 'Local, private, memorable.',
+        showPopover: false
     },
     {
-        store: 'edge',
-        width: 1280,
-        height: 800,
-        scenes: scenes.slice(0, 5)
-    },
-    {
-        store: 'firefox',
-        width: 1200,
-        height: 900,
-        scenes: scenes.slice(0, 4)
+        file: 'chrome-marquee-promo-tile-1400x560.png',
+        width: 1400,
+        height: 560,
+        title: 'Emoji passwords in your browser',
+        subtitle: 'Generate locally. Insert only after confirmation. No generated Keymojis on servers.',
+        showPopover: true
     }
 ];
 
-function ensureDir(dir) {
-    fs.mkdirSync(dir, { recursive: true });
+function loadPlaywright() {
+    try {
+        return require('playwright');
+    } catch {
+        throw new Error('Playwright fehlt. Installieren oder per NODE_PATH bereitstellen.');
+    }
 }
 
-function escapeXml(value) {
+function assertPrerequisites() {
+    if (!fs.existsSync(path.join(extensionDir, 'manifest.json'))) {
+        throw new Error('build-extension/ fehlt. Zuerst: npm run build:extension');
+    }
+    if (!process.env.CHROME_PATH) {
+        throw new Error('CHROME_PATH fehlt (Chrome oder Chromium, kein Chrome-Stable-Build mit gesperrtem --load-extension).');
+    }
+}
+
+function escapeHtml(value) {
     return String(value)
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
@@ -99,363 +101,204 @@ function escapeXml(value) {
         .replace(/"/g, '&quot;');
 }
 
-function readLogoDataUri() {
-    const svg = fs.readFileSync(logoPath, 'utf8');
-    const encoded = Buffer.from(svg).toString('base64');
-    return `data:image/svg+xml;base64,${encoded}`;
+function dataUri(filePath, mime) {
+    return `data:${mime};base64,${fs.readFileSync(filePath).toString('base64')}`;
 }
 
-function wrapText(text, maxChars) {
-    const words = text.split(' ');
-    const lines = [];
-    let current = '';
+function formHtml() {
+    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Sign up</title><style>
+*{box-sizing:border-box}
+body{margin:0;height:100vh;display:grid;place-items:center;background:radial-gradient(circle at 20% 15%,#24324a 0,${BRAND.aubergine} 55%,#08121f 100%);font-family:${FONT_STACK}}
+.card{width:460px;background:${BRAND.creme};border-radius:20px;padding:36px 36px 32px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+h1{margin:0 0 6px;font-size:24px;color:${BRAND.aubergine}}
+p{margin:0 0 24px;color:#64748b;font-size:14px}
+label{display:block;font-size:13px;font-weight:600;color:#334155;margin:0 0 6px}
+input{width:100%;height:46px;border:1px solid #cbd5e1;border-radius:12px;padding:0 14px;font-size:15px;margin-bottom:18px;background:#fff;color:${BRAND.aubergine}}
+input:focus{outline:2px solid #eab308;border-color:#eab308}
+button{width:100%;height:46px;border:0;border-radius:999px;background:#eab308;color:${BRAND.aubergine};font-weight:700;font-size:15px}
+</style></head><body><form class="card" onsubmit="return false">
+<h1>Create your account</h1><p>Example sign-up form</p>
+<label for="email">Email</label><input id="email" type="email" value="alex@example.com">
+<label for="password">Password</label><input id="password" type="password" autocomplete="new-password">
+<button type="submit">Sign up</button></form></body></html>`;
+}
 
-    words.forEach(word => {
-        const next = current ? `${current} ${word}` : word;
-        if (next.length > maxChars && current) {
-            lines.push(current);
-            current = word;
-            return;
+function promoHtml(promo, logoUri, popoverUri) {
+    const isLarge = promo.width > 1000;
+    const scale = isLarge ? 1 : 0.5;
+    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0}
+body{width:${promo.width}px;height:${promo.height}px;overflow:hidden;display:flex;align-items:center;gap:48px;padding:0 ${116 * scale}px;
+background:linear-gradient(135deg,#101f34,#0a1726);font-family:${FONT_STACK};color:${BRAND.creme}}
+.copy{flex:1;min-width:0}
+img.logo{width:${92 * scale + 10}px;height:${92 * scale + 10}px;margin-bottom:${24 * scale}px}
+.eyebrow{color:${BRAND.yellowLight};font-size:${20 * scale + 3}px;font-weight:900;letter-spacing:${4 * scale}px;text-transform:uppercase;margin-bottom:${16 * scale}px}
+h1{font-size:${56 * scale + 4}px;line-height:1.1;font-weight:900;margin-bottom:${20 * scale}px}
+p{color:${BRAND.grayText};font-size:${24 * scale + 3}px;line-height:1.4;font-weight:700}
+/* Ausschnitt Passwortfeld + Popover aus dem 1280x800-Screenshot, 1,25-fach */
+.shot{flex:none;width:540px;height:420px;border-radius:20px;background:url('${popoverUri}') no-repeat;background-size:1600px 1000px;background-position:-530px -495px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+</style></head><body><div class="copy">
+<img class="logo" src="${logoUri}" alt="">
+<div class="eyebrow">Keymoji Extension</div>
+<h1>${escapeHtml(promo.title)}</h1>
+<p>${escapeHtml(promo.subtitle)}</p></div>
+${promo.showPopover ? '<div class="shot" role="img" aria-label="Keymoji popover"></div>' : ''}
+</body></html>`;
+}
+
+/**
+ * Das Extension-UI hängt in einer geschlossenen Shadow Root. CDP sieht mit
+ * pierce:true auch dort hinein, daher werden Elemente per Attribut gesucht
+ * und über ihre Box-Mitte angeklickt.
+ */
+function createShadowClicker(page, client) {
+    function findBackendNodeId(node, attr, value) {
+        const stack = [node];
+        while (stack.length) {
+            const current = stack.pop();
+            const attrs = current.attributes || [];
+            for (let i = 0; i < attrs.length; i += 2) {
+                if (attrs[i] === attr && (value === undefined || attrs[i + 1] === value)) {
+                    return current.backendNodeId;
+                }
+            }
+            for (const key of ['children', 'shadowRoots']) {
+                if (current[key]) stack.push(...current[key]);
+            }
+            if (current.contentDocument) stack.push(current.contentDocument);
         }
+        return null;
+    }
 
-        current = next;
+    return {
+        async click(attr, value) {
+            for (let attempt = 0; attempt < 20; attempt++) {
+                const { root } = await client.send('DOM.getDocument', { depth: -1, pierce: true });
+                const backendNodeId = findBackendNodeId(root, attr, value);
+                if (backendNodeId) {
+                    const { model } = await client.send('DOM.getBoxModel', { backendNodeId });
+                    const [x1, y1, , , x3, y3] = model.border;
+                    await page.mouse.click((x1 + x3) / 2, (y1 + y3) / 2);
+                    await page.waitForTimeout(900);
+                    return;
+                }
+                await page.waitForTimeout(150);
+            }
+            throw new Error(`Extension-Element [${attr}${value ? `="${value}"` : ''}] nicht gefunden.`);
+        }
+    };
+}
+
+async function captureTarget(chromium, target, formUrl) {
+    const dir = path.join(outputDir, target.store);
+    fs.mkdirSync(dir, { recursive: true });
+    const profileDir = fs.mkdtempSync(path.join(os.tmpdir(), 'keymoji-store-'));
+    const context = await chromium.launchPersistentContext(profileDir, {
+        headless: false,
+        executablePath: process.env.CHROME_PATH,
+        viewport: { width: target.width, height: target.height },
+        args: [
+            '--headless=new',
+            `--host-resolver-rules=MAP ${FORM_HOST} 127.0.0.1`,
+            '--disable-features=DisableLoadExtensionCommandLineSwitch',
+            `--disable-extensions-except=${extensionDir}`,
+            `--load-extension=${extensionDir}`
+        ]
     });
+    const files = [];
+    try {
+        const page = await context.newPage();
+        const client = await context.newCDPSession(page);
+        const ui = createShadowClicker(page, client);
+        await page.goto(formUrl);
+        await page.waitForTimeout(500);
 
-    if (current) {
-        lines.push(current);
-    }
-
-    return lines;
-}
-
-function textBlock({ text, x, y, size, color, weight = 700, maxChars, lineGap }) {
-    return wrapText(text, maxChars)
-        .map((line, index) => {
-            const dy = y + index * lineGap;
-            return `<text x="${x}" y="${dy}" fill="${color}" font-size="${size}" font-weight="${weight}">${escapeXml(line)}</text>`;
-        })
-        .join('');
-}
-
-function pill({ x, y, width, label, fill, color = BRAND.darkText }) {
-    return `
-        <g>
-            <rect x="${x}" y="${y}" width="${width}" height="42" rx="21" fill="${fill}" />
-            <text x="${x + width / 2}" y="${y + 27}" text-anchor="middle" fill="${color}" font-size="16" font-weight="800">${escapeXml(label)}</text>
-        </g>
-    `;
-}
-
-function popupMockup(x, y, scale, logoDataUri) {
-    const width = 360 * scale;
-    const height = 500 * scale;
-    const sx = value => x + value * scale;
-    const sy = value => y + value * scale;
-    const sw = value => value * scale;
-
-    return `
-        <g>
-            <rect x="${x}" y="${y}" width="${width}" height="${height}" rx="${sw(28)}" fill="${BRAND.aubergine}" stroke="rgba(250,204,21,0.35)" stroke-width="${sw(2)}" />
-            <circle cx="${sx(54)}" cy="${sy(50)}" r="${sw(28)}" fill="rgba(250,204,21,0.14)" />
-            <image x="${sx(31)}" y="${sy(27)}" width="${sw(46)}" height="${sw(46)}" href="${logoDataUri}" />
-            <text x="${sx(92)}" y="${sy(42)}" fill="${BRAND.yellowLight}" font-size="${sw(12)}" font-weight="900" letter-spacing="${sw(2)}">KEYMOJI</text>
-            <text x="${sx(92)}" y="${sy(68)}" fill="${BRAND.creme}" font-size="${sw(20)}" font-weight="850">Emoji password</text>
-            <rect x="${sx(24)}" y="${sy(106)}" width="${sw(312)}" height="${sw(106)}" rx="${sw(18)}" fill="${BRAND.creme}" stroke="rgba(250,204,21,0.5)" stroke-width="${sw(1.5)}" />
-            <text x="${sx(180)}" y="${sy(170)}" text-anchor="middle" fill="${BRAND.aubergine}" font-size="${sw(34)}" font-weight="800">🔐 🦊 🌙 🚀 🌿</text>
-            <text x="${sx(180)}" y="${sy(198)}" text-anchor="middle" fill="#495057" font-size="${sw(12)}" font-weight="800">Generated locally</text>
-            <text x="${sx(24)}" y="${sy(255)}" fill="${BRAND.grayText}" font-size="${sw(13)}" font-weight="800">Level</text>
-            <text x="${sx(324)}" y="${sy(255)}" text-anchor="end" fill="${BRAND.yellowLight}" font-size="${sw(17)}" font-weight="900">9</text>
-            <rect x="${sx(24)}" y="${sy(277)}" width="${sw(312)}" height="${sw(8)}" rx="${sw(4)}" fill="rgba(254,254,250,0.18)" />
-            <rect x="${sx(24)}" y="${sy(277)}" width="${sw(260)}" height="${sw(8)}" rx="${sw(4)}" fill="${BRAND.yellow}" />
-            <rect x="${sx(24)}" y="${sy(320)}" width="${sw(148)}" height="${sw(44)}" rx="${sw(22)}" fill="${BRAND.yellow}" />
-            <text x="${sx(98)}" y="${sy(348)}" text-anchor="middle" fill="${BRAND.aubergine}" font-size="${sw(14)}" font-weight="900">Generate</text>
-            <rect x="${sx(188)}" y="${sy(320)}" width="${sw(148)}" height="${sw(44)}" rx="${sw(22)}" fill="rgba(254,254,250,0.13)" />
-            <text x="${sx(262)}" y="${sy(348)}" text-anchor="middle" fill="${BRAND.creme}" font-size="${sw(14)}" font-weight="900">Copy</text>
-            <rect x="${sx(24)}" y="${sy(392)}" width="${sw(312)}" height="${sw(72)}" rx="${sw(18)}" fill="rgba(254,254,250,0.06)" stroke="rgba(254,254,250,0.12)" />
-            <text x="${sx(44)}" y="${sy(422)}" fill="${BRAND.grayText}" font-size="${sw(12)}" font-weight="800">Ask on password fields</text>
-            <circle cx="${sx(310)}" cy="${sy(418)}" r="${sw(12)}" fill="${BRAND.yellow}" />
-            <text x="${sx(44)}" y="${sy(450)}" fill="${BRAND.grayText}" font-size="${sw(12)}" font-weight="800">Copy when inserting</text>
-            <circle cx="${sx(310)}" cy="${sy(446)}" r="${sw(12)}" fill="rgba(254,254,250,0.22)" />
-        </g>
-    `;
-}
-
-function promptMockup(x, y, scale, logoDataUri) {
-    const sx = value => x + value * scale;
-    const sy = value => y + value * scale;
-    const sw = value => value * scale;
-
-    return `
-        <g>
-            <rect x="${x}" y="${y}" width="${sw(520)}" height="${sw(360)}" rx="${sw(32)}" fill="${BRAND.creme}" />
-            <text x="${sx(54)}" y="${sy(72)}" fill="${BRAND.darkText}" font-size="${sw(22)}" font-weight="850">Create account</text>
-            <rect x="${sx(54)}" y="${sy(112)}" width="${sw(412)}" height="${sw(56)}" rx="${sw(16)}" fill="#f3f4f6" stroke="#d1d5db" />
-            <text x="${sx(74)}" y="${sy(147)}" fill="#6b7280" font-size="${sw(16)}" font-weight="700">name@example.com</text>
-            <rect x="${sx(54)}" y="${sy(198)}" width="${sw(412)}" height="${sw(56)}" rx="${sw(16)}" fill="#f3f4f6" stroke="#d1d5db" />
-            <text x="${sx(74)}" y="${sy(234)}" fill="#6b7280" font-size="${sw(16)}" font-weight="700">Password</text>
-            <rect x="${sx(114)}" y="${sy(134)}" width="${sw(292)}" height="${sw(48)}" rx="${sw(16)}" fill="${BRAND.aubergine}" stroke="rgba(250,204,21,0.45)" stroke-width="${sw(1.5)}" />
-            <image x="${sx(130)}" y="${sy(146)}" width="${sw(24)}" height="${sw(24)}" href="${logoDataUri}" />
-            <text x="${sx(164)}" y="${sy(164)}" fill="${BRAND.creme}" font-size="${sw(12)}" font-weight="800">Create Keymoji?</text>
-            <rect x="${sx(290)}" y="${sy(144)}" width="${sw(98)}" height="${sw(28)}" rx="${sw(14)}" fill="${BRAND.yellow}" />
-            <text x="${sx(339)}" y="${sy(163)}" text-anchor="middle" fill="${BRAND.aubergine}" font-size="${sw(12)}" font-weight="900">Create</text>
-            <rect x="${sx(54)}" y="${sy(282)}" width="${sw(180)}" height="${sw(46)}" rx="${sw(23)}" fill="${BRAND.yellow}" />
-            <text x="${sx(144)}" y="${sy(312)}" text-anchor="middle" fill="${BRAND.aubergine}" font-size="${sw(15)}" font-weight="900">Sign up</text>
-        </g>
-    `;
-}
-
-function settingsMockup(x, y, scale) {
-    const sx = value => x + value * scale;
-    const sy = value => y + value * scale;
-    const sw = value => value * scale;
-
-    return `
-        <g>
-            <rect x="${x}" y="${y}" width="${sw(480)}" height="${sw(310)}" rx="${sw(28)}" fill="${BRAND.aubergineSoft}" stroke="rgba(254,254,250,0.14)" />
-            <text x="${sx(40)}" y="${sy(60)}" fill="${BRAND.creme}" font-size="${sw(24)}" font-weight="850">Local settings</text>
-            <text x="${sx(40)}" y="${sy(94)}" fill="${BRAND.grayText}" font-size="${sw(15)}" font-weight="650">Preferences stay in browser storage.</text>
-            <rect x="${sx(40)}" y="${sy(128)}" width="${sw(400)}" height="${sw(56)}" rx="${sw(18)}" fill="rgba(254,254,250,0.06)" />
-            <text x="${sx(62)}" y="${sy(163)}" fill="${BRAND.creme}" font-size="${sw(15)}" font-weight="800">Ask on password fields</text>
-            <circle cx="${sx(408)}" cy="${sy(156)}" r="${sw(14)}" fill="${BRAND.yellow}" />
-            <rect x="${sx(40)}" y="${sy(202)}" width="${sw(400)}" height="${sw(56)}" rx="${sw(18)}" fill="rgba(254,254,250,0.06)" />
-            <text x="${sx(62)}" y="${sy(237)}" fill="${BRAND.creme}" font-size="${sw(15)}" font-weight="800">Copy when inserting</text>
-            <circle cx="${sx(408)}" cy="${sy(230)}" r="${sw(14)}" fill="rgba(254,254,250,0.24)" />
-        </g>
-    `;
-}
-
-function privacyMockup(x, y, scale, logoDataUri) {
-    const sx = value => x + value * scale;
-    const sy = value => y + value * scale;
-    const sw = value => value * scale;
-
-    return `
-        <g>
-            <rect x="${x}" y="${y}" width="${sw(500)}" height="${sw(330)}" rx="${sw(32)}" fill="${BRAND.creme}" />
-            <image x="${sx(40)}" y="${sy(38)}" width="${sw(54)}" height="${sw(54)}" href="${logoDataUri}" />
-            <text x="${sx(112)}" y="${sy(64)}" fill="${BRAND.darkText}" font-size="${sw(24)}" font-weight="900">Privacy-first</text>
-            <text x="${sx(112)}" y="${sy(90)}" fill="#4b5563" font-size="${sw(15)}" font-weight="700">Extension MVP</text>
-            ${[
-                'Generated locally',
-                'No account required',
-                'No extension tracking',
-                'No generated Keymojis on servers'
-            ]
-                .map((item, index) => {
-                    const rowY = sy(130 + index * 46);
-                    return `
-                        <circle cx="${sx(58)}" cy="${rowY - 7}" r="${sw(12)}" fill="${BRAND.success}" />
-                        <text x="${sx(58)}" y="${rowY - 2}" text-anchor="middle" fill="${BRAND.creme}" font-size="${sw(13)}" font-weight="900">✓</text>
-                        <text x="${sx(84)}" y="${rowY}" fill="${BRAND.darkText}" font-size="${sw(17)}" font-weight="800">${escapeXml(item)}</text>
-                    `;
-                })
-                .join('')}
-        </g>
-    `;
-}
-
-function browserMockup(scene, logoDataUri) {
-    switch (scene.ui) {
-        case 'popup':
-            return popupMockup(732, 170, 1.05, logoDataUri);
-        case 'prompt':
-        case 'confirm':
-            return promptMockup(690, 240, 1.0, logoDataUri);
-        case 'settings':
-            return settingsMockup(720, 260, 1.0);
-        case 'privacy':
-        default:
-            return privacyMockup(710, 245, 1.0, logoDataUri);
-    }
-}
-
-function renderScreenshotSvg(scene, width, height, logoDataUri) {
-    const isTall = height > 820;
-    const titleMax = isTall ? 25 : 31;
-    const bodyMax = isTall ? 38 : 48;
-    const copyX = isTall ? 88 : 92;
-    const uiScale = Math.min(width / 1280, height / 800);
-    const titleY = isTall ? 230 : 255;
-
-    return `
-        <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-                <radialGradient id="glow" cx="18%" cy="8%" r="76%">
-                    <stop offset="0%" stop-color="${BRAND.yellowLight}" stop-opacity="0.2" />
-                    <stop offset="58%" stop-color="${BRAND.aubergine}" stop-opacity="0" />
-                </radialGradient>
-                <linearGradient id="bg" x1="0%" x2="100%" y1="0%" y2="100%">
-                    <stop offset="0%" stop-color="#101f34" />
-                    <stop offset="100%" stop-color="#0a1726" />
-                </linearGradient>
-            </defs>
-            <rect width="100%" height="100%" fill="url(#bg)" />
-            <rect width="100%" height="100%" fill="url(#glow)" />
-            <circle cx="${width - 120}" cy="94" r="220" fill="${BRAND.yellowLight}" opacity="0.08" />
-            <image x="${copyX}" y="${isTall ? 72 : 84}" width="72" height="72" href="${logoDataUri}" />
-            <text x="${copyX}" y="${isTall ? 190 : 210}" fill="${BRAND.yellowLight}" font-size="18" font-weight="900" letter-spacing="3">${escapeXml(scene.eyebrow.toUpperCase())}</text>
-            ${textBlock({
-                text: scene.title,
-                x: copyX,
-                y: titleY,
-                size: isTall ? 52 : 58,
-                color: BRAND.creme,
-                weight: 900,
-                maxChars: titleMax,
-                lineGap: isTall ? 60 : 66
-            })}
-            ${textBlock({
-                text: scene.body,
-                x: copyX,
-                y: isTall ? 430 : 455,
-                size: 22,
-                color: BRAND.grayText,
-                weight: 650,
-                maxChars: bodyMax,
-                lineGap: 34
-            })}
-            ${pill({
-                x: copyX,
-                y: isTall ? 660 : 655,
-                width: isTall ? 260 : 300,
-                label: 'keymoji.wtf',
-                fill: BRAND.yellow
-            })}
-            <text x="${copyX}" y="${isTall ? 765 : 730}" fill="rgba(254,254,250,0.54)" font-size="16" font-weight="700">Secure emoji passwords. Generated locally.</text>
-            <g transform="scale(${uiScale})">
-                ${browserMockup(scene, logoDataUri)}
-            </g>
-        </svg>
-    `;
-}
-
-function renderPromoSvg({ width, height, type, logoDataUri }) {
-    const isMarquee = type === 'marquee';
-    const titleSize = isMarquee ? 68 : 32;
-    const copyX = isMarquee ? 116 : 34;
-    const title = isMarquee
-        ? 'Emoji passwords in your browser'
-        : 'Keymoji for your browser';
-    const subtitle = isMarquee
-        ? 'Generate locally. Insert only after confirmation. No generated Keymojis on servers.'
-        : 'Local, private, memorable.';
-
-    return `
-        <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-                <linearGradient id="bg" x1="0%" x2="100%" y1="0%" y2="100%">
-                    <stop offset="0%" stop-color="#101f34" />
-                    <stop offset="100%" stop-color="#0a1726" />
-                </linearGradient>
-            </defs>
-            <rect width="100%" height="100%" fill="url(#bg)" />
-            <circle cx="${width - 120}" cy="${isMarquee ? 80 : 38}" r="${isMarquee ? 300 : 130}" fill="${BRAND.yellowLight}" opacity="0.12" />
-            <image x="${copyX}" y="${isMarquee ? 92 : 32}" width="${isMarquee ? 92 : 54}" height="${isMarquee ? 92 : 54}" href="${logoDataUri}" />
-            <text x="${copyX}" y="${isMarquee ? 246 : 124}" fill="${BRAND.yellowLight}" font-size="${isMarquee ? 20 : 13}" font-weight="900" letter-spacing="${isMarquee ? 4 : 2}">KEYMOJI EXTENSION</text>
-            ${textBlock({
-                text: title,
-                x: copyX,
-                y: isMarquee ? 330 : 164,
-                size: titleSize,
-                color: BRAND.creme,
-                weight: 900,
-                maxChars: isMarquee ? 38 : 22,
-                lineGap: titleSize + 8
-            })}
-            ${textBlock({
-                text: subtitle,
-                x: copyX,
-                y: isMarquee ? 438 : 224,
-                size: isMarquee ? 24 : 15,
-                color: BRAND.grayText,
-                weight: 700,
-                maxChars: isMarquee ? 74 : 26,
-                lineGap: isMarquee ? 34 : 20
-            })}
-            ${isMarquee ? popupMockup(936, 72, 0.86, logoDataUri) : ''}
-        </svg>
-    `;
-}
-
-async function writePng(filePath, svg) {
-    ensureDir(path.dirname(filePath));
-    await sharp(Buffer.from(svg)).png().toFile(filePath);
-    console.log(`Created ${path.relative(rootDir, filePath)}`);
-}
-
-async function generate() {
-    const logoDataUri = readLogoDataUri();
-    ensureDir(outputDir);
-
-    for (const target of exportTargets) {
-        for (const [index, scene] of target.scenes.entries()) {
-            const fileName = `${String(index + 1).padStart(2, '0')}-${scene.id}-${target.width}x${target.height}.png`;
-            const filePath = path.join(outputDir, target.store, fileName);
-            const svg = renderScreenshotSvg(
-                scene,
-                target.width,
-                target.height,
-                logoDataUri
-            );
-            await writePng(filePath, svg);
+        for (const [index, step] of STEPS.entries()) {
+            await step.action(page, ui);
+            await page.waitForTimeout(400);
+            if (step.verify) await step.verify(page);
+            const file = path.join(dir, `${String(index + 1).padStart(2, '0')}-${step.id}-${target.width}x${target.height}.png`);
+            await page.screenshot({ path: file });
+            files.push(file);
+            console.log(`Created ${path.relative(rootDir, file)}`);
         }
+    } finally {
+        await context.close();
+        fs.rmSync(profileDir, { recursive: true, force: true });
     }
+    return files;
+}
 
-    await writePng(
-        path.join(outputDir, 'promo', 'chrome-small-promo-tile-440x280.png'),
-        renderPromoSvg({
-            width: 440,
-            height: 280,
-            type: 'small',
-            logoDataUri
-        })
-    );
-    await writePng(
-        path.join(outputDir, 'promo', 'chrome-marquee-promo-tile-1400x560.png'),
-        renderPromoSvg({
-            width: 1400,
-            height: 560,
-            type: 'marquee',
-            logoDataUri
-        })
-    );
+async function renderPromos(chromium, popoverShot) {
+    const dir = path.join(outputDir, 'promo');
+    fs.mkdirSync(dir, { recursive: true });
+    const logoUri = dataUri(logoPath, 'image/svg+xml');
+    const popoverUri = dataUri(popoverShot, 'image/png');
+    const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
+    try {
+        for (const promo of PROMOS) {
+            const page = await browser.newPage({ viewport: { width: promo.width, height: promo.height } });
+            await page.setContent(promoHtml(promo, logoUri, popoverUri));
+            const file = path.join(dir, promo.file);
+            await page.screenshot({ path: file });
+            await page.close();
+            console.log(`Created ${path.relative(rootDir, file)}`);
+        }
+    } finally {
+        await browser.close();
+    }
+}
 
+function writeManifest() {
+    const screenshots = Object.fromEntries(
+        TARGETS.map(target => [
+            target.store,
+            {
+                screenshotSize: `${target.width}x${target.height}`,
+                count: STEPS.length,
+                directory: `store-assets/extension/${target.store}`
+            }
+        ])
+    );
     const manifest = {
         generatedAt: new Date().toISOString(),
         source: 'scripts/generate-extension-store-assets.js',
+        extensionVersion: JSON.parse(fs.readFileSync(path.join(extensionDir, 'manifest.json'), 'utf8')).version,
         stores: {
-            chrome: {
-                screenshotSize: '1280x800',
-                maxScreenshots: 5,
-                directory: 'store-assets/extension/chrome'
-            },
-            edge: {
-                screenshotSize: '1280x800',
-                maxScreenshots: 6,
-                directory: 'store-assets/extension/edge'
-            },
-            firefox: {
-                screenshotSize: '1200x900',
-                ratio: '4:3',
-                directory: 'store-assets/extension/firefox'
-            },
+            ...screenshots,
             promo: {
-                files: [
-                    'chrome-small-promo-tile-440x280.png',
-                    'chrome-marquee-promo-tile-1400x560.png'
-                ],
+                files: PROMOS.map(promo => promo.file),
                 directory: 'store-assets/extension/promo'
             }
         }
     };
+    fs.writeFileSync(path.join(outputDir, 'asset-manifest.json'), `${JSON.stringify(manifest, null, 4)}\n`);
+}
 
-    fs.writeFileSync(
-        path.join(outputDir, 'asset-manifest.json'),
-        `${JSON.stringify(manifest, null, 4)}\n`
-    );
+async function generate() {
+    assertPrerequisites();
+    const { chromium } = loadPlaywright();
+    const server = http.createServer((request, response) => {
+        response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+        response.end(formHtml());
+    });
+    await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+    const formUrl = `http://${FORM_HOST}:${server.address().port}/`;
+
+    try {
+        let popoverShot = null;
+        for (const target of TARGETS) {
+            const files = await captureTarget(chromium, target, formUrl);
+            if (target.width === 1280 && target.height === 800 && !popoverShot) popoverShot = files[1];
+        }
+        await renderPromos(chromium, popoverShot);
+        writeManifest();
+    } finally {
+        server.close();
+    }
 }
 
 generate().catch(error => {
-    console.error(error);
+    console.error(`[store-assets] ${error.message}`);
     process.exit(1);
 });

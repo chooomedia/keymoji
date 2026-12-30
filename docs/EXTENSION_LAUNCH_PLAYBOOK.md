@@ -35,7 +35,7 @@ Outputs:
 
 - `store-assets/extension/chrome/`: five 1280x800 screenshots
 - `store-assets/extension/edge/`: five 1280x800 screenshots
-- `store-assets/extension/firefox/`: four 1200x900 4:3 screenshots
+- `store-assets/extension/firefox/`: five 1200x900 4:3 screenshots
 - `store-assets/extension/promo/`: Chrome small promo tile 440x280 and marquee tile 1400x560
 - `store-assets/extension/asset-manifest.json`: generated asset index
 
@@ -62,13 +62,13 @@ Outputs:
 
 ## Screenshot Storyboard
 
-The generated screenshots should tell a single story:
+The screenshots show the real extension from `build-extension/` on a local example sign-up form (`signup.example.com`, mapped to 127.0.0.1):
 
-1. Popup: create a secure emoji password locally.
-2. Password-field prompt: Keymoji appears only after focusing a password input.
-3. Explicit confirmation: insertion requires user action.
-4. Settings: local preferences control prompt and copy behavior.
-5. Privacy: no account, no extension tracking, no generated Keymojis on servers.
+1. Icon in the password field: appears only after a password input is focused.
+2. Popover: emoji password generated locally, hidden until clicked.
+3. Preview: the generated emoji password revealed.
+4. Passphrase mode: alternative for sites without emoji support.
+5. Inserted: only after clicking Insert, with Undo available.
 
 Keep text minimal inside the image. Explain details in the listing copy.
 
@@ -80,10 +80,10 @@ Keep text minimal inside the image. Explain details in the listing copy.
 npm run package:extension
 ```
 
-2. Generate listing assets:
+2. Generate listing assets (needs Playwright and Chrome, see `docs/EXTENSION_PUBLISHING.md`):
 
 ```bash
-npm run generate:extension-assets
+CHROME_PATH=/path/to/chrome npm run generate:extension-assets
 ```
 
 3. Test locally:
