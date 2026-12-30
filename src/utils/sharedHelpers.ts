@@ -56,7 +56,7 @@ export function getLocalizedText(
         return (
             textObj[currentLanguage] ||
             textObj['en'] ||
-            textObj[Object.keys(textObj)[0]] ||
+            textObj[Object.keys(textObj)[0] ?? ''] ||
             fallback
         );
     }
@@ -161,7 +161,7 @@ export function generateColorClasses(
         info: darkMode ? 'bg-blue-800 text-white' : 'bg-blue-500 text-white'
     };
 
-    return colorMap[baseColor] || colorMap.primary;
+    return colorMap[baseColor] || colorMap.primary!;
 }
 
 /**

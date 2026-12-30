@@ -298,7 +298,7 @@ function validateGeneratedEmojis(
     if (validEmojis.length < emojiCount) {
         // Pad with random emojis if needed
         while (validEmojis.length < emojiCount) {
-            const randomEmoji = emojis[secureRandomInt(emojis.length)];
+            const randomEmoji = emojis[secureRandomInt(emojis.length)]!;
             if (!validEmojis.includes(randomEmoji)) {
                 validEmojis.push(randomEmoji);
             }
@@ -1029,21 +1029,21 @@ async function callGemini(
         // Try user's model with both auth methods
         ...(model
             ? [
-                  { version: 'v1beta', model: model, authMethod: 'header' },
-                  { version: 'v1beta', model: model, authMethod: 'url' }
+                  { version: 'v1beta', model: model, authMethod: 'header' } as const,
+                  { version: 'v1beta', model: model, authMethod: 'url' } as const
               ]
             : []),
         // Try newest models (gemini-2.5-flash)
-        { version: 'v1beta', model: 'gemini-2.5-flash', authMethod: 'header' },
-        { version: 'v1beta', model: 'gemini-2.5-flash', authMethod: 'url' },
+        { version: 'v1beta', model: 'gemini-2.5-flash', authMethod: 'header' } as const,
+        { version: 'v1beta', model: 'gemini-2.5-flash', authMethod: 'url' } as const,
         // Try gemini-1.5-flash
-        { version: 'v1beta', model: 'gemini-1.5-flash', authMethod: 'header' },
-        { version: 'v1beta', model: 'gemini-1.5-flash', authMethod: 'url' },
+        { version: 'v1beta', model: 'gemini-1.5-flash', authMethod: 'header' } as const,
+        { version: 'v1beta', model: 'gemini-1.5-flash', authMethod: 'url' } as const,
         // Try stable gemini-pro
-        { version: 'v1beta', model: 'gemini-pro', authMethod: 'header' },
-        { version: 'v1beta', model: 'gemini-pro', authMethod: 'url' },
-        { version: 'v1', model: 'gemini-pro', authMethod: 'header' },
-        { version: 'v1', model: 'gemini-pro', authMethod: 'url' }
+        { version: 'v1beta', model: 'gemini-pro', authMethod: 'header' } as const,
+        { version: 'v1beta', model: 'gemini-pro', authMethod: 'url' } as const,
+        { version: 'v1', model: 'gemini-pro', authMethod: 'header' } as const,
+        { version: 'v1', model: 'gemini-pro', authMethod: 'url' } as const
     ];
 
     // Try each combination (Best Practice: Maximum compatibility)

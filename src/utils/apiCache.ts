@@ -712,13 +712,15 @@ export function getCacheStats(): CacheStats | null {
             const sorted = entries.sort(
                 (a, b) => a[1].cachedAt - b[1].cachedAt
             );
+            const oldest = sorted[0]!;
+            const newest = sorted[sorted.length - 1]!;
             stats.oldestEntry = {
-                key: sorted[0][0],
-                age: Math.round(getAge(sorted[0][1]) / 1000)
+                key: oldest[0],
+                age: Math.round(getAge(oldest[1]) / 1000)
             };
             stats.newestEntry = {
-                key: sorted[sorted.length - 1][0],
-                age: Math.round(getAge(sorted[sorted.length - 1][1]) / 1000)
+                key: newest[0],
+                age: Math.round(getAge(newest[1]) / 1000)
             };
         }
 
