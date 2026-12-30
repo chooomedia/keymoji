@@ -279,6 +279,7 @@ module.exports = {
             },
             spacing: {
                 27: '27rem',
+                30: '7.5rem',
                 '8xl': '96rem',
                 '9xl': '128rem',
                 42: '42px',
