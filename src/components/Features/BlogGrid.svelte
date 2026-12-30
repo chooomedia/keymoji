@@ -275,7 +275,7 @@
     $: pageDescription = $translations?.blog?.description || 'Read our latest blog posts about emoji passwords, security, and more.';
 </script>
 
-<PageLayout {pageTitle} {pageDescription}>
+<PageLayout {pageTitle} {pageDescription} variant="blog">
 {#if loading || isTransitioning}
     <div in:fade={{duration: 200, easing: cubicInOut}} out:fade={{duration: 150, easing: cubicInOut}}>
     <BlogPostSkeleton count={6} />
