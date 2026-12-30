@@ -177,27 +177,6 @@ module.exports = merge(common, {
                     chunks: 'all',
                     enforce: true,
                     priority: 20
-                },
-                // PERFORMANCE: Route Chunks für Lazy Loading
-                // Routes werden automatisch als async chunks behandelt durch dynamic imports
-                routes: {
-                    name: 'routes',
-                    test: /[\\/]src[\\/]routes[\\/]/,
-                    priority: 25,
-                    reuseExistingChunk: true
-                },
-                components: {
-                    name: 'components',
-                    test: /[\\/]src[\\/]components[\\/]Features[\\/]/,
-                    priority: 20,
-                    reuseExistingChunk: true
-                },
-                // SEO-optimierte Chunks
-                seo: {
-                    name: 'seo',
-                    test: /[\\/]src[\\/]utils[\\/]seo\.js/,
-                    priority: 30,
-                    reuseExistingChunk: true
                 }
             }
         }
