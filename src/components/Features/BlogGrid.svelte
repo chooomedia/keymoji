@@ -427,7 +427,7 @@
                     <article
                         itemscope
                         itemtype="https://schema.org/BlogPosting"
-                        class="bg-white dark:bg-aubergine-900 rounded-xl shadow-md overflow-hidden transform transition-all duration-300 hover:shadow-xl group
+                        class="bg-white dark:bg-aubergine-900 rounded-card shadow-md overflow-hidden transform transition-all duration-300 hover:shadow-xl group
                         w-full"
                     >
                         <Link to={getBlogUrl(post.slug)} class="block">
@@ -493,7 +493,7 @@
                     <article
                         itemscope
                         itemtype="https://schema.org/BlogPosting"
-                        class="bg-white dark:bg-aubergine-900 rounded-xl shadow-md overflow-hidden transform transition-all duration-300 hover:shadow-xl group"
+                        class="bg-white dark:bg-aubergine-900 rounded-card shadow-md overflow-hidden transform transition-all duration-300 hover:shadow-xl group"
                     >
                         <Link to={getBlogUrl(post.slug)} class="block">
                             <BlogPostImage

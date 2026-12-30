@@ -7,7 +7,7 @@
 
 <div class="w-full space-y-8">
     {#each Array(count) as _, i (i)}
-        <article class="bg-white dark:bg-aubergine-900 rounded-xl shadow-md overflow-hidden transform transition-all duration-300 animate-pulse">
+        <article class="bg-white dark:bg-aubergine-900 rounded-card shadow-md overflow-hidden transform transition-all duration-300 animate-pulse">
             <!-- Image Skeleton -->
             <div class="w-full h-48 md:h-64 bg-gray-300 dark:bg-aubergine-800"></div>
             

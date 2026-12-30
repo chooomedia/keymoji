@@ -51,7 +51,7 @@
     {#if href}
         <a 
             href={href}
-            class="block text-left {classes.container} rounded-xl transform transition-all duration-500 ease-in-out hover:scale-105 hover:shadow-lg cursor-pointer"
+            class="block text-left {classes.container} rounded-card transform transition-all duration-500 ease-in-out hover:scale-105 hover:shadow-lg cursor-pointer"
             on:click={handleClick}
         >
             <div class="flex items-center p-4">
@@ -67,7 +67,7 @@
     {:else if onClick}
         <button 
             type="button"
-            class="w-full text-left {classes.container} rounded-xl transform transition-all duration-500 ease-in-out hover:scale-105 hover:shadow-lg cursor-pointer"
+            class="w-full text-left {classes.container} rounded-card transform transition-all duration-500 ease-in-out hover:scale-105 hover:shadow-lg cursor-pointer"
             on:click={handleClick}
             on:keydown={(e) => e.key === 'Enter' && handleClick(e)}
         >
@@ -83,7 +83,7 @@
         </button>
     {:else}
         <div 
-            class="text-left {classes.container} rounded-xl transform transition-all duration-500 ease-in-out hover:scale-105 hover:shadow-lg"
+            class="text-left {classes.container} rounded-card transform transition-all duration-500 ease-in-out hover:scale-105 hover:shadow-lg"
         >
             <div class="flex items-center p-4">
                 <div class="flex-shrink-0 w-14 h-14 {classes.iconBg} rounded-full flex items-center justify-center mr-5 transition-transform duration-300 hover:rotate-12">

@@ -109,7 +109,7 @@ button:disabled {
 /* Homepage CTA card: warm gradient with a golden edge (mockup 28.12.2026).
    Width is set by the component (md:w-27 like the content wrapper). */
 .home-card {
-    @apply p-4 rounded-2xl shadow-xl border-4 border-yellow-400;
+    @apply p-4 rounded-card shadow-xl border-4 border-yellow-400;
     background-image: linear-gradient(
         120deg,
         theme('colors.creme.500') 0%,
@@ -130,7 +130,7 @@ button:disabled {
 
 /* Inner tiles in the homepage sections (steps, badges, FAQ items). */
 .home-tile {
-    @apply p-4 rounded-xl bg-white dark:bg-aubergine-900 border-4 border-gray-200 dark:border-gray-700;
+    @apply p-4 rounded-card bg-white dark:bg-aubergine-900 border-4 border-gray-200 dark:border-gray-700;
 }
 
 /* Featured card with a golden gradient border: card fill on the padding box,
@@ -139,7 +139,7 @@ button:disabled {
 .feature-frame {
     --card-fill: #ffffff;
     border: 4px solid transparent;
-    border-radius: 1.25rem;
+    border-radius: theme('borderRadius.card');
     background:
         linear-gradient(var(--card-fill), var(--card-fill)) padding-box,
         linear-gradient(135deg, #facc15, rgba(250, 204, 21, 0.15) 45%, #d0d0d0) border-box;
@@ -534,7 +534,7 @@ html:has(body.modal-open) {
 }
 
 .modal-content {
-    @apply w-96 relative bg-white dark:bg-aubergine-900 text-gray-900 dark:text-powder-600 rounded-xl overflow-hidden pointer-events-auto;
+    @apply w-96 relative bg-white dark:bg-aubergine-900 text-gray-900 dark:text-powder-600 rounded-card overflow-hidden pointer-events-auto;
     box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25) !important;
     z-index: 10001 !important;
 }

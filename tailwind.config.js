@@ -286,6 +286,9 @@ module.exports = {
                 71: '71px'
             },
             borderRadius: {
+                // Einheitlicher Karten-Radius (30.12.2026): Sektionskarten,
+                // Content-Wrapper, Blog-Karten, Modal-Hüllen.
+                card: '35px',
                 '4xl': '2rem',
                 '5xl': '2.5rem'
             },

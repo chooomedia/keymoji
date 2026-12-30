@@ -282,7 +282,7 @@
             </article>
   
             <!-- CTA Section -->
-            <section class="bg-white dark:bg-aubergine-900 border border-gray-200 dark:border-gray-700 rounded-xl p-8 text-center">
+            <section class="bg-white dark:bg-aubergine-900 border border-gray-200 dark:border-gray-700 rounded-card p-8 text-center">
                 <h2 class="text-2xl font-bold mb-4 text-black dark:text-white">Want to create your own secure emoji passwords?</h2>
                 <p class="mb-6 text-gray-700 dark:text-gray-300">Try Keymoji now and enhance your online security with unique emoji combinations.</p>
                 <Link 
