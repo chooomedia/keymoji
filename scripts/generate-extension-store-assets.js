@@ -4,7 +4,8 @@
  * Lädt build-extension/ in Chrome, öffnet ein lokales Beispiel-Formular und
  * fotografiert den echten Ablauf (Icon im Passwortfeld, Popover, Vorschau,
  * Passphrase-Modus, eingefügtes Passwort). Die Promo-Kacheln werden ebenfalls
- * in Chrome gerendert und nutzen den echten Popover-Screenshot.
+ * in Chrome gerendert und nutzen den echten Popover-Screenshot. Zusätzlich
+ * entstehen die zwei Bilder für die Seite /extension/ (public/images/extension/).
  *
  * Voraussetzungen:
  *   npm run build:extension
@@ -56,6 +57,17 @@ const TARGETS = [
     { store: 'edge', width: 1280, height: 800 },
     { store: 'firefox', width: 1200, height: 900 }
 ];
+
+// Ausschnitte für die Seite /extension/: Formularfeld plus Popover, 2-fach
+// gerendert und als WebP nach public/images/extension/ geschrieben.
+const SITE_TARGET = {
+    width: 1200,
+    height: 900,
+    deviceScaleFactor: 2,
+    clip: { x: 340, y: 240, width: 520, height: 570 },
+    steps: { preview: 'keymoji-extension-preview', inserted: 'keymoji-extension-inserted' },
+    outputDir: path.join(rootDir, 'public', 'images', 'extension')
+};
 
 const PROMOS = [
     {
@@ -189,14 +201,13 @@ function createShadowClicker(page, client) {
     };
 }
 
-async function captureTarget(chromium, target, formUrl) {
-    const dir = path.join(outputDir, target.store);
-    fs.mkdirSync(dir, { recursive: true });
+async function captureTarget(chromium, target, formUrl, saveStep) {
     const profileDir = fs.mkdtempSync(path.join(os.tmpdir(), 'keymoji-store-'));
     const context = await chromium.launchPersistentContext(profileDir, {
         headless: false,
         executablePath: process.env.CHROME_PATH,
         viewport: { width: target.width, height: target.height },
+        deviceScaleFactor: target.deviceScaleFactor || 1,
         args: [
             '--headless=new',
             `--host-resolver-rules=MAP ${FORM_HOST} 127.0.0.1`,
@@ -205,7 +216,6 @@ async function captureTarget(chromium, target, formUrl) {
             `--load-extension=${extensionDir}`
         ]
     });
-    const files = [];
     try {
         const page = await context.newPage();
         const client = await context.newCDPSession(page);
@@ -217,16 +227,38 @@ async function captureTarget(chromium, target, formUrl) {
             await step.action(page, ui);
             await page.waitForTimeout(400);
             if (step.verify) await step.verify(page);
-            const file = path.join(dir, `${String(index + 1).padStart(2, '0')}-${step.id}-${target.width}x${target.height}.png`);
-            await page.screenshot({ path: file });
-            files.push(file);
-            console.log(`Created ${path.relative(rootDir, file)}`);
+            await saveStep(page, step, index);
         }
     } finally {
         await context.close();
         fs.rmSync(profileDir, { recursive: true, force: true });
     }
+}
+
+async function captureStoreTarget(chromium, target, formUrl) {
+    const dir = path.join(outputDir, target.store);
+    fs.mkdirSync(dir, { recursive: true });
+    const files = [];
+    await captureTarget(chromium, target, formUrl, async (page, step, index) => {
+        const file = path.join(dir, `${String(index + 1).padStart(2, '0')}-${step.id}-${target.width}x${target.height}.png`);
+        await page.screenshot({ path: file });
+        files.push(file);
+        console.log(`Created ${path.relative(rootDir, file)}`);
+    });
     return files;
+}
+
+async function captureSiteImages(chromium, formUrl) {
+    const sharp = require('sharp');
+    fs.mkdirSync(SITE_TARGET.outputDir, { recursive: true });
+    await captureTarget(chromium, SITE_TARGET, formUrl, async (page, step) => {
+        const name = SITE_TARGET.steps[step.id];
+        if (!name) return;
+        const png = await page.screenshot({ clip: SITE_TARGET.clip });
+        const file = path.join(SITE_TARGET.outputDir, `${name}.webp`);
+        await sharp(png).webp({ quality: 82 }).toFile(file);
+        console.log(`Created ${path.relative(rootDir, file)}`);
+    });
 }
 
 async function renderPromos(chromium, popoverShot) {
@@ -288,10 +320,11 @@ async function generate() {
     try {
         let popoverShot = null;
         for (const target of TARGETS) {
-            const files = await captureTarget(chromium, target, formUrl);
+            const files = await captureStoreTarget(chromium, target, formUrl);
             if (target.width === 1280 && target.height === 800 && !popoverShot) popoverShot = files[1];
         }
         await renderPromos(chromium, popoverShot);
+        await captureSiteImages(chromium, formUrl);
         writeManifest();
     } finally {
         server.close();

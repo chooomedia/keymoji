@@ -154,5 +154,19 @@
         "heading": "Funziona dove accedi",
         "lead": "Questi servizi hanno accettato password emoji in test pubblicati. Se un sito dice no, Keymoji passa da solo a una passphrase.",
         "listLabel": "Servizi che accettano password emoji"
+    },
+    "screenshotsSection": {
+        "heading": "Ecco come appare nel tuo browser",
+        "lead": "Screenshot reali dell'estensione su un modulo di registrazione.",
+        "items": [
+            {
+                "caption": "Clicca l'icona Keymoji in un campo password e visualizza in anteprima una nuova password emoji.",
+                "alt": "Finestra di Keymoji sotto un campo password con una password emoji generata e i pulsanti Inserisci, Nuova e Copia"
+            },
+            {
+                "caption": "Inserisci compila il campo solo dopo il tuo clic. Annulla ripristina il valore precedente.",
+                "alt": "Campo password compilato da Keymoji, la finestra mostra Inserita e un pulsante Annulla"
+            }
+        ]
     }
 }
