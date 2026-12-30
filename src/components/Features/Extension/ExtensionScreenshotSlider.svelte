@@ -7,6 +7,8 @@
 
     export let slides = [];
     export let label = 'Screenshots';
+    // Slide shown first (0-based); clamped to the available slides.
+    export let initialSlide = 0;
 
     const IMAGE_WIDTH = 1040;
     const IMAGE_HEIGHT = 1140;
@@ -14,10 +16,10 @@
     let track;
     let current = 0;
 
-    function scrollToSlide(index) {
+    function scrollToSlide(index, animate = true) {
         if (!track) return;
         const target = Math.max(0, Math.min(slides.length - 1, index));
-        const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const smooth = animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         track.scrollTo({ left: target * track.clientWidth, behavior: smooth ? 'smooth' : 'auto' });
     }
 
@@ -26,7 +28,10 @@
         current = Math.round(track.scrollLeft / track.clientWidth);
     }
 
-    onMount(updateCurrent);
+    onMount(() => {
+        scrollToSlide(initialSlide, false);
+        updateCurrent();
+    });
 </script>
 
 {#if slides.length}
@@ -50,7 +55,7 @@
                         alt={slide.alt}
                         width={IMAGE_WIDTH}
                         height={IMAGE_HEIGHT}
-                        loading={slideIndex === 0 ? 'eager' : 'lazy'}
+                        loading={slideIndex === initialSlide ? 'eager' : 'lazy'}
                         decoding="async"
                         class="w-full h-auto rounded-card"
                     />

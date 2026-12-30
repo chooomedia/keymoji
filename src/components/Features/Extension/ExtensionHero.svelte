@@ -23,7 +23,7 @@
 </script>
 
 <section aria-labelledby="ext-hero-heading" class="w-full max-w-5xl mx-auto grid gap-8 md:gap-12 md:grid-cols-2 items-center text-left">
-    <div class="min-w-0 space-y-5">
+    <div class="min-w-0 space-y-5 md:transform md:-translate-y-16">
         <nav aria-label="Breadcrumb" class="text-sm text-gray-600 dark:text-gray-300">
             <Link to={localizedPath($currentLanguage, '/')} class="hover:text-yellow-800 dark:hover:text-yellow-400 underline">{data.hero.breadcrumbHome}</Link>
             <span aria-hidden="true"> / </span>
@@ -64,6 +64,7 @@
         <ExtensionScreenshotSlider
             slides={data.screenshotsSection.items}
             label={data.screenshotsSection.heading}
+            initialSlide={2}
         />
     </div>
 </section>
