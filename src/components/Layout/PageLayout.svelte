@@ -27,7 +27,6 @@
 
     // Background-Optimierung: Performance-optimierte Bildquellen
     const hieroglyphicEmojisSrc = '/images/keymoji-emoji-pattern-background-egypt-hieroglyphes-ai-dall-e.svg';
-    const hieroglyphicEmojisWebP = '/images/keymoji-emoji-pattern-background-egypt-hieroglyphes-ai-dall-e.webp';
     
     // Apple/Airbnb-Style Gradients mit besserer Performance
     const darkGradient = 'linear-gradient(-45deg, #050413, #040320f5, #080715, #040310)';
@@ -37,11 +36,8 @@
 
     // Performance-State
     let backgroundLoaded = false;
-    const supportsWebP = false;
 
-    // Reactive background properties mit WebP-Support
-    const finalBgSrc = supportsWebP ? hieroglyphicEmojisWebP : hieroglyphicEmojisSrc;
-    $: bgImage = `background-image: url("${finalBgSrc}"), ${$darkMode ? darkGradient : lightGradient}`;
+    $: bgImage = `background-image: url("${hieroglyphicEmojisSrc}"), ${$darkMode ? darkGradient : lightGradient}`;
     $: bgBlendMode = $darkMode ? 'multiply' : 'hue';
 </script>
 
