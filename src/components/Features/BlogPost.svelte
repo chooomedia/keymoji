@@ -195,7 +195,7 @@
   
 </script>
   
-    <PageLayout pageTitle={post?.title || ''} pageDescription={post?.excerpt || ''}>
+    <PageLayout pageTitle={post?.title || ''} pageDescription={post?.excerpt || ''} variant="blog">
     <!-- Back Button - Liegt ZUR HÄLFTE auf content-wrapper Rand -->
     <div slot="before-content" class="relative w-full flex justify-center -mb-14">
         {#if !loading && !error && post}

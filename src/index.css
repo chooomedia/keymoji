@@ -101,6 +101,23 @@ button:disabled {
     z-index: 60;
 }
 
+/* Blog pages (PageLayout variant="blog"): list and post end flush with the
+   bottom edge of the content wrapper. */
+.blog .content-wrapper {
+    padding-bottom: 0;
+}
+
+/* OTP digit with a wrong code: error tint, at most 40 % in dark mode so the
+   field never turns white (AccountManager.svelte). */
+.otp-digit-error {
+    @apply border-red-500 bg-red-50 text-gray-900;
+}
+
+.dark .otp-digit-error {
+    @apply border-red-500 text-red-200;
+    background-color: rgba(239, 68, 68, 0.3);
+}
+
 /* Skip-link target: focusable by script only, no focus ring on the page box. */
 #main-content:focus {
     outline: none;

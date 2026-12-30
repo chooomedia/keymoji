@@ -26,6 +26,9 @@
     export let showIntroSection = false;
     export let introTitle = '';
     export let introText = '';
+    // Optional page variant, added as class on <main id="main-content">
+    // for page-scoped CSS in index.css (e.g. 'blog').
+    export let variant = '';
 
     // Background-Optimierung: Performance-optimierte Bildquellen
     const hieroglyphicEmojisSrc = '/images/keymoji-emoji-pattern-background-egypt-hieroglyphes-ai-dall-e.svg';
@@ -62,7 +65,7 @@
 <main 
     id="main-content"
     tabindex="-1"
-    class="app-container overflow-x-hidden route-transition hieroglyphemojis {$darkMode ? 'dark' : ''} {backgroundLoaded ? 'bg-loaded' : 'bg-loading'}" 
+    class="app-container overflow-x-hidden route-transition hieroglyphemojis {variant} {$darkMode ? 'dark' : ''} {backgroundLoaded ? 'bg-loaded' : 'bg-loading'}" 
     style="{bgImage}; background-size: 16%, cover; background-blend-mode: {bgBlendMode}; will-change: background-position;"
     data-lang={$currentLanguage}
 >
