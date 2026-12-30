@@ -18,6 +18,7 @@
     import { blogLikesStore } from '../../stores/blogLikesStore';
     import { slide, fade } from 'svelte/transition';
     import { cubicInOut } from 'svelte/easing';
+    import { BLOG_CTA } from '../../data/blogCta';
     
     // Prerender-Startpunkt (Hotfix 21.12.2026): Der Build injiziert die
     // Manifest-Einträge als <script type="application/json" id="blog-prerender">
@@ -296,9 +297,12 @@
             <p class="text-gray-600 dark:text-gray-300 mb-4">No articles published yet.</p>
             <a
                 href="/"
-                class="px-4 py-2 bg-yellow-500 hover:bg-yellow-600 text-black rounded-full font-semibold hover:scale-105 transition-transform"
+                class="inline-flex items-center gap-2 px-4 py-2 bg-yellow-500 hover:bg-yellow-600 text-black rounded-full font-semibold hover:scale-105 transition-transform"
+                aria-label={BLOG_CTA.ariaLabel}
+                title={BLOG_CTA.title}
             >
-                Generate a memorable emoji password
+                <span aria-hidden="true" class="text-xl leading-none">{BLOG_CTA.emoji}</span>
+                {BLOG_CTA.label}
             </a>
         </div>
 {:else}
