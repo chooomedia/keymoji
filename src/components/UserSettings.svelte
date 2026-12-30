@@ -121,10 +121,6 @@
         }
     }
     
-    // REACTIVE: Check if Story Mode is enabled and requires testing
-    $: storyModeEnabled = getEffectiveValue('storyMode.enabled') || false;
-    $: requiresAPITest = storyModeEnabled && !apiTestSuccess;
-    
     // REACTIVE: Force re-evaluation when these stores change
     // BUT: Only for non-input fields to avoid focus loss during typing
     // ============================================

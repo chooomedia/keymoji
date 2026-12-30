@@ -53,7 +53,7 @@
         : (creator ? defaultTruncateAuthor(creator) : 'Unknown');
     
     // Bestimme Text-Größe und -Farbe basierend auf Variante
-    $: textSizeClass = 'text-xs'; // Beide Varianten verwenden text-xs
+    const textSizeClass = 'text-xs'; // Beide Varianten verwenden text-xs
     $: textColorClass = variant === 'detail' ? 'text-gray-600 dark:text-gray-300' : 'text-gray-500 dark:text-gray-400';
     // Padding für Detail-Variante: oben und unten jeweils 0.75rem (py-3)
     $: paddingClass = variant === 'detail' ? 'py-3' : '';

@@ -190,15 +190,15 @@ export function getText(
     }
 
     const keys = key.split('.');
-    let value: any = currentContent;
+    let value: unknown = currentContent;
 
     for (const k of keys) {
         if (value === undefined || value === null) {
             return key;
         }
-        value = value[k];
+        value = (value as Record<string, unknown>)[k];
     }
 
-    return value || key;
+    return (value as string) || key;
 }
 

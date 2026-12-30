@@ -3,7 +3,7 @@
     import { userCounter, refreshUserCounter } from 'stores/appStores'
     
     // Formatter basierend auf der Dokumentsprache
-    $: formatter = new Intl.NumberFormat(
+    const formatter = new Intl.NumberFormat(
         document.documentElement.lang || 'en-US'
     );
     
