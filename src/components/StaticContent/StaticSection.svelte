@@ -70,7 +70,7 @@
                 </ul>
                 
             {:else if item.type === 'card'}
-                <div class="bg-gray-50 dark:bg-aubergine-900 p-6 rounded-lg border border-gray-200 dark:border-aubergine-700">
+                <div class="bg-gray-50 dark:bg-aubergine-900 p-6 rounded-card border border-gray-200 dark:border-aubergine-700">
                     {#if item.title}
                         <h4 class="text-lg font-semibold text-black dark:text-white mb-3">
                             {item.title}
@@ -118,7 +118,7 @@
                 </div>
                 
             {:else if item.type === 'warning'}
-                <div class="bg-yellow-50 dark:bg-aubergine-900 border-2 border-yellow-500 dark:border-yellow-600/40 p-6 rounded-lg">
+                <div class="bg-yellow-50 dark:bg-aubergine-900 border-2 border-yellow-500 dark:border-yellow-600/40 p-6 rounded-card">
                     {#if item.title}
                         <h4 class="text-lg font-semibold text-black dark:text-white mb-3">
                             {item.title}
@@ -141,7 +141,7 @@
                 </div>
                 
             {:else if item.type === 'info'}
-                <div class="bg-blue-50 dark:bg-aubergine-900 border-2 border-blue-500 dark:border-blue-600/40 p-6 rounded-lg">
+                <div class="bg-blue-50 dark:bg-aubergine-900 border-2 border-blue-500 dark:border-blue-600/40 p-6 rounded-card">
                     {#if item.title}
                         <h4 class="text-lg font-semibold text-black dark:text-white mb-3">
                             {item.title}
@@ -185,7 +185,7 @@
             {:else if item.type === 'grid'}
                 <div class="grid grid-cols-1 md:grid-cols-{columns} gap-6">
                     {#each item.items as gridItem, itemIndex (itemIndex)}
-                        <div class="bg-gray-50 dark:bg-aubergine-900 p-6 rounded-lg border border-gray-200 dark:border-aubergine-700">
+                        <div class="bg-gray-50 dark:bg-aubergine-900 p-6 rounded-card border border-gray-200 dark:border-aubergine-700">
                             {#if gridItem.title}
                                 <h4 class="text-lg font-semibold text-black dark:text-white mb-3">
                                     {gridItem.title}
@@ -216,7 +216,7 @@
                 </div>
                 
             {:else if item.type === 'contact'}
-                <div class="bg-blue-50 dark:bg-aubergine-900 border-2 border-blue-500 dark:border-blue-600/40 p-6 rounded-lg">
+                <div class="bg-blue-50 dark:bg-aubergine-900 border-2 border-blue-500 dark:border-blue-600/40 p-6 rounded-card">
                     <div class="space-y-3">
                         {#each item.items as contactItem, itemIndex (itemIndex)}
                             <p class="text-gray-900 dark:text-white">

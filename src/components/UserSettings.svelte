@@ -1097,7 +1097,7 @@
     <!-- Account Tier Info (Dismissable for FREE users) -->
     {#if !isProUser && showProBanner}
         <div 
-            class="mb-4 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden"
+            class="mb-4 bg-white dark:bg-gray-800 rounded-card border border-gray-200 dark:border-gray-700 overflow-hidden"
             transition:slide="{{ duration: 300 }}"
         >
             <div class="relative p-4">
@@ -1137,7 +1137,7 @@
             </div>
         </div>
     {:else if isProUser}
-        <div class="mb-4 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+        <div class="mb-4 bg-white dark:bg-gray-800 rounded-card border border-gray-200 dark:border-gray-700 overflow-hidden">
             <div class="p-4">
                 <div class="flex items-start space-x-3">
                     <span class="text-2xl">💎</span>
@@ -1158,7 +1158,7 @@
     <div class="space-y-4">
         {#each availableSections as section, itemIndex (itemIndex)}
             <div 
-                class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden"
+                class="bg-white dark:bg-gray-800 rounded-card border border-gray-200 dark:border-gray-700 overflow-hidden"
                 data-accordion="{section.id}"
             >
                 <!-- Section Header -->
