@@ -3,7 +3,11 @@
     "canonicalPath": "/extension",
     "hero": {
         "heading": "Keymoji Browser Extension",
-        "lead": "Generate memorable emoji passwords and hyphenated ASCII passphrases locally inside any password field on Chrome, Edge, Brave, and Firefox. Masked by default, zero password storage, zero network calls."
+        "lead": "Generate memorable emoji passwords and hyphenated ASCII passphrases locally inside any password field on Chrome, Edge, Brave, and Firefox. Masked by default, zero password storage, zero network calls.",
+        "downloadButton": "Download",
+        "webAppButton": "Web Generator",
+        "browsersLabel": "Works in",
+        "breadcrumbHome": "Home"
     },
     "definition": "The Keymoji Browser Extension is a local-only Manifest V3 password generator for Chromium browsers and Firefox. It mounts a 30x30 closed Shadow DOM trigger with a one-shot checkmark-to-logo transition, keeps passwords masked as standard dots until clicked, switches automatically to a hyphenated ASCII passphrase via local DOM checks and curated providerRules.json where emojis are unsupported, and makes zero network requests.",
     "browsers": [
@@ -124,20 +128,6 @@
         "Manifest V3",
         "Local only"
     ],
-    "demo": {
-        "heading": "Try it here",
-        "caption": "This field runs the same generator the extension uses, locally in this page.",
-        "blockEmojiLabel": "This site blocks emojis",
-        "fieldLabel": "Password",
-        "placeholder": "No password yet",
-        "triggerLabel": "Generate a password with Keymoji",
-        "showLabel": "Show password",
-        "hideLabel": "Hide password",
-        "statusEmpty": "Click the yellow button inside the field.",
-        "statusMasked": "Filled and masked. Use the eye to reveal it.",
-        "statusRevealed": "Revealed. Generate again for a new one.",
-        "statusError": "The demo could not generate a password in this browser."
-    },
     "downloads": {
         "heading": "Download for your browser",
         "lead": "Not in the stores yet. Until then you can load the extension in developer mode.",
@@ -196,9 +186,24 @@
         "lead": "Real screenshots of the extension on a sign-up form.",
         "items": [
             {
+                "image": "/images/extension/keymoji-extension-icon.webp",
+                "caption": "Focus a password field: the Keymoji icon appears inside it.",
+                "alt": "Sign-up form with the Keymoji icon at the right edge of the focused password field"
+            },
+            {
+                "image": "/images/extension/keymoji-extension-popover.webp",
+                "caption": "Click the icon: a new emoji password is generated locally and stays masked.",
+                "alt": "Keymoji popover below the password field with a masked password and Insert, New and Copy buttons"
+            },
+            {
                 "image": "/images/extension/keymoji-extension-preview.webp",
-                "caption": "Click the Keymoji icon in a password field and preview a new emoji password.",
+                "caption": "Preview the emoji password before you use it.",
                 "alt": "Keymoji popover below a password field, showing a generated emoji password with Insert, New and Copy buttons"
+            },
+            {
+                "image": "/images/extension/keymoji-extension-passphrase.webp",
+                "caption": "Site blocks emojis? Switch to a hyphenated passphrase.",
+                "alt": "Keymoji popover in passphrase mode with a hyphenated word passphrase"
             },
             {
                 "image": "/images/extension/keymoji-extension-inserted.webp",

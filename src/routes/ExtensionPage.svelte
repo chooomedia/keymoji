@@ -1,13 +1,11 @@
 <script>
     import { onDestroy } from 'svelte';
-    import { Link } from 'svelte-routing';
     import { currentLanguage } from '../stores/contentStore.js';
     import PageLayout from '../components/Layout/PageLayout.svelte';
-    import ExtensionFieldDemo from '../components/Features/Extension/ExtensionFieldDemo.svelte';
+    import ExtensionHero from '../components/Features/Extension/ExtensionHero.svelte';
     import ExtensionSections from '../components/Features/Extension/ExtensionSections.svelte';
     import baseData from '../data/extensionLanding.json';
     import { mergeExtensionLanding, toSwissGerman } from '../utils/extensionLandingI18n';
-    import { localizedPath } from '../utils/sharedHelpers';
 
     // Title, description and keywords come from src/data/seoMeta.json
     // (pages.extension.<lang>) via SEO.svelte in the router, like every page.
@@ -52,25 +50,8 @@
     });
 </script>
 
-<PageLayout
-    pageTitle={extensionData.hero.heading}
-    pageDescription={extensionData.hero.lead}
->
-    <div class="space-y-4">
-        <nav aria-label="Breadcrumb" class="text-sm text-gray-600 dark:text-gray-300 text-left">
-            <Link to={localizedPath($currentLanguage, '/')} class="hover:text-yellow-800 dark:hover:text-yellow-400">Home</Link>
-            <span aria-hidden="true"> / </span>
-            <span aria-current="page" class="text-gray-800 dark:text-gray-100">
-                {extensionData.hero.heading}
-            </span>
-        </nav>
-
-        <ExtensionFieldDemo
-            copy={extensionData.demo}
-            badges={extensionData.badges}
-            version={extensionData.version}
-        />
-    </div>
+<PageLayout showContentWrapper={false}>
+    <ExtensionHero slot="header" data={extensionData} />
 
     <ExtensionSections slot="after-content" data={extensionData} />
 </PageLayout>

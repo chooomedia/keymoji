@@ -101,6 +101,19 @@ button:disabled {
     z-index: 60;
 }
 
+/* Hero buttons (/extension/): same height side by side, pill shape. */
+.hero-button {
+    @apply inline-flex items-center justify-center gap-2 h-12 px-6 rounded-full font-semibold whitespace-nowrap transition-colors focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:ring-offset-2;
+}
+
+.hero-button-primary {
+    @apply bg-yellow-500 hover:bg-yellow-600 text-black shadow-lg;
+}
+
+.hero-button-secondary {
+    @apply bg-white hover:bg-gray-100 text-gray-900 shadow dark:bg-aubergine-900 dark:hover:bg-aubergine-800 dark:text-white;
+}
+
 /* Blog pages (PageLayout variant="blog"): list and post end flush with the
    bottom edge of the content wrapper. */
 .blog .content-wrapper {

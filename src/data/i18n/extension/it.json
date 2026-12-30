@@ -1,7 +1,11 @@
 {
     "hero": {
         "heading": "Estensione per browser Keymoji",
-        "lead": "Genera password emoji facili da ricordare e passphrase ASCII con trattini, in locale in ogni campo password, su Chrome, Edge, Brave e Firefox. Nascoste per impostazione predefinita, nessuna password salvata, nessuna richiesta di rete."
+        "lead": "Genera password emoji facili da ricordare e passphrase ASCII con trattini, in locale in ogni campo password, su Chrome, Edge, Brave e Firefox. Nascoste per impostazione predefinita, nessuna password salvata, nessuna richiesta di rete.",
+        "downloadButton": "Scarica",
+        "webAppButton": "Generatore web",
+        "browsersLabel": "Funziona su",
+        "breadcrumbHome": "Home"
     },
     "definition": "L'estensione per browser Keymoji è un generatore di password solo locale su Manifest V3 per i browser Chromium e Firefox. Inserisce un attivatore 30x30 in uno Shadow DOM chiuso, mantiene le password nascoste come punti finché non fai clic, passa automaticamente a una passphrase ASCII con trattini tramite controlli locali del DOM e il file providerRules.json quando le emoji non sono supportate, e non effettua richieste di rete.",
     "browsers": [
@@ -93,20 +97,6 @@
         "Manifest V3",
         "Solo locale"
     ],
-    "demo": {
-        "heading": "Provalo qui",
-        "caption": "Questo campo usa lo stesso generatore dell'estensione, in locale su questa pagina.",
-        "blockEmojiLabel": "Questo sito blocca le emoji",
-        "fieldLabel": "Password",
-        "placeholder": "Nessuna password per ora",
-        "triggerLabel": "Genera una password con Keymoji",
-        "showLabel": "Mostra password",
-        "hideLabel": "Nascondi password",
-        "statusEmpty": "Fai clic sul pulsante giallo nel campo.",
-        "statusMasked": "Inserita e nascosta. Usa l'occhio per mostrarla.",
-        "statusRevealed": "Visibile. Genera di nuovo per averne un'altra.",
-        "statusError": "La demo non è riuscita a generare una password in questo browser."
-    },
     "downloads": {
         "heading": "Scarica per il tuo browser",
         "lead": "Non ancora negli store. Nel frattempo puoi caricare l'estensione in modalità sviluppatore.",
@@ -160,8 +150,20 @@
         "lead": "Screenshot reali dell'estensione su un modulo di registrazione.",
         "items": [
             {
-                "caption": "Clicca l'icona Keymoji in un campo password e visualizza in anteprima una nuova password emoji.",
+                "caption": "Metti il focus su un campo password: l'icona Keymoji compare al suo interno.",
+                "alt": "Modulo di registrazione con l'icona Keymoji sul bordo destro del campo password attivo"
+            },
+            {
+                "caption": "Clicca l'icona: una nuova password emoji viene creata in locale e resta nascosta.",
+                "alt": "Finestra di Keymoji sotto il campo password con una password nascosta e i pulsanti Inserisci, Nuova e Copia"
+            },
+            {
+                "caption": "Visualizza in anteprima la password emoji prima di usarla.",
                 "alt": "Finestra di Keymoji sotto un campo password con una password emoji generata e i pulsanti Inserisci, Nuova e Copia"
+            },
+            {
+                "caption": "Il sito blocca le emoji? Passa a una passphrase con trattini.",
+                "alt": "Finestra di Keymoji in modalità passphrase con una frase di parole unite da trattini"
             },
             {
                 "caption": "Inserisci compila il campo solo dopo il tuo clic. Annulla ripristina il valore precedente.",

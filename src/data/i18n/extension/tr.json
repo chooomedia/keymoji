@@ -1,7 +1,11 @@
 {
     "hero": {
         "heading": "Keymoji Tarayıcı Uzantısı",
-        "lead": "Akılda kalıcı emoji şifreleri ve tireli ASCII parola ifadelerini her şifre alanında yerel olarak oluştur; Chrome, Edge, Brave ve Firefox'ta. Varsayılan olarak gizli, şifre saklama yok, ağ isteği yok."
+        "lead": "Akılda kalıcı emoji şifreleri ve tireli ASCII parola ifadelerini her şifre alanında yerel olarak oluştur; Chrome, Edge, Brave ve Firefox'ta. Varsayılan olarak gizli, şifre saklama yok, ağ isteği yok.",
+        "downloadButton": "İndir",
+        "webAppButton": "Web oluşturucu",
+        "browsersLabel": "Destekler:",
+        "breadcrumbHome": "Ana sayfa"
     },
     "definition": "Keymoji Tarayıcı Uzantısı, Chromium tarayıcıları ve Firefox için Manifest V3 üzerinde tamamen yerel çalışan bir şifre oluşturucudur. Kapalı bir Shadow DOM içine 30x30 bir düğme yerleştirir, şifreleri tıklayana kadar noktalarla gizler, emojilerin desteklenmediği yerlerde yerel DOM kontrolleri ve providerRules.json dosyasıyla otomatik olarak tireli bir ASCII parola ifadesine geçer ve hiçbir ağ isteği yapmaz.",
     "browsers": [
@@ -93,20 +97,6 @@
         "Manifest V3",
         "Yalnızca yerel"
     ],
-    "demo": {
-        "heading": "Burada dene",
-        "caption": "Bu alan, uzantının kullandığı aynı oluşturucuyu bu sayfada yerel olarak çalıştırır.",
-        "blockEmojiLabel": "Bu site emojileri engelliyor",
-        "fieldLabel": "Şifre",
-        "placeholder": "Henüz şifre yok",
-        "triggerLabel": "Keymoji ile şifre oluştur",
-        "showLabel": "Şifreyi göster",
-        "hideLabel": "Şifreyi gizle",
-        "statusEmpty": "Alanın içindeki sarı düğmeye tıkla.",
-        "statusMasked": "Dolduruldu ve gizlendi. Göstermek için gözü kullan.",
-        "statusRevealed": "Görünüyor. Yenisi için tekrar oluştur.",
-        "statusError": "Demo bu tarayıcıda şifre oluşturamadı."
-    },
     "downloads": {
         "heading": "Tarayıcın için indir",
         "lead": "Henüz mağazalarda değil. O zamana kadar uzantıyı geliştirici modunda yükleyebilirsin.",
@@ -160,8 +150,20 @@
         "lead": "Uzantının bir kayıt formundaki gerçek ekran görüntüleri.",
         "items": [
             {
-                "caption": "Bir şifre alanındaki Keymoji simgesine tıkla ve yeni bir emoji şifreyi önizle.",
+                "caption": "Bir şifre alanına odaklan: Keymoji simgesi alanın içinde görünür.",
+                "alt": "Odaklanmış şifre alanının sağ kenarında Keymoji simgesi bulunan kayıt formu"
+            },
+            {
+                "caption": "Simgeye tıkla: yeni bir emoji şifre yerel olarak oluşturulur ve gizli kalır.",
+                "alt": "Şifre alanının altında Keymoji penceresi, gizli şifre ile Ekle, Yeni ve Kopyala düğmeleri"
+            },
+            {
+                "caption": "Kullanmadan önce emoji şifreyi önizle.",
                 "alt": "Şifre alanının altında Keymoji penceresi, oluşturulmuş bir emoji şifre ile Ekle, Yeni ve Kopyala düğmeleri"
+            },
+            {
+                "caption": "Site emojileri engelliyor mu? Tireli bir parolaya geç.",
+                "alt": "Parola modunda Keymoji penceresi, tirelerle bağlanmış kelimelerden oluşan bir parola"
             },
             {
                 "caption": "Ekle alanı yalnızca tıklamandan sonra doldurur. Geri al önceki değeri geri getirir.",

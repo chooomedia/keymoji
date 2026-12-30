@@ -1,7 +1,11 @@
 {
     "hero": {
         "heading": "Rozszerzenie przeglądarki Keymoji",
-        "lead": "Twórz łatwe do zapamiętania hasła emoji i hasła-frazy ASCII z myślnikami, lokalnie w każdym polu hasła, w Chrome, Edge, Brave i Firefox. Domyślnie ukryte, bez przechowywania haseł, bez żądań sieciowych."
+        "lead": "Twórz łatwe do zapamiętania hasła emoji i hasła-frazy ASCII z myślnikami, lokalnie w każdym polu hasła, w Chrome, Edge, Brave i Firefox. Domyślnie ukryte, bez przechowywania haseł, bez żądań sieciowych.",
+        "downloadButton": "Pobierz",
+        "webAppButton": "Generator web",
+        "browsersLabel": "Działa w",
+        "breadcrumbHome": "Strona główna"
     },
     "definition": "Rozszerzenie przeglądarki Keymoji to w pełni lokalny generator haseł w Manifest V3 dla przeglądarek Chromium i Firefox. Umieszcza przycisk 30x30 w zamkniętym Shadow DOM, utrzymuje hasła ukryte jako kropki aż do kliknięcia, automatycznie przełącza się na hasło-frazę ASCII z myślnikami dzięki lokalnym sprawdzeniom DOM i plikowi providerRules.json, gdy emoji nie są obsługiwane, i nie wykonuje żadnych żądań sieciowych.",
     "browsers": [
@@ -93,20 +97,6 @@
         "Manifest V3",
         "Tylko lokalnie"
     ],
-    "demo": {
-        "heading": "Wypróbuj tutaj",
-        "caption": "To pole używa tego samego generatora co rozszerzenie, lokalnie na tej stronie.",
-        "blockEmojiLabel": "Ta strona blokuje emoji",
-        "fieldLabel": "Hasło",
-        "placeholder": "Brak hasła",
-        "triggerLabel": "Wygeneruj hasło z Keymoji",
-        "showLabel": "Pokaż hasło",
-        "hideLabel": "Ukryj hasło",
-        "statusEmpty": "Kliknij żółty przycisk w polu.",
-        "statusMasked": "Wpisane i ukryte. Użyj oka, aby je pokazać.",
-        "statusRevealed": "Widoczne. Wygeneruj ponownie, aby dostać nowe.",
-        "statusError": "Demo nie mogło wygenerować hasła w tej przeglądarce."
-    },
     "downloads": {
         "heading": "Pobierz dla swojej przeglądarki",
         "lead": "Jeszcze nie w sklepach. Do tego czasu możesz załadować rozszerzenie w trybie dewelopera.",
@@ -160,8 +150,20 @@
         "lead": "Prawdziwe zrzuty ekranu rozszerzenia na formularzu rejestracji.",
         "items": [
             {
-                "caption": "Kliknij ikonę Keymoji w polu hasła i zobacz podgląd nowego hasła emoji.",
+                "caption": "Ustaw kursor w polu hasła: pojawi się w nim ikona Keymoji.",
+                "alt": "Formularz rejestracji z ikoną Keymoji przy prawej krawędzi aktywnego pola hasła"
+            },
+            {
+                "caption": "Kliknij ikonę: nowe hasło emoji powstaje lokalnie i pozostaje ukryte.",
+                "alt": "Okienko Keymoji pod polem hasła z ukrytym hasłem i przyciskami Wstaw, Nowe i Kopiuj"
+            },
+            {
+                "caption": "Zobacz podgląd hasła emoji, zanim go użyjesz.",
                 "alt": "Okienko Keymoji pod polem hasła z wygenerowanym hasłem emoji i przyciskami Wstaw, Nowe i Kopiuj"
+            },
+            {
+                "caption": "Strona blokuje emoji? Przełącz na hasło-frazę z myślnikami.",
+                "alt": "Okienko Keymoji w trybie frazy z frazą ze słów połączonych myślnikami"
             },
             {
                 "caption": "Wstaw wypełnia pole dopiero po twoim kliknięciu. Cofnij przywraca poprzednią wartość.",

@@ -29,6 +29,8 @@
     // Optional page variant, added as class on <main id="main-content">
     // for page-scoped CSS in index.css (e.g. 'blog').
     export let variant = '';
+    // false: no narrow content box (pages whose content sits in wide slots).
+    export let showContentWrapper = true;
 
     // Background-Optimierung: Performance-optimierte Bildquellen
     const hieroglyphicEmojisSrc = '/images/keymoji-emoji-pattern-background-egypt-hieroglyphes-ai-dall-e.svg';
@@ -109,9 +111,11 @@
             <slot name="before-content" />
 
             <!-- Main Content Box - Mit Hintergrund für Modularität -->
-            <div class="content-wrapper p-4 w-full md:w-27 rounded-card backdrop-blur-sm bg-creme-500 dark:bg-aubergine-80 backdrop-opacity-60 shadow-xl">
-                <slot />
-            </div>
+            {#if showContentWrapper}
+                <div class="content-wrapper p-4 w-full md:w-27 rounded-card backdrop-blur-sm bg-creme-500 dark:bg-aubergine-80 backdrop-opacity-60 shadow-xl">
+                    <slot />
+                </div>
+            {/if}
 
             <!-- Optional Footer after content (version, author, visits) -->
             <slot name="footer" />

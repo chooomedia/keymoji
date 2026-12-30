@@ -58,14 +58,21 @@ const TARGETS = [
     { store: 'firefox', width: 1200, height: 900 }
 ];
 
-// Ausschnitte für die Seite /extension/: Formularfeld plus Popover, 2-fach
+// Ausschnitte für den Hero-Slider auf /extension/ (alle fünf Schritte):
+// Formularfeld plus Popover, 2-fach
 // gerendert und als WebP nach public/images/extension/ geschrieben.
 const SITE_TARGET = {
     width: 1200,
     height: 900,
     deviceScaleFactor: 2,
     clip: { x: 340, y: 240, width: 520, height: 570 },
-    steps: { preview: 'keymoji-extension-preview', inserted: 'keymoji-extension-inserted' },
+    steps: {
+        'icon-in-password-field': 'keymoji-extension-icon',
+        popover: 'keymoji-extension-popover',
+        preview: 'keymoji-extension-preview',
+        'passphrase-mode': 'keymoji-extension-passphrase',
+        inserted: 'keymoji-extension-inserted'
+    },
     outputDir: path.join(rootDir, 'public', 'images', 'extension')
 };
 

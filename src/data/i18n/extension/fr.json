@@ -1,7 +1,11 @@
 {
     "hero": {
         "heading": "Extension de navigateur Keymoji",
-        "lead": "Générez des mots de passe emoji mémorables et des phrases de passe ASCII avec tirets, localement dans chaque champ de mot de passe, sur Chrome, Edge, Brave et Firefox. Masqués par défaut, aucun stockage de mot de passe, aucune requête réseau."
+        "lead": "Générez des mots de passe emoji mémorables et des phrases de passe ASCII avec tirets, localement dans chaque champ de mot de passe, sur Chrome, Edge, Brave et Firefox. Masqués par défaut, aucun stockage de mot de passe, aucune requête réseau.",
+        "downloadButton": "Télécharger",
+        "webAppButton": "Générateur web",
+        "browsersLabel": "Fonctionne sur",
+        "breadcrumbHome": "Accueil"
     },
     "definition": "L'extension de navigateur Keymoji est un générateur de mots de passe entièrement local sous Manifest V3 pour les navigateurs Chromium et Firefox. Elle place un déclencheur de 30x30 dans un Shadow DOM fermé, garde les mots de passe masqués par des points jusqu'au clic, passe automatiquement à une phrase de passe ASCII avec tirets grâce à des vérifications locales du DOM et au fichier providerRules.json lorsque les emojis ne sont pas acceptés, et n'effectue aucune requête réseau.",
     "browsers": [
@@ -93,20 +97,6 @@
         "Manifest V3",
         "Uniquement local"
     ],
-    "demo": {
-        "heading": "Essayez ici",
-        "caption": "Ce champ utilise le même générateur que l'extension, localement dans cette page.",
-        "blockEmojiLabel": "Ce site bloque les emojis",
-        "fieldLabel": "Mot de passe",
-        "placeholder": "Pas encore de mot de passe",
-        "triggerLabel": "Générer un mot de passe avec Keymoji",
-        "showLabel": "Afficher le mot de passe",
-        "hideLabel": "Masquer le mot de passe",
-        "statusEmpty": "Cliquez sur le bouton jaune dans le champ.",
-        "statusMasked": "Rempli et masqué. Utilisez l'œil pour l'afficher.",
-        "statusRevealed": "Affiché. Générez à nouveau pour en obtenir un autre.",
-        "statusError": "La démo n'a pas pu générer de mot de passe dans ce navigateur."
-    },
     "downloads": {
         "heading": "Télécharger pour votre navigateur",
         "lead": "Pas encore dans les stores. En attendant, chargez l'extension en mode développeur.",
@@ -160,8 +150,20 @@
         "lead": "Captures d'écran réelles de l'extension sur un formulaire d'inscription.",
         "items": [
             {
-                "caption": "Clique sur l'icône Keymoji dans un champ de mot de passe et prévisualise un nouveau mot de passe emoji.",
+                "caption": "Place le curseur dans un champ de mot de passe : l'icône Keymoji y apparaît.",
+                "alt": "Formulaire d'inscription avec l'icône Keymoji au bord droit du champ de mot de passe actif"
+            },
+            {
+                "caption": "Clique sur l'icône : un nouveau mot de passe emoji est créé localement et reste masqué.",
+                "alt": "Fenêtre Keymoji sous le champ de mot de passe avec un mot de passe masqué et les boutons Insérer, Nouveau et Copier"
+            },
+            {
+                "caption": "Prévisualise le mot de passe emoji avant de l'utiliser.",
                 "alt": "Fenêtre Keymoji sous un champ de mot de passe, avec un mot de passe emoji généré et les boutons Insérer, Nouveau et Copier"
+            },
+            {
+                "caption": "Le site bloque les emojis ? Passe à une phrase de passe avec tirets.",
+                "alt": "Fenêtre Keymoji en mode phrase de passe avec une phrase de mots reliés par des tirets"
             },
             {
                 "caption": "Insérer remplit le champ seulement après ton clic. Annuler rétablit la valeur précédente.",

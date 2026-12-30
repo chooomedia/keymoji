@@ -1,7 +1,11 @@
 {
     "hero": {
         "heading": "Extensión de navegador Keymoji",
-        "lead": "Genera contraseñas emoji fáciles de recordar y frases de contraseña ASCII con guiones, de forma local en cualquier campo de contraseña, en Chrome, Edge, Brave y Firefox. Ocultas por defecto, sin almacenar contraseñas, sin solicitudes de red."
+        "lead": "Genera contraseñas emoji fáciles de recordar y frases de contraseña ASCII con guiones, de forma local en cualquier campo de contraseña, en Chrome, Edge, Brave y Firefox. Ocultas por defecto, sin almacenar contraseñas, sin solicitudes de red.",
+        "downloadButton": "Descargar",
+        "webAppButton": "Generador web",
+        "browsersLabel": "Funciona en",
+        "breadcrumbHome": "Inicio"
     },
     "definition": "La extensión de navegador Keymoji es un generador de contraseñas totalmente local con Manifest V3 para navegadores Chromium y Firefox. Coloca un activador de 30x30 en un Shadow DOM cerrado, mantiene las contraseñas ocultas con puntos hasta que haces clic, cambia automáticamente a una frase de contraseña ASCII con guiones mediante comprobaciones locales del DOM y el archivo providerRules.json cuando no se admiten emojis, y no hace ninguna solicitud de red.",
     "browsers": [
@@ -93,20 +97,6 @@
         "Manifest V3",
         "Solo local"
     ],
-    "demo": {
-        "heading": "Pruébalo aquí",
-        "caption": "Este campo usa el mismo generador que la extensión, de forma local en esta página.",
-        "blockEmojiLabel": "Este sitio bloquea los emojis",
-        "fieldLabel": "Contraseña",
-        "placeholder": "Aún no hay contraseña",
-        "triggerLabel": "Generar una contraseña con Keymoji",
-        "showLabel": "Mostrar contraseña",
-        "hideLabel": "Ocultar contraseña",
-        "statusEmpty": "Haz clic en el botón amarillo dentro del campo.",
-        "statusMasked": "Rellenada y oculta. Usa el ojo para verla.",
-        "statusRevealed": "Visible. Vuelve a generar para obtener otra.",
-        "statusError": "La demo no pudo generar una contraseña en este navegador."
-    },
     "downloads": {
         "heading": "Descarga para tu navegador",
         "lead": "Aún no está en las tiendas. Mientras tanto, puedes cargar la extensión en modo de desarrollador.",
@@ -160,8 +150,20 @@
         "lead": "Capturas reales de la extensión en un formulario de registro.",
         "items": [
             {
-                "caption": "Haz clic en el icono de Keymoji dentro de un campo de contraseña y previsualiza una nueva contraseña emoji.",
+                "caption": "Enfoca un campo de contraseña: el icono de Keymoji aparece dentro.",
+                "alt": "Formulario de registro con el icono de Keymoji en el borde derecho del campo de contraseña enfocado"
+            },
+            {
+                "caption": "Haz clic en el icono: se genera localmente una nueva contraseña emoji que permanece oculta.",
+                "alt": "Ventana de Keymoji bajo el campo de contraseña con una contraseña oculta y los botones Insertar, Nueva y Copiar"
+            },
+            {
+                "caption": "Previsualiza la contraseña emoji antes de usarla.",
                 "alt": "Ventana de Keymoji bajo un campo de contraseña con una contraseña emoji generada y los botones Insertar, Nueva y Copiar"
+            },
+            {
+                "caption": "¿El sitio bloquea emojis? Cambia a una frase de contraseña con guiones.",
+                "alt": "Ventana de Keymoji en modo frase de contraseña con una frase de palabras unidas por guiones"
             },
             {
                 "caption": "Insertar rellena el campo solo después de tu clic. Deshacer restaura el valor anterior.",
