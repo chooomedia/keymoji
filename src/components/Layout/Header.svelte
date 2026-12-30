@@ -9,8 +9,6 @@
     import LanguageSwitcher from '../LanguageSwitcher.svelte';
     import { translations } from '../../stores/contentStore.js';
     import { showModal } from '../../stores/modalStore';
-    import { bannerDismissed } from 'stores/bannerStore';
-    $: bannerVisible = !$bannerDismissed;
 
     // Calculate remaining generations - REACTIVE
     $: remaining = Math.max(0, ($dailyLimit?.limit || 0) - ($dailyLimit?.used || 0));
@@ -116,8 +114,7 @@
 </script>
 
 <!-- Header mit Logo links, Buttons rechts -->
-<div class="main-header header-pad-transition w-full flex flex-wrap justify-center md:pt-4 mx-auto bg-transparent backdrop-blur-md duration-300 ease-in-out
-    {bannerVisible ? 'pt-10' : 'pt-4'}">
+<div class="main-header header-pad-transition w-full flex flex-wrap justify-center pt-4 mx-auto bg-transparent backdrop-blur-md duration-300 ease-in-out">
     <nav class="w-full md:w-27 mx-3 bg-creme-500 dark:bg-aubergine-800 justify-center rounded-full p-1 relative z-30 shadow-lg">
         <div class="max-w-screen-2xl flex items-center justify-between">
             <!-- Logo und Titel links -->

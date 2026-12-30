@@ -68,9 +68,9 @@
 >
     <!-- Main Content Container -->
     <div class="min-h-screen scroll-smooth overflow-x-hidden">
-        <!-- Main Content: pt accounts for fixed banner + header; banner adds ~36px on mobile -->
+        <!-- Main Content: pt accounts for fixed banner + header (header pt-4 on all sizes; banner adds ~36px on mobile) -->
         <section class="main-content flex flex-col justify-center items-center min-h-screen pb-24 md:pb-28 px-4 z-10 gap-4 scroll-smooth overflow-x-hidden w-full content-pad-transition duration-300 ease-in-out
-            {bannerVisible ? 'pt-36 md:pt-28' : 'pt-24 md:pt-28'}">
+            {bannerVisible ? 'pt-30 md:pt-28' : 'pt-24 md:pt-28'}">
 
             <!-- Content before header (e.g. images) -->
             <div class="transform translate-y-6">
