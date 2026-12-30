@@ -28,6 +28,7 @@
     import { BLOG_CATEGORIES, pillarUrl } from '../../data/blogCategories';
     import BlogPostSkeleton from './BlogPostSkeleton.svelte';
     import { navigateToBlogPost } from '../../utils/blogNavigation';
+    import { BLOG_CTA } from '../../data/blogCta';
   
     export let slug;
     
@@ -287,11 +288,12 @@
                 <p class="mb-6 text-gray-700 dark:text-gray-300">Try Keymoji now and enhance your online security with unique emoji combinations.</p>
                 <Link 
                     to={getHomeUrl()}
-                    class="inline-block bg-yellow-500 hover:bg-yellow-600 text-black px-8 py-3 rounded-full font-medium hover:scale-105 focus:scale-105 active:scale-95 transition-all transform focus:ring-2 focus:ring-yellow-400 focus:ring-offset-2"
-          aria-label="Generate a memorable emoji password with Keymoji"
-          title="Keymoji - Emoji Password Generator"
-        >
-          Generate a memorable emoji password
+                    class="inline-flex items-center gap-2 bg-yellow-500 hover:bg-yellow-600 text-black px-8 py-3 rounded-full font-semibold hover:scale-105 focus:scale-105 active:scale-95 transition-all transform focus:ring-2 focus:ring-yellow-400 focus:ring-offset-2"
+                    aria-label={BLOG_CTA.ariaLabel}
+                    title={BLOG_CTA.title}
+                >
+                    <span aria-hidden="true" class="text-xl leading-none">{BLOG_CTA.emoji}</span>
+                    {BLOG_CTA.label}
                 </Link>
       </section>
 
