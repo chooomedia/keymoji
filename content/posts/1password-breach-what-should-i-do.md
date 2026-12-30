@@ -2,7 +2,7 @@
 title: "1Password Breach: What Should You Do Now?"
 slug: "1password-breach-what-should-i-do"
 description: "What the November 2026 1Password breach exposed, what it did not, and a calm checklist for which passwords to change first."
-status: "draft"
+status: "published"
 author: "christopher-matt"
 datePublished: "2026-12-29"
 dateModified: "2026-12-30"
@@ -12,7 +12,7 @@ type: "article"
 tags: ["1password","data-breach","password-security","phishing","password-manager"]
 keywords: ["1password breach what should i do"]
 sources: [{"title":"November 2026 security incident: Root cause and remediation","url":"https://1password.com/blog/security-incident-root-cause-remediation-nov-2026","publisher":"1Password","accessed":"2026-12-30"},{"title":"Michael Tsai - Blog - 1Password Breach","url":"https://mjtsai.com/blog/2026/12/28/1password-breach/","publisher":"Michael Tsai","accessed":"2026-12-29"},{"title":"Use strong passwords | CISA","url":"https://www.cisa.gov/secure-our-world/use-strong-passwords","publisher":"CISA","accessed":"2026-12-29"},{"title":"Data Breach Response: A Guide for Business | Federal Trade Commission","url":"https://www.ftc.gov/business-guidance/resources/data-breach-response-guide-business","publisher":"FTC","accessed":"2026-12-29"},{"title":"Have I Been Pwned: Check if your email address has been exposed in a data breach","url":"https://haveibeenpwned.com/","publisher":"Have I Been Pwned","accessed":"2026-12-29"}]
-image: {"src":"","alt":"Illustration of a laptop with a password vault, a shield, a checklist, and a phishing warning symbol.","width":null,"height":null}
+image: {"src":"images/1password-breach-what-should-i-do/breach-response-vault-phishing-checklist.webp","alt":"Closed safe with a glowing yellow dial behind a shield that deflects two fishing hooks, account cards on the left and a checklist with three ticks on the right","width":2688,"height":1512}
 ---
 
 ## TL;DR
