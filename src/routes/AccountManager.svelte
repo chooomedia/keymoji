@@ -1338,7 +1338,7 @@
                         {/if}
 
                         <!-- Daily Limit Status with Chart -->
-                        <div class="bg-powder-300 dark:bg-aubergine-900 rounded-xl p-4 mb-6">
+                        <div class="bg-powder-300 dark:bg-aubergine-900 rounded-card p-4 mb-6">
                             <!-- Header with Time Period Selector & Refresh Button -->
                             <div class="flex justify-between items-center mb-6 z-10">
                                 <span class="text-sm font-semibold text-gray-800 dark:text-gray-200">
@@ -1513,7 +1513,7 @@
 
                         <!-- Account Statistics -->
                         <div class="grid grid-cols-2 gap-4 mb-6">
-                            <div class="text-center p-4 bg-powder-300 dark:bg-aubergine-900 rounded-xl">
+                            <div class="text-center p-4 bg-powder-300 dark:bg-aubergine-900 rounded-card">
                                 <div class="text-3xl font-bold text-blue-600 dark:text-blue-400 mb-2 tabular-nums h-9 flex items-center justify-center">
                                     {#if $postLoginSync.loading}
                                         <span
@@ -1528,7 +1528,7 @@
                                     {$translations?.accountManager?.statistics?.storiesGenerated || 'Stories Generated'}
                                 </div>
                             </div>
-                            <div class="text-center p-4 bg-powder-300 dark:bg-aubergine-900 rounded-xl">
+                            <div class="text-center p-4 bg-powder-300 dark:bg-aubergine-900 rounded-card">
                                 <div class="text-3xl font-bold text-green-600 dark:text-green-400 mb-2 tabular-nums h-9 flex items-center justify-center">
                                     {#if $postLoginSync.loading}
                                         <span
@@ -1688,7 +1688,7 @@
                         </form>
 
                         <!-- Hinweis-Box (passend zur Help Section im Rest der App) -->
-                        <div class="flex gap-3 p-3 bg-creme-600 dark:bg-aubergine-900 rounded-xl border border-creme-700 dark:border-aubergine-800">
+                        <div class="flex gap-3 p-3 bg-creme-600 dark:bg-aubergine-900 rounded-card border border-creme-700 dark:border-aubergine-800">
                             <span class="text-base shrink-0 mt-0.5" aria-hidden="true">📬</span>
                             <div class="space-y-1 min-w-0">
                                 <p class="text-xs font-medium text-gray-700 dark:text-gray-300">
@@ -1733,7 +1733,7 @@
                 {:else if shouldShowSimplifiedView}
                     <!-- Return User Simplified Form -->
                     <!-- Pro upgrade hint -->
-                    <div class="bg-creme-600 dark:bg-aubergine-900 rounded-xl p-4 mb-6 border border-purple-200 dark:border-purple-700">
+                    <div class="bg-creme-600 dark:bg-aubergine-900 rounded-card p-4 mb-6 border border-purple-200 dark:border-purple-700">
                         <div class="flex items-center justify-center space-x-2 mb-2">
                             <span class="text-purple-600 dark:text-purple-400">💎</span>
                             <span class="font-semibold text-purple-800 dark:text-purple-200">
@@ -1825,7 +1825,7 @@
                                     role="region"
                                     aria-label="Free tier benefits"
                                 >
-                                    <div class="flex items-center p-4 bg-white dark:bg-aubergine-900 rounded-xl transform transition-all duration-500 ease-in-out hover:scale-105 hover:shadow-lg">
+                                    <div class="flex items-center p-4 bg-white dark:bg-aubergine-900 rounded-card transform transition-all duration-500 ease-in-out hover:scale-105 hover:shadow-lg">
                                         <div class="flex-shrink-0 w-14 h-14 bg-gradient-to-br from-yellow-100 to-yellow-200 dark:from-yellow-800 dark:to-yellow-900 rounded-full flex items-center justify-center mr-5 transition-transform duration-300 hover:rotate-12">
                                             <span class="text-yellow-600 dark:text-yellow-400 text-2xl">✓</span>
                                         </div>
@@ -1834,7 +1834,7 @@
                                             <p class="text-gray-600 dark:text-gray-400">{$translations?.accountManager?.benefits?.free?.dailyGenerationsDesc || 'AI-resistant technology'}</p>
                                         </div>
                                     </div>
-                                    <div class="flex items-center p-4 bg-white dark:bg-aubergine-900 rounded-xl transform transition-all duration-500 ease-in-out hover:scale-105 hover:shadow-lg">
+                                    <div class="flex items-center p-4 bg-white dark:bg-aubergine-900 rounded-card transform transition-all duration-500 ease-in-out hover:scale-105 hover:shadow-lg">
                                         <div class="flex-shrink-0 w-14 h-14 bg-gradient-to-br from-yellow-100 to-yellow-200 dark:from-yellow-800 dark:to-yellow-900 rounded-full flex items-center justify-center mr-5 transition-transform duration-300 hover:rotate-12">
                                             <span class="text-yellow-600 dark:text-yellow-400 text-2xl">🔒</span>
                                         </div>
@@ -1843,7 +1843,7 @@
                                             <p class="text-gray-600 dark:text-gray-400">{$translations?.accountManager?.benefits?.free?.decentralizedDataDesc || 'Your data stays private'}</p>
                                         </div>
                                     </div>
-                                    <div class="flex items-center p-4 bg-white dark:bg-aubergine-900 rounded-xl transform transition-all duration-500 ease-in-out hover:scale-105 hover:shadow-lg">
+                                    <div class="flex items-center p-4 bg-white dark:bg-aubergine-900 rounded-card transform transition-all duration-500 ease-in-out hover:scale-105 hover:shadow-lg">
                                         <div class="flex-shrink-0 w-14 h-14 bg-gradient-to-br from-yellow-100 to-yellow-200 dark:from-yellow-800 dark:to-yellow-900 rounded-full flex items-center justify-center mr-5 transition-transform duration-300 hover:rotate-12">
                                             <span class="text-yellow-600 dark:text-yellow-400 text-2xl">📱</span>
                                         </div>
@@ -1864,7 +1864,7 @@
                                     role="region"
                                     aria-label="Pro tier benefits"
                                 >
-                                    <div class="flex items-center p-4 bg-white dark:bg-aubergine-900 rounded-xl transform transition-all duration-500 ease-in-out hover:scale-105 hover:shadow-lg">
+                                    <div class="flex items-center p-4 bg-white dark:bg-aubergine-900 rounded-card transform transition-all duration-500 ease-in-out hover:scale-105 hover:shadow-lg">
                                         <div class="flex-shrink-0 w-14 h-14 bg-gradient-to-br from-purple-100 to-purple-200 dark:from-purple-800 dark:to-purple-900 rounded-full flex items-center justify-center mr-5 transition-transform duration-300 hover:rotate-12">
                                             <span class="text-purple-600 dark:text-purple-400 text-2xl">∞</span>
                                         </div>
@@ -1873,7 +1873,7 @@
                                             <p class="text-gray-600 dark:text-gray-400">{$translations?.accountManager?.benefits?.pro?.unlimitedGenerationsDesc || 'No daily limits'}</p>
                                         </div>
                                     </div>
-                                    <div class="flex items-center p-4 bg-white dark:bg-aubergine-900 rounded-xl transform transition-all duration-500 ease-in-out hover:scale-105 hover:shadow-lg">
+                                    <div class="flex items-center p-4 bg-white dark:bg-aubergine-900 rounded-card transform transition-all duration-500 ease-in-out hover:scale-105 hover:shadow-lg">
                                         <div class="flex-shrink-0 w-14 h-14 bg-gradient-to-br from-purple-100 to-purple-200 dark:from-purple-800 dark:to-purple-900 rounded-full flex items-center justify-center mr-5 transition-transform duration-300 hover:rotate-12">
                                             <span class="text-purple-600 dark:text-purple-400 text-2xl">🧠</span>
                                         </div>
@@ -1882,7 +1882,7 @@
                                             <p class="text-gray-600 dark:text-gray-400">{$translations?.accountManager?.benefits?.pro?.aiThreatDetectionDesc || 'Proactive security analysis'}</p>
                                         </div>
                                     </div>
-                                    <div class="flex items-center p-4 bg-white dark:bg-aubergine-900 rounded-xl transform transition-all duration-500 ease-in-out hover:scale-105 hover:shadow-lg">
+                                    <div class="flex items-center p-4 bg-white dark:bg-aubergine-900 rounded-card transform transition-all duration-500 ease-in-out hover:scale-105 hover:shadow-lg">
                                         <div class="flex-shrink-0 w-14 h-14 bg-gradient-to-br from-purple-100 to-purple-200 dark:from-purple-800 dark:to-purple-900 rounded-full flex items-center justify-center mr-5 transition-transform duration-300 hover:rotate-12">
                                             <span class="text-purple-600 dark:text-purple-400 text-2xl">⚡</span>
                                         </div>
@@ -2052,7 +2052,7 @@
                             >
                                 {#each Object.entries($translations?.accountManager?.benefits?.free || {}) as [key, value] (key)}
                                     {#if !key.endsWith('Desc')}
-                                    <div class="flex items-center p-4 bg-white dark:bg-aubergine-900 rounded-xl transform transition-all duration-500 ease-in-out hover:scale-105 hover:shadow-lg">
+                                    <div class="flex items-center p-4 bg-white dark:bg-aubergine-900 rounded-card transform transition-all duration-500 ease-in-out hover:scale-105 hover:shadow-lg">
                                         <div class="flex-shrink-0 w-14 h-14 bg-gradient-to-br from-yellow-100 to-yellow-200 dark:from-yellow-800 dark:to-yellow-900 rounded-full flex items-center justify-center mr-5 transition-transform duration-300 hover:rotate-12">
                                             <span class="text-yellow-600 dark:text-yellow-400 text-2xl">
                                                 {key === 'dailyGenerations' ? '✓' : 
@@ -2104,7 +2104,7 @@
                             >
                                 {#each Object.entries($translations?.accountManager?.benefits?.pro || {}) as [key, value] (key)}
                                     {#if !key.endsWith('Desc')}
-                                    <div class="flex items-center p-4 bg-white dark:bg-aubergine-900 rounded-xl transform transition-all duration-500 ease-in-out hover:scale-105 hover:shadow-lg">
+                                    <div class="flex items-center p-4 bg-white dark:bg-aubergine-900 rounded-card transform transition-all duration-500 ease-in-out hover:scale-105 hover:shadow-lg">
                                         <div class="flex-shrink-0 w-14 h-14 bg-gradient-to-br from-{key === 'unlimitedGenerations' || key === 'aiThreatDetection' || key === 'prioritySupport' ? 'purple' : key === 'browserExtension' ? 'blue' : key === 'apiIntegration' ? 'green' : key === 'advancedAnalytics' ? 'orange' : 'purple'}-100 to-{key === 'unlimitedGenerations' || key === 'aiThreatDetection' || key === 'prioritySupport' ? 'purple' : key === 'browserExtension' ? 'blue' : key === 'apiIntegration' ? 'green' : key === 'advancedAnalytics' ? 'orange' : 'purple'}-200 dark:from-{key === 'unlimitedGenerations' || key === 'aiThreatDetection' || key === 'prioritySupport' ? 'purple' : key === 'browserExtension' ? 'blue' : key === 'apiIntegration' ? 'green' : key === 'advancedAnalytics' ? 'orange' : 'purple'}-800 dark:to-{key === 'unlimitedGenerations' || key === 'aiThreatDetection' || key === 'prioritySupport' ? 'purple' : key === 'browserExtension' ? 'blue' : key === 'apiIntegration' ? 'green' : key === 'advancedAnalytics' ? 'orange' : 'purple'}-900 rounded-full flex items-center justify-center mr-5 transition-transform duration-300 hover:rotate-12">
                                             <span class="text-{key === 'unlimitedGenerations' || key === 'aiThreatDetection' || key === 'prioritySupport' ? 'purple' : key === 'browserExtension' ? 'blue' : key === 'apiIntegration' ? 'green' : key === 'advancedAnalytics' ? 'orange' : 'purple'}-600 dark:text-{key === 'unlimitedGenerations' || key === 'aiThreatDetection' || key === 'prioritySupport' ? 'purple' : key === 'browserExtension' ? 'blue' : key === 'apiIntegration' ? 'green' : key === 'advancedAnalytics' ? 'orange' : 'purple'}-400 text-2xl">
                                                 {key === 'unlimitedGenerations' ? '∞' : 

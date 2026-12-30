@@ -77,7 +77,7 @@
     }
 </script>
 
-<div class="w-full text-left px-4 rounded-lg bg-gray-200 dark:bg-aubergine-950 transition-colors">
+<div class="w-full text-left px-4 rounded-card bg-gray-200 dark:bg-aubergine-950 transition-colors">
     <button 
         class="w-full flex py-4 items-center justify-between transition-colors duration-200 ease-out group hover:bg-gray-100 dark:hover:bg-gray-800"
         on:click={handleSectionToggle}
