@@ -10,6 +10,7 @@
     import PageLayout from '../Layout/PageLayout.svelte';
     import AuthorAvatar from '../UI/AuthorAvatar.svelte';
     import { AUTHOR } from '../../data/author';
+    import { BLOG_CTA } from '../../data/blogCta';
 
     onMount(() => {
         setPageMeta({
@@ -67,9 +68,11 @@
             <Link
                 to="/"
                 class="inline-flex w-full items-center justify-center gap-2 px-5 py-3 rounded-full bg-yellow-500 hover:bg-yellow-600 text-black font-semibold shadow-lg transition-colors focus:outline-none focus:ring-2 focus:ring-yellow-400"
+                aria-label={BLOG_CTA.ariaLabel}
+                title={BLOG_CTA.title}
             >
-                <span aria-hidden="true">🔑</span>
-                Generate a memorable emoji password
+                <span aria-hidden="true" class="text-xl leading-none">{BLOG_CTA.emoji}</span>
+                {BLOG_CTA.label}
             </Link>
         </div>
     </article>
