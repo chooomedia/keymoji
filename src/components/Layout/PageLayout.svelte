@@ -1,9 +1,10 @@
 <!-- src/components/Layout/PageLayout.svelte -->
 <script>
-    import { currentLanguage } from '../../stores/contentStore.js';
+    import { currentLanguage, content } from '../../stores/contentStore.js';
     import { darkMode } from 'stores/appStores';
     import { bannerDismissed } from 'stores/bannerStore';
     import Header from './Header.svelte';
+    import SkipLink from '../A11y/SkipLink.svelte';
     import AISetupBanner from './AISetupBanner.svelte';
     import FixedMenu from '../../widgets/FixedMenu.svelte';
     
@@ -46,6 +47,9 @@
 <ModalDebug />
 <ExtensionPromoModal />
 
+<!-- First focusable element: jumps past the fixed header to <main> -->
+<SkipLink label={$content?.accessibility?.skipToMain || 'Skip to main content'} />
+
 <!-- Fixed top stack: Banner (optional 32px) + Header (≈80px) -->
 <div class="fixed top-0 left-0 right-0 z-50 flex flex-col w-full gap-2 md:gap-0">
     <AISetupBanner />
@@ -54,6 +58,8 @@
 
 <!-- App Container mit animiertem Background -->
 <main 
+    id="main-content"
+    tabindex="-1"
     class="app-container overflow-x-hidden route-transition hieroglyphemojis {$darkMode ? 'dark' : ''} {backgroundLoaded ? 'bg-loaded' : 'bg-loading'}" 
     style="{bgImage}; background-size: 16%, cover; background-blend-mode: {bgBlendMode}; will-change: background-position;"
     data-lang={$currentLanguage}

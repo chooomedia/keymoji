@@ -90,6 +90,22 @@ button:disabled {
     @apply w-full px-1 py-6 md:py-8;
 }
 
+/* Skip link (A11y/SkipLink.svelte): hidden until it receives keyboard focus,
+   then shown above the fixed header (z-50). */
+.skip-link {
+    @apply sr-only;
+}
+
+.skip-link:focus {
+    @apply not-sr-only fixed top-2 left-2 px-4 py-2 rounded-full bg-yellow-500 text-black text-sm font-semibold shadow-xl outline-none ring-2 ring-yellow-300;
+    z-index: 60;
+}
+
+/* Skip-link target: focusable by script only, no focus ring on the page box. */
+#main-content:focus {
+    outline: none;
+}
+
 /* Homepage CTA card: warm gradient with a golden edge (mockup 28.12.2026).
    Width is set by the component (md:w-27 like the content wrapper). */
 .home-card {
