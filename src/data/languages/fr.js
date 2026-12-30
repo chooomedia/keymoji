@@ -132,7 +132,9 @@ export default {
         updateAvailable: 'Une nouvelle version est disponible!',
         manualRefreshNeeded:
             'Nouvelle version activée. Rechargez maintenant pour les dernières fonctionnalités.',
-        updateSuccess: 'Application mise à jour avec succès! 🎉'
+        updateSuccess: 'Application mise à jour avec succès! 🎉',
+        reloadButton: 'Recharger',
+        dismissButton: 'Fermer'
     },
     notFound: {
         pageTitle: '404 - Page introuvable',

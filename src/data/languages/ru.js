@@ -131,7 +131,9 @@ export default {
         updateAvailable: 'Доступна новая версия!',
         manualRefreshNeeded:
             'Новая версия активирована. Перезагрузите сейчас для последних функций.',
-        updateSuccess: 'Приложение успешно обновлено! 🎉'
+        updateSuccess: 'Приложение успешно обновлено! 🎉',
+        reloadButton: 'Перезагрузить',
+        dismissButton: 'Закрыть'
     },
     notFound: {
         pageTitle: '404 - Страница не найдена',

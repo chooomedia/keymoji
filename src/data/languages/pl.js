@@ -133,7 +133,9 @@ export default {
         updateAvailable: 'Dostępna jest nowa wersja!',
         manualRefreshNeeded:
             'Nowa wersja aktywowana. Odśwież teraz dla najnowszych funkcji.',
-        updateSuccess: 'Aplikacja pomyślnie zaktualizowana! 🎉'
+        updateSuccess: 'Aplikacja pomyślnie zaktualizowana! 🎉',
+        reloadButton: 'Odśwież',
+        dismissButton: 'Zamknij'
     },
     notFound: {
         pageTitle: '404 - Strona nie znaleziona',

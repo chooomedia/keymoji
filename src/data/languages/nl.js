@@ -134,7 +134,9 @@ export default {
         updateAvailable: 'Een nieuwe versie is beschikbaar!',
         manualRefreshNeeded:
             'Nieuwe versie geactiveerd. Herlaad nu voor de nieuwste functies.',
-        updateSuccess: 'App succesvol bijgewerkt! 🎉'
+        updateSuccess: 'App succesvol bijgewerkt! 🎉',
+        reloadButton: 'Opnieuw laden',
+        dismissButton: 'Sluiten'
     },
     notFound: {
         pageTitle: '404 - Pagina niet gevonden',

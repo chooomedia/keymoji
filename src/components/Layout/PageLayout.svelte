@@ -5,6 +5,7 @@
     import { bannerDismissed } from 'stores/bannerStore';
     import Header from './Header.svelte';
     import SkipLink from '../A11y/SkipLink.svelte';
+    import ServiceWorkerHandler from '../ServiceWorkerHandler.svelte';
     import AISetupBanner from './AISetupBanner.svelte';
     import FixedMenu from '../../widgets/FixedMenu.svelte';
     
@@ -46,6 +47,7 @@
 <Modal />
 <ModalDebug />
 <ExtensionPromoModal />
+<ServiceWorkerHandler />
 
 <!-- First focusable element: jumps past the fixed header to <main> -->
 <SkipLink label={$content?.accessibility?.skipToMain || 'Skip to main content'} />

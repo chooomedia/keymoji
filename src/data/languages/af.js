@@ -130,7 +130,9 @@ export default {
         updateAvailable: "'n Nuwe weergawe is beskikbaar!",
         manualRefreshNeeded:
             'Nuwe weergawe geaktiveer. Herlaai nou vir die nuutste funksies.',
-        updateSuccess: 'App suksesvol opgedateer! 🎉'
+        updateSuccess: 'App suksesvol opgedateer! 🎉',
+        reloadButton: 'Herlaai',
+        dismissButton: 'Maak toe'
     },
     notFound: {
         pageTitle: '404 - Bladsy nie gevind nie',

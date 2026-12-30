@@ -127,7 +127,9 @@ export default {
         updateAvailable: "chu' De' QulwI' poQlu'!",
         manualRefreshNeeded:
             "chu' De' QulwI' QulmoHlu'. chu' De' QulwI' HevmeH yI'uy.",
-        updateSuccess: "QulwI' QulmoHlu'! 🎉"
+        updateSuccess: "QulwI' QulmoHlu'! 🎉",
+        reloadButton: "chu'qa'",
+        dismissButton: 'SoQmoH'
     },
     notFound: {
         pageTitle: "404 - De' QulwI' Qagh",

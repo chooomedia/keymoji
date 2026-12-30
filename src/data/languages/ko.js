@@ -127,7 +127,9 @@ export default {
         updateAvailable: '새 버전이 사용 가능합니다!',
         manualRefreshNeeded:
             '새 버전이 활성화되었습니다. 최신 기능을 위해 지금 새로고침하세요.',
-        updateSuccess: '앱이 성공적으로 업데이트되었습니다! 🎉'
+        updateSuccess: '앱이 성공적으로 업데이트되었습니다! 🎉',
+        reloadButton: '새로고침',
+        dismissButton: '닫기'
     },
     notFound: {
         pageTitle: '404 - 페이지를 찾을 수 없습니다',

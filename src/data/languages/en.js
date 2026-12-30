@@ -132,7 +132,9 @@ export default {
         updateAvailable: 'A new version is available!',
         manualRefreshNeeded:
             'New version activated. Reload now for the latest features.',
-        updateSuccess: 'App updated successfully! 🎉'
+        updateSuccess: 'App updated successfully! 🎉',
+        reloadButton: 'Reload',
+        dismissButton: 'Dismiss'
     },
     notFound: {
         pageTitle: '404 - Page Not Found',

@@ -130,7 +130,9 @@ export default {
         updateAvailable: 'Yeni bir sürüm mevcut!',
         manualRefreshNeeded:
             'Yeni sürüm etkinleştirildi. En son özellikler için şimdi yenileyin.',
-        updateSuccess: 'Uygulama başarıyla güncellendi! 🎉'
+        updateSuccess: 'Uygulama başarıyla güncellendi! 🎉',
+        reloadButton: 'Yeniden yükle',
+        dismissButton: 'Kapat'
     },
     notFound: {
         pageTitle: '404 - Sayfa Bulunamadı',
