@@ -484,6 +484,7 @@
                     <div class="flex items-center space-x-3">
                         {#if $modalData?.showSpinner}
                             <div class="text-2xl">
+                                <!-- eslint-disable-next-line svelte/no-at-html-tags -- statisches Spinner-Markup -->
                                 {@html Spinner()}
                             </div>
                         {:else if $modalData?.icon}
@@ -569,12 +570,13 @@
                             {/if}
                             {#if $modalData.content.html}
                                 <div class="text-gray-700 dark:text-gray-300 leading-relaxed">
+                                    <!-- eslint-disable-next-line svelte/no-at-html-tags -- Modal-HTML kommt nur aus Repo-Code und Repo-Übersetzungen -->
                                     {@html $modalData.content.html}
                                 </div>
                             {/if}
                             {#if $modalData.browserTargets?.length}
                                 <div class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2" role="listbox" aria-label="Browser auswählen">
-                                    {#each $modalData.browserTargets as browser}
+                                    {#each $modalData.browserTargets as browser, itemIndex (itemIndex)}
                                         <button
                                             type="button"
                                             class="group flex flex-col items-center justify-center gap-2 rounded-2xl border p-3 transition-all duration-200 hover:scale-102 focus:outline-none focus:ring-2 focus:ring-yellow-400 {selectedBrowserId === browser.id ? 'border-yellow-500 bg-yellow-500/15 text-gray-950 dark:text-white' : 'border-gray-200 bg-gray-50 text-gray-700 hover:border-yellow-300 dark:border-gray-700 dark:bg-aubergine-950 dark:text-gray-200'}"
@@ -592,6 +594,7 @@
                                                         referrerpolicy="no-referrer"
                                                     />
                                                 {:else if browser.icon}
+                                                    <!-- eslint-disable-next-line svelte/no-at-html-tags -- statisches Icon-Markup aus dem Repo -->
                                                     {@html browser.icon}
                                                 {/if}
                                             </span>
@@ -675,7 +678,7 @@
                     {:else if $modalData?.buttons}
                         <!-- Dynamic Button Array -->
                         <div class="flex gap-3 mb-4 px-4">
-                            {#each $modalData.buttons as button, index}
+                            {#each $modalData.buttons as button, index (index)}
                                 <Button
                                     variant={button.variant || 'secondary'}
                                     size="sm"

@@ -15,13 +15,13 @@
     <HomeSection {id} heading={copy.heading} lead={copy.lead}>
         <div class="marquee relative overflow-hidden">
             <div class="marquee-track flex w-max">
-                {#each [0, 1] as copyIndex}
+                {#each [0, 1] as copyIndex (copyIndex)}
                     <ul
                         class="flex flex-shrink-0 items-center gap-12 pr-12"
                         aria-label={copyIndex === 0 ? copy.listLabel : undefined}
                         aria-hidden={copyIndex === 1 ? 'true' : undefined}
                     >
-                        {#each EMOJI_PASSWORD_SITES as site}
+                        {#each EMOJI_PASSWORD_SITES as site, itemIndex (itemIndex)}
                             <li class="flex-shrink-0">
                                 {#if site.logo}
                                     <img

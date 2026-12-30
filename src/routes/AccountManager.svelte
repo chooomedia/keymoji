@@ -1347,7 +1347,7 @@
                                 <div class="flex items-center gap-2">
                                     <!-- Time Period Buttons (rounded-full, optimized colors) -->
                                     <div class="inline-flex gap-1">
-                                        {#each ['7d', '14d', '4w', '3m'] as period}
+                                        {#each ['7d', '14d', '4w', '3m'] as period (period)}
                                             <button
                                                 on:click={() => selectedTimePeriod = period}
                                                 class="px-3 py-1 text-xs font-semibold rounded-full transition-all transform hover:scale-105 focus:scale-105 active:scale-95 focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:ring-offset-2 dark:focus:ring-offset-aubergine-900 {
@@ -1629,7 +1629,7 @@
 
                                 <!-- Digit boxes -->
                                 <div class="flex items-center justify-center gap-2 mb-4">
-                                    {#each otpDigits as digit, i}
+                                    {#each otpDigits as digit, i (i)}
                                         <input
                                             id="otp-digit-{i}"
                                             bind:this={otpInputRefs[i]}
@@ -2050,7 +2050,7 @@
                                 role="region"
                                 aria-label="Free tier benefits"
                             >
-                                {#each Object.entries($translations?.accountManager?.benefits?.free || {}) as [key, value]}
+                                {#each Object.entries($translations?.accountManager?.benefits?.free || {}) as [key, value] (key)}
                                     {#if !key.endsWith('Desc')}
                                     <div class="flex items-center p-4 bg-white dark:bg-aubergine-900 rounded-xl transform transition-all duration-500 ease-in-out hover:scale-105 hover:shadow-lg">
                                         <div class="flex-shrink-0 w-14 h-14 bg-gradient-to-br from-yellow-100 to-yellow-200 dark:from-yellow-800 dark:to-yellow-900 rounded-full flex items-center justify-center mr-5 transition-transform duration-300 hover:rotate-12">
@@ -2102,7 +2102,7 @@
                                 role="region"
                                 aria-label="Pro tier benefits"
                             >
-                                {#each Object.entries($translations?.accountManager?.benefits?.pro || {}) as [key, value]}
+                                {#each Object.entries($translations?.accountManager?.benefits?.pro || {}) as [key, value] (key)}
                                     {#if !key.endsWith('Desc')}
                                     <div class="flex items-center p-4 bg-white dark:bg-aubergine-900 rounded-xl transform transition-all duration-500 ease-in-out hover:scale-105 hover:shadow-lg">
                                         <div class="flex-shrink-0 w-14 h-14 bg-gradient-to-br from-{key === 'unlimitedGenerations' || key === 'aiThreatDetection' || key === 'prioritySupport' ? 'purple' : key === 'browserExtension' ? 'blue' : key === 'apiIntegration' ? 'green' : key === 'advancedAnalytics' ? 'orange' : 'purple'}-100 to-{key === 'unlimitedGenerations' || key === 'aiThreatDetection' || key === 'prioritySupport' ? 'purple' : key === 'browserExtension' ? 'blue' : key === 'apiIntegration' ? 'green' : key === 'advancedAnalytics' ? 'orange' : 'purple'}-200 dark:from-{key === 'unlimitedGenerations' || key === 'aiThreatDetection' || key === 'prioritySupport' ? 'purple' : key === 'browserExtension' ? 'blue' : key === 'apiIntegration' ? 'green' : key === 'advancedAnalytics' ? 'orange' : 'purple'}-800 dark:to-{key === 'unlimitedGenerations' || key === 'aiThreatDetection' || key === 'prioritySupport' ? 'purple' : key === 'browserExtension' ? 'blue' : key === 'apiIntegration' ? 'green' : key === 'advancedAnalytics' ? 'orange' : 'purple'}-900 rounded-full flex items-center justify-center mr-5 transition-transform duration-300 hover:rotate-12">

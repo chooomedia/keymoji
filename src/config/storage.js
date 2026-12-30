@@ -42,6 +42,11 @@ export const STORAGE_KEYS = {
 // Helper-Funktionen für localStorage
 export const storageHelpers = {
     // Sichere get-Methode mit Fallback
+    /**
+     * @param {string} key
+     * @param {unknown} [defaultValue]
+     * @returns {any}
+     */
     get: (key, defaultValue = null) => {
         try {
             const item = localStorage.getItem(key);

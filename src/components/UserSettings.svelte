@@ -121,10 +121,6 @@
         }
     }
     
-    // REACTIVE: Check if Story Mode is enabled and requires testing
-    $: storyModeEnabled = getEffectiveValue('storyMode.enabled') || false;
-    $: requiresAPITest = storyModeEnabled && !apiTestSuccess;
-    
     // REACTIVE: Force re-evaluation when these stores change
     // BUT: Only for non-input fields to avoid focus loss during typing
     // ============================================
@@ -194,7 +190,9 @@
             try {
                 const rawMeta = account?.metadata;
                 parsedMeta = typeof rawMeta === 'string' ? JSON.parse(rawMeta) : (rawMeta || {});
-            } catch {}
+            } catch {
+                // Unlesbare Metadaten: parsedMeta bleibt beim Vorgabewert.
+            }
             
             const metaName = parsedMeta?.settings?.name || parsedMeta?.name;
             if (metaName) return metaName;
@@ -1158,7 +1156,7 @@
 
     <!-- Settings Sections -->
     <div class="space-y-4">
-        {#each availableSections as section}
+        {#each availableSections as section, itemIndex (itemIndex)}
             <div 
                 class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden"
                 data-accordion="{section.id}"

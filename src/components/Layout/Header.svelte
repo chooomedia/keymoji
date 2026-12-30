@@ -32,6 +32,7 @@
     $: {
         if (badgeTimeout) clearTimeout(badgeTimeout);
         badgeTimeout = setTimeout(() => {
+            // eslint-disable-next-line svelte/infinite-reactive-loop -- stableBadgeState ist keine Abhängigkeit dieses Blocks, keine Schleife möglich
             stableBadgeState = showBadge;
         }, 100); // 100ms debounce
     }
@@ -135,6 +136,7 @@
                             viewBox="0 0 600 600"
                             style="shape-rendering:geometricPrecision; text-rendering:geometricPrecision; image-rendering:optimizeQuality; fill-rule:evenodd; clip-rule:evenodd"
                         >
+                            <!-- eslint-disable-next-line svelte/no-at-html-tags -- statisches SVG aus dem Repo -->
                             {@html logo}
                         </svg>
                         <span class="ml-2">{headerTitle}</span>

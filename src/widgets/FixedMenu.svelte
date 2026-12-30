@@ -215,7 +215,7 @@
   }
 
   // Reaktive Bindungen für Links - jetzt über t() verwaltet
-  $: shareLinks = [
+  const shareLinks = [
     {
       id: 'linkedin',
       name: 'LinkedIn',
@@ -266,7 +266,7 @@
       svgContent: emailIcon
     }
   ];
-  $: donateLinks = [
+  const donateLinks = [
     {
       id: 'ko-fi',
       name: 'Ko-Fi',
@@ -317,6 +317,7 @@
         >
           {#if link.svgContent}
             <svg class="w-5 h-5 mr-2 transition" viewBox="0 0 24 24" fill="currentColor" alt={link.alt || ''}>
+              <!-- eslint-disable-next-line svelte/no-at-html-tags -- statisches SVG aus src/assets/shapes.js -->
               {@html link.svgContent}
             </svg>
           {/if}
@@ -436,6 +437,7 @@
           >
             {#if dlink.svgContent}
               <svg class="w-5 h-5 mr-2 transition" viewBox="0 0 32 32" fill="currentColor" alt={dlink.alt || ''}>
+                <!-- eslint-disable-next-line svelte/no-at-html-tags -- statisches SVG aus src/assets/shapes.js -->
                 {@html dlink.svgContent}
               </svg>
             {/if}

@@ -42,7 +42,7 @@
         x = triggerRect.right + spacing;
         y = triggerRect.top + (triggerRect.height / 2) - (tooltipRect.height / 2);
         break;
-      default:
+      default: {
         // Auto-detect best position based on viewport
         const viewportWidth = window.innerWidth;
         const viewportHeight = window.innerHeight;
@@ -67,6 +67,7 @@
           x = triggerRect.left - tooltipRect.width - spacing;
           y = triggerRect.top + (triggerRect.height / 2) - (tooltipRect.height / 2);
         }
+      }
     }
     
     // Keep tooltip within viewport bounds

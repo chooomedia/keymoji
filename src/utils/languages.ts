@@ -81,7 +81,7 @@ export function getSupportedLanguageCodes(): string[] {
 export function getLanguageByCode(langCode: string | null | undefined): Language {
     return (
         supportedLanguages.find(lang => lang.code === langCode) ||
-        supportedLanguages[0]
+        supportedLanguages[0]!
     );
 }
 
@@ -107,7 +107,7 @@ export function getBrowserLanguage(): string {
     if (typeof window === 'undefined') return 'en';
 
     const userLanguages = navigator.languages || [
-        navigator.language || (navigator as any).userLanguage
+        navigator.language || (navigator as Navigator & { userLanguage?: string }).userLanguage
     ];
 
     // Mapping für Locale-Codes mit Region zu unseren Sprachcodes
@@ -141,14 +141,14 @@ export function getBrowserLanguage(): string {
     for (let lang of userLanguages) {
         // Prüfe zuerst den vollständigen Locale-Code (z.B. de-CH)
         if (localeToLanguageMap[lang]) {
-            const mappedLang = localeToLanguageMap[lang];
+            const mappedLang = localeToLanguageMap[lang]!;
             if (isLanguageSupported(mappedLang)) {
                 return mappedLang;
             }
         }
 
         // Fallback: Prüfe nur den Sprachcode (z.B. de)
-        lang = lang.split('-')[0].toLowerCase();
+        lang = lang.split('-')[0]!.toLowerCase();
         if (isLanguageSupported(lang)) return lang;
     }
 
@@ -190,15 +190,15 @@ export function getText(
     }
 
     const keys = key.split('.');
-    let value: any = currentContent;
+    let value: unknown = currentContent;
 
     for (const k of keys) {
         if (value === undefined || value === null) {
             return key;
         }
-        value = value[k];
+        value = (value as Record<string, unknown>)[k];
     }
 
-    return value || key;
+    return (value as string) || key;
 }
 

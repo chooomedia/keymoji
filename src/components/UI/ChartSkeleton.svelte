@@ -14,7 +14,7 @@
 >
     <!-- Skeleton Grid Lines -->
     <div class="space-y-4 h-full flex flex-col justify-between">
-        {#each [0, 1, 2, 3] as i}
+        {#each [0, 1, 2, 3] as i (i)}
             <div class="flex items-center space-x-2">
                 <!-- Y-axis label placeholder -->
                 <div class="w-6 h-3 bg-gray-300 dark:bg-aubergine-700 rounded animate-pulse"></div>
@@ -28,7 +28,7 @@
 
     <!-- Skeleton Data Points (Circles) -->
     <div class="absolute bottom-8 left-0 right-0 flex justify-around px-8">
-        {#each Array(7) as _, i}
+        {#each Array(7) as _, i (i)}
             <div 
                 class="w-2 h-2 bg-yellow-400 dark:bg-yellow-500 rounded-full animate-pulse"
                 style="animation-delay: {i * 80}ms; margin-bottom: {Math.random() * 60}px"

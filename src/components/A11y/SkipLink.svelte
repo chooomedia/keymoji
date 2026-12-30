@@ -26,25 +26,23 @@
     activeTimeouts.clear();
   });
 
+  // The target keeps any tabindex it already has (PageLayout's <main> has
+  // tabindex="-1"); one added here is removed again after focus.
   function handleSkip() {
     const targetElement = document.getElementById(targetId);
-    
-    if (targetElement) {
-      // Make sure the element can receive focus
-      if (!targetElement.getAttribute('tabindex')) {
-        targetElement.setAttribute('tabindex', '-1');
-      }
-      
-      // Focus the element
-      targetElement.focus();
-      
-      // Remove tabindex after focus (if it wasn't there originally)
-      if (targetElement.getAttribute('tabindex') === '-1') {
-        // Use a timeout to prevent immediate blur
-        localSafeSetTimeout(() => {
-          targetElement.removeAttribute('tabindex');
-        }, 100);
-      }
+    if (!targetElement) return;
+
+    const addedTabindex = !targetElement.hasAttribute('tabindex');
+    if (addedTabindex) {
+      targetElement.setAttribute('tabindex', '-1');
+    }
+
+    targetElement.focus();
+
+    if (addedTabindex) {
+      localSafeSetTimeout(() => {
+        targetElement.removeAttribute('tabindex');
+      }, 100);
     }
   }
 </script>
@@ -52,8 +50,7 @@
 <a
   href={`#${targetId}`}
   class="skip-link"
-  on:click={handleSkip}
-  aria-label={label}
+  on:click|preventDefault={handleSkip}
 >
   {label}
 </a>

@@ -46,7 +46,7 @@
 
 <section aria-labelledby="ext-demo-heading" class="w-full text-left space-y-4">
     <ul class="flex flex-wrap justify-center gap-2" aria-label="Extension facts">
-        {#each badges as badge}
+        {#each badges as badge, itemIndex (itemIndex)}
             <li class="ext-badge">{badge}</li>
         {/each}
         {#if version}

@@ -255,10 +255,10 @@ export function sanitizeSettings(settings: PartialUserSettings, tier: Tier = 'fr
         });
 
         // Enforce limits for free tier
-        if (sanitized.passwordLength && sanitized.passwordLength > 12) {
+        if (sanitized.passwordLength && Number(sanitized.passwordLength) > 12) {
             sanitized.passwordLength = 12;
         }
-        if (sanitized.emojiCount && sanitized.emojiCount > 9) {
+        if (sanitized.emojiCount && Number(sanitized.emojiCount) > 9) {
             sanitized.emojiCount = 9;
         }
     }
@@ -434,7 +434,7 @@ export function validateStoryModeSettings(storyMode: StoryModeSettings | null | 
         
         // Skip API key validation for Apertus (uses environment token)
         if (currentProvider !== 'apertus') {
-            const currentApiKey = storyMode.apiKeys?.[currentProvider as keyof StoryModeSettings['apiKeys']];
+            const currentApiKey = storyMode.apiKeys?.[currentProvider as keyof NonNullable<StoryModeSettings['apiKeys']>];
 
             if (!currentApiKey) {
                 errors.push(
@@ -496,7 +496,7 @@ export function validateStoryModeSettings(storyMode: StoryModeSettings | null | 
     if (
         storyMode.provider !== 'custom' &&
         storyMode.model &&
-        !validModels[storyMode.provider]?.includes(storyMode.model)
+        !(storyMode.provider ? validModels[storyMode.provider] : undefined)?.includes(storyMode.model)
     ) {
         warnings.push(
             `Model "${storyMode.model}" may not be valid for ${storyMode.provider}`

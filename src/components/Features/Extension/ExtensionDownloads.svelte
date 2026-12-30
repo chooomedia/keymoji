@@ -11,11 +11,11 @@
 
 <HomeSection id="ext-downloads-heading" heading={copy.heading} lead={copy.lead}>
     <ul class="grid gap-4 md:grid-cols-2">
-        {#each browsers as browser}
+        {#each browsers as browser, itemIndex (itemIndex)}
             <li class="home-tile flex flex-col gap-4">
                 <div class="flex items-center gap-3">
                     <ul class="flex gap-2" aria-label={browser.name}>
-                        {#each browser.logos as logo}
+                        {#each browser.logos as logo, itemIndex (itemIndex)}
                             <li>
                                 <img
                                     src={logo.src}
@@ -53,7 +53,7 @@
                 <div>
                     <p class="text-sm font-semibold text-gray-900 dark:text-white">{copy.stepsLabel}</p>
                     <ol class="mt-2 list-decimal pl-5 space-y-1 text-sm text-gray-800 dark:text-gray-200 leading-relaxed">
-                        {#each browser.installSteps as step}
+                        {#each browser.installSteps as step, itemIndex (itemIndex)}
                             <li>{step}</li>
                         {/each}
                     </ol>

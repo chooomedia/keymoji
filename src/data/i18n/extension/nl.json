@@ -154,5 +154,19 @@
         "heading": "Werkt waar je inlogt",
         "lead": "Deze diensten accepteerden emoji-wachtwoorden in gepubliceerde tests. Zegt een site nee, dan schakelt Keymoji zelf over op een wachtwoordzin.",
         "listLabel": "Diensten die emoji-wachtwoorden accepteren"
+    },
+    "screenshotsSection": {
+        "heading": "Zo ziet het eruit in je browser",
+        "lead": "Echte screenshots van de extensie op een aanmeldformulier.",
+        "items": [
+            {
+                "caption": "Klik op het Keymoji-icoon in een wachtwoordveld en bekijk een nieuw emoji-wachtwoord.",
+                "alt": "Keymoji-pop-up onder een wachtwoordveld met een gegenereerd emoji-wachtwoord en de knoppen Invoegen, Nieuw en Kopiëren"
+            },
+            {
+                "caption": "Invoegen vult het veld pas na je klik. Ongedaan maken zet de vorige waarde terug.",
+                "alt": "Wachtwoordveld ingevuld door Keymoji, de pop-up toont Ingevoegd en een knop Ongedaan maken"
+            }
+        ]
     }
 }

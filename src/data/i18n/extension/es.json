@@ -154,5 +154,19 @@
         "heading": "Funciona donde inicias sesión",
         "lead": "Estos servicios aceptaron contraseñas emoji en pruebas publicadas. Si un sitio dice que no, Keymoji cambia por sí solo a una frase de contraseña.",
         "listLabel": "Servicios que aceptan contraseñas emoji"
+    },
+    "screenshotsSection": {
+        "heading": "Así se ve en tu navegador",
+        "lead": "Capturas reales de la extensión en un formulario de registro.",
+        "items": [
+            {
+                "caption": "Haz clic en el icono de Keymoji dentro de un campo de contraseña y previsualiza una nueva contraseña emoji.",
+                "alt": "Ventana de Keymoji bajo un campo de contraseña con una contraseña emoji generada y los botones Insertar, Nueva y Copiar"
+            },
+            {
+                "caption": "Insertar rellena el campo solo después de tu clic. Deshacer restaura el valor anterior.",
+                "alt": "Campo de contraseña rellenado por Keymoji, la ventana muestra Insertado y un botón Deshacer"
+            }
+        ]
     }
 }

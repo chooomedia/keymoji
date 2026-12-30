@@ -29,7 +29,7 @@
     // Calculated values (responsive)
     $: svgWidth = containerWidth || 400;
     $: svgHeight = height;
-    $: padding = { top: 20, right: 15, bottom: 40, left: 35 }; // Optimized: minimal side padding for maximum chart width
+    const padding = { top: 20, right: 15, bottom: 40, left: 35 }; // Optimized: minimal side padding for maximum chart width
     $: chartWidth = svgWidth - padding.left - padding.right;
     $: chartHeight = svgHeight - padding.top - padding.bottom;
     
@@ -104,11 +104,13 @@
     $: allZero2 = hasData2 && validData2 !== null && validData2.every(p => (p.value || 0) === 0);
     
     // Scale calculations
+    // eslint-disable-next-line svelte/no-reactive-functions -- neue Funktion bei Änderung von maxValue/chartHeight lässt das Template neu rechnen
     $: yScale = (value) => {
         const ratio = value / maxValue;
         return chartHeight - (ratio * chartHeight);
     };
     
+    // eslint-disable-next-line svelte/no-reactive-functions -- neue Funktion bei Änderung von dataPoints/chartWidth lässt das Template neu rechnen
     $: xScale = (index) => {
         if (dataPoints <= 1) return chartWidth / 2;
         return (index / (dataPoints - 1)) * chartWidth;
@@ -372,7 +374,7 @@
                 
                 <!-- Grid lines -->
                 {#if showGrid}
-                    {#each gridLines as line}
+                    {#each gridLines as line, itemIndex (itemIndex)}
                         <line
                             x1="0"
                             y1={line.y}
@@ -445,7 +447,7 @@
                 
                 <!-- Data points for first line - Rendered BEFORE story line (background) -->
                 {#if showPoints && !allZero}
-                    {#each validData as point, i}
+                    {#each validData as point, i (i)}
                         {@const x = xScale(i)}
                         {@const y = yScale(point.value)}
                         {@const pointColor = getPointColor(point.value)}
@@ -533,7 +535,7 @@
                 
                 <!-- Data points for second line (Story Usage) - Rendered AFTER story line (foreground) -->
                 {#if showPoints && hasData2 && !allZero2}
-                    {#each validData2 as point, i}
+                    {#each validData2 as point, i (i)}
                         {@const x = xScale(i)}
                         {@const y = yScale(point.value || 0)}
                         
@@ -574,7 +576,7 @@
                 
                 <!-- X-axis labels (show every Nth label to avoid crowding) -->
                 {#if showLabels}
-                    {#each validData as point, i}
+                    {#each validData as point, i (i)}
                         {@const x = xScale(i)}
                         {@const showLabel = dataPoints <= 14 || i % Math.ceil(dataPoints / 10) === 0}
                         {#if showLabel}

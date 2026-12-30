@@ -128,6 +128,7 @@
     $: if (isStoryMode && !hasFreshToken()) {
         requestVerification('story').then(token => {
             if (!token) {
+                // eslint-disable-next-line svelte/infinite-reactive-loop -- storyVerificationNotice ist keine Abhängigkeit dieses Blocks, keine Schleife möglich
                 storyVerificationNotice = storyNoticeText;
             }
         });
@@ -1065,7 +1066,7 @@
       {:else if storyModeEnabled && !storyModeConfigured}
         {$translations.index.setupStoryMode || 'Setup your LLM'}
       {:else}
-        {#each $translations.index.pageInstruction as instruction}
+        {#each $translations.index.pageInstruction as instruction, instructionIndex (instructionIndex)}
           {instruction}
         {/each}
       {/if}
@@ -1157,7 +1158,7 @@
               <!-- Lane 1: Top - Fast, small emojis -->
               <div class="flex items-center relative h-8 overflow-hidden">
                 <div class="flex animate-scroll-right-fast whitespace-nowrap">
-                  {#each loadingLane1 as config}
+                  {#each loadingLane1 as config, configIndex (configIndex)}
                     <span 
                       class="inline-block" 
                       style="font-size: {config.size}px; opacity: {config.opacity}; margin-left: {config.margin}px;"
@@ -1166,7 +1167,7 @@
                 </div>
                 <!-- Duplicate for seamless loop -->
                 <div class="flex animate-scroll-right-fast whitespace-nowrap absolute right-full" style="animation-delay: -10s;">
-                  {#each loadingLane1 as config}
+                  {#each loadingLane1 as config, configIndex (configIndex)}
                     <span 
                       class="inline-block" 
                       style="font-size: {config.size}px; opacity: {config.opacity}; margin-left: {config.margin}px;"
@@ -1178,7 +1179,7 @@
               <!-- Lane 2: Middle - Medium, mix sizes with ONE huge emoji -->
               <div class="flex items-center relative h-8 overflow-hidden">
                 <div class="flex animate-scroll-right whitespace-nowrap" style="animation-delay: -8s;">
-                  {#each loadingLane2 as config}
+                  {#each loadingLane2 as config, configIndex (configIndex)}
                     <span 
                       class="inline-block" 
                       style="font-size: {config.size}px; opacity: {config.opacity}; margin-left: {config.margin}px;"
@@ -1187,7 +1188,7 @@
                 </div>
                 <!-- Duplicate for seamless loop -->
                 <div class="flex animate-scroll-right whitespace-nowrap absolute right-full" style="animation-delay: -23s;">
-                  {#each loadingLane2 as config}
+                  {#each loadingLane2 as config, configIndex (configIndex)}
                     <span 
                       class="inline-block" 
                       style="font-size: {config.size}px; opacity: {config.opacity}; margin-left: {config.margin}px;"
@@ -1199,7 +1200,7 @@
               <!-- Lane 3: Bottom - Slow, small emojis -->
               <div class="flex items-center relative h-8 overflow-hidden">
                 <div class="flex animate-scroll-right-ultra-slow whitespace-nowrap" style="animation-delay: -15s;">
-                  {#each loadingLane3 as config}
+                  {#each loadingLane3 as config, configIndex (configIndex)}
                     <span 
                       class="inline-block" 
                       style="font-size: {config.size}px; opacity: {config.opacity}; margin-left: {config.margin}px;"
@@ -1208,7 +1209,7 @@
                 </div>
                 <!-- Duplicate for seamless loop -->
                 <div class="flex animate-scroll-right-ultra-slow whitespace-nowrap absolute right-full" style="animation-delay: -45s;">
-                  {#each loadingLane3 as config}
+                  {#each loadingLane3 as config, configIndex (configIndex)}
                     <span 
                       class="inline-block" 
                       style="font-size: {config.size}px; opacity: {config.opacity}; margin-left: {config.margin}px;"

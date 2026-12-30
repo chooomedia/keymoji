@@ -1,9 +1,10 @@
 <!-- src/components/Layout/PageLayout.svelte -->
 <script>
-    import { currentLanguage } from '../../stores/contentStore.js';
+    import { currentLanguage, content } from '../../stores/contentStore.js';
     import { darkMode } from 'stores/appStores';
     import { bannerDismissed } from 'stores/bannerStore';
     import Header from './Header.svelte';
+    import SkipLink from '../A11y/SkipLink.svelte';
     import AISetupBanner from './AISetupBanner.svelte';
     import FixedMenu from '../../widgets/FixedMenu.svelte';
     
@@ -27,7 +28,6 @@
 
     // Background-Optimierung: Performance-optimierte Bildquellen
     const hieroglyphicEmojisSrc = '/images/keymoji-emoji-pattern-background-egypt-hieroglyphes-ai-dall-e.svg';
-    const hieroglyphicEmojisWebP = '/images/keymoji-emoji-pattern-background-egypt-hieroglyphes-ai-dall-e.webp';
     
     // Apple/Airbnb-Style Gradients mit besserer Performance
     const darkGradient = 'linear-gradient(-45deg, #050413, #040320f5, #080715, #040310)';
@@ -37,11 +37,8 @@
 
     // Performance-State
     let backgroundLoaded = false;
-    let supportsWebP = false;
 
-    // Reactive background properties mit WebP-Support
-    $: finalBgSrc = supportsWebP ? hieroglyphicEmojisWebP : hieroglyphicEmojisSrc;
-    $: bgImage = `background-image: url("${finalBgSrc}"), ${$darkMode ? darkGradient : lightGradient}`;
+    $: bgImage = `background-image: url("${hieroglyphicEmojisSrc}"), ${$darkMode ? darkGradient : lightGradient}`;
     $: bgBlendMode = $darkMode ? 'multiply' : 'hue';
 </script>
 
@@ -49,6 +46,9 @@
 <Modal />
 <ModalDebug />
 <ExtensionPromoModal />
+
+<!-- First focusable element: jumps past the fixed header to <main> -->
+<SkipLink label={$content?.accessibility?.skipToMain || 'Skip to main content'} />
 
 <!-- Fixed top stack: Banner (optional 32px) + Header (≈80px) -->
 <div class="fixed top-0 left-0 right-0 z-50 flex flex-col w-full gap-2 md:gap-0">
@@ -58,6 +58,8 @@
 
 <!-- App Container mit animiertem Background -->
 <main 
+    id="main-content"
+    tabindex="-1"
     class="app-container overflow-x-hidden route-transition hieroglyphemojis {$darkMode ? 'dark' : ''} {backgroundLoaded ? 'bg-loaded' : 'bg-loading'}" 
     style="{bgImage}; background-size: 16%, cover; background-blend-mode: {bgBlendMode}; will-change: background-position;"
     data-lang={$currentLanguage}
@@ -116,7 +118,7 @@
 </main>
 
 <!-- Fixed Menu - AUßERHALB des main Containers für echtes fixed positioning -->
-<FixedMenu align={'bottom'} />
+<FixedMenu align="bottom" />
 <style>
     /* Paket L: Ersetzung für den Willkür-Wert der Transition-Property-Familie
        (padding), wie im Token beabsichtigt. */

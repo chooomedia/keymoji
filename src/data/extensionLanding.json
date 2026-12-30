@@ -1,5 +1,5 @@
 {
-    "version": "0.2.0",
+    "version": "0.2.1",
     "canonicalPath": "/extension",
     "hero": {
         "heading": "Keymoji Browser Extension",
@@ -24,7 +24,7 @@
                     "src": "/images/browsers/brave.svg"
                 }
             ],
-            "package": "keymoji-extension-chrome-edge-brave-v0.2.0.zip",
+            "package": "keymoji-extension-chrome-edge-brave-v0.2.1.zip",
             "status": "Developer download, store listing in preparation",
             "installSteps": [
                 "Download the zip and unzip it into a folder you keep.",
@@ -43,7 +43,7 @@
                     "src": "/images/browsers/firefox.svg"
                 }
             ],
-            "package": "keymoji-extension-firefox-v0.2.0.zip",
+            "package": "keymoji-extension-firefox-v0.2.1.zip",
             "status": "Developer download, Firefox Add-ons listing in preparation",
             "installSteps": [
                 "Download the zip.",
@@ -190,5 +190,21 @@
         "heading": "Works where you log in",
         "lead": "These services accepted emoji passwords in published tests. Where a site says no, Keymoji switches to a passphrase on its own.",
         "listLabel": "Services that accept emoji passwords"
+    },
+    "screenshotsSection": {
+        "heading": "What it looks like in your browser",
+        "lead": "Real screenshots of the extension on a sign-up form.",
+        "items": [
+            {
+                "image": "/images/extension/keymoji-extension-preview.webp",
+                "caption": "Click the Keymoji icon in a password field and preview a new emoji password.",
+                "alt": "Keymoji popover below a password field, showing a generated emoji password with Insert, New and Copy buttons"
+            },
+            {
+                "image": "/images/extension/keymoji-extension-inserted.webp",
+                "caption": "Insert fills the field only after your click. Undo restores the previous value.",
+                "alt": "Password field filled by Keymoji, with the popover showing Inserted and an Undo button"
+            }
+        ]
     }
 }

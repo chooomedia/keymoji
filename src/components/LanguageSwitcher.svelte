@@ -218,8 +218,7 @@
                 break;
             case 'ArrowDown':
                 event.preventDefault();
-                const firstMenuItem = menuRef?.querySelector('[role="menuitem"]');
-                firstMenuItem?.focus();
+                menuRef?.querySelector('[role="menuitem"]')?.focus();
                 break;
         }
     }
@@ -233,13 +232,11 @@
                 break;
             case 'ArrowDown':
                 event.preventDefault();
-                const nextItem = event.target.parentElement?.nextElementSibling?.querySelector('[role="menuitem"]');
-                nextItem?.focus();
+                event.target.parentElement?.nextElementSibling?.querySelector('[role="menuitem"]')?.focus();
                 break;
             case 'ArrowUp':
                 event.preventDefault();
-                const prevItem = event.target.parentElement?.previousElementSibling?.querySelector('[role="menuitem"]');
-                prevItem?.focus();
+                event.target.parentElement?.previousElementSibling?.querySelector('[role="menuitem"]')?.focus();
                 break;
         }
     }
@@ -379,7 +376,7 @@
             >
                 <div class="max-h-96 overflow-y-auto custom-scrollbar">
                 <ul class="py-2" role="none">
-                    {#each languages as lang}
+                    {#each languages as lang, itemIndex (itemIndex)}
                         <li role="none" lang={lang.ogLocale}>
                             <button
                                 class="flex items-center w-full px-4 py-3 hover:bg-aubergine-50 dark:hover:bg-aubergine-800 focus:bg-aubergine-50 dark:focus:bg-aubergine-800 active:bg-aubergine-100 dark:active:bg-aubergine-700 text-sm transition-all text-black dark:text-white"

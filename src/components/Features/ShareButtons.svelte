@@ -46,6 +46,7 @@
         aria-label="Share on LinkedIn (opens in new tab)"
     >
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <!-- eslint-disable-next-line svelte/no-at-html-tags -- statisches SVG aus src/assets/shapes.js -->
             {@html linkedinIcon}
         </svg>
     </a>
@@ -59,6 +60,7 @@
         aria-label="Share on WhatsApp (opens in new tab)"
     >
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <!-- eslint-disable-next-line svelte/no-at-html-tags -- statisches SVG aus src/assets/shapes.js -->
             {@html whatsappIcon}
         </svg>
     </a>
@@ -72,6 +74,7 @@
         aria-label="Share on Reddit (opens in new tab)"
     >
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <!-- eslint-disable-next-line svelte/no-at-html-tags -- statisches SVG aus src/assets/shapes.js -->
             {@html redditIcon}
         </svg>
     </a>
@@ -83,6 +86,7 @@
         aria-label="Share via Email"
     >
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <!-- eslint-disable-next-line svelte/no-at-html-tags -- statisches SVG aus src/assets/shapes.js -->
             {@html emailIcon}
         </svg>
     </a>

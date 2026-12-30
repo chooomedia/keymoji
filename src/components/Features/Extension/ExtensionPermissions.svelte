@@ -18,7 +18,7 @@
                 </tr>
             </thead>
             <tbody>
-                {#each permissions as permission}
+                {#each permissions as permission, itemIndex (itemIndex)}
                     <tr class="border-t border-gray-200 dark:border-gray-700 align-top">
                         <th scope="row" class="py-3 pr-4 font-mono font-normal md:whitespace-nowrap text-yellow-800 dark:text-yellow-400">
                             {permission.name}

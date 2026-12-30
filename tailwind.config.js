@@ -37,7 +37,7 @@ module.exports = {
             // Klassennamen. Regressionstest: scripts/lib/tailwind-purge.test.js
             defaultExtractor: (content) => {
                 const tokens = [];
-                const directives = content.match(/class:[^\s<>"'`={}\[\]()]+/g);
+                const directives = content.match(/class:[^\s<>"'`={}[\]()]+/g);
                 if (directives) {
                     for (const directive of directives) {
                         tokens.push(directive.slice('class:'.length));

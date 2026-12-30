@@ -41,7 +41,7 @@ jobs:
               run: ./gitleaks git --redact --no-banner --exit-code 1 .
 
     lint:
-        name: Lint (non-blocking)
+        name: Lint
         runs-on: ubuntu-latest
 
         steps:
@@ -61,7 +61,6 @@ jobs:
             # Bestand. Bis die abgebaut sind, meldet der Job nur (step-level
             # continue-on-error); danach wird er blockierend.
             - name: ESLint
-              continue-on-error: true
               run: npm run lint
 
     typecheck:
