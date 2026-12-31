@@ -26,7 +26,7 @@
     });
 </script>
 
-<!-- Intro wie /contact: Avatar (before-header), H1 = Name (+ LinkedIn-Icon), Unterzeile = Rolle.
+<!-- Intro wie /contact: Avatar (before-header), H1 = Name (ohne LinkedIn-Link), Unterzeile = Rolle.
      Bio folgt einmal im Inhalt, ohne Wiederholung von Name, Foto oder Bio. -->
 <PageLayout>
     <div slot="before-header" class="flex justify-center">
@@ -35,7 +35,7 @@
 
     <div slot="header" class="w-11/12 md:w-27 flex flex-wrap justify-center" role="banner">
         <h1 class="md:text-3xl text-xl font-semibold dark:text-white mb-2 text-center w-full">
-            <AuthorLinkedInLink label={AUTHOR.name} />
+            {AUTHOR.name}
         </h1>
         <p class="dark:text-gray-400 text-center w-full leading-relaxed text-gray">
             {AUTHOR.jobTitle}

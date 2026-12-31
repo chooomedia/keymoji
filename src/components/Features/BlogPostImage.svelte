@@ -17,9 +17,9 @@
     export let dateModified = null;
     export let creator = '';
     export let readingTime = null;
-    export let linkAuthor = false;
     export let truncateAuthor = null;
     export let roundedClass = 'rounded-card';
+    export let categoryPosition = 'top'; // 'top' | 'bottom-bridge'
 
     let imageError = false;
 
@@ -51,60 +51,69 @@
 
     $: altText = title || 'Blog post image';
     $: titleAttr = title || 'Blog post';
-    $: hasTopBar = (showFeaturedBadge && isFeatured) || showMeta || (showCategory && category);
+    $: showTopCategory = showCategory && Boolean(category) && categoryPosition === 'top';
+    $: showBottomCategory = showCategory && Boolean(category) && categoryPosition === 'bottom-bridge';
+    $: hasTopBar = (showFeaturedBadge && isFeatured) || showMeta || showTopCategory;
 </script>
 
-<div class="relative overflow-hidden {roundedClass}">
-    {#if hasImage}
-        <img
-            src={imageUrl}
-            alt={altText}
-            title={titleAttr}
-            class="w-full {heightClass} object-cover transition-transform duration-300 group-hover:scale-105 {roundedClass}"
-            loading={isFeatured || size === 'hero' ? 'eager' : 'lazy'}
-            decoding="async"
-            fetchpriority={isFeatured || size === 'hero' ? 'high' : 'auto'}
-            referrerpolicy="no-referrer"
-            on:error={() => {
-                imageError = true;
-            }}
-        />
-    {:else}
-        <div class="w-full {heightClass} bg-gray-200 dark:bg-aubergine-900 flex items-center justify-center {roundedClass}">
-            <span class="text-8xl opacity-30 transition-transform duration-300 group-hover:scale-110" aria-hidden="true">🔑</span>
-        </div>
-    {/if}
+<div class="relative">
+    <div class="relative overflow-hidden {roundedClass}">
+        {#if hasImage}
+            <img
+                src={imageUrl}
+                alt={altText}
+                title={titleAttr}
+                class="w-full {heightClass} object-cover transition-transform duration-300 group-hover:scale-105 {roundedClass}"
+                loading={isFeatured || size === 'hero' ? 'eager' : 'lazy'}
+                decoding="async"
+                fetchpriority={isFeatured || size === 'hero' ? 'high' : 'auto'}
+                referrerpolicy="no-referrer"
+                on:error={() => {
+                    imageError = true;
+                }}
+            />
+        {:else}
+            <div class="w-full {heightClass} bg-gray-200 dark:bg-aubergine-900 flex items-center justify-center {roundedClass}">
+                <span class="text-8xl opacity-30 transition-transform duration-300 group-hover:scale-110" aria-hidden="true">🔑</span>
+            </div>
+        {/if}
 
-    {#if hasTopBar}
-        <div class="absolute top-4 left-4 right-4 z-10 flex flex-wrap items-center justify-between gap-2">
-            <div class="flex flex-wrap items-center gap-2 min-w-0">
-                {#if showFeaturedBadge && isFeatured}
-                    <div class="blog-overlay-pill bg-orange-500 bg-opacity-90 dark:bg-orange-600 dark:bg-opacity-90 backdrop-blur-md text-white px-2.5 rounded-full text-xs font-semibold shadow-lg border border-orange-400 border-opacity-60 whitespace-nowrap">
-                        ⭐ Newest
+        {#if hasTopBar}
+            <div class="absolute top-4 left-4 right-4 z-10 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2 min-w-0">
+                    {#if showFeaturedBadge && isFeatured}
+                        <div class="blog-overlay-pill bg-orange-500 bg-opacity-90 dark:bg-orange-600 dark:bg-opacity-90 backdrop-blur-md text-white px-2.5 rounded-full text-xs font-semibold shadow-lg border border-orange-400 border-opacity-60 whitespace-nowrap">
+                            ⭐ Newest
+                        </div>
+                    {/if}
+
+                    {#if showMeta}
+                        <BlogPostMeta
+                            {isodate}
+                            {dateModified}
+                            {creator}
+                            category=""
+                            {readingTime}
+                            showCreator={true}
+                            showCategory={false}
+                            {truncateAuthor}
+                            variant="overlay"
+                        />
+                    {/if}
+                </div>
+
+                {#if showTopCategory}
+                    <div class="blog-overlay-pill bg-yellow-500 text-black px-2.5 rounded-full text-xs font-medium shadow-md flex-shrink-0 whitespace-nowrap">
+                        {category}
                     </div>
                 {/if}
-
-                {#if showMeta}
-                    <BlogPostMeta
-                        {isodate}
-                        {dateModified}
-                        {creator}
-                        category=""
-                        {readingTime}
-                        showCreator={true}
-                        showCategory={false}
-                        {linkAuthor}
-                        {truncateAuthor}
-                        variant="overlay"
-                    />
-                {/if}
             </div>
+        {/if}
+    </div>
 
-            {#if showCategory && category}
-                <div class="blog-overlay-pill bg-yellow-500 text-black px-2.5 rounded-full text-xs font-medium shadow-md flex-shrink-0 whitespace-nowrap">
-                    {category}
-                </div>
-            {/if}
+    {#if showBottomCategory}
+        <div class="blog-overlay-pill absolute bottom-0 left-1/2 transform -translate-x-1/2 translate-y-1/2 z-20 bg-yellow-500 text-black px-2.5 rounded-full text-xs font-medium shadow-md flex-shrink-0 whitespace-nowrap">
+            {category}
         </div>
     {/if}
 </div>
