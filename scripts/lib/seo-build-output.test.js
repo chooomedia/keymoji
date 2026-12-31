@@ -198,7 +198,7 @@ test('Build-Output: English-only Seiten ohne hreflang, eindeutige de/de-CH Metad
         assert.ok(!hit, `/${rel} steht in der Sitemap, wird aber per 301 umgeleitet (${hit})`);
     }
 });
-test('sitemap pages: unique titles (20-65 chars), one unique H1, title differs from H1', { skip: !hasBuild }, () => {
+test('sitemap pages: unique titles (30-65 chars), one unique H1, title differs from H1', { skip: !hasBuild }, () => {
     // SE Ranking 29.12.2026: duplicate/short titles, duplicate H1,
     // identical title and H1. Checked on the static shells crawlers see.
     const decode = s => s.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').trim();
@@ -212,7 +212,7 @@ test('sitemap pages: unique titles (20-65 chars), one unique H1, title differs f
         const title = decode((html.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || '');
         const pageH1s = [...html.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/g)].map(m => decode(m[1]));
         const where = `/${rel}`;
-        assert.ok([...title].length >= 20 && [...title].length <= 65, `${where}: title length ${[...title].length} (${title})`);
+        assert.ok([...title].length >= 30 && [...title].length <= 65, `${where}: title length ${[...title].length} (${title})`);
         assert.equal(pageH1s.length, 1, `${where}: expected one H1, got ${pageH1s.length}`);
         assert.notEqual(pageH1s[0], title, `${where}: title equals H1`);
         assert.ok(!titles.has(title), `${where}: duplicate title with ${titles.get(title)} (${title})`);
