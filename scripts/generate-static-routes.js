@@ -10,6 +10,7 @@ const routes = [
     { path: '/contact', type: 'contact' },
     { path: '/account', type: 'account' },
     { path: '/blog', type: 'blog' },
+    { path: '/entropy', type: 'entropy', enOnly: true },
     { path: '/extension', type: 'extension' },
     { path: '/privacy', type: 'privacy' },
     { path: '/legal', type: 'legal' },
@@ -53,6 +54,7 @@ const indexedLanguages = supportedLanguages.filter(
 // Vorher stand hier eine englisch-only-Map: /de/, /fr/ etc. erhielten
 // englische Titel und Descriptions in den statischen Shells.
 const seoMeta = require('../src/data/seoMeta.json');
+const entropyData = require('../src/data/entropyCalculator.json');
 const { loadExtensionLanding } = require('./lib/extension-landing-i18n');
 const routeImage = '/images/keymoji-social-media-banner-10-2024-min.png';
 
@@ -215,7 +217,9 @@ function generateRouteHTML(route, lang = 'en', buildAssets = { css: [], js: [] }
                   lang
               })
           )
-        : route.type === 'extension'
+        : route.type === 'entropy'
+          ? schema.ldJsonScript(schema.entropyCalculatorGraph(entropyData))
+          : route.type === 'extension'
           ? schema.ldJsonScript(schema.extensionPageGraph(loadExtensionLanding(lang), lang))
           : route.type === 'home'
             ? schema.ldJsonScript(

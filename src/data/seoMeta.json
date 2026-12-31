@@ -634,6 +634,13 @@
         "keywords": "page not found, 404, keymoji, error page"
       }
     },
+    "entropy": {
+      "en": {
+        "title": "Password Entropy Calculator (Emoji, XKCD & UTF-16)",
+        "description": "Calculate password entropy in bits for emojis, XKCD passphrases, and ASCII strings. Check UTF-16 maxlength and UTF-8 bcrypt limits locally offline.",
+        "keywords": "password entropy calculator, password entropy, password entropy xkcd, password bits of entropy, utf-16 maxlength emoji, bcrypt 72 byte limit"
+      }
+    },
     "extension": {
       "en": {
         "title": "Keymoji Extension – Local Emoji Password Generator",

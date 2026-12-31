@@ -313,6 +313,52 @@ function extensionPageGraph(extensionData, lang = 'en') {
     return { '@context': 'https://schema.org', '@graph': graph };
 }
 
+function entropyCalculatorGraph(entropyData) {
+    const canonicalUrl = `${BASE_URL}/entropy/`;
+    const graph = [
+        stripContext({
+            '@type': 'WebApplication',
+            '@id': `${BASE_URL}/entropy/#webapp`,
+            name: entropyData.hero.heading,
+            url: canonicalUrl,
+            description: entropyData.definition,
+            applicationCategory: 'SecurityApplication',
+            operatingSystem: 'Web',
+            browserRequirements: 'Requires JavaScript',
+            isAccessibleForFree: true,
+            inLanguage: 'en',
+            offers: {
+                '@type': 'Offer',
+                price: '0',
+                priceCurrency: 'CHF'
+            },
+            author: personReference(),
+            publisher: {
+                '@type': 'Organization',
+                name: 'Keymoji',
+                url: `${BASE_URL}/`
+            },
+            featureList: [
+                'Emoji password entropy calculation (1,910-emoji pool without replacement)',
+                'XKCD / EFF Diceware passphrase entropy calculation (7,776-word list)',
+                'Local UTF-16 maxlength code unit inspector',
+                'Local UTF-8 72-byte bcrypt limit checker',
+                'Zero network calls and zero password storage'
+            ]
+        }),
+        stripContext(
+            breadcrumbList([
+                { name: 'Home', url: `${BASE_URL}/` },
+                { name: entropyData.hero.heading, url: canonicalUrl }
+            ])
+        )
+    ];
+    if (Array.isArray(entropyData.faq) && entropyData.faq.length > 0) {
+        graph.push(stripContext(faqPage(entropyData.faq, 'en')));
+    }
+    return { '@context': 'https://schema.org', '@graph': graph };
+}
+
 /**
  * @graph für die Startseite (build/index.html): WebApplication +
  * Organization + FAQPage. Ersetzt den statischen Block in
@@ -362,6 +408,7 @@ module.exports = {
     webApplication,
     softwareApplication,
     extensionPageGraph,
+    entropyCalculatorGraph,
     personReference,
     personPage,
     breadcrumbList,

@@ -18,7 +18,7 @@
 
     // PERFORMANCE: Lazy Loading für Routes (Code Splitting)
     // Diese Komponenten werden nur geladen, wenn die Route besucht wird
-    let BlogGrid, BlogPost, AuthorPage, ExtensionPage, VersionHistory, ContactForm, AccountManager, StaticPage, LegalPage, NotFound;
+    let BlogGrid, BlogPost, AuthorPage, ExtensionPage, EntropyCalculatorPage, VersionHistory, ContactForm, AccountManager, StaticPage, LegalPage, NotFound;
     let routesRequested = false;
     let loadingTimeout = null;
 
@@ -32,6 +32,7 @@
         { segment: 'account', message: 'Loading account...', get: () => AccountManager, lang: true },
         { segment: 'blog', message: 'Loading blog...', get: () => BlogGrid, lang: true },
         { segment: 'author/christopher-matt', message: 'Loading author page...', get: () => AuthorPage, lang: false },
+        { segment: 'entropy', message: 'Loading entropy calculator...', get: () => EntropyCalculatorPage, lang: false },
         { segment: 'extension', message: 'Loading browser extension...', get: () => ExtensionPage, lang: true },
         {
             segment: 'blog/:slug',
@@ -90,6 +91,11 @@
                 name: 'ExtensionPage',
                 loader: () => import('./ExtensionPage.svelte'),
                 setter: (module) => { ExtensionPage = module.default; }
+            },
+            {
+                name: 'EntropyCalculatorPage',
+                loader: () => import('./EntropyCalculatorPage.svelte'),
+                setter: (module) => { EntropyCalculatorPage = module.default; }
             },
             {
                 name: 'VersionHistory',
@@ -189,6 +195,7 @@
             // Map segment to page type
             switch (pageSegment) {
                 case 'blog': return 'blog';
+                case 'entropy': return 'entropy';
                 case 'extension': return 'extension';
                 case 'versions': return 'versions';
                 case 'contact': return 'contact';
@@ -204,6 +211,7 @@
             // Map segment to page type
             switch (pageSegment) {
                 case 'blog': return 'blog';
+                case 'entropy': return 'entropy';
                 case 'extension': return 'extension';
                 case 'versions': return 'versions';
                 case 'contact': return 'contact';

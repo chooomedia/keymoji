@@ -9,6 +9,7 @@ const routes = [
     { path: '/versions', priority: '0.8', changefreq: 'weekly' },
     { path: '/contact', priority: '0.7', changefreq: 'monthly' },
     { path: '/blog', priority: '0.9', changefreq: 'weekly' },
+    { path: '/entropy', priority: '0.8', changefreq: 'monthly', enOnly: true },
     { path: '/extension', priority: '0.9', changefreq: 'weekly' },
     { path: '/privacy', priority: '0.5', changefreq: 'monthly' },
     { path: '/legal', priority: '0.5', changefreq: 'monthly' }
@@ -46,6 +47,11 @@ const routeSources = {
         'src/components/Features/BlogGrid.svelte',
         'src/components/Features/BlogPost.svelte',
         'src/utils/blogApi.ts'
+    ],
+    '/entropy': [
+        'src/routes/EntropyCalculatorPage.svelte',
+        'src/utils/entropyCalculator.js',
+        'src/data/entropyCalculator.json'
     ],
     '/extension': [
         'src/routes/ExtensionPage.svelte',
