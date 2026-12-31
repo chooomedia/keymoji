@@ -1,5 +1,5 @@
 ---
-title: "How to Generate a Password That Holds Up in Practice"
+title: "How to Generate a Strong Password That Sticks"
 slug: "how-to-generate-a-password"
 description: "Learn how to generate a password using length, true randomness, and per-account uniqueness, plus when to pick random strings, passphrases, or emojis."
 status: published

@@ -1,5 +1,5 @@
 ---
-title: "Local Browser Password Generator Extension: Zero-Network MV3"
+title: "Local Manifest V3 Password Generator Extension"
 slug: "local-browser-password-generator-extension"
 description: "How a local Manifest V3 password generator works inside password fields with zero host_permissions, zero network calls, and closed Shadow DOM."
 status: published

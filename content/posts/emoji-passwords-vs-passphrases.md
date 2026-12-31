@@ -1,5 +1,5 @@
 ---
-title: "Emoji Passwords vs. Passphrases: Choosing the Right Format"
+title: "Emoji Passwords vs. Passphrases"
 slug: "emoji-passwords-vs-passphrases"
 description: "Compare emoji passwords and hyphenated ASCII passphrases for entropy, memorability, and website compatibility with automatic local fallback."
 status: published

@@ -1,5 +1,5 @@
 ---
-title: "Browser Extension Privacy Checklist for Password Generators"
+title: "Browser Extension Privacy Permissions Checklist"
 slug: "browser-extension-privacy-permissions-checklist"
 description: "Audit password generator extensions before installing: host_permissions, web_accessible_resources, storage.local hygiene, and Firefox AMO declarations."
 status: published
