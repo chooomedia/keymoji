@@ -26,6 +26,10 @@
 - [Data Breaches: What To Do After a Leak](https://keymoji.wtf/blog/data-breaches/): Step-by-step containment, credential-stuffing prevention, and identity recovery checklist.
 
 ## Published Deep-Dive & Compatibility Guides
+- [DinoPass Alternative: Local Emoji & Passphrases](https://keymoji.wtf/blog/dinopass-alternative/): Side-by-side comparison of DinoPass REST endpoints vs. Keymoji's local Web Crypto emoji and passphrase generator.
+- [How Long Should a Password Be? NIST 2027 Guide](https://keymoji.wtf/blog/how-long-should-a-password-be/): NIST SP 800-63B-4 15-character single-factor and 8-character MFA floors, CISA 16-character targets, entropy tables, and UTF-16/bcrypt length caps.
+- [Password Security & Breach Statistics (2026)](https://keymoji.wtf/blog/password-security-statistics/): Source-backed Verizon DBIR, FIDO Alliance, NIST, CISA, and OWASP metrics plus reproducible password-format entropy benchmarks.
+- [How Do Password Generators Work? CSPRNG Guide](https://keymoji.wtf/blog/how-do-password-generators-work/): How OS CSPRNGs, `crypto.getRandomValues()`, rejection sampling, and Fisher-Yates shuffles generate unbiased passwords locally.
 - [Which Websites Allow Emoji Passwords?](https://keymoji.wtf/blog/which-websites-allow-emoji-passwords/): Verified provider compatibility matrix (Gmail, Apple, GitHub, Microsoft, Facebook, Proton, Slack, Dropbox, Discord, Notion) plus UTF-16 maxlength and 72-byte bcrypt rules.
 - [Emoji Passwords vs Passphrases: Entropy & Memory](https://keymoji.wtf/blog/emoji-passwords-vs-passphrases/): Bit-strength and usability comparison between 1,910-emoji sequences, XKCD/EFF Diceware passphrases, and ASCII fallbacks.
 - [Local Browser Password Generator Extension](https://keymoji.wtf/blog/local-browser-password-generator-extension/): Zero-storage, zero-network client-side password generation architecture in Chrome and Firefox.
