@@ -12,7 +12,7 @@ type: "article"
 tags: ["password-manager", "privacy"]
 keywords: ["password generator chrome extension", "local browser password generator extension", "manifest v3 password generator"]
 sources: [{"title": "Chrome Extensions Manifest V3 Overview", "url": "https://developer.chrome.com/docs/extensions/develop/migrate/what-is-mv3", "publisher": "Chrome for Developers", "accessed": "2026-12-31"}, {"title": "MDN Crypto.getRandomValues()", "url": "https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues", "publisher": "MDN Web Docs", "accessed": "2026-12-31"}, {"title": "MDN Element.attachShadow()", "url": "https://developer.mozilla.org/en-US/docs/Web/API/Element/attachShadow", "publisher": "MDN Web Docs", "accessed": "2026-12-31"}, {"title": "Firefox Built-in Data Consent (data_collection_permissions)", "url": "https://extensionworkshop.com/documentation/develop/firefox-builtin-data-consent/", "publisher": "Mozilla Extension Workshop", "accessed": "2026-12-31"}]
-image: {"src": "", "alt": ""}
+image: {"src":"images/local-browser-password-generator-extension/local-browser-extension-closed-shadow-dom.webp","alt":"Minimalist browser window framing a glowing four-dot password field with a golden key trigger icon surrounded by a protective double ring","width":1344,"height":756}
 ---
 
 ## TL;DR

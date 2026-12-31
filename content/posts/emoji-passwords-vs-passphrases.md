@@ -12,7 +12,7 @@ type: "article"
 tags: ["privacy", "password-manager"]
 keywords: ["passphrase vs emoji", "memorable password generator", "emoji password compatibility"]
 sources: [{"title": "NIST SP 800-63B-4 Section 3.1.1.2", "url": "https://pages.nist.gov/800-63-4/sp800-63b.html", "publisher": "NIST", "accessed": "2026-12-31"}, {"title": "Unicode FAQ: UTF-8, UTF-16, UTF-32", "url": "https://unicode.org/faq/utf_bom.html", "publisher": "Unicode Consortium", "accessed": "2026-12-31"}, {"title": "EFF's New Wordlists for Random Passphrases", "url": "https://www.eff.org/dice", "publisher": "Electronic Frontier Foundation", "accessed": "2026-12-31"}, {"title": "Use Strong Passwords", "url": "https://www.cisa.gov/secure-our-world/use-strong-passwords", "publisher": "CISA", "accessed": "2026-12-31"}]
-image: {"src": "", "alt": ""}
+image: {"src":"images/emoji-passwords-vs-passphrases/emoji-coins-vs-word-tiles-passphrase.webp","alt":"Three glowing gold-and-cream emoji coins showing a smiley, sun and crescent moon linked through a central toggle switch to three hyphenated passphrase tiles","width":1344,"height":756}
 ---
 
 ## TL;DR
