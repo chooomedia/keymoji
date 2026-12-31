@@ -1,8 +1,8 @@
 ---
-title: "Which Websites Allow Emoji Passwords? Tested Providers"
+title: "Which Websites Allow Emoji Passwords?"
 slug: "which-websites-allow-emoji-passwords"
 description: "See which websites accept emoji passwords in 2025-2026 tests, what special characters are allowed, and when to switch to an ASCII passphrase."
-status: draft
+status: published
 author: christopher-matt
 datePublished: "2026-12-31"
 dateModified: "2026-12-31"
