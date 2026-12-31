@@ -15,6 +15,9 @@
     export let secondaryEmoji = '🧩';
     export let secondaryHref = '/extension/';
     export let centered = false;
+    export let compact = false;
+
+    $: hasSecondary = Boolean(secondaryLabel && secondaryHref);
 </script>
 
 <section
@@ -25,9 +28,9 @@
     style="--card-image: url('/images/cta-keymoji-banner.webp')"
 >
     <div
-        class="cta-banner-inner relative z-10 p-8 md:p-12 flex flex-col gap-6 {centered ? 'mx-auto items-center max-w-xl' : 'md:max-w-xl'}"
+        class="cta-banner-inner relative z-10 {compact ? 'p-6 md:px-6 md:py-8' : 'p-8 md:p-12'} flex flex-col gap-6 {centered ? 'mx-auto items-center max-w-xl' : 'md:max-w-xl'}"
     >
-        <div class="space-y-2">
+        <div class="space-y-2 {centered ? 'text-center' : ''}">
             <h2 {id} class="text-2xl md:text-3xl font-bold leading-tight text-white">
                 {heading}
             </h2>
@@ -42,7 +45,7 @@
                 <button
                     type="button"
                     on:click={primaryAction}
-                    class="hero-button hero-button-primary {centered ? 'w-full max-w-sm mx-auto' : ''}"
+                    class="hero-button hero-button-primary {centered && !hasSecondary ? 'w-full max-w-sm mx-auto' : ''}"
                 >
                     {#if primaryEmoji}
                         <span aria-hidden="true" class="text-lg leading-none">{primaryEmoji}</span>
@@ -52,7 +55,7 @@
             {:else}
                 <Link
                     to={primaryHref}
-                    class="hero-button hero-button-primary {centered ? 'w-full max-w-sm mx-auto' : ''}"
+                    class="hero-button hero-button-primary {centered && !hasSecondary ? 'w-full max-w-sm mx-auto' : ''}"
                 >
                     {#if primaryEmoji}
                         <span aria-hidden="true" class="text-lg leading-none">{primaryEmoji}</span>
@@ -60,7 +63,7 @@
                     {primaryLabel}
                 </Link>
             {/if}
-            {#if secondaryLabel && secondaryHref}
+            {#if hasSecondary}
                 <Link to={secondaryHref} class="hero-button cta-secondary-button">
                     {#if secondaryEmoji}
                         <span aria-hidden="true" class="text-lg leading-none">{secondaryEmoji}</span>

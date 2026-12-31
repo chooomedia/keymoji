@@ -66,33 +66,21 @@
     
     // Local state for input value - prevents focus loss during re-renders
     let localValue = currentValue;
+    let prevCurrentValue = currentValue;
     let isFocused = false;
     let lastUserInput = null; // Track the last value the user typed
-    
-    // Update local value when currentValue prop changes from outside
-    // CRITICAL: Only update if:
-    // 1. Value actually changed
-    // 2. User is not currently focused (not typing)
-    // 3. For text inputs: currentValue matches what user typed (prevents reset)
-    $: if (currentValue !== localValue && !isFocused) {
-        // For select/checkbox/range: always update immediately
+
+    // Sync localValue only when the external currentValue prop actually changes
+    // (never on internal localValue mutations - otherwise range drags snap back
+    // to the stale prop before the parent flushes).
+    $: if (currentValue !== prevCurrentValue) {
+        prevCurrentValue = currentValue;
         if (config.type === 'select' || config.type === 'checkbox' || config.type === 'range') {
             localValue = currentValue;
-        } else {
-            // For text inputs: only update if currentValue matches what user typed
-            // OR if lastUserInput is null (initial load)
-            // This prevents reset when user clicks away after typing
-            if (lastUserInput === null) {
-                // Initial load - update from prop
+        } else if (!isFocused) {
+            if (lastUserInput === null || currentValue !== lastUserInput) {
                 localValue = currentValue;
-            } else if (currentValue === lastUserInput) {
-                // currentValue matches what user typed - keep localValue (don't reset!)
-                // This is the key: if parent sends back what user typed, don't change it
-            } else {
-                // currentValue is different from what user typed (external change)
-                // Only update if it's truly different
-                localValue = currentValue;
-                lastUserInput = currentValue; // Update tracking
+                lastUserInput = currentValue;
             }
         }
     }
@@ -438,27 +426,30 @@
                 {/each}
             </div>
         {:else if config.type === 'range'}
-            <!-- Range Input mit Primary-Color Fill + Thumb -->
+            <!-- Range Input mit Primary-Color Fill + Thumb (controlled via value + on:input/on:change) -->
             {@const rMin = config.min ?? 0}
             {@const rMax = config.max ?? 100}
-            {@const rVal = typeof localValue === 'number' ? localValue : parseFloat(localValue) || rMin}
-            {@const rPct = Math.round(((rVal - rMin) / (rMax - rMin)) * 100)}
+            {@const rVal = typeof localValue === 'number' && !Number.isNaN(localValue) ? localValue : (parseFloat(localValue) || rMin)}
+            {@const rPct = rMax > rMin ? Math.max(0, Math.min(100, Math.round(((rVal - rMin) / (rMax - rMin)) * 100))) : 0}
             <div class="flex items-center gap-3">
                 <input
                     id={config.id}
                     type="range"
-                    bind:value={localValue}
+                    value={rVal}
                     on:input={handleRangeChange}
+                    on:change={handleRangeChange}
+                    on:focus={handleFocus}
+                    on:blur={handleBlur}
                     min={rMin}
                     max={rMax}
                     step={config.step || 1}
                     disabled={config.disabled}
-                    class="modular-range flex-1 h-2 appearance-none rounded-full focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                    class="modular-range flex-1 h-2 appearance-none rounded-full focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed"
                     style="background: linear-gradient(to right, #eab308 0%, #eab308 {rPct}%, #d1d5db {rPct}%, #d1d5db 100%);"
                     aria-invalid={!isValid && validationErrors.length > 0}
                     aria-describedby={!isValid && validationErrors.length > 0 ? `${config.id}-error` : isValid && localValue && config.validation ? `${config.id}-success` : undefined}
                 />
-                <span class="text-sm font-bold text-yellow-500 dark:text-yellow-400 w-8 text-right tabular-nums shrink-0">
+                <span class="text-sm font-bold text-yellow-500 dark:text-yellow-400 w-8 text-right tabular-nums flex-shrink-0">
                     {typeof rVal === 'number' && config.step && config.step < 1 ? rVal.toFixed(1) : Math.round(rVal)}
                 </span>
             </div>
@@ -594,6 +585,7 @@
 <style>
     /* Range Thumb — Primary Yellow */
     .modular-range::-webkit-slider-thumb {
+        -webkit-appearance: none;
         appearance: none;
         height: 18px;
         width: 18px;

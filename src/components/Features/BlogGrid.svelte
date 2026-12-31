@@ -278,72 +278,79 @@
 </script>
 
 <PageLayout {pageTitle} {pageDescription} variant="blog">
-    <!-- Prominenter Newest Post vollständig im Goldenen-Schnitt-Hero (md:w-golden = 700px):
-         Top-Bar (26px Pills), lesbarer Text-Overlay über dunklem Gradient-Scrim,
-         unten Like- & Share-Buttons. Im content-wrapper darunter nichts vom prominenten Post. -->
-    <div slot="before-content" class="w-full flex justify-center">
+    <!-- Prominenter Newest Post vollständig im Goldenen-Schnitt-Hero (md:w-golden = 700px)
+         mit konkaver Hohlkehlen-Brücke (.blog-hero-bridge) in .content-wrapper und
+         50/50 mittig auf der Unterkante sitzender Kategorie-Pill. -->
+    <div slot="before-content" class="relative w-full flex justify-center {!loading && !error && newestPost ? 'blog-hero-bridge' : ''}">
         {#if !loading && !error && newestPost}
             {@const featuredShareUrl = getBlogShareUrl(newestPost.slug)}
             {@const featuredShareText = `${newestPost.title} - ${featuredShareUrl}`}
-            <article
-                itemscope
-                itemtype="https://schema.org/BlogPosting"
-                class="blog-hero-featured relative w-full md:w-golden max-w-full rounded-card shadow-xl overflow-hidden group bg-aubergine-900"
-            >
-                <Link
-                    to={getBlogUrl(newestPost.slug)}
-                    class="block relative"
-                    aria-label={`Read newest post: ${newestPost.title}`}
+            <div class="relative w-full md:w-golden max-w-full">
+                <article
+                    itemscope
+                    itemtype="https://schema.org/BlogPosting"
+                    class="blog-hero-featured relative w-full rounded-t-card rounded-b-none md:rounded-card shadow-xl overflow-hidden group bg-aubergine-900"
                 >
-                    <BlogPostImage
-                        image={newestPost.image}
-                        title={newestPost.title}
-                        category={newestPost.category}
-                        isFeatured={true}
-                        size="hero"
-                        showCategory={true}
-                        showFeaturedBadge={true}
-                        showMeta={true}
-                        isodate={newestPost.isodate || newestPost.datePublished}
-                        dateModified={newestPost.dateModified}
-                        creator={newestPost.creator}
-                        readingTime={newestPost.readingTime}
-                        linkAuthor={false}
-                        {truncateAuthor}
-                        roundedClass="rounded-none"
-                    />
+                    <Link
+                        to={getBlogUrl(newestPost.slug)}
+                        class="block relative"
+                        aria-label={`Read newest post: ${newestPost.title}`}
+                    >
+                        <BlogPostImage
+                            image={newestPost.image}
+                            title={newestPost.title}
+                            category={newestPost.category}
+                            isFeatured={true}
+                            size="hero"
+                            showCategory={false}
+                            showFeaturedBadge={true}
+                            showMeta={true}
+                            isodate={newestPost.isodate || newestPost.datePublished}
+                            dateModified={newestPost.dateModified}
+                            creator={newestPost.creator}
+                            readingTime={newestPost.readingTime}
+                            {truncateAuthor}
+                            roundedClass="rounded-none"
+                        />
 
-                    <!-- Readability scrim + overlaid headline & excerpt -->
-                    <div class="blog-hero-scrim absolute inset-0 flex flex-col justify-end p-5 md:p-7">
-                        <h2
-                            itemprop="headline"
-                            class="text-xl sm:text-2xl md:text-3xl font-bold leading-tight text-white group-hover:text-yellow-300 transition-colors"
-                        >
-                            {newestPost.title}
-                        </h2>
-                        {#if newestPost.excerpt}
-                            <p
-                                itemprop="description"
-                                class="blog-hero-excerpt mt-2 text-xs sm:text-sm md:text-base text-gray-100 leading-relaxed"
+                        <!-- Readability scrim + overlaid headline & excerpt -->
+                        <div class="blog-hero-scrim absolute inset-0 flex flex-col justify-end p-5 md:p-7">
+                            <h2
+                                itemprop="headline"
+                                class="text-xl sm:text-2xl md:text-3xl font-bold leading-tight text-white group-hover:text-yellow-300 transition-colors"
                             >
-                                {newestPost.excerpt}
-                            </p>
-                        {/if}
+                                {newestPost.title}
+                            </h2>
+                            {#if newestPost.excerpt}
+                                <p
+                                    itemprop="description"
+                                    class="blog-hero-excerpt mt-2 text-xs sm:text-sm md:text-base text-gray-100 leading-relaxed"
+                                >
+                                    {newestPost.excerpt}
+                                </p>
+                            {/if}
+                        </div>
+                    </Link>
+
+                    <!-- Bottom action bar directly inside the prominent hero card -->
+                    <div class="px-5 py-3 flex justify-between items-center bg-aubergine-950 bg-opacity-95 border-t border-white border-opacity-10">
+                        <BlogLikeButton slug={newestPost.slug} />
+
+                        <ShareButtons
+                            shareUrl={featuredShareUrl}
+                            shareText={featuredShareText}
+                            title={newestPost.title}
+                            showNativeShare={true}
+                        />
                     </div>
-                </Link>
+                </article>
 
-                <!-- Bottom action bar directly inside the prominent hero card -->
-                <div class="px-5 py-3 flex justify-between items-center bg-aubergine-950 bg-opacity-95 border-t border-white border-opacity-10">
-                    <BlogLikeButton slug={newestPost.slug} />
-
-                    <ShareButtons
-                        shareUrl={featuredShareUrl}
-                        shareText={featuredShareText}
-                        title={newestPost.title}
-                        showNativeShare={true}
-                    />
-                </div>
-            </article>
+                {#if newestPost.category}
+                    <div class="blog-overlay-pill absolute bottom-0 left-1/2 transform -translate-x-1/2 translate-y-1/2 z-20 bg-yellow-500 text-black px-2.5 rounded-full text-xs font-medium shadow-md flex-shrink-0 whitespace-nowrap">
+                        {newestPost.category}
+                    </div>
+                {/if}
+            </div>
         {/if}
     </div>
 {#if loading || isTransitioning}
@@ -375,6 +382,7 @@
             </a>
         </div>
 {:else}
+        <div class="{newestPost ? 'pt-5' : ''}">
         {#if totalPages > 1}
             <Pagination 
                 {currentPage}
@@ -383,6 +391,7 @@
                 isLoading={isLoadingMore || isTransitioning}
             />
         {/if}
+        </div>
         
 
         <div class="w-full mb-6 flex justify-center">
@@ -510,17 +519,18 @@
                                 isFeatured={false}
                                 size="regular"
                                 showCategory={true}
+                                categoryPosition="bottom-bridge"
                                 showFeaturedBadge={false}
                                 showMeta={true}
                                 isodate={post.isodate || post.datePublished}
                                 dateModified={post.dateModified}
                                 creator={post.creator}
                                 readingTime={post.readingTime}
-                                linkAuthor={false}
+                                roundedClass="rounded-t-card"
                                 {truncateAuthor}
                             />
 
-                            <div class="p-6">
+                            <div class="px-6 pt-7 pb-6">
                                 <h2
                                     itemprop="headline"
                                     class="text-xl md:text-2xl font-bold mb-3 text-black dark:text-white group-hover:text-yellow-600 dark:group-hover:text-yellow-400 transition-colors">

@@ -4,8 +4,6 @@
 <script>
     import { formatDate, calculateReadTime } from '../../utils/blogApi';
     import { currentLanguage } from '../../stores/contentStore.js';
-    import { AUTHOR } from '../../data/author';
-    import AuthorLinkedInLink from '../UI/AuthorLinkedInLink.svelte';
 
     export let isodate = null;
     export let date = null;
@@ -18,7 +16,6 @@
     export let variant = 'grid'; // 'grid' | 'detail' | 'overlay'
     export let truncateAuthor = null;
     export let showCategory = true;
-    export let linkAuthor = true;
 
     $: finalReadingTime = readingTime || (content ? calculateReadTime(content) : null);
     $: rawPublished = isodate || date || '';
@@ -68,16 +65,9 @@
     {/if}
 
     {#if showCreator && creator}
-        {#if !creator || creator === AUTHOR.name}
-            <span class="inline-flex items-center gap-1 whitespace-nowrap">
-                <span aria-hidden="true">👤</span>
-                <AuthorLinkedInLink label={displayCreator} linked={linkAuthor} />
-            </span>
-        {:else}
-            <span class="flex items-center whitespace-nowrap" title={creator || 'Unknown'}>
-                👤 {displayCreator}
-            </span>
-        {/if}
+        <span class="flex items-center whitespace-nowrap" title={creator || 'Unknown'}>
+            👤 {displayCreator}
+        </span>
         {#if (showCategory && category) || finalReadingTime}
             <span class={separatorClass} aria-hidden="true">·</span>
         {/if}

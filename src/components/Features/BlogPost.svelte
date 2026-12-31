@@ -201,37 +201,39 @@
 
 <PageLayout pageTitle={post?.title || ''} pageDescription={post?.excerpt || ''} variant="blog">
     <!-- Golden-Ratio Featured Image (md:w-golden = 700px vs content-wrapper md:w-27 = 432px)
-         direkt nach dem Titelblock und direkt vor content-wrapper; Back-Button ragt
-         zur Hälfte seiner 56px-Höhe (-mt-7) als Verbindung in das Bild hinein. -->
-    <div slot="before-content" class="relative w-full flex flex-col items-center {post && !loading && !error ? '-mb-11' : ''}">
+         mit nahtloser konkaver Hohlkehlen-Brücke (.blog-hero-bridge) und exakt 50/50
+         auf der Trennlinie zentriertem 56px Back-to-Posts-Button. -->
+    <div slot="before-content" class="relative w-full flex flex-col items-center {post && !loading && !error ? 'blog-hero-bridge' : ''}">
         {#if !loading && !error && post}
-            <div data-blog-hero-image class="w-full md:w-golden max-w-full rounded-card shadow-xl overflow-hidden">
-                <BlogPostImage
-                    image={post.image}
-                    title={post.title}
-                    category={post.category}
-                    size="hero"
-                    showCategory={true}
-                    showFeaturedBadge={false}
-                    showMeta={true}
-                    isodate={post.isodate || post.datePublished}
-                    dateModified={post.dateModified}
-                    creator={post.creator}
-                    readingTime={post.readingTime}
-                    linkAuthor={true}
-                />
-            </div>
+            <div class="relative w-full md:w-golden max-w-full">
+                <div data-blog-hero-image class="w-full rounded-t-card rounded-b-none md:rounded-card shadow-xl overflow-hidden">
+                    <BlogPostImage
+                        image={post.image}
+                        title={post.title}
+                        category={post.category}
+                        size="hero"
+                        showCategory={true}
+                        showFeaturedBadge={false}
+                        showMeta={true}
+                        isodate={post.isodate || post.datePublished}
+                        dateModified={post.dateModified}
+                        creator={post.creator}
+                        readingTime={post.readingTime}
+                        roundedClass="rounded-none"
+                    />
+                </div>
 
-            <button
-                type="button"
-                on:click={navigateBack}
-                class="relative -mt-7 z-20 inline-flex items-center justify-center gap-2 h-14 px-6 bg-yellow-500 hover:bg-yellow-600 text-black rounded-full font-semibold shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 focus:scale-105 active:scale-95 focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:ring-offset-2"
-                aria-label={backToPostsText}
-                title={backToPostsText}
-            >
-                <span aria-hidden="true" class="text-lg leading-none">←</span>
-                <span>{backToPostsText}</span>
-            </button>
+                <button
+                    type="button"
+                    on:click={navigateBack}
+                    class="absolute bottom-0 left-1/2 transform -translate-x-1/2 translate-y-1/2 z-20 inline-flex items-center justify-center gap-2 h-14 px-6 bg-yellow-500 hover:bg-yellow-600 text-black rounded-full font-semibold shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 focus:scale-105 active:scale-95 focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:ring-offset-2 whitespace-nowrap"
+                    aria-label={backToPostsText}
+                    title={backToPostsText}
+                >
+                    <span aria-hidden="true" class="text-lg leading-none">←</span>
+                    <span>{backToPostsText}</span>
+                </button>
+            </div>
         {/if}
     </div>
 
@@ -349,18 +351,20 @@
                     </div>
                 </aside>
 
-                <!-- Shared Illustrated CTA Banner -->
+                <!-- Shared Illustrated CTA Banner (compact md:px-6 & centered for narrow blog column) -->
                 <div class="mb-8">
                     <CtaBanner
                         id="blog-post-cta-heading"
                         heading="Generate a unique password locally."
                         body="100% local Web Crypto. Zero storage."
-                        primaryLabel="Try web generator"
+                        primaryLabel="Try Generator"
                         primaryEmoji="🔑"
                         primaryHref={getHomeUrl()}
-                        secondaryLabel="Entropy Calculator"
+                        secondaryLabel="Entropy Check"
                         secondaryEmoji="🧮"
                         secondaryHref="/entropy/"
+                        centered={true}
+                        compact={true}
                     />
                 </div>
 
