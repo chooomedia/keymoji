@@ -9,6 +9,8 @@
     import HomePrivacy from './HomePrivacy.svelte';
     import HomeEditorialFaq from './HomeEditorialFaq.svelte';
     import HomeInstallCta from './HomeInstallCta.svelte';
+    import CtaBanner from '../Shared/CtaBanner.svelte';
+    import { localizedPath } from '../../../utils/sharedHelpers';
 
     $: lang = $currentLanguage || 'en';
     $: copy = getHomeSectionsCopy(lang);
@@ -22,4 +24,11 @@
     <HomePrivacy copy={copy.privacy} {lang} />
     <HomeEditorialFaq {faqItems} copy={copy.faq} authorCopy={copy.author} />
     <HomeInstallCta copy={copy.install} />
+    <CtaBanner
+        id="home-bottom-cta-heading"
+        primaryHref={localizedPath(lang, '/extension/')}
+        primaryLabel={copy.walkthrough.linkLabel}
+        secondaryHref="/entropy/"
+        secondaryLabel="Entropy Calculator"
+    />
 </div>

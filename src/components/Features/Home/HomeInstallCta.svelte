@@ -22,7 +22,7 @@
         <button
             type="button"
             on:click={promptInstall}
-            class="inline-flex w-full items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-yellow-500 hover:bg-yellow-600 text-black text-sm font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-yellow-400"
+            class="hero-button hero-button-primary w-full"
         >
             <span aria-hidden="true">📲</span>
             {copy.button}

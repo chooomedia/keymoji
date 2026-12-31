@@ -101,9 +101,9 @@ button:disabled {
     z-index: 60;
 }
 
-/* Hero buttons (/extension/): same height side by side, pill shape. */
+/* Standard pill buttons (hero, CTA, downloads): consistent 56px height. */
 .hero-button {
-    @apply inline-flex items-center justify-center gap-2 h-12 px-6 rounded-full font-semibold whitespace-nowrap transition-colors focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:ring-offset-2;
+    @apply inline-flex items-center justify-center gap-2 h-14 px-6 rounded-full text-sm md:text-base font-semibold whitespace-nowrap transition-all focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:ring-offset-2;
 }
 
 .hero-button-primary {
@@ -112,6 +112,11 @@ button:disabled {
 
 .hero-button-secondary {
     @apply bg-white hover:bg-gray-100 text-gray-900 shadow dark:bg-aubergine-900 dark:hover:bg-aubergine-800 dark:text-white;
+}
+
+/* Circular 56px icon-only button (.cursor/rules/ui-buttons.mdc). */
+.icon-button-56 {
+    @apply inline-flex items-center justify-center flex-shrink-0 w-14 h-14 p-0 rounded-full transition-all focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:ring-offset-2;
 }
 
 /* Blog pages (PageLayout variant="blog"): list and post end flush with the

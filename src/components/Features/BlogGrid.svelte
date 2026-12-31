@@ -536,7 +536,7 @@
                             </div>
                         </Link>
 
-                        <div class="px-6 pb-6 flex justify-between items-center border-t border-gray-100 dark:border-gray-800 pt-6 mt-2">
+                        <div class="px-5 pb-3 flex justify-between items-center border-t border-gray-100 dark:border-gray-800 pt-2 mt-2">
                             <BlogLikeButton slug={post.slug} />
 
                             <ShareButtons
@@ -556,7 +556,7 @@
 {/if}
 
     <!-- Back to Top -->
-    <div class="w-full text-center mt-4 mb-2">
+    <div class="w-full text-center mt-4 mb-4">
         <button
             on:click={() => {
                 // html ist der einzige Scroller (fix/scrollbar-layout-shift),

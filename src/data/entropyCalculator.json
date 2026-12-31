@@ -2,7 +2,7 @@
   "hero": {
     "breadcrumbHome": "Home",
     "heading": "Password Entropy & Compatibility Calculator",
-    "lead": "Compare password entropy in bits for Keymoji emoji sequences, XKCD Diceware passphrases, and random ASCII strings, and check UTF-16 maxlength and UTF-8 bcrypt limits 100% locally in your browser."
+    "lead": "Check bit strength, UTF-16 maxlength, and 72-byte bcrypt limits locally. Zero network calls."
   },
   "definition": "A local, zero-network calculator for estimating password entropy in bits and inspecting visible graphemes, UTF-16 maxlength code units, and UTF-8 byte lengths across emoji passwords, passphrases, and random ASCII credentials.",
   "presets": [

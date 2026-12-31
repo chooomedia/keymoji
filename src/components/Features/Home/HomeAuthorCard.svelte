@@ -9,11 +9,11 @@
     <img
         src={AUTHOR.image}
         alt={AUTHOR.imageAlt}
-        width="160"
-        height="160"
+        width="147"
+        height="147"
         loading="lazy"
         decoding="async"
-        class="w-32 h-32 md:w-40 md:h-40 rounded-full object-cover shadow-xl border-4 border-yellow-400"
+        class="author-portrait rounded-full object-cover shadow-xl border-4 border-yellow-400"
     />
     <div>
         <p class="text-sm text-gray-600 dark:text-gray-300">{copy.label}</p>
@@ -27,3 +27,18 @@
         {copy.profileLabel}
     </Link>
 </aside>
+
+<style>
+    /* ~8% smaller than w-32/md:w-40 (118px mobile, 147px desktop). */
+    .author-portrait {
+        width: 7.375rem;
+        height: 7.375rem;
+    }
+
+    @media (min-width: 768px) {
+        .author-portrait {
+            width: 9.2rem;
+            height: 9.2rem;
+        }
+    }
+</style>

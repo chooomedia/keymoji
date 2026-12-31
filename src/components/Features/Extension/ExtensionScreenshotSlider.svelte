@@ -40,12 +40,11 @@
             bind:this={track}
             on:scroll={updateCurrent}
             class="slider-track flex overflow-x-auto rounded-card"
-            tabindex="0"
             aria-label={label}
         >
             {#each slides as slide, slideIndex (slideIndex)}
                 <figure
-                    class="slider-slide flex-shrink-0 w-full flex flex-col gap-3"
+                    class="slider-slide flex-shrink-0 w-full flex flex-col items-center gap-2.5"
                     role="group"
                     aria-roledescription="slide"
                     aria-label="{slideIndex + 1} / {slides.length}"
@@ -57,7 +56,7 @@
                         height={IMAGE_HEIGHT}
                         loading={slideIndex === initialSlide ? 'eager' : 'lazy'}
                         decoding="async"
-                        class="w-full h-auto rounded-card"
+                        class="slider-media w-full h-auto rounded-card"
                     />
                     <figcaption class="px-2 text-sm text-gray-800 dark:text-gray-200 leading-relaxed text-center">
                         {slide.caption}
@@ -67,7 +66,7 @@
         </div>
 
         {#if slides.length > 1}
-            <div class="mt-4 flex items-center justify-center gap-4">
+            <div class="mt-3 flex items-center justify-center gap-4">
                 <button
                     type="button"
                     class="slider-button"
@@ -123,16 +122,27 @@
         scroll-snap-align: center;
     }
 
+    /* Desktop: ~9% smaller hero image so the 56px slider controls align
+       between FixedMenu and the desktop Donation button. */
+    @media (min-width: 768px) {
+        .slider-media {
+            width: 91%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+    }
+
     .slider-button {
-        width: 2.75rem;
-        height: 2.75rem;
+        width: 3.5rem;
+        height: 3.5rem;
         display: inline-flex;
         align-items: center;
         justify-content: center;
+        flex-shrink: 0;
         border-radius: 9999px;
         background: #ffffff;
         color: #111827;
-        font-size: 1.125rem;
+        font-size: 1.25rem;
         box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
         transition: transform 150ms ease;
     }

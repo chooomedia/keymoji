@@ -1,0 +1,20 @@
+---
+description: Standard 56px button height and circular 56x56 icon-only button rule across Keymoji UI
+alwaysApply: true
+---
+
+# Keymoji — 56px Button & Circular Icon Standard
+
+Prüfe interaktive Buttons immer von außen nach innen (Header, FixedMenu/Donate, Hero, Slider, Cards, CTAs) gegen folgende Regeln:
+
+1. **Einheitliche Standard-Höhe: `56px` (`h-14` / `3.5rem`)**
+   - Alle primären und sekundären Pill-Buttons (`.hero-button`), Hero-Actions, CTA-Banner-Buttons, Download-Buttons, Form-Action-Buttons und Header-Controls verwenden `h-14` (`56px`).
+2. **Icon-Only-Buttons ohne Text: immer kreisrund `56px × 56px`**
+   - Buttons ohne sichtbares Text-Label (z. B. Header Login `🔐`/`👤`, Header GitHub `⭐`, `/extension/` Slider-Pfeile `←`/`→`, Reveal/Clear Icon-Buttons neben Eingabefeldern) sind zwingend exakt kreisrund: `w-14 h-14 p-0 rounded-full flex items-center justify-center` (oder `.icon-button-56`).
+   - Immer barrierefrei mit `aria-label` und `title`.
+3. **Buttons nebeneinander**
+   - Nebeneinander liegende Buttons (oder Input + Action-Buttons) teilen stets dieselbe Höhe (`h-14` = `56px`) und eine saubere vertikale Zentrierung (`items-center`).
+4. **Dokumentierte Ausnahmen**
+   - `.core-button` (Haupt-Generator-Button auf `/`): `h-16` als primärer Fokus-CTA.
+   - `FixedMenu.svelte` Bottom-Nav-Kreise (`w-16 h-16 border-4`) und Desktop-Donate-Button (`h-16 border-4`): `64px` Außenmaß = exakt `56px` Innenfläche bei `4px` Rahmen.
+   - Kompakte Status-Badges und kleine Filter-/Preset-Chips (`h-5`, kleine Pill-Toggles).

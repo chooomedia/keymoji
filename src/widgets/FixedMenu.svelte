@@ -404,7 +404,7 @@
       data-menu-type="donate"
       aria-label={$showDonateMenu ? ($translations?.fixedMenu?.tooltips?.closeDonate || 'Close donation menu') : ($translations?.fixedMenu?.tooltips?.donate || 'Support us')}
       on:click={(e) => toggleMenu('donate', e)} 
-      class="hidden md:flex items-center btn border-4 p-3.5 border-creme-500 dark:border-aubergine-800 dark:text-white bg-powder-300 dark:bg-aubergine-900 rounded-full shadow-lg relative z-50 transition-all transform hover:scale-105 focus:scale-105 active:scale-95 focus:ring-2 focus:ring-yellow-50 focus:ring-offset-2"
+      class="hidden md:flex items-center justify-center btn border-4 h-16 px-5 border-creme-500 dark:border-aubergine-800 dark:text-white bg-powder-300 dark:bg-aubergine-900 rounded-full shadow-lg relative z-50 transition-all transform hover:scale-105 focus:scale-105 active:scale-95 focus:ring-2 focus:ring-yellow-50 focus:ring-offset-2"
       title={$showDonateMenu ? ($translations?.donateButton?.openText || 'Close') : ($translations?.donateButton?.text || 'Support us')}
     >
       <span class="text-xl mr-2">{#if $showDonateMenu}❌{:else}☕{/if}</span>
