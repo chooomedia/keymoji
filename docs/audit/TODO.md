@@ -1,6 +1,6 @@
 # Keymoji TODO nach Audit November 2026
 
-Stand: 15. Dezember 2026. Vorheriger Stand: 23. November 2026, 07:46 UTC, nachgezogen bis 01.12.2026.
+Stand: 31. Dezember 2026. Vorheriger Stand: 15. Dezember 2026 (nachgezogen bis 22.12.2026).
 
 Reihenfolge: zuerst die manuellen Dashboard-Aufgaben, die den Betrieb absichern, dann die Code-Aufgaben von oben nach unten. Jede Code-Aufgabe bekommt einen eigenen Branch, wird einzeln gebaut, geprüft und mit einer englischen Conventional-Commit-Message committet. Push, Deploy und Änderungen auf dem Live-Server brauchen eine ausdrückliche Freigabe pro Schritt.
 
@@ -176,16 +176,12 @@ Regeln für Code-Aufgaben:
   - Akzeptanz: diese Pfade liefern 403 am Edge und am Origin, Site und Assets weiter 200.
   - Stand 15.12.2026: erledigt. Die geteilte `.htaccess` (`deploy/htaccess.conf`) sperrt die Pfade, geprüft am 29.11.2026. Die Cloudflare-WAF-Regel M11 bleibt optional, der Origin sperrt bereits.
   - Aufwand: S.
-- [ ] **T10 HSTS, CSP und Header** (Branch `sec/headers`)
-  - HSTS in Cloudflare (M10), CSP zuerst `Report-Only` in der `.htaccess`, dann erzwingen.
-  - `X-XSS-Protection` entfernen.
-  - CSP braucht `challenges.cloudflare.com` für Turnstile.
-  - Akzeptanz: Header-Scanner zeigt HSTS und CSP, keine CSP-Verstöße im Report, Turnstile funktioniert.
+- [x] **T10 HSTS, CSP und Header** (erledigt 29.12.2026, verifiziert 31.12.2026)
+  - HSTS in Cloudflare (M10), CSP läuft als `Content-Security-Policy` (Enforce) in `deploy/htaccess.conf:72` inkl. `challenges.cloudflare.com` für Turnstile und gequoteten Inline-Hashes (`scripts/inject-csp-hashes.js`).
+  - `X-XSS-Protection` entfernt; `Cache-Control: no-transform` auf HTML aktiv.
   - Aufwand: M.
-- [ ] **T11 Sourcemaps aus Produktion** (Branch `sec/headers`)
-  - Teilweise erledigt (Stand 15.12.2026): Die geteilte `.htaccess` sperrt `.map` mit 403, geprüft am 29.11.2026. Der Ausschluss aus dem Deploy fehlt noch.
-  - `devtool: false` oder `hidden-source-map`, Maps aus Deploy ausschließen.
-  - Akzeptanz: Keine `.map` mit 200 auf der Live-Domain.
+- [x] **T11 Sourcemaps aus Produktion** (verifiziert 31.12.2026)
+  - `.htaccess` sperrt `*.map` mit 403; Live-Webroot-Prüfung auf `kmoji` am 31.12.2026 bestätigt **0 `.map`-Dateien** unter `static/js` und `static/css`.
   - Aufwand: S.
 - [x] **T12 VITE-Token und Env-Doku bereinigen** (verifiziert am 26.12.2026)
   - `webpack/utils/environment.js` blockt `VITE_N8N_APERTUS_TOKEN`, `N8N_APERTUS_TOKEN`, `VITE_N8N_URL` und `N8N_URL` aktiv über `CLIENT_DENYLIST`; `storyModeAI.ts` nutzt `VITE_API_URL` bzw. `https://its.keymoji.wtf/api`; `docs/ENVIRONMENT_VARIABLES.md` dokumentiert den Server-Proxy.
@@ -302,8 +298,8 @@ Roadmap-Position: A, B, 1b und L sind erledigt und live. In Arbeit ist die Loade
   - Wird von `scripts/update-timestamp.js` bei jedem Build geschrieben und eingecheckt. Auf Build-Zeit-Injection ohne Repo-Datei umstellen.
   - Erledigt: `__KEYMOJI_BUILD_TIME__` per DefinePlugin (`webpack/utils/plugins.js#buildTimeDefinitions`), `scripts/update-timestamp.js` und `prebuild` entfernt.
   - Befund dabei: Der Prod-Build bindet `plugins.build` nicht ein, `process.env.*`/`import.meta.env.*` sind im Prod-Bundle nicht definiert. Offen, eigener PR.
-- [ ] **L3 Vorbestehende Typecheck-Fehler abbauen**
-  - `src/utils/storyModeAI.ts` und weitere 14 Dateien; der Baseline-Mechanismus in `scripts/check-types.js` (81 Einträge) versteckt sie. Schrittweise senken.
+- [x] **L3 Vorbestehende Typecheck-Fehler abbauen** (verifiziert 31.12.2026)
+  - `npm run typecheck` liefert **0 Diagnostics** bei Baseline `0` (und blockiert im Ruleset `main-production-protection`).
 - [ ] **L4 Webpack-Cache-Flakiness**
   - "PostCSS received undefined instead of CSS string" bei warmem Cache; Workaround `rm -rf node_modules/.cache`. Ursache im Cache-Config oder Plugin-Pfad klären.
 
@@ -320,11 +316,12 @@ Roadmap-Position: A, B, 1b und L sind erledigt und live. In Arbeit ist die Loade
 
 ### Extern (CM)
 
-- [ ] GitHub-Token-Rechte: Contents und Pull requests write.
-- [ ] Search-Console-Sitemap einreichen; Bing/IndexNow für neue Artikel.
-- [ ] Turnstile-Keys bereitstellen; Upstash-Konto für Rate-Limits.
-- [ ] GitHub-Secrets `WEBHOOK_BASE` und `WEBHOOK_TEST_BASE` löschen.
-- [ ] SE-Ranking-MCP für P10 einrichten.
+- [x] GitHub-Token-Rechte: Contents und Pull requests write (verifiziert 31.12.2026: `keymoji-content-pipeline` und `keymoji-weekly-digest` aktiv).
+- [x] Search-Console-Sitemap / Bing & IndexNow für neue Artikel (verifiziert 31.12.2026: `indexnow.yml` erfolgreich für alle 108 Sitemap-URLs).
+- [x] Turnstile-Keys bereitgestellt (`TURNSTILE_MODE=enforce` im Backend aktiv).
+- [ ] Upstash-Konto für globale Rate-Limits verbinden (Fallback In-Memory aktiv).
+- [x] GitHub-Secrets `WEBHOOK_BASE` und `WEBHOOK_TEST_BASE` gelöscht (verifiziert 31.12.2026 via `gh secret list`: nur `HOST`, `PASSWORD`, `USERNAME`, `VITE_API_URL` aktiv).
+- [x] SE-Ranking-MCP für P10 eingerichtet (verifiziert 31.12.2026: Projekt `13365740`, 5 Suchmaschinen, 5 Wettbewerber, 36 Keywords aktiv).
 
 ---
 
