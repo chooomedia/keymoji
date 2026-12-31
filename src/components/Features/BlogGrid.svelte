@@ -9,8 +9,8 @@
     import PageLayout from '../Layout/PageLayout.svelte';
     import { updateSeo } from '../../stores/seoStore';
     import BlogPostImage from './BlogPostImage.svelte';
-    import BlogPostMeta from './BlogPostMeta.svelte';
     import Pagination from '../UI/Pagination.svelte';
+    import NavChevronButton from '../UI/NavChevronButton.svelte';
     import BlogPostSkeleton from './BlogPostSkeleton.svelte';
     import ShareButtons from './ShareButtons.svelte';
     import BlogLikeButton from './BlogLikeButton.svelte';
@@ -113,6 +113,7 @@
     
     // Trenne newest Post von anderen Posts für besseres Layout
     $: newestPosts = currentPage === 1 ? displayedPosts.slice(0, INITIAL_POSTS) : [];
+    $: newestPost = newestPosts[0] || null;
     $: otherPosts = currentPage === 1 ? displayedPosts.slice(INITIAL_POSTS) : displayedPosts;
     
     function truncateAuthor(author) {
@@ -277,6 +278,34 @@
 </script>
 
 <PageLayout {pageTitle} {pageDescription} variant="blog">
+    <!-- Newest Post Featured Image im Goldenen Schnitt (md:w-golden = 700px)
+         direkt über dem content-wrapper, identisch zur Blog-Detail-Ansicht. -->
+    <div slot="before-content" class="w-full flex justify-center">
+        {#if !loading && !error && newestPost}
+            <Link
+                to={getBlogUrl(newestPost.slug)}
+                class="block w-full md:w-golden max-w-full rounded-card shadow-xl overflow-hidden group"
+                aria-label={`Read newest post: ${newestPost.title}`}
+            >
+                <BlogPostImage
+                    image={newestPost.image}
+                    title={newestPost.title}
+                    category={newestPost.category}
+                    isFeatured={true}
+                    size="hero"
+                    showCategory={true}
+                    showFeaturedBadge={true}
+                    showMeta={true}
+                    isodate={newestPost.isodate || newestPost.datePublished}
+                    dateModified={newestPost.dateModified}
+                    creator={newestPost.creator}
+                    readingTime={newestPost.readingTime}
+                    linkAuthor={false}
+                    {truncateAuthor}
+                />
+            </Link>
+        {/if}
+    </div>
 {#if loading || isTransitioning}
     <div in:fade={{duration: 200, easing: cubicInOut}} out:fade={{duration: 150, easing: cubicInOut}}>
     <BlogPostSkeleton count={6} />
@@ -421,7 +450,7 @@
                         <BlogPostSkeleton count={4} />
                     </div>
                 {:else}
-                    <!-- Newest Post (prominent, nur auf Seite 1) -->
+                    <!-- Newest Post (prominent, nur auf Seite 1; Hero-Bild liegt im Goldenen Schnitt darüber) -->
         {#if newestPosts.length > 0}
                         <div class="w-full space-y-8 mb-8" in:gatedSlide={{ duration: 400, easing: cubicInOut }} out:gatedSlide={{ duration: 300, easing: cubicInOut }}>
                 {#each newestPosts as post (post.slug)}
@@ -435,44 +464,23 @@
                         w-full"
                     >
                         <Link to={getBlogUrl(post.slug)} class="block">
-                            <BlogPostImage
-                                image={post.image}
-                                title={post.title}
-                                category={post.category}
-                                isFeatured={true}
-                                size="featured"
-                                showCategory={true}
-                                showFeaturedBadge={true}
-                            />
-
-                            <div class="p-4 md:p-4 lg:p-6">
-                                <BlogPostMeta
-                                    isodate={post.isodate}
-                                    creator={post.creator}
-                                    category={post.category}
-                                    readingTime={post.readingTime}
-                                    showCreator={true}
-                                    showCategory={false}
-                                    variant="grid"
-                                    truncateAuthor={truncateAuthor}
-                                />
-
+                            <div class="p-5 md:p-6">
                                 <h2
                                     itemprop="headline"
-                                    class="text-2xl md:text-3xl lg:text-4xl font-bold mb-3 text-black dark:text-white group-hover:text-yellow transition-colors">
+                                    class="text-2xl md:text-3xl font-bold mb-3 text-black dark:text-white group-hover:text-yellow-600 dark:group-hover:text-yellow-400 transition-colors">
                                     {post.title}
                                 </h2>
 
                                 <p
                                     itemprop="description"
-                                    class="text-gray-600 dark:text-gray-300 text-base md:text-lg lg:text-xl leading-relaxed">
+                                    class="text-gray-600 dark:text-gray-300 text-base md:text-lg leading-relaxed">
                                     {post.excerpt}
                                 </p>
                             </div>
                         </Link>
 
                         <!-- Like and Share Buttons as Chips - Same style as Detail View -->
-                        <div class="px-4 md:px-4 lg:px-5 pb-2 md:pb-6 flex justify-between items-center border-t border-gray-100 dark:border-gray-800 pt-6 mt-8">
+                        <div class="px-5 pb-3 flex justify-between items-center border-t border-gray-100 dark:border-gray-800 pt-2 mt-2">
                             <BlogLikeButton slug={post.slug} />
 
                             <ShareButtons
@@ -486,7 +494,7 @@
     {/each}
             </div>
         {/if}
-        
+
                     <!-- Other Posts -->
                     {#if otherPosts.length > 0}
                         <div class="w-full space-y-8" in:gatedSlide={{ duration: 400, easing: cubicInOut }} out:gatedSlide={{ duration: 300, easing: cubicInOut }}>
@@ -508,23 +516,19 @@
                                 size="regular"
                                 showCategory={true}
                                 showFeaturedBadge={false}
+                                showMeta={true}
+                                isodate={post.isodate || post.datePublished}
+                                dateModified={post.dateModified}
+                                creator={post.creator}
+                                readingTime={post.readingTime}
+                                linkAuthor={false}
+                                {truncateAuthor}
                             />
 
                             <div class="p-6">
-                                <BlogPostMeta
-                                    isodate={post.isodate}
-                                    creator={post.creator}
-                                    category={post.category}
-                                    readingTime={post.readingTime}
-                                    showCreator={true}
-                                    showCategory={false}
-                                    variant="grid"
-                                    truncateAuthor={truncateAuthor}
-                                />
-
                                 <h2
                                     itemprop="headline"
-                                    class="text-xl md:text-2xl font-bold mb-3 text-black dark:text-white group-hover:text-yellow transition-colors">
+                                    class="text-xl md:text-2xl font-bold mb-3 text-black dark:text-white group-hover:text-yellow-600 dark:group-hover:text-yellow-400 transition-colors">
                                     {post.title}
                                 </h2>
 
@@ -575,48 +579,36 @@
 
 <!-- Fixed Navigation Buttons (Left/Right) - Outside PageLayout like FixedMenu -->
 {#if totalPages > 1 && !loading && !error}
-<nav 
-    itemscope 
+<nav
+    itemscope
     itemtype="https://schema.org/SiteNavigationElement"
     aria-label="Blog pagination navigation"
     class="fixed left-4 top-1/2 -translate-y-1/2 z-50 hidden md:block"
 >
     <span itemprop="name" class="sr-only">Previous page navigation</span>
-    <button
-        on:click={previousPage}
+    <NavChevronButton
+        direction="prev"
         disabled={currentPage === 1 || isLoadingMore || isTransitioning}
-        class="btn border-4 p-4 border-creme-500 dark:border-aubergine-800 dark:text-white bg-powder-300 dark:bg-aubergine-900 w-16 h-16 rounded-full flex items-center justify-center transition-all transform hover:scale-105 focus:scale-105 active:scale-95 focus:ring-2 focus:ring-yellow-50 focus:ring-offset-2 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100 disabled:focus:scale-100 disabled:active:scale-100"
-        aria-label="Go to previous page, page {currentPage - 1} of {totalPages}"
-        aria-disabled={currentPage === 1 || isLoadingMore || isTransitioning}
+        ariaLabel="Go to previous page, page {currentPage - 1} of {totalPages}"
         title="Previous page (Page {currentPage - 1} of {totalPages})"
-        type="button"
-    >
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-        </svg>
-    </button>
+        on:click={previousPage}
+    />
 </nav>
 
-<nav 
-    itemscope 
+<nav
+    itemscope
     itemtype="https://schema.org/SiteNavigationElement"
     aria-label="Blog pagination navigation"
     class="fixed right-4 top-1/2 -translate-y-1/2 z-50 hidden md:block"
 >
     <span itemprop="name" class="sr-only">Next page navigation</span>
-    <button
-        on:click={nextPage}
+    <NavChevronButton
+        direction="next"
         disabled={currentPage === totalPages || isLoadingMore || isTransitioning}
-        class="btn border-4 p-4 border-creme-500 dark:border-aubergine-800 dark:text-white bg-powder-300 dark:bg-aubergine-900 w-16 h-16 rounded-full flex items-center justify-center transition-all transform hover:scale-105 focus:scale-105 active:scale-95 focus:ring-2 focus:ring-yellow-50 focus:ring-offset-2 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100 disabled:focus:scale-100 disabled:active:scale-100"
-        aria-label="Go to next page, page {currentPage + 1} of {totalPages}"
-        aria-disabled={currentPage === totalPages || isLoadingMore || isTransitioning}
+        ariaLabel="Go to next page, page {currentPage + 1} of {totalPages}"
         title="Next page (Page {currentPage + 1} of {totalPages})"
-        type="button"
-    >
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-        </svg>
-    </button>
+        on:click={nextPage}
+    />
 </nav>
 {/if}
 

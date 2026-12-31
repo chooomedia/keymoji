@@ -1,111 +1,110 @@
 <!-- src/components/Features/BlogPostImage.svelte -->
-<!-- Wiederverwendbare Komponente für Blog-Post-Bilder mit SEO-Best-Practices -->
+<!-- Wiederverwendbare Komponente für Blog-Post-Bilder inkl. einheitlicher
+     Meta- & Kategorie-Leiste im Bild (Detail, Featured Hero & Grid-Karten). -->
 
 <script>
-    /**
-     * Props:
-     * @param {string} image - Bild-URL (post.image)
-     * @param {string} title - Post-Titel für alt-Text
-     * @param {string} category - Post-Kategorie (optional, für Fallback)
-     * @param {boolean} isFeatured - Ob Featured Post (für Größe)
-     * @param {string} size - Größe: 'featured', 'regular', 'detail' (default: 'regular')
-     * @param {boolean} showCategory - Ob Kategorie-Badge angezeigt werden soll
-     * @param {boolean} showFeaturedBadge - Ob "Newest" Badge angezeigt werden soll
-     */
-    
+    import BlogPostMeta from './BlogPostMeta.svelte';
+
     export let image = null;
     export let title = '';
     export let category = '';
     export let isFeatured = false;
-    export let size = 'regular'; // 'featured', 'regular', 'detail'
+    export let size = 'regular'; // 'hero' | 'featured' | 'regular' | 'detail'
     export let showCategory = true;
     export let showFeaturedBadge = false;
-    
+    export let showMeta = false;
+    export let isodate = null;
+    export let dateModified = null;
+    export let creator = '';
+    export let readingTime = null;
+    export let linkAuthor = false;
+    export let truncateAuthor = null;
+    export let roundedClass = 'rounded-card';
+
     let imageError = false;
-    
-    /**
-     * Normalisiert Bild-URL: 
-     * - Relative URLs bleiben relativ (für public/images/)
-     * - Absolute URLs bleiben absolut
-     * - Leere/null/undefined werden zu null
-     */
+
     function normalizeImageUrl(url) {
         if (!url || url === '[empty]' || url.trim() === '') {
             return null;
         }
-        
-        // Absolute URLs (http/https) bleiben unverändert
         if (url.startsWith('http://') || url.startsWith('https://')) {
             return url;
         }
-        
-        // Relative URLs: Stelle sicher, dass sie mit / beginnen
         if (url.startsWith('/')) {
             return url;
         }
-        
-        // Relative URLs ohne führendes /: Füge / hinzu
         return `/${url}`;
     }
-    
-    // Bestimme Bild-URL: image > null (normalisiert)
+
     $: imageUrl = normalizeImageUrl(image);
     $: hasImage = imageUrl && !imageError;
-    
-    // Reset imageError wenn sich die URL ändert
+
     $: if (imageUrl) {
         imageError = false;
     }
-    
-    // Bestimme Höhe basierend auf size
+
     $: heightClass = (() => {
-        if (size === 'detail') return 'h-96';
+        if (size === 'hero' || size === 'detail') return 'h-64 md:h-96';
         if (size === 'featured' || isFeatured) return 'h-64 md:h-96';
-        return 'h-48';
+        return 'h-52';
     })();
-    
-    // Alt-Text für SEO und Accessibility
+
     $: altText = title || 'Blog post image';
-    
-    // Title-Attribut für Tooltip
     $: titleAttr = title || 'Blog post';
+    $: hasTopBar = (showFeaturedBadge && isFeatured) || showMeta || (showCategory && category);
 </script>
 
-<div class="relative">
+<div class="relative overflow-hidden {roundedClass}">
     {#if hasImage}
-        <img 
-            src={imageUrl} 
+        <img
+            src={imageUrl}
             alt={altText}
             title={titleAttr}
-            class="w-full {heightClass} object-cover transition-transform duration-300 group-hover:scale-105 rounded-xl"
-            loading="lazy"
+            class="w-full {heightClass} object-cover transition-transform duration-300 group-hover:scale-105 {roundedClass}"
+            loading={isFeatured || size === 'hero' ? 'eager' : 'lazy'}
             decoding="async"
-            fetchpriority={isFeatured ? 'high' : 'auto'}
+            fetchpriority={isFeatured || size === 'hero' ? 'high' : 'auto'}
             referrerpolicy="no-referrer"
             on:error={() => {
-                // Silently handle CORS/loading errors - don't spam console
                 imageError = true;
             }}
         />
     {:else}
-        <!-- Fallback: Placeholder mit Emoji -->
-        <div class="w-full {heightClass} bg-gray-200 dark:bg-aubergine-900 flex items-center justify-center rounded-xl">
+        <div class="w-full {heightClass} bg-gray-200 dark:bg-aubergine-900 flex items-center justify-center {roundedClass}">
             <span class="text-8xl opacity-30 transition-transform duration-300 group-hover:scale-110" aria-hidden="true">🔑</span>
         </div>
     {/if}
-    
-    <!-- Category Badge -->
-    {#if showCategory && category}
-        <div class="absolute top-4 right-4 bg-yellow-500 text-black px-2 py-1 rounded-full text-xs font-medium z-10">
-            {category}
-        </div>
-    {/if}
-    
-    <!-- Featured Badge -->
-    {#if showFeaturedBadge && isFeatured}
-        <div class="absolute top-4 left-4 bg-orange-500/90 dark:bg-orange-600/90 backdrop-blur-md backdrop-saturate-150 text-white dark:text-white px-2 py-1 rounded-full text-xs font-semibold z-10 shadow-lg border border-orange-400/60 dark:border-orange-500/60 ring-1 ring-orange-300/30 dark:ring-orange-400/30">
-            ⭐ Newest
+
+    {#if hasTopBar}
+        <div class="absolute top-4 left-4 right-4 z-10 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2 min-w-0">
+                {#if showFeaturedBadge && isFeatured}
+                    <div class="bg-orange-500 bg-opacity-90 dark:bg-orange-600 dark:bg-opacity-90 backdrop-blur-md text-white px-2.5 py-1 rounded-full text-xs font-semibold shadow-lg border border-orange-400 border-opacity-60 whitespace-nowrap">
+                        ⭐ Newest
+                    </div>
+                {/if}
+
+                {#if showMeta}
+                    <BlogPostMeta
+                        {isodate}
+                        {dateModified}
+                        {creator}
+                        category=""
+                        {readingTime}
+                        showCreator={true}
+                        showCategory={false}
+                        {linkAuthor}
+                        {truncateAuthor}
+                        variant="overlay"
+                    />
+                {/if}
+            </div>
+
+            {#if showCategory && category}
+                <div class="bg-yellow-500 text-black px-2.5 py-1 rounded-full text-xs font-medium shadow-md flex-shrink-0 whitespace-nowrap">
+                    {category}
+                </div>
+            {/if}
         </div>
     {/if}
 </div>
-

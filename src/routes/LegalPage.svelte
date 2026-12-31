@@ -8,7 +8,6 @@
     import { staticPagesData } from '../data/staticPages.json.js';
     import { navigateToHome } from '../utils/navigation';
     import { appVersion } from '../utils/version';
-    import FooterInfo from '../widgets/FooterInfo.svelte';
 
     export let slug = 'privacy'; // 'privacy' | 'legal'
 
@@ -99,10 +98,5 @@
             </div>
 
         </div>
-    </div>
-
-    <!-- Footer -->
-    <div slot="footer" class="w-full">
-        <FooterInfo />
     </div>
 </PageLayout>

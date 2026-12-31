@@ -91,24 +91,122 @@ const SANITIZE_OPTIONS = {
         'nav',
         'dl',
         'dt',
-        'dd'
+        'dd',
+        'details',
+        'summary',
+        'div'
     ],
     allowedAttributes: {
-        a: ['href', 'title'],
+        a: ['href', 'title', 'target', 'rel', 'class'],
         img: ['src', 'alt', 'title', 'width', 'height'],
         source: ['srcset', 'sizes', 'type', 'media', 'width', 'height'],
         h1: ['id'],
         h2: ['id'],
         h3: ['id'],
         h4: ['id'],
-        section: ['id', 'class'],
-        aside: ['role', 'aria-label', 'class'],
+        p: ['class'],
+        div: ['class'],
+        details: ['class', 'open'],
+        summary: ['class'],
+        section: ['id', 'class', 'aria-label'],
+        aside: ['id', 'role', 'aria-label', 'class'],
         nav: ['aria-label', 'class']
     },
     allowedSchemes: ['http', 'https'],
     allowProtocolRelative: false,
     disallowedTagsMode: 'discard'
 };
+
+function escapeAttr(value) {
+    return String(value || '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+}
+
+function isExternalHref(href) {
+    if (!href || typeof href !== 'string') return false;
+    if (!/^https?:\/\//i.test(href)) return false;
+    return !/^https?:\/\/(www\.)?keymoji\.wtf(\/|$)/i.test(href);
+}
+
+/**
+ * Kürzt rohe URL-Linktexte auf eine lesbare Maximallänge (inkl. "..."),
+ * damit lange Referenzen wie OWASP-URLs die schmale Blog-Spalte nicht sprengen.
+ */
+function shortenUrlLabel(rawUrl, maxLen = 38) {
+    const clean = String(rawUrl || '')
+        .trim()
+        .replace(/^https?:\/\//i, '')
+        .replace(/^www\./i, '')
+        .replace(/\/$/, '');
+    if (clean.length <= maxLen) return clean;
+    return `${clean.slice(0, Math.max(12, maxLen - 3))}...`;
+}
+
+/**
+ * Wandelt ## TL;DR in eine hervorgehobene <aside class="km-tldr"> um und
+ * verpackt ## FAQ / ## Frequently asked questions in native <details>-Akkordeons.
+ */
+function enhanceArticleHtml(html) {
+    let out = String(html || '');
+
+    // 1. ## TL;DR Block -> hervorgehobene Kurzfassung (Cookieliér-Muster)
+    out = out.replace(
+        /<h2 id="([^"]*)">\s*TL;?\s*DR\s*<\/h2>\s*([\s\S]*?)(?=<h2\b|$)/i,
+        (_, id, body) => {
+            const trimmed = body.trim();
+            if (!trimmed) return _;
+            return `<aside id="${id || 'tldr'}" class="km-tldr" aria-label="TL;DR"><p class="km-tldr-label">TL;DR</p>${trimmed}</aside>\n`;
+        }
+    );
+
+    // 2. ## FAQ / ## Frequently asked questions -> native <details>/<summary>
+    out = out.replace(
+        /(<h2 id="([^"]*)">\s*(?:FAQ|Frequently asked questions)\s*<\/h2>)([\s\S]*?)(?=<h2\b|$)/i,
+        (full, headingHtml, id, body) => {
+            if (!/<h3\b/i.test(body)) return full;
+            const chunks = body.split(/(?=<h3\b[^>]*>)/i);
+            const intro = chunks[0] && !/^<h3\b/i.test(chunks[0].trim()) ? chunks.shift().trim() : '';
+            const items = chunks
+                .map((chunk) => {
+                    const match = /^<h3[^>]*>([\s\S]*?)<\/h3>([\s\S]*)$/i.exec(chunk.trim());
+                    if (!match) return chunk;
+                    const question = match[1].trim();
+                    const answer = match[2].trim();
+                    if (!answer) return chunk;
+                    return `<details class="km-faq-item"><summary><h3>${question}</h3></summary><div class="km-faq-body">${answer}</div></details>`;
+                })
+                .join('\n');
+            return `<section class="km-faq" aria-label="Frequently asked questions">\n${headingHtml}\n${intro}\n${items}\n</section>\n`;
+        }
+    );
+
+    return out;
+}
+
+/**
+ * Zerlegt einen normalisierten Source-String ("Titel - https://... (Pub)") in
+ * strukturierten Titel, URL und Metatext für saubere Quellenlisten.
+ */
+function parseSourceEntry(entry) {
+    const raw = String(entry || '').trim();
+    const urlMatch = raw.match(/https?:\/\/[^\s)]+/i);
+    if (!urlMatch) {
+        return { label: raw, url: '', displayUrl: '', suffix: '' };
+    }
+    const url = urlMatch[0].replace(/[.,;]+$/, '');
+    const idx = raw.indexOf(url);
+    const before = raw.slice(0, idx).replace(/[\s\-:]+$/, '').trim();
+    const after = raw.slice(idx + url.length).replace(/^[\s,;]+/, '').trim();
+    return {
+        label: before || shortenUrlLabel(url, 44),
+        url,
+        displayUrl: shortenUrlLabel(url, 38),
+        suffix: after
+    };
+}
 
 function sanitizeContent(html) {
     if (!html || typeof html !== 'string') return '';
@@ -139,11 +237,49 @@ function renderMarkdown(markdown) {
                 usedIds.add(candidate);
                 headings.push({ depth: token.depth, text: plain, id: candidate });
                 return `<h${token.depth} id="${candidate}">${inline}</h${token.depth}>\n`;
+            },
+            link(token) {
+                const href = token.href || '';
+                let inline = this.parser.parseInline(token.tokens);
+                const plain = inline.replace(/<[^>]+>/g, '').trim();
+                const external = isExternalHref(href);
+                let title = token.title || '';
+
+                if (external && /^https?:\/\//i.test(plain)) {
+                    inline = escapeAttr(shortenUrlLabel(plain, 38));
+                    if (!title) title = href;
+                }
+
+                const attrs = [`href="${escapeAttr(href)}"`];
+                if (title) attrs.push(`title="${escapeAttr(title)}"`);
+                if (external) {
+                    attrs.push('target="_blank"', 'rel="noopener noreferrer"', 'class="km-external-link"');
+                }
+                return `<a ${attrs.join(' ')}>${inline}</a>`;
+            },
+            blockquote(token) {
+                const inner = this.parser.parse(token.tokens);
+                const calloutMatch = /^<p>\s*(?:<strong>(Note|Warning|Tip|Important|Merke|Achtung):?<\/strong>|\[!(NOTE|WARNING|TIP|IMPORTANT)\])\s*/i.exec(
+                    inner.trim()
+                );
+                if (calloutMatch) {
+                    const rawKind = (calloutMatch[1] || calloutMatch[2] || 'note').toLowerCase();
+                    const kind =
+                        rawKind === 'warning' || rawKind === 'achtung'
+                            ? 'warning'
+                            : rawKind === 'tip'
+                              ? 'tip'
+                              : 'note';
+                    const label = kind === 'warning' ? 'Warning' : kind === 'tip' ? 'Tip' : 'Note';
+                    const cleaned = inner.trim().replace(calloutMatch[0], '<p>');
+                    return `<aside class="km-callout km-callout-${kind}" aria-label="${label}"><p class="km-callout-label">${label}</p>${cleaned}</aside>\n`;
+                }
+                return `<blockquote>\n${inner}</blockquote>\n`;
             }
         }
     });
     const raw = md.parse(markdown || '');
-    return { html: sanitizeContent(raw), headings };
+    return { html: sanitizeContent(enhanceArticleHtml(raw)), headings };
 }
 
 // YAML-Datum (gray-matter liefert Date-Objekte) auf 'YYYY-MM-DD' normalisieren.
@@ -451,6 +587,8 @@ module.exports = {
     estimateReadTime,
     renderMarkdown,
     sanitizeContent,
+    shortenUrlLabel,
+    parseSourceEntry,
     extractTldr,
     normalizeSources,
     normalizeImage,

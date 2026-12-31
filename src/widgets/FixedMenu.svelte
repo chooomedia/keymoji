@@ -27,6 +27,7 @@
   import { isDevelopment } from '../utils/environment';
   import { hasConsented } from '../stores/consentStore.js';
   import ConsentModal from '../components/UI/ConsentModal.svelte';
+  import FooterInfo from './FooterInfo.svelte';
 
   const dispatch = createEventDispatcher();
 
@@ -293,7 +294,7 @@
   ></button>
 {/if}
 
-<div id="fixed-menu" class="main-footer pb-4 flex flex-col justify-center items-center w-full bg-transparent backdrop-blur-md">
+<div id="fixed-menu" class="main-footer pt-1 pb-1.5 flex flex-col justify-center items-center w-full bg-transparent backdrop-blur-md">
   {#if showMenu && shareLinks.length > 0}
     <ul 
     id="share-menu-list"
@@ -398,8 +399,9 @@
     </div>
   </nav>
 
+  <FooterInfo />
 
-  <div class="fixed bottom-4 right-4 z-50">
+  <div class="fixed bottom-5 right-4 z-50">
     <button 
       data-menu-type="donate"
       aria-label={$showDonateMenu ? ($translations?.fixedMenu?.tooltips?.closeDonate || 'Close donation menu') : ($translations?.fixedMenu?.tooltips?.donate || 'Support us')}

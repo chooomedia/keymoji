@@ -24,11 +24,11 @@
     import Button from '../components/UI/Button.svelte';
     import FormNotice from '../components/UI/FormNotice.svelte';
     import AuthorAvatar from '../components/UI/AuthorAvatar.svelte';
+    import AuthorLinkedInLink from '../components/UI/AuthorLinkedInLink.svelte';
     import Checkbox from '../components/UI/Checkbox.svelte';
     import { isTestMode } from '../utils/environment';
     import { initializeAccountFromCookies } from '../stores/accountStore.js';
     import { currentAccount, isLoggedIn } from 'stores/appStores';
-    import FooterInfo from '../widgets/FooterInfo.svelte';
     import { TURNSTILE_TOKEN_FIELD } from '../config/turnstile.js';
     import {
         requestVerification,
@@ -39,6 +39,13 @@
     // Reaktive Übersetzungen - optimiert
     $: pageTitle = $translations?.contactForm?.pageTitle || 'Contact';
     $: pageDescription = $translations?.contactForm?.pageDescription || 'Get in touch with us';
+    $: titleChristopherIdx = pageTitle.indexOf('Christopher');
+    $: titleBeforeChristopher =
+        titleChristopherIdx !== -1 ? pageTitle.slice(0, titleChristopherIdx) : pageTitle;
+    $: titleAfterChristopher =
+        titleChristopherIdx !== -1
+            ? pageTitle.slice(titleChristopherIdx + 'Christopher'.length)
+            : '';
 
     // Debug-Logging für Reaktivität - nur in Development
     $: if (typeof window !== 'undefined' && window.location.hostname === 'localhost') {
@@ -317,12 +324,28 @@
 
 <!-- Ensure content is always visible - even if translations are loading -->
 {#if $translations?.contactForm || true}
-<PageLayout {pageTitle} {pageDescription}>
+<PageLayout>
     <!-- Intro avatar (shared with the author page) -->
     <div slot="before-header" class="flex justify-center">
         <AuthorAvatar
             animatedAlt={$translations?.contactForm?.smirkingFaceImageAlt || 'Keymoji emoji smirking face'}
         />
+    </div>
+
+    <!-- Custom header preserving exact PageLayout H1 styling while linking Christopher to LinkedIn -->
+    <div slot="header" class="w-11/12 md:w-27 flex flex-wrap justify-center" role="banner">
+        <h1 class="md:text-3xl text-xl font-semibold dark:text-white mb-2 text-center w-full">
+            {#if titleChristopherIdx !== -1}
+                {titleBeforeChristopher}<AuthorLinkedInLink label="Christopher" />{titleAfterChristopher}
+            {:else}
+                {pageTitle}
+            {/if}
+        </h1>
+        {#if pageDescription}
+            <p class="dark:text-gray-400 text-center w-full leading-relaxed text-gray">
+                {pageDescription}
+            </p>
+        {/if}
     </div>
 
     <!-- Contact Form Content -->
@@ -504,9 +527,6 @@
             </Button>
         </div>
     </form>
-
-    <!-- Footer Information Component -->
-    <FooterInfo slot="footer" />
 </PageLayout>
 {/if}
 {#if !$translations?.contactForm}

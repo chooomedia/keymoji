@@ -20,13 +20,13 @@ export interface VersionInfo {
 }
 
 // Aktuelle Version der Anwendung
-export const appVersion: string = '0.8.5';
+export const appVersion: string = '0.8.6';
 
 // Versionsinformationen mit Datum der letzten Aktualisierung
 export const versionInfo: VersionInfo = {
     version: appVersion,
-    updated: '2026-12-28',
-    codename: 'Extension UX, GEO & Contrast Polish'
+    updated: '2026-12-31',
+    codename: 'Entropy Calculator, Golden Blog Hero & E-E-A-T Polish'
 };
 
 /**

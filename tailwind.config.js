@@ -83,6 +83,8 @@ module.exports = {
             // purge-fest und kann html.dark als Ahnen-Selektor nutzen.
             maxWidth: {
                 105: '26rem',
+                // Goldener Schnitt relativ zum content-wrapper (md:w-27 = 27rem * 1.618 = 43.75rem / 700px).
+                golden: '43.75rem',
                 // Paket L (22.12.2026): benannte Ersetzung für Willkürwerte
                 // (max-w-[200px] im LineChart-Tooltip). Arbitrary values
                 // erzeugen in TW 2.2.19 ohne JIT keine Selektoren.
@@ -107,7 +109,8 @@ module.exports = {
                 badge: '1.25rem'
             },
             width: {
-                context: '28rem'
+                context: '28rem',
+                golden: '43.75rem'
             },
             fontSize: {
                 badge: '0.65rem',

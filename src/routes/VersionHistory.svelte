@@ -8,7 +8,6 @@
     import { navigate } from 'svelte-routing';
     import PageLayout from '../components/Layout/PageLayout.svelte';
     import { versionInfo, appVersion } from '../utils/version';
-    import FooterInfo from '../widgets/FooterInfo.svelte';
 
     // Reaktive PageLayout Props
     $: pageTitle = $translations?.versions?.pageTitle || 'Version History';
@@ -277,9 +276,6 @@
             </button>
         </div>
     </div>
-
-    <!-- Footer Information Component -->
-    <FooterInfo slot="footer" />
 </PageLayout>
 {/if}
 {#if !$translations?.versions}

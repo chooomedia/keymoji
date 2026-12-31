@@ -662,11 +662,14 @@
                             {#if $modalData.primaryButton}
                                 <Button
                                     variant="primary"
-                                    size="sm"
+                                    size={$modalData.primaryButton.size || 'sm'}
                                     fullWidth={true}
                                     on:click={handlePrimaryButtonClick}
                                 >
                                 <span class="inline-flex items-center justify-center gap-1.5">
+                                    {#if $modalData.primaryButton.emoji}
+                                        <span aria-hidden="true" class="text-lg leading-none">{$modalData.primaryButton.emoji}</span>
+                                    {/if}
                                     <span>{selectedBrowserTarget?.label || $modalData.primaryButton.text}</span>
                                     {#if $modalData.browserTargets || $modalData.primaryButton?.href}
                                         <ExternalLinkIcon size="xs" />

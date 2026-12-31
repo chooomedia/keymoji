@@ -1,4 +1,32 @@
 export const versions = {
+    '0.8.6': {
+        date: 'December 31, 2026',
+        core: {
+            tools: {
+                title: '🧮 Local Password Entropy & Compatibility Calculator',
+                improvements: [
+                    'Launched the client-side Password Entropy & Compatibility Calculator at /entropy/ with UTF-16 & bcrypt 72-byte checks, XKCD comparison presets, and zero network calls',
+                    'Added clockwise interactive golden border sweep and unified browser-avatar trust badges (100% local, zero network, zero storage)'
+                ]
+            },
+            blog: {
+                title: '📰 Golden-Ratio Blog Heroes, Fixed TOC & E-E-A-T-S',
+                improvements: [
+                    'Promoted blog hero images to a golden-ratio width (700px) above the content column with unified meta pills, category badges, and a bridging Back to Posts button',
+                    'Added fixed left Table of Contents with reading progress, collapsible FAQ accordions, highlighted TL;DR cards, structured Sources blocks, shortened external URLs with icons, and dark-mode orange emphasis contrast',
+                    'Published six new security and compatibility guides including the verified emoji-password provider matrix'
+                ]
+            },
+            ui: {
+                title: '🎨 Unified 56px Controls, Home Marquee & Update Modal',
+                improvements: [
+                    'Standardized 56px primary buttons, shared circular chevron navigation buttons across /extension/ and /blog/, and the illustrated full-width CTA banner',
+                    'Moved the animated provider logos directly below the generator on desktop with heading -> logos -> caption order for immediate clarity',
+                    'Unified Service Worker update notifications inside the global Modal with release highlights and a single full-width update action'
+                ]
+            }
+        }
+    },
     '0.8.5': {
         date: 'December 28, 2026',
         core: {

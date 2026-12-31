@@ -1,6 +1,7 @@
 <script>
     import { Link } from 'svelte-routing';
     import { AUTHOR } from '../../../data/author';
+    import AuthorLinkedInLink from '../../UI/AuthorLinkedInLink.svelte';
 
     export let copy;
 </script>
@@ -17,7 +18,9 @@
     />
     <div>
         <p class="text-sm text-gray-600 dark:text-gray-300">{copy.label}</p>
-        <p class="text-xl md:text-2xl font-semibold text-gray-900 dark:text-white">{AUTHOR.name}</p>
+        <p class="text-xl md:text-2xl font-semibold text-gray-900 dark:text-white">
+            <AuthorLinkedInLink label={AUTHOR.name} />
+        </p>
         <p class="text-base text-gray-700 dark:text-gray-300">{AUTHOR.jobTitle}</p>
     </div>
     <Link
