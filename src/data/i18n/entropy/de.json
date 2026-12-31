@@ -1,0 +1,87 @@
+{
+  "hero": {
+    "breadcrumbHome": "Startseite",
+    "breadcrumbCurrent": "Entropie-Rechner",
+    "heading": "Passwort-Entropie- & Kompatibilitätsrechner",
+    "lead": "Prüfe Bit-Stärke, UTF-16-maxlength und das 72-Byte-bcrypt-Limit lokal im Browser. Ohne Netzwerkanfragen.",
+    "primaryCta": "Passwort generieren",
+    "secondaryCta": "Extension holen",
+    "privacyLabel": "Datenschutz-Garantien",
+    "trustItems": [
+      { "short": "100 % lokal", "detail": "100 % lokal im Browser (Web-Crypto-Berechnung)" },
+      { "short": "Kein Netzwerk", "detail": "Keine Netzwerkanfragen oder Analysen" },
+      { "short": "Kein Speicher", "detail": "Keine Passwort-Speicherung, beim Verlassen geleert" }
+    ]
+  },
+  "definition": "Ein lokaler Offline-Rechner zum Abschätzen der Passwort-Entropie in Bits sowie zum Prüfen sichtbarer Grapheme, UTF-16-maxlength-Einheiten und UTF-8-Bytelängen für Emoji-Passwörter, Passphrasen und zufällige ASCII-Zeichenfolgen.",
+  "ui": {
+    "comparatorHeading": "Format- & XKCD-Vergleich",
+    "showPresets": "Schnell-Presets",
+    "hidePresets": "Presets ausblenden",
+    "presetsAria": "Schnell-Presets für Passwörter",
+    "formatLabel": "Format",
+    "charsetLabel": "Zeichensatz",
+    "twoDigitLabel": "2-stellige Zahl (+6,49 Bits)",
+    "lengthLabel": "Länge",
+    "units": { "emoji": "Emojis", "xkcd": "Wörter", "passphrase-256": "Wörter", "ascii": "Zeichen" },
+    "formats": {
+      "emoji": "Keymoji Emoji (1.910 Pool)",
+      "xkcd": "XKCD / EFF Diceware (7.776)",
+      "passphrase-256": "ASCII-Fallback (256 Wörter)",
+      "ascii": "Zufälliges ASCII"
+    },
+    "formsLabel": "Formulare",
+    "allAscii": "Alle ASCII",
+    "utf8Only": "Nur UTF-8",
+    "yes": "Ja",
+    "browserAddress": "🔒 keymoji.wtf/de/entropy · nur lokaler RAM",
+    "zeroRequests": "0 Anfragen",
+    "inspectorHeading": "UTF-16- & bcrypt-Kompatibilitätsprüfung",
+    "inspectorNotice": "Nur Beispielmuster · niemals echte Passwörter",
+    "sampleInputLabel": "Beispielmuster lokal prüfen",
+    "samplePlaceholder": "z. B. Cedar-Lantern-River42 oder 🔑🔥✨🚀🌟🎯🔒🍀🌙",
+    "revealSample": "Beispielmuster anzeigen",
+    "hideSample": "Beispielmuster ausblenden",
+    "clearSample": "Beispielmuster leeren",
+    "graphemesLabel": "Grapheme",
+    "utf16Label": "UTF-16 (maxlength)",
+    "utf8Label": "UTF-8 (max. 72 B)",
+    "charsetBitsLabel": "Zeichensatz-Bits",
+    "tableHeading": "Emoji vs. XKCD vs. Zufälliges ASCII",
+    "tablePreset": "Preset",
+    "tableEntropy": "Entropie",
+    "tableAsciiForms": "ASCII-Formulare",
+    "faqHeading": "Häufige Fragen zur Passwort-Entropie",
+    "ctaHeading": "Jetzt ein einzigartiges Passwort lokal erzeugen.",
+    "ctaBody": "100 % lokales Web Crypto. Keine Speicherung."
+  },
+  "presets": [
+    { "label": "Keymoji 6 Emojis", "note": "Ausgewogene Standard-Sequenz aus dem 1.910-Emoji-Pool von Keymoji." },
+    { "label": "Keymoji 9 Emojis", "note": "Maximale Keymoji-Sequenzlänge ohne Zurücklegen." },
+    { "label": "XKCD / EFF 5 Wörter", "note": "Fünf zufällige Wörter aus der 7.776 Wörter umfassenden EFF-Diceware-Liste." },
+    { "label": "Keymoji ASCII-Fallback (4 Wörter + 2 Ziffern)", "note": "Kompakte lokale ASCII-Passphrase für Websites, die Emojis ablehnen oder kurze maxlength-Grenzen setzen." },
+    { "label": "16 Zeichen zufälliges ASCII", "note": "CISA-Richtlänge mit allen 94 druckbaren ASCII-Zeichen." }
+  ],
+  "faq": [
+    {
+      "question": "Wie wird Passwort-Entropie in Bits berechnet?",
+      "answer": "Bei unabhängigen Ziehungen aus einem Pool der Größe N über die Länge L beträgt die Entropie L * log2(N). Beim Ziehen ohne Zurücklegen (wie im Keymoji-Fisher-Yates-Shuffle über 1.910 Emojis) summiert sich log2(N - i) über jede Position i."
+    },
+    {
+      "question": "Wie viele Bits Entropie sind ein gutes Passwort?",
+      "answer": "Rund 60 bis 80 Bits echter Zufalls-Entropie sind für Online-Konten mit Rate-Limiting und Zwei-Faktor-Authentifizierung stark, ab 80+ Bits entsteht zusätzliche Reserve gegen Offline-Angriffe. Einzigartigkeit je Konto und MFA bleiben genauso wichtig."
+    },
+    {
+      "question": "Warum zählt ein Emoji bei HTML maxlength mehr als ein Zeichen?",
+      "answer": "HTML maxlength und JavaScript string.length zählen UTF-16-Code-Einheiten statt sichtbarer Symbole. Die meisten Emojis belegen 2 UTF-16-Einheiten (Surrogate-Paar), zusammengesetzte ZWJ-Emojis sogar 4 bis 7 Einheiten."
+    },
+    {
+      "question": "Warum ist das 72-Byte-UTF-8-Limit von bcrypt für Emoji-Passwörter wichtig?",
+      "answer": "In UTF-8 belegen ASCII-Buchstaben 1 Byte, einfache Emojis 4 Bytes und kombinierte Emojis 8 bis 20 Bytes. Ältere Server, die Passwörter ohne Vor-Hashing an bcrypt übergeben, können Bytes jenseits von 72 abschneiden."
+    },
+    {
+      "question": "Sendet dieser Entropie-Rechner meine Eingabe an einen Server?",
+      "answer": "Nein. Alle Entropie- und UTF-16-/UTF-8-Berechnungen laufen ausschließlich im flüchtigen Arbeitsspeicher deines Browsers ohne Netzwerkanfragen, Analysen oder lokalen Speicher. Teste dennoch immer nur Beispielmuster statt echter Passwörter."
+    }
+  ]
+}

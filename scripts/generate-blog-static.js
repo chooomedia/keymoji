@@ -23,7 +23,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const { loadBuildablePosts, estimateReadTime, CONTENT_DIR } = require('./lib/blog-content');
+const { loadBuildablePosts, estimateReadTime, parseSourceEntry, CONTENT_DIR } = require('./lib/blog-content');
 const schema = require('./lib/schema');
 const images = require('./lib/images');
 const { loadAuthor } = require('./lib/author-data');
@@ -301,13 +301,32 @@ function generateShellHtml({ post, canonicalUrl, buildAssets, relatedPosts, pill
     // Sichtbares Datum + Autor-Link: <time datetime> für Crawler und E-E-A-T;
     // Link auf die Autorenseite (interne Verlinkung, keine Waise).
     const publishedIso = (post.datePublished || '').substring(0, 10);
+    const modifiedIso = (post.dateModified || '').substring(0, 10);
+    const updatedPart =
+        /^\d{4}-\d{2}-\d{2}$/.test(modifiedIso) && modifiedIso !== publishedIso
+            ? ` · Updated <time datetime="${escapeHtml(modifiedIso)}">${escapeHtml(modifiedIso)}</time>`
+            : '';
     const authorLine = `            <p class="km-muted">${
         /^\d{4}-\d{2}-\d{2}$/.test(publishedIso)
-            ? `<time datetime="${escapeHtml(publishedIso)}">${escapeHtml(publishedIso)}</time> · `
+            ? `<time datetime="${escapeHtml(publishedIso)}">${escapeHtml(publishedIso)}</time>${updatedPart} · `
             : ''
     }Written by <a href="${escapeHtml(authorData.url)}">${escapeHtml(
         resolveAuthorName(post.author)
-    )}</a></p>`;
+    )}</a> · <a href="${escapeHtml(authorData.linkedin)}" target="_blank" rel="author noopener noreferrer">LinkedIn</a></p>`;
+
+    const sourcesItems = (Array.isArray(post.sources) ? post.sources : [])
+        .map((entry) => {
+            const parsed = parseSourceEntry(entry);
+            if (!parsed.url) {
+                return `                <li>${escapeHtml(parsed.label)}</li>`;
+            }
+            const suffix = parsed.suffix ? ` <span class="km-muted">${escapeHtml(parsed.suffix)}</span>` : '';
+            return `                <li><a href="${escapeHtml(parsed.url)}" target="_blank" rel="noopener noreferrer" class="km-external-link">${escapeHtml(parsed.label)}</a>${suffix}</li>`;
+        })
+        .join('\n');
+    const sourcesBlock = sourcesItems
+        ? `\n            <section aria-label="Sources" class="km-sources">\n                <h2>Sources</h2>\n                <ol>\n${sourcesItems}\n                </ol>\n            </section>`
+        : '';
 
     const cssFiles = buildAssets.css.length > 0 ? buildAssets.css : ['/static/css/styles.css'];
     const jsFiles = buildAssets.js.length > 0 ? buildAssets.js : ['/static/js/app.js'];
@@ -403,7 +422,7 @@ function generateShellHtml({ post, canonicalUrl, buildAssets, relatedPosts, pill
             </nav>
             <h1>${title}</h1>
 ${authorLine}
-${body}
+${body}${sourcesBlock}
             <p class="km-cta">
                 <a href="${escapeHtml(nav.homeUrl)}">Generate a memorable emoji password</a>
             </p>

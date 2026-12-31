@@ -13,7 +13,10 @@ const {
     validatePost,
     isPublished,
     normalizeSources,
-    normalizeImage
+    normalizeImage,
+    renderMarkdown,
+    shortenUrlLabel,
+    parseSourceEntry
 } = require('./blog-content');
 
 const CONTRACT_DIR = path.join(__dirname, '..', '..', 'tests', 'fixtures', 'content', 'contract');
@@ -101,4 +104,44 @@ test('description: 155 Zeichen passen, 156 scheitern mit klarer Meldung', () => 
     assert.deepEqual(ok, []);
     const tooLong = validatePost({ ...base, description: 'a'.repeat(156) });
     assert.ok(tooLong.some((m) => m.includes('max 155')), tooLong.join('\n'));
+});
+
+test('renderMarkdown: lange rohe URLs werden gekürzt und als extern markiert', () => {
+    const url = 'https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html';
+    const { html } = renderMarkdown(`**Sources:** OWASP - ${url}\n\nInternal [guide](/blog/emoji-passwords/).`);
+    assert.ok(html.includes(`href="${url}"`), 'vollständiges href bleibt erhalten');
+    assert.ok(html.includes('target="_blank"'), 'target=_blank auf externem Link');
+    assert.ok(html.includes('rel="noopener noreferrer"'), 'rel=noopener noreferrer');
+    assert.ok(html.includes('class="km-external-link"'), 'km-external-link Klasse');
+    assert.ok(html.includes(`${shortenUrlLabel(url, 38)}</a>`), 'angezeigter URL-Text gekürzt');
+    assert.ok(!html.includes('href="/blog/emoji-passwords/" target="_blank"'), 'interne Links bleiben im selben Tab');
+});
+
+test('renderMarkdown: TL;DR, Callouts und FAQ-Akkordeons werden strukturiert gerendert', () => {
+    const md = [
+        '## TL;DR',
+        '',
+        'Short core answer.',
+        '',
+        '## Details',
+        '',
+        '> **Warning:** Watch out for 72-byte limits.',
+        '',
+        '## Frequently asked questions',
+        '',
+        '### First question?',
+        '',
+        'First answer.'
+    ].join('\n');
+    const { html } = renderMarkdown(md);
+    assert.ok(html.includes('<aside id="tldr" class="km-tldr"'), 'TL;DR aside fehlt');
+    assert.ok(html.includes('<aside class="km-callout km-callout-warning"'), 'Warning callout fehlt');
+    assert.ok(html.includes('<details class="km-faq-item"><summary><h3>First question?</h3></summary>'), 'FAQ details fehlt');
+});
+
+test('parseSourceEntry: trennt Titel, URL und gekürzte Anzeige sauber', () => {
+    const parsed = parseSourceEntry('OWASP Authentication Cheat Sheet - https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html');
+    assert.equal(parsed.label, 'OWASP Authentication Cheat Sheet');
+    assert.equal(parsed.url, 'https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html');
+    assert.ok(parsed.displayUrl.endsWith('...'));
 });

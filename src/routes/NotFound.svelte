@@ -6,7 +6,6 @@
     import PageLayout from '../components/Layout/PageLayout.svelte';
     import { STORAGE_KEYS, storageHelpers } from '../config/storage.js';
     import { navigateToRoute, navigateToHome } from '../utils/navigation';
-    import FooterInfo from '../widgets/FooterInfo.svelte';
     import FeatureCard from '../components/Features/FeatureCard.svelte';
     
     // Reaktive PageLayout Props
@@ -414,9 +413,6 @@
             </div>
         </section> 
     </div>
-
-    <!-- Footer Information Component -->
-    <FooterInfo slot="footer" />
 </PageLayout>
 
 <style>

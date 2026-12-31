@@ -63,7 +63,6 @@
     import ContextBadge from '../components/UI/ContextBadge.svelte';
     import LineChart from '../components/UI/LineChart.svelte';
     import ChartSkeleton from '../components/UI/ChartSkeleton.svelte';
-    import FooterInfo from '../widgets/FooterInfo.svelte';
     import FeatureCard from '../components/Features/FeatureCard.svelte';
     import ExternalLinkIcon from '../components/UI/ExternalLinkIcon.svelte';
     import { getDaysSinceAccountCreation, formatAccountAge, getTierBadgeText } from '../utils/accountHelpers';
@@ -2235,7 +2234,4 @@
         on:change={handleImportSettings}
         class="hidden"
     />
-
-    <!-- Footer Information Component -->
-    <FooterInfo slot="footer" />
 </PageLayout>

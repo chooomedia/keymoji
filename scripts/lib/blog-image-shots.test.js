@@ -116,17 +116,20 @@ test('Blog-Bilder: keine 404, OG-JPEG-Variante, Screenshots', { skip: !playwrigh
             await p.goto(`${base}/blog/${slug}/`, { waitUntil: 'networkidle', timeout: 30000 }).catch(() => {});
             await p.waitForTimeout(1200);
             if (notFound.length) failures.push(`${slug}: 404 auf ${notFound.join(', ')}`);
-            // Hero-Bild tatsächlich dekodiert (naturalWidth > 0)
+            // Hero-Bild tatsächlich dekodiert (naturalWidth > 0). Sitzt im Goldenen
+            // Schnitt vor .content-wrapper ([data-blog-hero-image]); Fallback auf
+            // .content-wrapper img für ältere Layouts.
             const hero = await p.evaluate(() => {
                 const img = document.querySelector('.prose, article')
-                    ? [...document.querySelectorAll('img')].find(i => i.closest('.content-wrapper'))
+                    ? document.querySelector('[data-blog-hero-image] img') ||
+                      [...document.querySelectorAll('img')].find(i => i.closest('.content-wrapper'))
                     : null;
                 return img ? { w: img.naturalWidth, src: img.getAttribute('src'), lazy: img.loading } : null;
             });
             if (!hero || !hero.w) {
                 failures.push(`${slug}: Hero-Bild nicht dekodiert (${JSON.stringify(hero)})`);
-            } else if (hero.lazy !== 'lazy') {
-                failures.push(`${slug}: Hero-Bild lädt nicht lazy (loading=${hero.lazy})`);
+            } else if (hero.lazy !== 'eager' && hero.lazy !== 'lazy') {
+                failures.push(`${slug}: Hero-Bild hat ungültiges loading-Attribut (loading=${hero.lazy})`);
             }
             // Shell-Meta: og/twitter auf JPEG-Variante + width/height
             const html = fs.readFileSync(path.join(BUILD_DIR, 'blog', slug, 'index.html'), 'utf8');

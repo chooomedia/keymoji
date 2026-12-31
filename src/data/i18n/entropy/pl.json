@@ -1,0 +1,87 @@
+{
+  "hero": {
+    "breadcrumbHome": "Strona główna",
+    "breadcrumbCurrent": "Kalkulator entropii",
+    "heading": "Kalkulator entropii i zgodności haseł",
+    "lead": "Sprawdź siłę w bitach, limit UTF-16 maxlength oraz limit 72 bajtów bcrypt lokalnie. Zero zapytań sieciowych.",
+    "primaryCta": "Generuj hasło",
+    "secondaryCta": "Pobierz rozszerzenie",
+    "privacyLabel": "Gwarancje prywatności",
+    "trustItems": [
+      { "short": "100% lokalnie", "detail": "100% lokalnie w przeglądarce (obliczenia Web Crypto)" },
+      { "short": "Zero sieci", "detail": "Brak zapytań sieciowych i analityki" },
+      { "short": "Zero zapisu", "detail": "Brak zapisu haseł, czyszczone przy wyjściu" }
+    ]
+  },
+  "definition": "Lokalny kalkulator offline do obliczania entropii haseł w bitach oraz sprawdzania widocznych grafemów, jednostek UTF-16 maxlength i bajtów UTF-8 dla haseł emoji, fraz hasłowych i losowych ciągów ASCII.",
+  "ui": {
+    "comparatorHeading": "Porównywarka formatów i XKCD",
+    "showPresets": "Szybkie presety",
+    "hidePresets": "Ukryj presety",
+    "presetsAria": "Szybkie presety haseł",
+    "formatLabel": "Format",
+    "charsetLabel": "Zestaw znaków",
+    "twoDigitLabel": "2-cyfrowy sufiks (+6,49 bita)",
+    "lengthLabel": "Długość",
+    "units": { "emoji": "emoji", "xkcd": "słów", "passphrase-256": "słów", "ascii": "znaków" },
+    "formats": {
+      "emoji": "Keymoji Emoji (pula 1910)",
+      "xkcd": "XKCD / EFF Diceware (7776)",
+      "passphrase-256": "Tryb awaryjny ASCII (256 słów)",
+      "ascii": "Losowe ASCII"
+    },
+    "formsLabel": "Formularze",
+    "allAscii": "Wszystkie ASCII",
+    "utf8Only": "Tylko UTF-8",
+    "yes": "Tak",
+    "browserAddress": "🔒 keymoji.wtf/pl/entropy · tylko lokalny RAM",
+    "zeroRequests": "0 zapytań",
+    "inspectorHeading": "Test zgodności UTF-16 i bcrypt",
+    "inspectorNotice": "Tylko przykładowe wzorce · nigdy prawdziwe hasła",
+    "sampleInputLabel": "Przykładowy wzorzec do lokalnej analizy",
+    "samplePlaceholder": "np. Cedar-Lantern-River42 lub 🔑🔥✨🚀🌟🎯🔒🍀🌙",
+    "revealSample": "Pokaż przykładowy wzorzec",
+    "hideSample": "Ukryj przykładowy wzorzec",
+    "clearSample": "Wyczyść przykładowy wzorzec",
+    "graphemesLabel": "Grafemy",
+    "utf16Label": "UTF-16 (maxlength)",
+    "utf8Label": "UTF-8 (maks. 72 B)",
+    "charsetBitsLabel": "Bity zestawu",
+    "tableHeading": "Emoji vs. XKCD vs. Losowe ASCII",
+    "tablePreset": "Preset",
+    "tableEntropy": "Entropia",
+    "tableAsciiForms": "Formularze ASCII",
+    "faqHeading": "FAQ o entropii haseł",
+    "ctaHeading": "Wygeneruj unikalne hasło lokalnie.",
+    "ctaBody": "100% lokalne Web Crypto. Zero zapisu."
+  },
+  "presets": [
+    { "label": "Keymoji 6 emoji", "note": "Domyślna zbalansowana sekwencja z puli 1910 emoji Keymoji." },
+    { "label": "Keymoji 9 emoji", "note": "Maksymalna długość sekwencji Keymoji bez powtórzeń." },
+    { "label": "XKCD / EFF 5 słów", "note": "Pięć losowych słów z listy EFF Diceware liczącej 7776 słów." },
+    { "label": "Keymoji ASCII (4 słowa + 2 cyfry)", "note": "Kompaktowa lokalna fraza ASCII, gdy witryna odrzuca emoji." },
+    { "label": "16 znaków losowego ASCII", "note": "Zalecana przez CISA długość bazowa ze wszystkich 94 drukowalnych znaków ASCII." }
+  ],
+  "faq": [
+    {
+      "question": "Jak oblicza się entropię hasła w bitach?",
+      "answer": "Dla niezależnych losowań z puli N znaków o długości L entropia wynosi L * log2(N). Bez zwracania (jak w puli 1910 emoji Keymoji) jest to suma log2(N - i) dla każdej pozycji i."
+    },
+    {
+      "question": "Ile bitów entropii oznacza dobre hasło?",
+      "answer": "Około 60 do 80 bitów prawdziwej entropii jest mocne dla kont online z limitowaniem prób i 2FA, a ponad 80 bitów daje dodatkowy zapas przeciwko atakom offline."
+    },
+    {
+      "question": "Dlaczego emoji liczy się jako więcej niż jeden znak w HTML maxlength?",
+      "answer": "HTML maxlength i JavaScript zliczają jednostki kodu UTF-16 zamiast widocznych znaków. Większość emoji zajmuje 2 jednostki UTF-16, a złożone emoji ZWJ od 4 do 7."
+    },
+    {
+      "question": "Dlaczego limit 72 bajtów UTF-8 w bcrypt ma znaczenie dla haseł emoji?",
+      "answer": "W UTF-8 litery ASCII zajmują 1 bajt, podstawowe emoji 4 bajty, a złożone od 8 do 20 bajtów. Starsze serwery z bcrypt bez wstępnego haszowania mogą obcinać dane powyżej 72 bajtów."
+    },
+    {
+      "question": "Czy ten kalkulator wysyła moje dane na serwer?",
+      "answer": "Nie. Wszystkie obliczenia działają wyłącznie w pamięci RAM przeglądarki bez połączeń sieciowych, analityki i zapisu lokalnego. Nadal jednak testuj wyłącznie przykładowe wzorce."
+    }
+  ]
+}

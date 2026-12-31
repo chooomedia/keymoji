@@ -1,13 +1,13 @@
 <script>
     // Screenshot slider for the /extension/ hero. CSS scroll snap does the
-    // sliding (touch, trackpad, keyboard on the focused track); the round
-    // buttons and dots only scroll to a slide. No autoplay (WCAG 2.2.2).
+    // sliding (touch, trackpad, keyboard on the focused track); the shared
+    // 56px NavChevronButton controls and dots scroll to a slide. No autoplay (WCAG 2.2.2).
     // Images: scripts/generate-extension-store-assets.js, 1040x1140 WebP.
     import { onMount } from 'svelte';
+    import NavChevronButton from '../../UI/NavChevronButton.svelte';
 
     export let slides = [];
     export let label = 'Screenshots';
-    // Slide shown first (0-based); clamped to the available slides.
     export let initialSlide = 0;
 
     const IMAGE_WIDTH = 1040;
@@ -67,24 +67,22 @@
             </div>
 
             {#if slides.length > 1}
-                <button
-                    type="button"
-                    class="slider-button slider-button-prev"
-                    aria-label="Previous"
-                    disabled={current === 0}
-                    on:click={() => scrollToSlide(current - 1)}
-                >
-                    <span aria-hidden="true">←</span>
-                </button>
-                <button
-                    type="button"
-                    class="slider-button slider-button-next"
-                    aria-label="Next"
-                    disabled={current === slides.length - 1}
-                    on:click={() => scrollToSlide(current + 1)}
-                >
-                    <span aria-hidden="true">→</span>
-                </button>
+                <div class="slider-nav-slot slider-nav-prev">
+                    <NavChevronButton
+                        direction="prev"
+                        ariaLabel="Previous"
+                        disabled={current === 0}
+                        on:click={() => scrollToSlide(current - 1)}
+                    />
+                </div>
+                <div class="slider-nav-slot slider-nav-next">
+                    <NavChevronButton
+                        direction="next"
+                        ariaLabel="Next"
+                        disabled={current === slides.length - 1}
+                        on:click={() => scrollToSlide(current + 1)}
+                    />
+                </div>
             {/if}
         </div>
 
@@ -143,71 +141,32 @@
         margin-top: 0.25rem;
     }
 
-    .slider-button {
+    .slider-nav-slot {
         position: absolute;
         top: 44%;
         z-index: 20;
-        width: 3.5rem;
-        height: 3.5rem;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-        border-radius: 9999px;
-        background: #ffffff;
-        color: #111827;
-        font-size: 1.25rem;
-        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
         transform: translateY(-50%);
-        transition: transform 150ms ease, box-shadow 150ms ease;
     }
 
-    .slider-button-prev {
+    .slider-nav-prev {
         left: 0.5rem;
     }
 
-    .slider-button-next {
+    .slider-nav-next {
         right: 0.5rem;
-    }
-
-    .slider-button:hover:not(:disabled) {
-        transform: translateY(-50%) scale(1.06);
     }
 
     /* Desktop: half on / half off the left and right edges of the 91% image. */
     @media (min-width: 768px) {
-        .slider-button-prev {
+        .slider-nav-prev {
             left: 4.5%;
             transform: translate(-50%, -50%);
         }
 
-        .slider-button-next {
+        .slider-nav-next {
             right: 4.5%;
             transform: translate(50%, -50%);
         }
-
-        .slider-button-prev:hover:not(:disabled) {
-            transform: translate(-50%, -50%) scale(1.06);
-        }
-
-        .slider-button-next:hover:not(:disabled) {
-            transform: translate(50%, -50%) scale(1.06);
-        }
-    }
-
-    .slider-button:focus-visible {
-        outline: 2px solid #facc15;
-        outline-offset: 2px;
-    }
-
-    .slider-button:disabled {
-        opacity: 0.4;
-        cursor: not-allowed;
-    }
-
-    :global(.dark) .slider-button {
-        background: #0e1e30;
-        color: #ffffff;
     }
 
     .slider-dot {
@@ -233,7 +192,6 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-        .slider-button,
         .slider-dot {
             transition: none;
         }

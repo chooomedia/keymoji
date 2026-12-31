@@ -1,0 +1,10 @@
+{
+  "hero": {
+    "breadcrumbHome": "Bar",
+    "breadcrumbCurrent": "Entropy Calculator",
+    "heading": "Password Entropy & Compatibility Calculator",
+    "lead": "Check bit strength, UTF-16 maxlength, and 72-byte bcrypt limits locally. Zero network calls.",
+    "primaryCta": "Generate Password",
+    "secondaryCta": "Get Extension"
+  }
+}

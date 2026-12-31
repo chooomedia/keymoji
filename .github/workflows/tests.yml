@@ -164,16 +164,20 @@ jobs:
         # Buttons, Home-Bento, 56x56-Logos, Full-Width-CtaBanner, Slider-Lift) -
         # visuell abgenommen am 31.12.2026;
         # 33034a9 ("Try the extension" kürzer -> beide 56px-Buttons im Home-CTA
-        # passen auf 768/1280 in eine Zeile, -68px Höhe auf /).
+        # passen auf 768/1280 in eine Zeile, -68px Höhe auf /);
+        # ee8f581 (v0.8.6: Goldener-Schnitt-Blog-Heroes, Fixed-Left-TOC,
+        # E-E-A-T-Blöcke, kompakter Footer in FixedMenu, Christopher-LinkedIn-
+        # Verlinkung, Home-Marquee-Reihenfolge & /entropy/ in 15 Sprachen) -
+        # visuell lokal abgenommen am 31.12.2026.
         steps:
             - name: Checkout head
               uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-            - name: Checkout reference tree (baseline 33034a9)
+            - name: Checkout reference tree (baseline ee8f581)
               # actions/checkout löst rohe SHAs nicht auf (Branch/Tag-Check);
               # daher direkter Fetch des Voll-SHA plus Worktree.
               run: |
-                git fetch --depth=1 origin 33034a97e62db544dd0ad3fd45019e98806ad64d
+                git fetch --depth=1 origin ee8f581ce13f50f96f38b0870b73b466a1dced63
                 git worktree add ref-tree FETCH_HEAD
 
             - name: Setup Node.js

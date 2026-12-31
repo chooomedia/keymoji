@@ -313,12 +313,15 @@ function extensionPageGraph(extensionData, lang = 'en') {
     return { '@context': 'https://schema.org', '@graph': graph };
 }
 
-function entropyCalculatorGraph(entropyData) {
-    const canonicalUrl = `${BASE_URL}/entropy/`;
+function entropyCalculatorGraph(entropyData, lang = 'en') {
+    const isIndexedNonEn = lang && lang !== 'en' && lang !== 'tlh' && lang !== 'sjn';
+    const prefix = isIndexedNonEn ? `/${lang}` : '';
+    const homeUrl = prefix ? `${BASE_URL}${prefix}/` : `${BASE_URL}/`;
+    const canonicalUrl = `${BASE_URL}${prefix}/entropy/`;
     const graph = [
         stripContext({
             '@type': 'WebApplication',
-            '@id': `${BASE_URL}/entropy/#webapp`,
+            '@id': `${canonicalUrl}#webapp`,
             name: entropyData.hero.heading,
             url: canonicalUrl,
             description: entropyData.definition,
@@ -326,7 +329,7 @@ function entropyCalculatorGraph(entropyData) {
             operatingSystem: 'Web',
             browserRequirements: 'Requires JavaScript',
             isAccessibleForFree: true,
-            inLanguage: 'en',
+            inLanguage: lang || 'en',
             offers: {
                 '@type': 'Offer',
                 price: '0',
@@ -348,13 +351,13 @@ function entropyCalculatorGraph(entropyData) {
         }),
         stripContext(
             breadcrumbList([
-                { name: 'Home', url: `${BASE_URL}/` },
+                { name: entropyData.hero.breadcrumbHome || 'Home', url: homeUrl },
                 { name: entropyData.hero.heading, url: canonicalUrl }
             ])
         )
     ];
     if (Array.isArray(entropyData.faq) && entropyData.faq.length > 0) {
-        graph.push(stripContext(faqPage(entropyData.faq, 'en')));
+        graph.push(stripContext(faqPage(entropyData.faq, lang || 'en')));
     }
     return { '@context': 'https://schema.org', '@graph': graph };
 }

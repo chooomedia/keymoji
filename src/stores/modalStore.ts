@@ -40,8 +40,11 @@ export interface ModalData {
     }>;
     primaryButton?: {
         text: string;
+        emoji?: string;
+        size?: 'sm' | 'md' | 'menu' | 'lg';
         action: (target?: unknown) => void;
     };
+    persistent?: boolean;
     secondaryButton?: {
         text: string;
         action: () => void;

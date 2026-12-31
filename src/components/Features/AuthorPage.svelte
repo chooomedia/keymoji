@@ -9,6 +9,7 @@
     import { setPageMeta } from '../../stores/seoStore';
     import PageLayout from '../Layout/PageLayout.svelte';
     import AuthorAvatar from '../UI/AuthorAvatar.svelte';
+    import AuthorLinkedInLink from '../UI/AuthorLinkedInLink.svelte';
     import CtaBanner from './Shared/CtaBanner.svelte';
     import { AUTHOR } from '../../data/author';
     import { BLOG_CTA } from '../../data/blogCta';
@@ -25,11 +26,20 @@
     });
 </script>
 
-<!-- Intro wie /contact: Avatar (before-header), H1 = Name, Unterzeile = Rolle.
+<!-- Intro wie /contact: Avatar (before-header), H1 = Name (+ LinkedIn-Icon), Unterzeile = Rolle.
      Bio folgt einmal im Inhalt, ohne Wiederholung von Name, Foto oder Bio. -->
-<PageLayout pageTitle={AUTHOR.name} pageDescription={AUTHOR.jobTitle}>
+<PageLayout>
     <div slot="before-header" class="flex justify-center">
         <AuthorAvatar />
+    </div>
+
+    <div slot="header" class="w-11/12 md:w-27 flex flex-wrap justify-center" role="banner">
+        <h1 class="md:text-3xl text-xl font-semibold dark:text-white mb-2 text-center w-full">
+            <AuthorLinkedInLink label={AUTHOR.name} />
+        </h1>
+        <p class="dark:text-gray-400 text-center w-full leading-relaxed text-gray">
+            {AUTHOR.jobTitle}
+        </p>
     </div>
 
     <article class="max-w-3xl mx-auto px-4 py-8">
@@ -53,14 +63,10 @@
                 <Link to="/blog/" class="text-yellow-800 dark:text-yellow-400 hover:underline">Read the blog</Link>
             </p>
             <p>
-                <a
-                    href={AUTHOR.linkedin}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="text-yellow-800 dark:text-yellow-400 hover:underline"
-                >
-                    LinkedIn profile
-                </a>
+                <AuthorLinkedInLink
+                    label="LinkedIn profile"
+                    extraClass="text-yellow-800 dark:text-yellow-400 hover:underline"
+                />
             </p>
         </nav>
 

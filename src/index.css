@@ -18,6 +18,7 @@
 :root {
     --km-prose-body: #343a40; /* aubergine-700 */
     --km-prose-heading: #0e1e30; /* aubergine-900 */
+    --km-prose-strong: #0e1e30; /* aubergine-900 */
     --km-prose-link: #a16207; /* yellow-700 */
     --km-prose-link-hover: #854d0e; /* yellow-800 */
     --km-prose-code: #253852; /* aubergine-800 */
@@ -27,6 +28,7 @@
 html.dark {
     --km-prose-body: #e9ecef; /* aubergine-100 */
     --km-prose-heading: #f8f9fa; /* aubergine-50 */
+    --km-prose-strong: #fb923c; /* orange-400: 7.44:1 on aubergine-900, 5.25:1 on aubergine-800 */
     --km-prose-link: #facc15; /* yellow-400 */
     --km-prose-link-hover: #fde047; /* yellow-300 */
     --km-prose-code: #f8f9fa; /* aubergine-50 */
@@ -46,12 +48,36 @@ html.dark {
     color: var(--km-prose-heading);
 }
 
+.prose h2[id],
+.prose h3[id],
+.prose h4[id] {
+    scroll-margin-top: 7.5rem;
+}
+
+.prose strong,
+.prose b {
+    color: var(--km-prose-strong);
+}
+
 .prose a {
     color: var(--km-prose-link);
+    overflow-wrap: anywhere;
+    word-break: break-word;
 }
 
 .prose a:hover {
     color: var(--km-prose-link-hover);
+}
+
+.prose a.km-external-link::after {
+    content: '↗';
+    display: inline-block;
+    margin-left: 0.22em;
+    font-size: 0.8em;
+    line-height: 1;
+    text-decoration: none;
+    vertical-align: 0.06em;
+    opacity: 0.85;
 }
 
 .prose code {
@@ -61,6 +87,156 @@ html.dark {
 .prose blockquote,
 .prose figure figcaption {
     color: var(--km-prose-quote);
+}
+
+/* Blog E-E-A-T-S blocks (Cookielier-inspired, Keymoji look & feel). */
+.prose .km-tldr {
+    margin: 1.5rem 0 2rem;
+    padding: 1.25rem 1.35rem;
+    border-radius: 1.25rem;
+    border: 1px solid rgba(234, 179, 8, 0.45);
+    border-left: 4px solid #eab308;
+    background: rgba(254, 249, 195, 0.42);
+}
+
+html.dark .prose .km-tldr {
+    border-color: rgba(251, 146, 60, 0.4);
+    border-left-color: #fb923c;
+    background: rgba(14, 30, 48, 0.85);
+}
+
+.prose .km-tldr-label,
+.prose .km-callout-label {
+    margin: 0 0 0.45rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #a16207;
+}
+
+html.dark .prose .km-tldr-label,
+html.dark .prose .km-callout-label {
+    color: #fb923c;
+}
+
+.prose .km-tldr > :last-child,
+.prose .km-callout > :last-child {
+    margin-bottom: 0;
+}
+
+.prose .km-callout {
+    margin: 1.5rem 0;
+    padding: 1.1rem 1.25rem;
+    border-radius: 1.25rem;
+    border: 1px solid rgba(37, 56, 82, 0.16);
+    border-left: 4px solid #253852;
+    background: rgba(255, 255, 255, 0.78);
+}
+
+html.dark .prose .km-callout {
+    border-color: rgba(255, 255, 255, 0.12);
+    border-left-color: #facc15;
+    background: rgba(14, 30, 48, 0.72);
+}
+
+.prose .km-callout-warning {
+    border-left-color: #ea580c;
+    background: rgba(255, 237, 213, 0.55);
+}
+
+html.dark .prose .km-callout-warning {
+    border-left-color: #fb923c;
+    background: rgba(124, 45, 18, 0.28);
+}
+
+.prose .km-callout-tip {
+    border-left-color: #16a34a;
+    background: rgba(240, 253, 244, 0.65);
+}
+
+html.dark .prose .km-callout-tip {
+    border-left-color: #4ade80;
+    background: rgba(20, 83, 45, 0.26);
+}
+
+.prose .km-faq {
+    margin-top: 2rem;
+}
+
+.prose .km-faq-item {
+    border-top: 1px solid rgba(37, 56, 82, 0.16);
+    padding: 0.2rem 0;
+}
+
+.prose .km-faq-item:last-of-type {
+    border-bottom: 1px solid rgba(37, 56, 82, 0.16);
+}
+
+html.dark .prose .km-faq-item,
+html.dark .prose .km-faq-item:last-of-type {
+    border-color: rgba(255, 255, 255, 0.14);
+}
+
+.prose .km-faq-item summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.9rem 0;
+    cursor: pointer;
+    list-style: none;
+    font-weight: 600;
+    color: var(--km-prose-heading);
+}
+
+.prose .km-faq-item summary::-webkit-details-marker {
+    display: none;
+}
+
+.prose .km-faq-item summary h3 {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.45;
+    font-weight: 600;
+    color: inherit;
+}
+
+.prose .km-faq-item summary::after {
+    content: '+';
+    flex-shrink: 0;
+    width: 1.6rem;
+    height: 1.6rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    background: rgba(234, 179, 8, 0.18);
+    color: #854d0e;
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+html.dark .prose .km-faq-item summary::after {
+    background: rgba(251, 146, 60, 0.18);
+    color: #fb923c;
+}
+
+.prose .km-faq-item[open] summary::after {
+    content: '−';
+}
+
+.prose .km-faq-body {
+    padding: 0 0 1rem;
+}
+
+.prose .km-faq-body > :first-child {
+    margin-top: 0;
+}
+
+.prose .km-faq-body > :last-child {
+    margin-bottom: 0;
 }
 
 /* Enhanced Hieroglyphic Background Animation - Apple/Airbnb Performance Style */
@@ -117,6 +293,21 @@ button:disabled {
 /* Circular 56px icon-only button (.cursor/rules/ui-buttons.mdc). */
 .icon-button-56 {
     @apply inline-flex items-center justify-center flex-shrink-0 w-14 h-14 p-0 rounded-full transition-all focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:ring-offset-2;
+}
+
+/* Shared 56px circular chevron navigation button (Blog Prev/Next + Extension slider). */
+.nav-chevron-btn {
+    @apply icon-button-56 border-4 border-creme-500 dark:border-aubergine-800 bg-powder-300 dark:bg-aubergine-900 text-gray-900 dark:text-white shadow-lg transform hover:scale-105 focus:scale-105;
+}
+
+.nav-chevron-btn:active:not(:disabled) {
+    transform: scale(0.95);
+}
+
+.nav-chevron-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
 }
 
 /* Blog pages (PageLayout variant="blog"): list and post end flush with the

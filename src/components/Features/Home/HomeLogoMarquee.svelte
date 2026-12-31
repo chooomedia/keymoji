@@ -9,10 +9,11 @@
     export let copy;
     // Heading id, unique per page (homepage and /extension/ both use this).
     export let id = 'home-providers-heading';
+    export let sectionClass = '';
 </script>
 
 {#if EMOJI_PASSWORD_SITES.length > 0}
-    <HomeSection {id} heading={copy.heading} lead={copy.lead}>
+    <HomeSection {id} heading={copy.heading} lead={copy.lead} leadPosition="bottom" {sectionClass}>
         <div class="marquee relative overflow-hidden">
             <div class="marquee-track flex w-max">
                 {#each [0, 1] as copyIndex (copyIndex)}
