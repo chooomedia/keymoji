@@ -15,7 +15,7 @@
     } from '../utils/entropyCalculator';
 
     let activeFormat = 'emoji';
-    let length = 6;
+    let length = 9;
     let asciiCharset = 'printable';
     let includeTwoDigits = true;
 
@@ -23,6 +23,28 @@
     let revealSample = false;
     let activeTrustIndex = null;
     let showPresets = false;
+    let comparatorInteracting = false;
+    let inspectorInteracting = false;
+    let comparatorTimer = null;
+    let inspectorTimer = null;
+
+    function pulseComparator() {
+        comparatorInteracting = true;
+        if (comparatorTimer) clearTimeout(comparatorTimer);
+        comparatorTimer = setTimeout(() => {
+            comparatorInteracting = false;
+            comparatorTimer = null;
+        }, 1400);
+    }
+
+    function pulseInspector() {
+        inspectorInteracting = true;
+        if (inspectorTimer) clearTimeout(inspectorTimer);
+        inspectorTimer = setTimeout(() => {
+            inspectorInteracting = false;
+            inspectorTimer = null;
+        }, 1400);
+    }
 
     const TRUST_ITEMS = [
         { icon: '🔒', short: '100% local', detail: '100% local in your browser (Web Crypto math)' },
@@ -89,10 +111,11 @@
 
     function selectFormat(nextFormat) {
         activeFormat = nextFormat;
-        if (nextFormat === 'emoji') length = 6;
+        if (nextFormat === 'emoji') length = 9;
         else if (nextFormat === 'xkcd') length = 5;
         else if (nextFormat === 'passphrase-256') length = 4;
         else length = 16;
+        pulseComparator();
     }
 
     function applyPreset(preset) {
@@ -104,15 +127,18 @@
         if (preset.format === 'ascii') {
             asciiCharset = 'printable';
         }
+        pulseComparator();
     }
 
     function clearSample() {
         sampleInput = '';
         revealSample = false;
+        pulseInspector();
     }
 
     function handleSampleInput(event) {
         sampleInput = event.currentTarget.value;
+        pulseInspector();
     }
 
     function handleSampleBlur() {
@@ -144,6 +170,8 @@
     onDestroy(() => {
         sampleInput = '';
         revealSample = false;
+        if (comparatorTimer) clearTimeout(comparatorTimer);
+        if (inspectorTimer) clearTimeout(inspectorTimer);
     });
 </script>
 
@@ -192,7 +220,7 @@
                                 on:blur={() => (activeTrustIndex = null)}
                                 on:click={() => (activeTrustIndex = activeTrustIndex === index ? null : index)}
                             >
-                                <span aria-hidden="true" class="text-base leading-none">{item.icon}</span>
+                                <span aria-hidden="true" class="text-xl leading-none">{item.icon}</span>
                             </button>
                         </li>
                     {/each}
@@ -217,7 +245,8 @@
         <!-- Mode 1: Format & XKCD Comparator using AccountManager's ModularInput -->
         <div
             aria-labelledby="entropy-comparator-heading"
-            class="feature-frame min-w-0 p-5 md:p-6 space-y-4 shadow-xl"
+            class="feature-frame feature-frame-interactive min-w-0 p-5 md:p-6 space-y-4 shadow-xl"
+            class:is-interacting={comparatorInteracting}
         >
             <div class="flex items-center justify-between gap-2">
                 <h2
@@ -275,7 +304,10 @@
                     config={lengthRangeConfig}
                     currentLanguage="en"
                     currentValue={length}
-                    onValueChange={val => (length = Number(val))}
+                    onValueChange={val => {
+                        length = Number(val);
+                        pulseComparator();
+                    }}
                 />
 
                 {#if activeFormat === 'ascii'}
@@ -283,7 +315,10 @@
                         config={CHARSET_SELECT_CONFIG}
                         currentLanguage="en"
                         currentValue={asciiCharset}
-                        onValueChange={val => (asciiCharset = val)}
+                        onValueChange={val => {
+                            asciiCharset = val;
+                            pulseComparator();
+                        }}
                     />
                 {/if}
 
@@ -292,7 +327,10 @@
                         config={TWO_DIGIT_TOGGLE_CONFIG}
                         currentLanguage="en"
                         currentValue={includeTwoDigits}
-                        onValueChange={val => (includeTwoDigits = Boolean(val))}
+                        onValueChange={val => {
+                            includeTwoDigits = Boolean(val);
+                            pulseComparator();
+                        }}
                     />
                 {/if}
             </div>
@@ -341,7 +379,11 @@
 
     <div slot="after-content" class="w-full max-w-5xl mx-auto mt-8 space-y-8 text-left">
         <!-- Mode 2: Browser-Window Mockup for UTF-16 & bcrypt Compatibility Check -->
-        <section aria-labelledby="entropy-inspector-heading" class="feature-frame overflow-hidden shadow-xl">
+        <section
+            aria-labelledby="entropy-inspector-heading"
+            class="feature-frame feature-frame-interactive overflow-hidden shadow-xl"
+            class:is-interacting={inspectorInteracting}
+        >
             <!-- Simulated Browser Chrome -->
             <div class="browser-chrome px-4 py-3 flex items-center justify-between gap-3 border-b border-gray-200 dark:border-gray-700">
                 <div class="flex items-center gap-2 flex-shrink-0" aria-hidden="true">
@@ -384,7 +426,7 @@
                         autocorrect="off"
                         autocapitalize="off"
                         spellcheck="false"
-                        placeholder="e.g. Cedar-Lantern-River42 or 🔑🔥✨🚀🌟🎯"
+                        placeholder="e.g. Cedar-Lantern-River42 or 🔑🔥✨🚀🌟🎯🔒🍀🌙"
                         class="flex-1 min-w-0 h-14 rounded-input border border-gray-light dark:border-aubergine-700 bg-white dark:bg-aubergine-900 text-gray-900 dark:text-white px-4 text-sm transition-all duration-200 focus:outline-none focus:ring-1 focus:ring-yellow-50 focus:border-transparent"
                     />
                     <button
@@ -512,7 +554,7 @@
 </PageLayout>
 
 <style>
-    /* Overlapping white circular trust badges with no default border. */
+    /* Overlapping white circular trust badges matching .browser-avatar on /extension/. */
     .trust-avatar {
         width: 2.5rem;
         height: 2.5rem;
@@ -521,10 +563,14 @@
         justify-content: center;
         border-radius: 9999px;
         background: #ffffff;
-        border: 0;
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+        border: 2px solid #fefefa;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
         position: relative;
         transition: transform 150ms ease, box-shadow 150ms ease, z-index 150ms ease;
+    }
+
+    :global(.dark) .trust-avatar {
+        border-color: #0e1e30;
     }
 
     .trust-avatar:hover,

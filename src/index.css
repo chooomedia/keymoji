@@ -171,20 +171,51 @@ button:disabled {
 /* Featured card with a golden gradient border: card fill on the padding box,
    gradient on the border box. --card-fill is reused by overlays. Used by the
    homepage privacy bento and the /extension/ feature bento. */
+@property --km-border-angle {
+    syntax: '<angle>';
+    initial-value: 135deg;
+    inherits: false;
+}
+
+@keyframes km-border-clockwise {
+    from {
+        --km-border-angle: 135deg;
+    }
+    to {
+        --km-border-angle: 495deg;
+    }
+}
+
 .feature-frame {
     --card-fill: #ffffff;
+    --km-border-angle: 135deg;
     border: 4px solid transparent;
     border-radius: theme('borderRadius.card');
     background:
         linear-gradient(var(--card-fill), var(--card-fill)) padding-box,
-        linear-gradient(135deg, #facc15, rgba(250, 204, 21, 0.15) 45%, #d0d0d0) border-box;
+        linear-gradient(var(--km-border-angle), #facc15, rgba(250, 204, 21, 0.15) 45%, #d0d0d0) border-box;
 }
 
 .dark .feature-frame {
     --card-fill: #0e1e30;
     background:
         linear-gradient(var(--card-fill), var(--card-fill)) padding-box,
-        linear-gradient(135deg, #eab308, rgba(234, 179, 8, 0.12) 45%, #253852) border-box;
+        linear-gradient(var(--km-border-angle), #eab308, rgba(234, 179, 8, 0.12) 45%, #253852) border-box;
+}
+
+/* Smooth clockwise golden border sweep on user interaction (UX/UI highlight). */
+.feature-frame-interactive:hover,
+.feature-frame-interactive:focus-within,
+.feature-frame-interactive.is-interacting {
+    animation: km-border-clockwise 3.2s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .feature-frame-interactive:hover,
+    .feature-frame-interactive:focus-within,
+    .feature-frame-interactive.is-interacting {
+        animation: none;
+    }
 }
 
 /* Background illustration for a card: set --card-image inline. The picture
