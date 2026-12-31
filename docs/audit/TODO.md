@@ -206,9 +206,8 @@ Regeln für Code-Aufgaben:
 - [x] **T16 Extension-Rechte einschränken** (v0.2.0, 26.12.2026)
   - `web_accessible_resources` komplett entfernt (SVG-Logo inline im geschlossenen Shadow DOM); `activeTab` für Hostname-only-Vorgaben im Popup ergänzt; Firefox `data_collection_permissions.required: ["none"]` beibehalten; Store-Review-Begründung in `docs/EXTENSION_PUBLISHING.md` aktualisiert.
   - Aufwand: M.
-- [ ] **T17 Logs reduzieren** (Branch `chore/log-hygiene`)
-  - Env-URLs nur in Development (`src/config/api.js`), Prompt- und Antworttexte entfernen (`storyModeAI.ts`).
-  - Akzeptanz: Produktionskonsole enthält keine Endpunkte oder Inhalte.
+- [x] **T17 Logs reduzieren** (erledigt 31.12.2026, `chore/log-hygiene-t17`)
+  - Env-URLs nur noch in Development (`src/config/api.js`, inkl. Entfernung des falschen Prod-`VITE_N8N_URL`-Fehlers); Prompt-, Header- und Antworttext-Logs in `src/utils/storyModeAI.ts` über `devLog`/`devWarn` gekapselt.
   - Aufwand: S.
 - [ ] **T18 Kontaktformular begrenzen** (Backend und Frontend, Branch `sec/contact-rate-limit`)
   - Rate-Limit pro IP, Turnstile in `src/routes/ContactForm.svelte:170` und `keymoji-backend/api/contact.js:119`.
@@ -228,11 +227,8 @@ Regeln für Code-Aufgaben:
   - Akzeptanz: jede HTML-Seite enthält den Block genau einmal, Metadaten bleiben vollständig.
   - Stand 15.12.2026: erledigt. PR #30 erzeugt statische Seiten aus einer einzigen Vorlage und entfernt den `append-only meta prerender`-Schritt. Der Live-Check am 15.12.2026 zeigt keinen doppelten Block mehr, genau ein `meta name="description"`.
   - Aufwand: S.
-- [ ] **T25 Alte Chunks gegen das Build-Manifest aufräumen**
-  - 114 nicht mehr referenzierte Dateien im Webroot, 20 CSS und 94 JS, zusammen etwa 9,68 MB, dazu der Altbestand aus 2025.
-  - Abgleich gegen das Manifest des aktuellen Builds, danach verschieben statt löschen.
-  - Nicht Teil von T09, eigener Schritt nach dem Deploy.
-  - Akzeptanz: Webroot enthält nur noch Dateien, die das aktuelle Build referenziert, plus `.htaccess` und `social-preview.php`.
+- [x] **T25 Alte Chunks gegen das Build-Manifest aufräumen** (erledigt 31.12.2026)
+  - Abgleich auf `kmoji` direkt gegen Live-`runtime.6d5c6619.js`, `index.html` und `sw.js`: **113 verwaiste Alt-Chunks** (`97` JS + `16` CSS = `9,47 MB`) per `mv` (kein `rm`) nach `/www/htdocs/w01f8f03/keymoji-archive-t25-2026-12-31/static/{js,css}` archiviert; Webroot `/static` jetzt `2,2 MB` (`73` aktive Dateien), alle Live-Seiten, 18/18 Entry-Assets und Lazy-Chunks `200 OK`.
   - Aufwand: S.
 - [x] **T26 Rollout-Reihenfolge Frontend vor Backend-Token-Pflicht**
   - Erst das Frontend mit Session-Token ausliefern (`3a11c77`, PR #17), dann im Backend 401/403 erzwingen (C4, Deployment `gpp0bm8gg`).
@@ -311,8 +307,8 @@ Roadmap-Position: A, B, 1b und L sind erledigt und live. In Arbeit ist die Loade
   - Live-Zeile 175: Inline-Skript mit `window.__CF$cv$params`, nach dem Build injiziert, nicht hashbar. Entscheidung: Cloudflare-Injection im Dashboard abschalten oder dokumentierte Ausnahme.
 - [x] **S3 `font-src` in der CSP** (26.12.2026)
   - `font-src 'self' https://cdn.jsdelivr.net` in `deploy/htaccess.conf` ergänzt und durch Unit-Test in `scripts/lib/csp-inline-hash.test.js` abgesichert.
-- [ ] **S4 Permissions-Policy begrenzen**
-  - Quelle `deploy/htaccess.conf:74`. Warnliste der beanstandeten Features erst sammeln (der Punkt ist unbestätigt), dann auf genutzte, verbreitete Features reduzieren.
+- [x] **S4 Permissions-Policy begrenzen** (verifiziert 31.12.2026)
+  - `deploy/htaccess.conf:77` setzt bereits `Header set Permissions-Policy "geolocation=(), microphone=(), camera=(), payment=()"` (ohne unbestätigte/deprecated Features).
 
 ### Extern (CM)
 

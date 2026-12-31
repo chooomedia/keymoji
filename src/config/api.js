@@ -4,6 +4,11 @@
 // SECURITY: URLs can be overridden via environment variables to avoid exposing
 // internal endpoints in the public repository.
 
+const isLocalDev = () =>
+    typeof window !== 'undefined' &&
+    (window.location.hostname === 'localhost' ||
+        window.location.hostname === '127.0.0.1');
+
 // Get API URL from environment or use default
 // Priority: VITE_API_URL (env) > default
 // SECURITY: Always set VITE_API_URL in production via environment variables!
@@ -26,13 +31,12 @@ const getApiUrl = () => {
         // Remove any remaining quotes
         cleanedUrl = cleanedUrl.replace(/["']/g, '');
 
-        // Debug: Log cleaning process
-        console.log('🔍 [Config] VITE_API_URL cleaning:', {
-            original: envUrl,
-            cleaned: cleanedUrl,
-            length: cleanedUrl.length,
-            isEmpty: !cleanedUrl || cleanedUrl.length === 0
-        });
+        if (isLocalDev()) {
+            console.log('🔍 [Config] VITE_API_URL cleaning:', {
+                length: cleanedUrl.length,
+                isEmpty: !cleanedUrl || cleanedUrl.length === 0
+            });
+        }
 
         // Check if URL is empty or just quotes after cleaning
         // IMPORTANT: Must check length AFTER cleaning, not before
@@ -49,19 +53,16 @@ const getApiUrl = () => {
             ) {
                 // Valid URL - remove trailing slash if present
                 const finalUrl = cleanedUrl.replace(/\/$/, '');
-                console.log(
-                    '✅ [Config] Using VITE_API_URL from environment:',
-                    finalUrl.substring(0, 30) + '...'
-                );
+                if (isLocalDev()) {
+                    console.log('✅ [Config] Using VITE_API_URL from environment');
+                }
                 return finalUrl;
-            } else {
+            } else if (isLocalDev()) {
                 console.warn(
-                    '⚠️ [Config] Invalid VITE_API_URL format (must start with http:// or https://):',
-                    cleanedUrl.substring(0, 50)
+                    '⚠️ [Config] Invalid VITE_API_URL format (must start with http:// or https://)'
                 );
             }
-        } else {
-            // Empty or invalid - fall through to default
+        } else if (isLocalDev()) {
             console.log(
                 'ℹ️ [Config] VITE_API_URL is empty or invalid after cleaning, using fallback'
             );
@@ -69,11 +70,7 @@ const getApiUrl = () => {
     }
 
     // Fallback for development (should be overridden via env vars)
-    if (
-        typeof window !== 'undefined' &&
-        (window.location.hostname === 'localhost' ||
-            window.location.hostname === '127.0.0.1')
-    ) {
+    if (isLocalDev()) {
         console.warn(
             '⚠️ [SECURITY] VITE_API_URL not set. Using default fallback. Set VITE_API_URL in .env.local for security.'
         );
@@ -84,12 +81,7 @@ const getApiUrl = () => {
 
 const API_URL = getApiUrl();
 
-// Debug: Log API URL (without exposing full URL in production)
-if (
-    typeof window !== 'undefined' &&
-    (window.location.hostname === 'localhost' ||
-        window.location.hostname === '127.0.0.1')
-) {
+if (isLocalDev()) {
     console.log('🔗 [Config] API_URL:', API_URL);
 }
 
@@ -115,13 +107,12 @@ const getN8NUrl = () => {
         // Remove any remaining quotes
         cleanedUrl = cleanedUrl.replace(/["']/g, '');
 
-        // Debug: Log cleaning process
-        console.log('🔍 [Config] VITE_N8N_URL cleaning:', {
-            original: envUrl,
-            cleaned: cleanedUrl,
-            length: cleanedUrl.length,
-            isEmpty: !cleanedUrl || cleanedUrl.length === 0
-        });
+        if (isLocalDev()) {
+            console.log('🔍 [Config] VITE_N8N_URL cleaning:', {
+                length: cleanedUrl.length,
+                isEmpty: !cleanedUrl || cleanedUrl.length === 0
+            });
+        }
 
         // Check if URL is empty or just quotes after cleaning
         // IMPORTANT: Must check length AFTER cleaning, not before
@@ -138,35 +129,29 @@ const getN8NUrl = () => {
             ) {
                 // Valid URL - remove trailing slash if present
                 const finalUrl = cleanedUrl.replace(/\/$/, '');
-                console.log(
-                    '✅ [Config] Using VITE_N8N_URL from environment:',
-                    finalUrl.substring(0, 30) + '...'
-                );
+                if (isLocalDev()) {
+                    console.log('✅ [Config] Using VITE_N8N_URL from environment');
+                }
                 return finalUrl;
-            } else {
+            } else if (isLocalDev()) {
                 console.warn(
-                    '⚠️ [Config] Invalid VITE_N8N_URL format (must start with http:// or https://):',
-                    cleanedUrl.substring(0, 50)
+                    '⚠️ [Config] Invalid VITE_N8N_URL format (must start with http:// or https://)'
                 );
             }
-        } else {
-            // Empty or invalid - fall through to default
+        } else if (isLocalDev()) {
             console.log(
                 'ℹ️ [Config] VITE_N8N_URL is empty or invalid after cleaning, using fallback'
             );
         }
     }
 
-    // Dev-only: show once per session, not on every call
-    if (typeof window !== 'undefined') {
-        const isDev = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    // Dev-only: show once per session (in production VITE_N8N_URL is intentionally omitted).
+    if (isLocalDev()) {
         const warningKey = 'n8n_url_warning_shown';
         if (!sessionStorage.getItem(warningKey)) {
-            if (isDev) {
-                console.info('ℹ️ [Config] VITE_N8N_URL not set locally — n8n-dependent features use Vercel proxy (VITE_API_URL). Add VITE_N8N_URL to .env.local only if needed.');
-            } else {
-                console.error('❌ [SECURITY] VITE_N8N_URL not configured. Set it in Vercel environment variables.');
-            }
+            console.info(
+                'ℹ️ [Config] VITE_N8N_URL not set locally — n8n-dependent features use Vercel proxy (VITE_API_URL). Add VITE_N8N_URL to .env.local only if needed.'
+            );
             sessionStorage.setItem(warningKey, 'true');
         }
     }
@@ -182,12 +167,7 @@ const getN8NUrlDynamic = () => {
     return url;
 };
 
-// Debug: Log N8N URL (without exposing full URL in production)
-if (
-    typeof window !== 'undefined' &&
-    (window.location.hostname === 'localhost' ||
-        window.location.hostname === '127.0.0.1')
-) {
+if (isLocalDev()) {
     const debugUrl = getN8NUrlDynamic();
     console.log('🔗 [Config] N8N_URL:', debugUrl);
 }
