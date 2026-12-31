@@ -173,7 +173,7 @@
     "cta": {
         "heading": "Try Keymoji now",
         "body": "No install needed: generate your first emoji password in the web app.",
-        "button": "Open the web generator"
+        "button": "Try web generator"
     },
     "downloadPath": "/downloads/extension/",
     "providersSection": {
