@@ -57,9 +57,7 @@ jobs:
             - name: Install dependencies
               run: npm ci --legacy-peer-deps
 
-            # Eingeführt 29.12.2026 mit 133 Fehlern und 155 Warnungen im
-            # Bestand. Bis die abgebaut sind, meldet der Job nur (step-level
-            # continue-on-error); danach wird er blockierend.
+            # Blockierendes ESLint-Gate (0 Fehler im Bestand, Pflicht-Check im Ruleset).
             - name: ESLint
               run: npm run lint
 
