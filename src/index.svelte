@@ -4,7 +4,7 @@
     import { currentLanguage } from './stores/contentStore.js'; // modalMessage darkMode
     import { updateSeo } from './stores/seoStore';
     import { navigate } from 'svelte-routing';
-    import { closeModal, isModalVisible } from './stores/modalStore';
+    import { closeModal, isModalVisible, modalData } from './stores/modalStore';
     import { isLoggedIn, currentAccount } from 'stores/appStores';
     import PageLayout from './components/Layout/PageLayout.svelte';
     import EmojiDisplay from './components/Core/EmojiDisplay.svelte';
@@ -16,7 +16,6 @@
     import { initializeSettingsForUser } from './stores/userSettingsStore.js';
     import { testLimitConfiguration, testLimitConsistency } from './utils/test-limits.js';
     import { sendAnalyticsEvent } from 'stores/appStores';
-    import FooterInfo from './widgets/FooterInfo.svelte';
   
     // Debug-Flag - für die Produktion entfernen
     let showDebug = isDebugMode();
@@ -57,8 +56,8 @@
       // Note: setupMagicLinkListener is called once globally, cleanup is handled on page unload
       setupMagicLinkListener();
       
-      // Clean up any modals when arriving at home page
-      if ($isModalVisible) {
+      // Clean up any non-persistent modals when arriving at home page
+      if ($isModalVisible && !$modalData?.persistent) {
         closeModal();
       }
       
@@ -110,7 +109,4 @@
 
     <!-- Wide sections below the generator; FAQ matches the FAQPage JSON-LD -->
     <HomeSections slot="after-content" />
-    
-    <!-- Footer Information Component -->
-    <FooterInfo slot="footer" />
 </PageLayout>
