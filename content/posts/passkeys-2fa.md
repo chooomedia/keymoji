@@ -54,7 +54,7 @@ Prefer passkeys where offered. Where only passwords and 2FA exist, enable 2FA an
 | Password + 2FA (TOTP / hardware key) | Medium to high (hardware keys highest) | Widely available | Pragmatic standard where passkeys are absent |
 | Unique memorable password alone | Low against phishing, high against credential stuffing | Universal | Baseline minimum; pair with 2FA whenever offered |
 
-For services that still rely on passwords alongside 2FA, the [Keymoji Browser Extension](/extension/) generates unique local emoji passwords or ASCII passphrases directly inside password fields without cloud storage.
+For services that still rely on passwords alongside 2FA, the [Keymoji Browser Extension](/extension/) generates unique local emoji passwords or ASCII passphrases directly inside password fields without cloud storage. For the full adoption data and hybrid rollout guide, read [Passkeys vs. Passwords: When You Still Need Both](/blog/passkeys-vs-passwords/).
 
 ## Frequently asked questions
 
