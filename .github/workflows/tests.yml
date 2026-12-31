@@ -175,16 +175,19 @@ jobs:
         # durch neuen Rücklink auf /blog/dinopass-alternative/, Breiten & WCAG AA unverändert);
         # f737f1e (Content-Welle 3: 3 neue Artikel inkl. passkeys-vs-passwords &
         # 2 Alternative-Pages -> /blog/ mit 18 Artikeln, Rücklinks in 3 Pillars,
-        # 0 CSS-/Komponenten-Änderungen).
+        # 0 CSS-/Komponenten-Änderungen);
+        # c0da971 (Blog-Detail & /blog/ Konkav-Fillets, 50/50 Back-Button &
+        # Kategorie-Pills, kompakter zentrierter Blog-CTA, Author-LinkedIn-
+        # Ausnahme auf Meta-Pills & /author/ H1, ModularInput Range-Slider-Fix).
         steps:
             - name: Checkout head
               uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-            - name: Checkout reference tree (baseline f737f1e)
+            - name: Checkout reference tree (baseline c0da971)
               # actions/checkout löst rohe SHAs nicht auf (Branch/Tag-Check);
               # daher direkter Fetch des Voll-SHA plus Worktree.
               run: |
-                git fetch --depth=1 origin f737f1e13302f22e41545d1ca38f21b722ea7d82
+                git fetch --depth=1 origin c0da9710e6bd1d0189035e6bc53e3d2d6b0dc8d6
                 git worktree add ref-tree FETCH_HEAD
 
             - name: Setup Node.js
