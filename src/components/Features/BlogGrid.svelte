@@ -278,32 +278,72 @@
 </script>
 
 <PageLayout {pageTitle} {pageDescription} variant="blog">
-    <!-- Newest Post Featured Image im Goldenen Schnitt (md:w-golden = 700px)
-         direkt über dem content-wrapper, identisch zur Blog-Detail-Ansicht. -->
+    <!-- Prominenter Newest Post vollständig im Goldenen-Schnitt-Hero (md:w-golden = 700px):
+         Top-Bar (26px Pills), lesbarer Text-Overlay über dunklem Gradient-Scrim,
+         unten Like- & Share-Buttons. Im content-wrapper darunter nichts vom prominenten Post. -->
     <div slot="before-content" class="w-full flex justify-center">
         {#if !loading && !error && newestPost}
-            <Link
-                to={getBlogUrl(newestPost.slug)}
-                class="block w-full md:w-golden max-w-full rounded-card shadow-xl overflow-hidden group"
-                aria-label={`Read newest post: ${newestPost.title}`}
+            {@const featuredShareUrl = getBlogShareUrl(newestPost.slug)}
+            {@const featuredShareText = `${newestPost.title} - ${featuredShareUrl}`}
+            <article
+                itemscope
+                itemtype="https://schema.org/BlogPosting"
+                class="blog-hero-featured relative w-full md:w-golden max-w-full rounded-card shadow-xl overflow-hidden group bg-aubergine-900"
             >
-                <BlogPostImage
-                    image={newestPost.image}
-                    title={newestPost.title}
-                    category={newestPost.category}
-                    isFeatured={true}
-                    size="hero"
-                    showCategory={true}
-                    showFeaturedBadge={true}
-                    showMeta={true}
-                    isodate={newestPost.isodate || newestPost.datePublished}
-                    dateModified={newestPost.dateModified}
-                    creator={newestPost.creator}
-                    readingTime={newestPost.readingTime}
-                    linkAuthor={false}
-                    {truncateAuthor}
-                />
-            </Link>
+                <Link
+                    to={getBlogUrl(newestPost.slug)}
+                    class="block relative"
+                    aria-label={`Read newest post: ${newestPost.title}`}
+                >
+                    <BlogPostImage
+                        image={newestPost.image}
+                        title={newestPost.title}
+                        category={newestPost.category}
+                        isFeatured={true}
+                        size="hero"
+                        showCategory={true}
+                        showFeaturedBadge={true}
+                        showMeta={true}
+                        isodate={newestPost.isodate || newestPost.datePublished}
+                        dateModified={newestPost.dateModified}
+                        creator={newestPost.creator}
+                        readingTime={newestPost.readingTime}
+                        linkAuthor={false}
+                        {truncateAuthor}
+                        roundedClass="rounded-none"
+                    />
+
+                    <!-- Readability scrim + overlaid headline & excerpt -->
+                    <div class="blog-hero-scrim absolute inset-0 flex flex-col justify-end p-5 md:p-7">
+                        <h2
+                            itemprop="headline"
+                            class="text-xl sm:text-2xl md:text-3xl font-bold leading-tight text-white group-hover:text-yellow-300 transition-colors"
+                        >
+                            {newestPost.title}
+                        </h2>
+                        {#if newestPost.excerpt}
+                            <p
+                                itemprop="description"
+                                class="blog-hero-excerpt mt-2 text-xs sm:text-sm md:text-base text-gray-100 leading-relaxed"
+                            >
+                                {newestPost.excerpt}
+                            </p>
+                        {/if}
+                    </div>
+                </Link>
+
+                <!-- Bottom action bar directly inside the prominent hero card -->
+                <div class="px-5 py-3 flex justify-between items-center bg-aubergine-950 bg-opacity-95 border-t border-white border-opacity-10">
+                    <BlogLikeButton slug={newestPost.slug} />
+
+                    <ShareButtons
+                        shareUrl={featuredShareUrl}
+                        shareText={featuredShareText}
+                        title={newestPost.title}
+                        showNativeShare={true}
+                    />
+                </div>
+            </article>
         {/if}
     </div>
 {#if loading || isTransitioning}
@@ -450,52 +490,7 @@
                         <BlogPostSkeleton count={4} />
                     </div>
                 {:else}
-                    <!-- Newest Post (prominent, nur auf Seite 1; Hero-Bild liegt im Goldenen Schnitt darüber) -->
-        {#if newestPosts.length > 0}
-                        <div class="w-full space-y-8 mb-8" in:gatedSlide={{ duration: 400, easing: cubicInOut }} out:gatedSlide={{ duration: 300, easing: cubicInOut }}>
-                {#each newestPosts as post (post.slug)}
-                    {@const shareUrl = getBlogShareUrl(post.slug)}
-                    {@const shareText = `${post.title} - ${shareUrl}`}
-
-                    <article
-                        itemscope
-                        itemtype="https://schema.org/BlogPosting"
-                        class="bg-white dark:bg-aubergine-900 rounded-card shadow-md overflow-hidden transform transition-all duration-300 hover:shadow-xl group
-                        w-full"
-                    >
-                        <Link to={getBlogUrl(post.slug)} class="block">
-                            <div class="p-5 md:p-6">
-                                <h2
-                                    itemprop="headline"
-                                    class="text-2xl md:text-3xl font-bold mb-3 text-black dark:text-white group-hover:text-yellow-600 dark:group-hover:text-yellow-400 transition-colors">
-                                    {post.title}
-                                </h2>
-
-                                <p
-                                    itemprop="description"
-                                    class="text-gray-600 dark:text-gray-300 text-base md:text-lg leading-relaxed">
-                                    {post.excerpt}
-                                </p>
-                            </div>
-                        </Link>
-
-                        <!-- Like and Share Buttons as Chips - Same style as Detail View -->
-                        <div class="px-5 pb-3 flex justify-between items-center border-t border-gray-100 dark:border-gray-800 pt-2 mt-2">
-                            <BlogLikeButton slug={post.slug} />
-
-                            <ShareButtons
-                                {shareUrl}
-                                {shareText}
-                                title={post.title}
-                                showNativeShare={true}
-                            />
-                        </div>
-                    </article>
-    {/each}
-            </div>
-        {/if}
-
-                    <!-- Other Posts -->
+                    <!-- Other Posts (prominenter Newest-Post sitzt komplett im Hero oberhalb) -->
                     {#if otherPosts.length > 0}
                         <div class="w-full space-y-8" in:gatedSlide={{ duration: 400, easing: cubicInOut }} out:gatedSlide={{ duration: 300, easing: cubicInOut }}>
             {#each otherPosts as post (post.slug)}
@@ -614,3 +609,21 @@
 
 <!-- Button Heart Particles werden imperativ als body-Kind gemountet
      (Paket L): keine Karte kann den Burst clippen oder trapppen. -->
+
+<style>
+    .blog-hero-scrim {
+        background: linear-gradient(
+            to top,
+            rgba(10, 20, 31, 0.94) 0%,
+            rgba(10, 20, 31, 0.72) 48%,
+            rgba(10, 20, 31, 0.14) 82%,
+            rgba(10, 20, 31, 0) 100%
+        );
+    }
+    .blog-hero-excerpt {
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+</style>

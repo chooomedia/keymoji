@@ -145,3 +145,9 @@ test('parseSourceEntry: trennt Titel, URL und gekürzte Anzeige sauber', () => {
     assert.equal(parsed.url, 'https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html');
     assert.ok(parsed.displayUrl.endsWith('...'));
 });
+
+test('renderMarkdown: Tabellen werden in scrollbaren .km-table-wrap verpackt', () => {
+    const md = '| Provider | Support |\n| --- | --- |\n| Gmail | Yes |';
+    const { html } = renderMarkdown(md);
+    assert.ok(html.includes('<div class="km-table-wrap" tabindex="0" role="region" aria-label="Scrollable comparison table"><table>'), 'km-table-wrap fehlt');
+});

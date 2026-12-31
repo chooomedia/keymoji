@@ -28,6 +28,7 @@
   import { hasConsented } from '../stores/consentStore.js';
   import ConsentModal from '../components/UI/ConsentModal.svelte';
   import FooterInfo from './FooterInfo.svelte';
+  import { readingProgress } from '../stores/readingProgressStore.js';
 
   const dispatch = createEventDispatcher();
 
@@ -36,6 +37,8 @@
   let showMenu = false;
   let selectedLink = undefined;
   let showDebugModal = false;
+  let navWidth = 0;
+  let navHeight = 0;
 
   let consentModalOpen = false;
 
@@ -329,7 +332,54 @@
       </ul>
   {/if}
 
-  <nav id="fixed-menu-nav" class="bg-creme-500 dark:bg-aubergine-800 rounded-full transition duration-300 ease-in-out transform shadow-lg {align}-0 flex {showMenu ? 'opened' : 'closed'}" aria-label="Main">
+  <div class="fixed-menu-nav-shell relative inline-flex items-center justify-center">
+    {#if $readingProgress.active && navWidth > 0 && navHeight > 0}
+      {@const ringW = navWidth + 8}
+      {@const ringH = navHeight + 8}
+      {@const ringR = (navHeight + 4) / 2}
+      <svg
+        class="fixed-menu-progress-svg"
+        width={ringW}
+        height={ringH}
+        viewBox="0 0 {ringW} {ringH}"
+        aria-hidden="true"
+      >
+        <rect
+          x="2"
+          y="2"
+          width={navWidth + 4}
+          height={navHeight + 4}
+          rx={ringR}
+          ry={ringR}
+          fill="none"
+          stroke-width="4"
+          class="fixed-menu-progress-track"
+        />
+        <rect
+          x="2"
+          y="2"
+          width={navWidth + 4}
+          height={navHeight + 4}
+          rx={ringR}
+          ry={ringR}
+          fill="none"
+          stroke-width="4"
+          stroke-linecap="round"
+          pathLength="100"
+          stroke-dasharray="100"
+          stroke-dashoffset={100 - $readingProgress.percent}
+          class="fixed-menu-progress-stroke"
+        />
+      </svg>
+    {/if}
+
+    <nav
+      id="fixed-menu-nav"
+      bind:clientWidth={navWidth}
+      bind:clientHeight={navHeight}
+      class="bg-creme-500 dark:bg-aubergine-800 rounded-full transition duration-300 ease-in-out transform shadow-lg {align}-0 flex {showMenu ? 'opened' : 'closed'}"
+      aria-label="Main"
+    >
     <div class="w-auto justify-center flex gap-2 rounded-full">
       <button 
         aria-label={$darkMode ? ($translations?.fixedMenu?.tooltips?.lightMode || 'Switch to light mode') : ($translations?.fixedMenu?.tooltips?.darkMode || 'Switch to dark mode')}
@@ -398,6 +448,7 @@
       </button>
     </div>
   </nav>
+  </div>
 
   <FooterInfo />
 

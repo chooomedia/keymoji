@@ -105,7 +105,7 @@ const SANITIZE_OPTIONS = {
         h3: ['id'],
         h4: ['id'],
         p: ['class'],
-        div: ['class'],
+        div: ['class', 'tabindex', 'role', 'aria-label'],
         details: ['class', 'open'],
         summary: ['class'],
         section: ['id', 'class', 'aria-label'],
@@ -181,6 +181,13 @@ function enhanceArticleHtml(html) {
                 .join('\n');
             return `<section class="km-faq" aria-label="Frequently asked questions">\n${headingHtml}\n${intro}\n${items}\n</section>\n`;
         }
+    );
+
+    // 3. Tabellen in horizontal scrollbaren Container wrappen (kein Überlauf über .content-wrapper)
+    out = out.replace(
+        /<table\b[^>]*>[\s\S]*?<\/table>/gi,
+        (tableHtml) =>
+            `<div class="km-table-wrap" tabindex="0" role="region" aria-label="Scrollable comparison table">${tableHtml}</div>`
     );
 
     return out;
@@ -323,7 +330,14 @@ function normalizeSources(value) {
                 let out = title && url ? `${title} - ${url}` : title || url;
                 if (publisher) out += ` (${publisher})`;
                 if (accessed) out += `, accessed ${accessed}`;
-                return out;
+                // 3. Tabellen in horizontal scrollbaren Container wrappen (kein Überlauf über .content-wrapper)
+    out = out.replace(
+        /<table\b[^>]*>[\s\S]*?<\/table>/gi,
+        (tableHtml) =>
+            `<div class="km-table-wrap" tabindex="0" role="region" aria-label="Scrollable comparison table">${tableHtml}</div>`
+    );
+
+    return out;
             }
             return String(entry || '').trim();
         })

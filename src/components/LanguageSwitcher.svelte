@@ -327,7 +327,7 @@
         id="language-toggle-button"
         bind:this={buttonRef}
         type="button"
-        class="transition-all transform hover:scale-105 focus:scale-105 active:scale-95 rounded-full font-medium disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 disabled:focus:scale-100 disabled:active:scale-100 bg-powder-50 text-black dark:bg-aubergine-900 dark:text-powder-50 px-4 py-3 h-14"
+        class="transition-all transform hover:scale-105 focus:scale-105 active:scale-95 rounded-full font-medium disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 disabled:focus:scale-100 disabled:active:scale-100 bg-powder-50 text-black dark:bg-aubergine-900 dark:text-powder-50 w-14 h-14 p-0 inline-flex items-center justify-center flex-shrink-0 md:w-auto md:px-4 md:py-3"
         on:click={toggleLanguageMenu}
         aria-label={$showLanguageMenu ? ($translations?.languageSwitcher?.closeMenu || 'Close language menu') : ($translations?.languageSwitcher?.changeLanguage || 'Change language')}
         aria-haspopup="true"
@@ -335,9 +335,9 @@
         aria-controls="language-dropdown-menu"
         title={$translations?.languageSwitcher?.changeLanguage || 'Change language'}
     >
-        <div class="flex items-center justify-between w-full">
-            <div class="flex items-center">
-                <span class="flag-icon md:mr-3">{getCurrentLanguageInfo(selectedLang).flag}</span>
+        <div class="flex items-center justify-center md:justify-between w-full">
+            <div class="flex items-center justify-center">
+                <span class="flag-icon text-xl md:text-base md:mr-3 leading-none">{getCurrentLanguageInfo(selectedLang).flag}</span>
                 {#if showLabels || display === 'full'}
                     <!-- Auf Mobile versteckt, nur auf md+ sichtbar -->
                     <span class="lang-code uppercase hidden md:inline">{getDisplayCode(selectedLang)}</span>
