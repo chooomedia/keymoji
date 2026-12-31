@@ -168,16 +168,19 @@ jobs:
         # ee8f581 (v0.8.6: Goldener-Schnitt-Blog-Heroes, Fixed-Left-TOC,
         # E-E-A-T-Blöcke, kompakter Footer in FixedMenu, Christopher-LinkedIn-
         # Verlinkung, Home-Marquee-Reihenfolge & /entropy/ in 15 Sprachen) -
-        # visuell lokal abgenommen am 31.12.2026.
+        # visuell lokal abgenommen am 31.12.2026;
+        # 18b0dca (26px-Blog-Pills, 4px-Scroll-Ring um #fixed-menu-nav,
+        # Editorial-TL;DR, scrollbare Tabellen, neumorphisches TOC, 56x56
+        # Mobile-Sprachbutton, /blog/ Prominent-Hero-Overlay & 16:9 Karten).
         steps:
             - name: Checkout head
               uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-            - name: Checkout reference tree (baseline ee8f581)
+            - name: Checkout reference tree (baseline 18b0dca)
               # actions/checkout löst rohe SHAs nicht auf (Branch/Tag-Check);
               # daher direkter Fetch des Voll-SHA plus Worktree.
               run: |
-                git fetch --depth=1 origin ee8f581ce13f50f96f38b0870b73b466a1dced63
+                git fetch --depth=1 origin 18b0dca94c3302a6e11135336c39fee5b312f763
                 git worktree add ref-tree FETCH_HEAD
 
             - name: Setup Node.js

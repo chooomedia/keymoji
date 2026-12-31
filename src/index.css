@@ -82,6 +82,23 @@ html.dark {
 
 .prose code {
     color: var(--km-prose-code);
+    background: rgba(37, 56, 82, 0.08);
+    border: 1px solid rgba(37, 56, 82, 0.14);
+    border-radius: 0.4rem;
+    padding: 0.12em 0.4em;
+    font-size: 0.86em;
+    font-weight: 500;
+}
+
+.prose code::before,
+.prose code::after {
+    content: none;
+}
+
+html.dark .prose code {
+    background: rgba(14, 30, 48, 0.9);
+    border-color: rgba(251, 146, 60, 0.25);
+    color: #fde68a;
 }
 
 .prose blockquote,
@@ -89,23 +106,147 @@ html.dark {
     color: var(--km-prose-quote);
 }
 
-/* Blog E-E-A-T-S blocks (Cookielier-inspired, Keymoji look & feel). */
+/* Consistent 26px height across all blog image overlay pills (Meta, Category, Newest). */
+.blog-overlay-pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: 26px;
+    height: 26px;
+    padding-top: 0;
+    padding-bottom: 0;
+    line-height: 1;
+    box-sizing: border-box;
+}
+
+/* 4px rounded reading-progress border wrapping #fixed-menu-nav on blog posts. */
+.fixed-menu-progress-svg {
+    position: absolute;
+    top: -4px;
+    left: -4px;
+    pointer-events: none;
+    z-index: 25;
+    overflow: visible;
+}
+
+.fixed-menu-progress-track {
+    stroke: rgba(37, 56, 82, 0.14);
+}
+
+.dark .fixed-menu-progress-track {
+    stroke: rgba(255, 255, 255, 0.12);
+}
+
+.fixed-menu-progress-stroke {
+    stroke: #eab308;
+    transition: stroke-dashoffset 120ms linear;
+}
+
+.dark .fixed-menu-progress-stroke {
+    stroke: #fb923c;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fixed-menu-progress-stroke {
+        transition: none;
+    }
+}
+
+/* Neumorphic soft-3D surface extruded from page background (Blog TOC). */
+.km-neumorphic {
+    background: #eeeeef;
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    box-shadow:
+        10px 10px 22px rgba(14, 30, 48, 0.13),
+        -7px -7px 18px rgba(255, 255, 255, 0.92);
+}
+
+html.dark .km-neumorphic {
+    background: #101b2c;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    box-shadow:
+        10px 10px 24px rgba(2, 6, 16, 0.78),
+        -6px -6px 16px rgba(52, 78, 114, 0.22);
+}
+
+.km-neumorphic-inset {
+    background: #e8e8ea;
+    box-shadow:
+        inset 3px 3px 7px rgba(14, 30, 48, 0.11),
+        inset -3px -3px 7px rgba(255, 255, 255, 0.86);
+}
+
+html.dark .km-neumorphic-inset {
+    background: #0c1625;
+    box-shadow:
+        inset 3px 3px 8px rgba(2, 6, 16, 0.75),
+        inset -2px -2px 6px rgba(58, 86, 126, 0.18);
+}
+
+.km-neumorphic-heading {
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+html.dark .km-neumorphic-heading {
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+}
+
+/* Blog E-E-A-T-S blocks (Kevin Powell editorial craft — anti-slop). */
 .prose .km-tldr {
-    margin: 1.5rem 0 2rem;
-    padding: 1.25rem 1.35rem;
+    position: relative;
+    margin: 1.5rem 0 2.25rem;
+    padding: 1.45rem 1.45rem 1.3rem;
     border-radius: 1.25rem;
-    border: 1px solid rgba(234, 179, 8, 0.45);
-    border-left: 4px solid #eab308;
-    background: rgba(254, 249, 195, 0.42);
+    border: 1px solid rgba(37, 56, 82, 0.14);
+    background: rgba(255, 255, 255, 0.78);
+    box-shadow: 0 10px 28px -20px rgba(14, 30, 48, 0.35);
+    overflow: hidden;
+}
+
+.prose .km-tldr::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, #eab308 0%, #fb923c 42%, transparent 100%);
 }
 
 html.dark .prose .km-tldr {
-    border-color: rgba(251, 146, 60, 0.4);
-    border-left-color: #fb923c;
-    background: rgba(14, 30, 48, 0.85);
+    border-color: rgba(255, 255, 255, 0.1);
+    background: rgba(14, 30, 48, 0.72);
+    box-shadow: 0 14px 32px -22px rgba(0, 0, 0, 0.75);
 }
 
-.prose .km-tldr-label,
+.prose .km-tldr-label {
+    display: inline-flex;
+    align-items: center;
+    margin: 0 0 0.8rem;
+    padding: 0.22rem 0.65rem;
+    border-radius: 9999px;
+    border: 1px solid rgba(161, 98, 7, 0.28);
+    background: rgba(254, 249, 195, 0.55);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: #854d0e;
+    line-height: 1;
+}
+
+html.dark .prose .km-tldr-label {
+    border-color: rgba(251, 146, 60, 0.32);
+    background: rgba(251, 146, 60, 0.12);
+    color: #fb923c;
+}
+
+.prose .km-tldr p:not(.km-tldr-label) {
+    margin-top: 0;
+    margin-bottom: 0.85rem;
+    font-size: 0.94rem;
+    line-height: 1.68;
+}
+
 .prose .km-callout-label {
     margin: 0 0 0.45rem;
     font-size: 0.72rem;
@@ -115,7 +256,6 @@ html.dark .prose .km-tldr {
     color: #a16207;
 }
 
-html.dark .prose .km-tldr-label,
 html.dark .prose .km-callout-label {
     color: #fb923c;
 }
@@ -123,6 +263,87 @@ html.dark .prose .km-callout-label {
 .prose .km-tldr > :last-child,
 .prose .km-callout > :last-child {
     margin-bottom: 0;
+}
+
+/* High-contrast, never-overflowing blog tables with CSS scroll-shadow cues. */
+.prose .km-table-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin: 1.5rem 0;
+    border-radius: 1rem;
+    border: 1px solid rgba(37, 56, 82, 0.18);
+    background:
+        linear-gradient(to right, #ffffff 25%, rgba(255, 255, 255, 0)) left center / 28px 100% no-repeat local,
+        linear-gradient(to left, #ffffff 25%, rgba(255, 255, 255, 0)) right center / 28px 100% no-repeat local,
+        radial-gradient(farthest-side at 0 50%, rgba(14, 30, 48, 0.2), rgba(14, 30, 48, 0)) left center / 12px 100% no-repeat scroll,
+        radial-gradient(farthest-side at 100% 50%, rgba(14, 30, 48, 0.2), rgba(14, 30, 48, 0)) right center / 12px 100% no-repeat scroll,
+        #ffffff;
+}
+
+html.dark .prose .km-table-wrap {
+    border-color: rgba(255, 255, 255, 0.14);
+    background:
+        linear-gradient(to right, #0e1e30 25%, rgba(14, 30, 48, 0)) left center / 28px 100% no-repeat local,
+        linear-gradient(to left, #0e1e30 25%, rgba(14, 30, 48, 0)) right center / 28px 100% no-repeat local,
+        radial-gradient(farthest-side at 0 50%, rgba(0, 0, 0, 0.65), rgba(0, 0, 0, 0)) left center / 14px 100% no-repeat scroll,
+        radial-gradient(farthest-side at 100% 50%, rgba(0, 0, 0, 0.65), rgba(0, 0, 0, 0)) right center / 14px 100% no-repeat scroll,
+        #0e1e30;
+}
+
+.prose .km-table-wrap:focus-visible {
+    outline: 2px solid #eab308;
+    outline-offset: 2px;
+}
+
+.prose .km-table-wrap table {
+    width: 100%;
+    margin: 0;
+    border-collapse: collapse;
+    font-size: 0.84rem;
+    line-height: 1.5;
+}
+
+.prose .km-table-wrap thead {
+    background: #f5f5f5;
+    border-bottom: 2px solid rgba(37, 56, 82, 0.18);
+}
+
+html.dark .prose .km-table-wrap thead {
+    background: #0a141f;
+    border-bottom-color: rgba(251, 146, 60, 0.35);
+}
+
+.prose .km-table-wrap th {
+    padding: 0.68rem 0.85rem;
+    text-align: left;
+    font-weight: 700;
+    color: #0e1e30;
+    white-space: nowrap;
+}
+
+html.dark .prose .km-table-wrap th {
+    color: #fb923c;
+}
+
+.prose .km-table-wrap td {
+    padding: 0.62rem 0.85rem;
+    color: #1f2937;
+    vertical-align: top;
+    border-top: 1px solid rgba(37, 56, 82, 0.1);
+}
+
+html.dark .prose .km-table-wrap td {
+    color: #f1f5f9;
+    border-top-color: rgba(255, 255, 255, 0.1);
+}
+
+.prose .km-table-wrap tbody tr:nth-child(even) {
+    background: rgba(245, 245, 245, 0.55);
+}
+
+html.dark .prose .km-table-wrap tbody tr:nth-child(even) {
+    background: rgba(37, 56, 82, 0.38);
 }
 
 .prose .km-callout {

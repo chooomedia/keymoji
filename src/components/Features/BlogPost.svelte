@@ -267,9 +267,6 @@
                     <span aria-current="page" class="text-gray-700 dark:text-gray-200">{post.title}</span>
                 </nav>
 
-                <!-- Collapsible Mobile/Tablet TOC (< lg) -->
-                <BlogToc headings={post.headings} mode="inline" />
-
                 <!-- Post Content -->
                 <article
                     itemscope
@@ -445,9 +442,9 @@
     {/if}
 </PageLayout>
 
-<!-- Desktop Fixed Left TOC (lg+, zero collision with bottom-24 Prev/Next) -->
+<!-- Desktop Fixed Left + Mobile Floating Neumorphic TOC -->
 {#if !loading && !error && post?.headings?.length}
-    <BlogToc headings={post.headings} mode="fixed" />
+    <BlogToc headings={post.headings} />
 {/if}
 
 <!-- Desktop Fixed Navigation Buttons (bottom-24 so left rail stays clean for TOC) -->

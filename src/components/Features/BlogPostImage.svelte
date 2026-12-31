@@ -44,9 +44,9 @@
     }
 
     $: heightClass = (() => {
-        if (size === 'hero' || size === 'detail') return 'h-64 md:h-96';
+        if (size === 'hero' || size === 'detail') return 'h-80 sm:h-96';
         if (size === 'featured' || isFeatured) return 'h-64 md:h-96';
-        return 'h-52';
+        return 'h-48 sm:h-56';
     })();
 
     $: altText = title || 'Blog post image';
@@ -79,7 +79,7 @@
         <div class="absolute top-4 left-4 right-4 z-10 flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-2 min-w-0">
                 {#if showFeaturedBadge && isFeatured}
-                    <div class="bg-orange-500 bg-opacity-90 dark:bg-orange-600 dark:bg-opacity-90 backdrop-blur-md text-white px-2.5 py-1 rounded-full text-xs font-semibold shadow-lg border border-orange-400 border-opacity-60 whitespace-nowrap">
+                    <div class="blog-overlay-pill bg-orange-500 bg-opacity-90 dark:bg-orange-600 dark:bg-opacity-90 backdrop-blur-md text-white px-2.5 rounded-full text-xs font-semibold shadow-lg border border-orange-400 border-opacity-60 whitespace-nowrap">
                         ⭐ Newest
                     </div>
                 {/if}
@@ -101,7 +101,7 @@
             </div>
 
             {#if showCategory && category}
-                <div class="bg-yellow-500 text-black px-2.5 py-1 rounded-full text-xs font-medium shadow-md flex-shrink-0 whitespace-nowrap">
+                <div class="blog-overlay-pill bg-yellow-500 text-black px-2.5 rounded-full text-xs font-medium shadow-md flex-shrink-0 whitespace-nowrap">
                     {category}
                 </div>
             {/if}

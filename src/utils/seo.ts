@@ -208,6 +208,11 @@ function getSeoField(
 ): string {
     const page = seoPages[pageType] || seoPages.home;
     if (!page) return '';
+    // Blog ist Englisch-only: verhindert 14-Zeichen-Fallback "Blog - Keymoji"
+    // wenn Nutzer im Browser eine andere App-Sprache aktiv haben.
+    if (pageType === 'blog') {
+        return page.en ? page.en[field] : '';
+    }
     const entry = page[currentLanguage] || page.en;
     return entry ? entry[field] : '';
 }

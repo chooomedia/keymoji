@@ -7,10 +7,41 @@ import { appVersion, formatVersion } from '../utils/version';
 import { isDevelopment, devLog, devWarn } from '../utils/environment';
 import { initializeAccountFromCookies } from './accountStore.js';
 
-// Stores für Content und Sprache
-export const currentLanguage = writable(
-    storageHelpers.get(STORAGE_KEYS.LANGUAGE, 'en') // Konsistenter Default: 'en'
-);
+// Stores für Content und Sprache.
+// Synchrones URL-Präfix-Lesen verhindert beim ersten Paint/Hydration, dass
+// SEO.svelte auf lokalisierten Routen (/de/contact/, /fr/contact/ ...) kurz
+// den englischen Titel schreibt (SE Ranking: title_duplicate auf /contact/).
+const URL_SUPPORTED_LANGS = new Set([
+    'en',
+    'de',
+    'de-CH',
+    'es',
+    'nl',
+    'it',
+    'fr',
+    'pl',
+    'ru',
+    'tr',
+    'af',
+    'ja',
+    'ko',
+    'tlh',
+    'sjn'
+]);
+
+function detectInitialLanguage() {
+    if (typeof window !== 'undefined' && window.location && window.location.pathname) {
+        const firstSegment = window.location.pathname.split('/').filter(Boolean)[0];
+        if (firstSegment && URL_SUPPORTED_LANGS.has(firstSegment)) {
+            return firstSegment;
+        }
+        // Unprefixed route (/, /contact/, /entropy/, /blog/): Englisch ist Default
+        return 'en';
+    }
+    return storageHelpers.get(STORAGE_KEYS.LANGUAGE, 'en');
+}
+
+export const currentLanguage = writable(detectInitialLanguage());
 export const content = writable({});
 export const isLoading = writable(false);
 export const error = writable(null);

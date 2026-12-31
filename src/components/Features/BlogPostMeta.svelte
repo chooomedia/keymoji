@@ -40,7 +40,7 @@
 
     $: isOverlay = variant === 'overlay';
     $: containerClass = isOverlay
-        ? 'inline-flex flex-wrap items-center gap-x-2 gap-y-0.5 px-3 py-1 rounded-full text-xs font-medium bg-creme-500 bg-opacity-90 dark:bg-aubergine-900 dark:bg-opacity-90 text-gray-900 dark:text-powder-50 backdrop-blur-md shadow-md border border-white border-opacity-60 dark:border-aubergine-700'
+        ? 'blog-overlay-pill gap-x-2 px-3 rounded-full text-xs font-medium bg-creme-500 bg-opacity-90 dark:bg-aubergine-900 dark:bg-opacity-90 text-gray-900 dark:text-powder-50 backdrop-blur-md shadow-md border border-white border-opacity-60 dark:border-aubergine-700 whitespace-nowrap'
         : `pb-3 px-2 flex flex-wrap items-center justify-center gap-2 text-xs ${
               variant === 'detail'
                   ? 'text-gray-600 dark:text-gray-300 py-3'
