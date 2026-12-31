@@ -39,13 +39,9 @@
                 <a
                     href={`${downloadPath}${browser.package}`}
                     download
-                    class="inline-flex w-full items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-yellow-500 hover:bg-yellow-600 text-black text-sm font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-yellow-400"
+                    class="hero-button hero-button-primary w-full"
                 >
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M12 3v12" />
-                        <path d="m7 10 5 5 5-5" />
-                        <path d="M5 21h14" />
-                    </svg>
+                    <span aria-hidden="true" class="text-lg leading-none">⬇️</span>
                     {copy.buttonLabel}
                     <span class="sr-only">: {browser.package}</span>
                 </a>

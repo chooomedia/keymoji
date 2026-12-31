@@ -1,0 +1,78 @@
+{
+  "hero": {
+    "breadcrumbHome": "Home",
+    "heading": "Password Entropy & Compatibility Calculator",
+    "lead": "Check bit strength, UTF-16 maxlength, and 72-byte bcrypt limits locally. Zero network calls."
+  },
+  "definition": "A local, zero-network calculator for estimating password entropy in bits and inspecting visible graphemes, UTF-16 maxlength code units, and UTF-8 byte lengths across emoji passwords, passphrases, and random ASCII credentials.",
+  "presets": [
+    {
+      "id": "emoji-6",
+      "label": "Keymoji 6 Emojis",
+      "format": "emoji",
+      "length": 6,
+      "poolSize": 1910,
+      "withoutReplacement": true,
+      "note": "Default balanced visual sequence from Keymoji's 1,910-emoji pool."
+    },
+    {
+      "id": "emoji-9",
+      "label": "Keymoji 9 Emojis",
+      "format": "emoji",
+      "length": 9,
+      "poolSize": 1910,
+      "withoutReplacement": true,
+      "note": "Maximum Keymoji web & extension sequence length without replacement."
+    },
+    {
+      "id": "xkcd-5",
+      "label": "XKCD / EFF 5 Words",
+      "format": "xkcd",
+      "length": 5,
+      "poolSize": 7776,
+      "withoutReplacement": false,
+      "note": "Five random words from the 7,776-word EFF large Diceware wordlist."
+    },
+    {
+      "id": "keymoji-passphrase-4",
+      "label": "Keymoji ASCII Fallback (4 Words + 2 Digits)",
+      "format": "passphrase-256",
+      "length": 4,
+      "poolSize": 256,
+      "withoutReplacement": false,
+      "includeTwoDigits": true,
+      "note": "Compact local ASCII passphrase used when a site rejects emojis or sets short maxlength caps."
+    },
+    {
+      "id": "ascii-16",
+      "label": "16-Char Random ASCII",
+      "format": "ascii",
+      "length": 16,
+      "poolSize": 94,
+      "withoutReplacement": false,
+      "note": "CISA's baseline length using all 94 printable ASCII characters."
+    }
+  ],
+  "faq": [
+    {
+      "question": "How is password entropy calculated in bits?",
+      "answer": "For independent random draws from a pool of size N over length L, entropy equals L * log2(N). When characters are drawn without replacement (as in Keymoji's Fisher-Yates emoji shuffle over 1,910 emojis), entropy is the sum of log2(N - i) for each position i."
+    },
+    {
+      "question": "How many bits of entropy is a good password?",
+      "answer": "Around 60 to 80 bits of true random entropy is strong for online accounts protected by rate limiting and two-factor authentication, while 80+ bits adds extra margin against offline cracking. Uniqueness per account and MFA matter alongside bit strength."
+    },
+    {
+      "question": "Why does an emoji count as more than one character in HTML maxlength?",
+      "answer": "HTML input maxlength and JavaScript string length count UTF-16 code units rather than visible glyphs. Most emojis require 2 UTF-16 code units (a surrogate pair), and compound ZWJ emojis can take 4 to 7 code units."
+    },
+    {
+      "question": "Why does the 72-byte UTF-8 bcrypt limit matter for emoji passwords?",
+      "answer": "Under UTF-8, standard ASCII letters use 1 byte while basic emojis use 4 bytes and multi-codepoint emojis can use 8 to 20 bytes. Legacy servers that pass raw passwords directly to bcrypt without pre-hashing may truncate bytes beyond 72."
+    },
+    {
+      "question": "Does this password entropy calculator send my input to a server?",
+      "answer": "No. All entropy math and UTF-16/UTF-8 measurements run strictly in your browser's volatile memory with zero network calls, zero analytics, and zero local storage writes. You should still test lookalike patterns rather than real account passwords."
+    }
+  ]
+}

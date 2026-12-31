@@ -86,7 +86,15 @@ test('Build-Output: /extension/ Shell, SoftwareApplication-Schema, Sitemap und l
 
     const llms = fs.readFileSync(path.join(BUILD_DIR, 'llms.txt'), 'utf8');
     assert.match(llms, /https:\/\/keymoji\.wtf\/extension\//);
+    assert.match(llms, /https:\/\/keymoji\.wtf\/entropy\//);
     assert.match(llms, /https:\/\/keymoji\.wtf\/blog\/emoji-passwords\//);
+
+    const entropyHtml = fs.readFileSync(path.join(BUILD_DIR, 'entropy', 'index.html'), 'utf8');
+    assert.match(entropyHtml, /<h1>Password Entropy &amp; Compatibility Calculator<\/h1>/);
+    assert.match(entropyHtml, /"@type":\s*"WebApplication"/);
+    assert.match(entropyHtml, /"@type":\s*"FAQPage"/);
+    assert.match(entropyHtml, /rel="canonical" href="https:\/\/keymoji\.wtf\/entropy\/"/);
+    assert.match(sitemap, /<loc>https:\/\/keymoji\.wtf\/entropy\/<\/loc>/);
 });
 
 test('Build-Output: homepageGraph inLanguage umfasst alle 13 indexierten Sprachen und keine Unknackbar-Verstöße', { skip: !hasBuild }, () => {
@@ -125,7 +133,7 @@ test('Build-Output: English-only Seiten ohne hreflang, eindeutige de/de-CH Metad
     const extractTitle = html => (html.match(/<title>(.*?)<\/title>/) || [])[1] || '';
     const extractDesc = html => (html.match(/<meta\s+name="description"\s+content="([^"]*)"/) || [])[1] || '';
 
-    for (const rel of ['blog/index.html', 'blog/emoji-passwords/index.html', 'author/christopher-matt/index.html']) {
+    for (const rel of ['blog/index.html', 'blog/emoji-passwords/index.html', 'author/christopher-matt/index.html', 'entropy/index.html']) {
         const html = fs.readFileSync(path.join(BUILD_DIR, rel), 'utf8');
         assert.ok(!/rel="alternate"\s+hreflang="/.test(html), `${rel} darf keine hreflang-Alternates tragen`);
     }

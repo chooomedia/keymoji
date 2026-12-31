@@ -36,47 +36,60 @@
 
 {#if slides.length}
     <div class="w-full" role="region" aria-roledescription="carousel" aria-label={label}>
-        <div
-            bind:this={track}
-            on:scroll={updateCurrent}
-            class="slider-track flex overflow-x-auto rounded-card"
-            tabindex="0"
-            aria-label={label}
-        >
-            {#each slides as slide, slideIndex (slideIndex)}
-                <figure
-                    class="slider-slide flex-shrink-0 w-full flex flex-col gap-3"
-                    role="group"
-                    aria-roledescription="slide"
-                    aria-label="{slideIndex + 1} / {slides.length}"
-                >
-                    <img
-                        src={slide.image}
-                        alt={slide.alt}
-                        width={IMAGE_WIDTH}
-                        height={IMAGE_HEIGHT}
-                        loading={slideIndex === initialSlide ? 'eager' : 'lazy'}
-                        decoding="async"
-                        class="w-full h-auto rounded-card"
-                    />
-                    <figcaption class="px-2 text-sm text-gray-800 dark:text-gray-200 leading-relaxed text-center">
-                        {slide.caption}
-                    </figcaption>
-                </figure>
-            {/each}
-        </div>
+        <div class="slider-stage relative">
+            <div
+                bind:this={track}
+                on:scroll={updateCurrent}
+                class="slider-track flex overflow-x-auto rounded-card"
+                aria-label={label}
+            >
+                {#each slides as slide, slideIndex (slideIndex)}
+                    <figure
+                        class="slider-slide flex-shrink-0 w-full flex flex-col items-center gap-2.5"
+                        role="group"
+                        aria-roledescription="slide"
+                        aria-label="{slideIndex + 1} / {slides.length}"
+                    >
+                        <img
+                            src={slide.image}
+                            alt={slide.alt}
+                            width={IMAGE_WIDTH}
+                            height={IMAGE_HEIGHT}
+                            loading={slideIndex === initialSlide ? 'eager' : 'lazy'}
+                            decoding="async"
+                            class="slider-media w-full h-auto rounded-card"
+                        />
+                        <figcaption class="px-2 text-sm text-gray-800 dark:text-gray-200 leading-relaxed text-center">
+                            {slide.caption}
+                        </figcaption>
+                    </figure>
+                {/each}
+            </div>
 
-        {#if slides.length > 1}
-            <div class="mt-4 flex items-center justify-center gap-4">
+            {#if slides.length > 1}
                 <button
                     type="button"
-                    class="slider-button"
+                    class="slider-button slider-button-prev"
                     aria-label="Previous"
                     disabled={current === 0}
                     on:click={() => scrollToSlide(current - 1)}
                 >
                     <span aria-hidden="true">←</span>
                 </button>
+                <button
+                    type="button"
+                    class="slider-button slider-button-next"
+                    aria-label="Next"
+                    disabled={current === slides.length - 1}
+                    on:click={() => scrollToSlide(current + 1)}
+                >
+                    <span aria-hidden="true">→</span>
+                </button>
+            {/if}
+        </div>
+
+        {#if slides.length > 1}
+            <div class="slider-controls flex items-center justify-center">
                 <ol class="flex items-center gap-2">
                     {#each slides as _slide, dotIndex (dotIndex)}
                         <li>
@@ -90,15 +103,6 @@
                         </li>
                     {/each}
                 </ol>
-                <button
-                    type="button"
-                    class="slider-button"
-                    aria-label="Next"
-                    disabled={current === slides.length - 1}
-                    on:click={() => scrollToSlide(current + 1)}
-                >
-                    <span aria-hidden="true">→</span>
-                </button>
             </div>
         {/if}
     </div>
@@ -123,22 +127,72 @@
         scroll-snap-align: center;
     }
 
+    /* Desktop: ~9% smaller hero image so the 56px slider controls align
+       between FixedMenu and the desktop Donation button. */
+    @media (min-width: 768px) {
+        .slider-media {
+            width: 91%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+    }
+
+    .slider-controls {
+        position: relative;
+        z-index: 10;
+        margin-top: 0.25rem;
+    }
+
     .slider-button {
-        width: 2.75rem;
-        height: 2.75rem;
+        position: absolute;
+        top: 44%;
+        z-index: 20;
+        width: 3.5rem;
+        height: 3.5rem;
         display: inline-flex;
         align-items: center;
         justify-content: center;
+        flex-shrink: 0;
         border-radius: 9999px;
         background: #ffffff;
         color: #111827;
-        font-size: 1.125rem;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
-        transition: transform 150ms ease;
+        font-size: 1.25rem;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+        transform: translateY(-50%);
+        transition: transform 150ms ease, box-shadow 150ms ease;
+    }
+
+    .slider-button-prev {
+        left: 0.5rem;
+    }
+
+    .slider-button-next {
+        right: 0.5rem;
     }
 
     .slider-button:hover:not(:disabled) {
-        transform: scale(1.06);
+        transform: translateY(-50%) scale(1.06);
+    }
+
+    /* Desktop: half on / half off the left and right edges of the 91% image. */
+    @media (min-width: 768px) {
+        .slider-button-prev {
+            left: 4.5%;
+            transform: translate(-50%, -50%);
+        }
+
+        .slider-button-next {
+            right: 4.5%;
+            transform: translate(50%, -50%);
+        }
+
+        .slider-button-prev:hover:not(:disabled) {
+            transform: translate(-50%, -50%) scale(1.06);
+        }
+
+        .slider-button-next:hover:not(:disabled) {
+            transform: translate(50%, -50%) scale(1.06);
+        }
     }
 
     .slider-button:focus-visible {

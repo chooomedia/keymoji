@@ -4,12 +4,12 @@
     // the approved mockup of 28.12.2026; provider marquee added 29.12.2026
     // directly before the downloads. Screenshots live in the hero slider
     // (ExtensionHero.svelte) since 30.12.2026.
-    import { Link } from 'svelte-routing';
     import { getHomeSectionsCopy } from '../../../data/homeSections';
     import { currentLanguage } from '../../../stores/contentStore.js';
     import { localizedPath } from '../../../utils/sharedHelpers';
     import HomeEditorialFaq from '../Home/HomeEditorialFaq.svelte';
     import HomeLogoMarquee from '../Home/HomeLogoMarquee.svelte';
+    import CtaBanner from '../Shared/CtaBanner.svelte';
     import ExtensionDownloads from './ExtensionDownloads.svelte';
     import ExtensionFeatures from './ExtensionFeatures.svelte';
     import ExtensionPermissions from './ExtensionPermissions.svelte';
@@ -28,18 +28,15 @@
     <ExtensionPrivacy copy={data.privacySection} items={data.privacyGuarantees} />
     <HomeEditorialFaq faqItems={data.faq} copy={data.faqSection} {authorCopy} />
 
-    <section aria-labelledby="ext-cta-heading" class="home-card w-full md:w-27 mx-auto flex flex-col gap-4 text-left">
-        <div class="space-y-1">
-            <h2 id="ext-cta-heading" class="text-xl md:text-3xl font-semibold text-gray-900 dark:text-white">
-                {data.cta.heading}
-            </h2>
-            <p class="text-sm text-gray-800 dark:text-gray-200 leading-relaxed">{data.cta.body}</p>
-        </div>
-        <Link
-            to={localizedPath($currentLanguage, '/')}
-            class="inline-flex w-full items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-yellow-500 hover:bg-yellow-600 text-black text-sm font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-yellow-400"
-        >
-            {data.cta.button}
-        </Link>
-    </section>
+    <CtaBanner
+        id="ext-cta-heading"
+        heading={data.cta.heading}
+        body={data.cta.body}
+        primaryLabel={data.cta.button}
+        primaryEmoji="🔑"
+        primaryHref={localizedPath($currentLanguage, '/')}
+        secondaryLabel="Entropy Calculator"
+        secondaryEmoji="🧮"
+        secondaryHref="/entropy/"
+    />
 </div>

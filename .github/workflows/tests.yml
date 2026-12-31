@@ -159,16 +159,19 @@ jobs:
         # Screenshot-Sektion) - /extension/ in allen Sprachen neu aufgebaut;
         # 3643e58 (Hero-Text am Desktop 4rem höher) - nur /extension/ ab md;
         # 0d6f713 (fünf Q1-Spoke-Artikel veröffentlicht) - nur /blog/ und
-        # Pillar-Spoke-Links (Höhe von main), Breiten unverändert.
+        # Pillar-Spoke-Links (Höhe von main), Breiten unverändert;
+        # 17aa92e (/entropy/ Calculator, Anbieter-Artikel veröffentlicht, 56px-
+        # Buttons, Home-Bento, 56x56-Logos, Full-Width-CtaBanner, Slider-Lift) -
+        # visuell abgenommen am 31.12.2026.
         steps:
             - name: Checkout head
               uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-            - name: Checkout reference tree (baseline 0d6f713)
+            - name: Checkout reference tree (baseline 17aa92e)
               # actions/checkout löst rohe SHAs nicht auf (Branch/Tag-Check);
               # daher direkter Fetch des Voll-SHA plus Worktree.
               run: |
-                git fetch --depth=1 origin 0d6f71372e1985dfafb5b9e99a86d432a58042fe
+                git fetch --depth=1 origin 17aa92e61027d91dc5b0aa80432890d281897c99
                 git worktree add ref-tree FETCH_HEAD
 
             - name: Setup Node.js

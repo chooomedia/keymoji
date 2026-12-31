@@ -55,12 +55,13 @@
                 {data.hero.downloadButton}
             </a>
             <Link to={localizedPath($currentLanguage, '/')} class="hero-button hero-button-secondary">
+                <span aria-hidden="true" class="text-lg leading-none">🔑</span>
                 {data.hero.webAppButton}
             </Link>
         </div>
     </div>
 
-    <div class="min-w-0">
+    <div class="min-w-0 md:transform md:-translate-y-5">
         <ExtensionScreenshotSlider
             slides={data.screenshotsSection.items}
             label={data.screenshotsSection.heading}
