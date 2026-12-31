@@ -1,3 +1,4 @@
+/* global module */
 // Localisation helpers for the /entropy/ calculator data.
 // Mirrors src/utils/extensionLandingI18n.js (no external imports so both
 // browser bundles and Node build scripts can use it directly).

@@ -205,7 +205,7 @@
          zur Hälfte seiner 56px-Höhe (-mt-7) als Verbindung in das Bild hinein. -->
     <div slot="before-content" class="relative w-full flex flex-col items-center {post && !loading && !error ? '-mb-11' : ''}">
         {#if !loading && !error && post}
-            <div class="w-full md:w-golden max-w-full rounded-card shadow-xl overflow-hidden">
+            <div data-blog-hero-image class="w-full md:w-golden max-w-full rounded-card shadow-xl overflow-hidden">
                 <BlogPostImage
                     image={post.image}
                     title={post.title}
