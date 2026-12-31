@@ -2,7 +2,7 @@
 title: "How to Generate a Password That Holds Up in Practice"
 slug: "how-to-generate-a-password"
 description: "Learn how to generate a password using length, true randomness, and per-account uniqueness, plus when to pick random strings, passphrases, or emojis."
-status: draft
+status: published
 author: christopher-matt
 datePublished: "2026-12-31"
 dateModified: "2026-12-31"

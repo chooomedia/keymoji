@@ -2,7 +2,7 @@
 title: "Clipboard Security and Password Masking in Modern Browsers"
 slug: "clipboard-security-and-password-masking-in-browsers"
 description: "Reduce password exposure during screen sharing and copy-paste with masked-by-default fields, click-to-reveal auto-revert, and SHA-256 clipboard clearing."
-status: draft
+status: published
 author: christopher-matt
 datePublished: "2026-12-26"
 dateModified: "2026-12-31"
