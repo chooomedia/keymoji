@@ -12,7 +12,7 @@
 
 import emojisData from '../../public/emojisArray.json';
 import { storageHelpers } from '../config/storage.js';
-import { isDevelopment } from './environment';
+import { devLog, devWarn, isDevelopment } from './environment';
 import { secureRandomInt } from './secureRandom';
 
 // Type definitions
@@ -358,7 +358,7 @@ async function callOpenAI(
 
     for (const modelName of modelsToTry) {
         try {
-            console.log(`🔄 Trying OpenAI model: ${modelName}`);
+            devLog(`🔄 Trying OpenAI model: ${modelName}`);
             return await callOpenAIWithModel(
                 apiKey,
                 prompt,
@@ -368,7 +368,7 @@ async function callOpenAI(
             );
         } catch (error) {
             const err = error as Error;
-            console.warn(`⚠️ OpenAI model ${modelName} failed:`, err.message);
+            devWarn(`⚠️ OpenAI model ${modelName} failed:`, err.message);
             lastError = err;
         }
     }
@@ -456,7 +456,7 @@ async function callClaude(
 
     for (const modelName of modelsToTry) {
         try {
-            console.log(`🔄 Trying Claude model: ${modelName}`);
+            devLog(`🔄 Trying Claude model: ${modelName}`);
             return await callClaudeWithModel(
                 apiKey,
                 prompt,
@@ -466,7 +466,7 @@ async function callClaude(
             );
         } catch (error) {
             const err = error as Error;
-            console.warn(`⚠️ Claude model ${modelName} failed:`, err.message);
+            devWarn(`⚠️ Claude model ${modelName} failed:`, err.message);
             lastError = err;
         }
     }
@@ -577,7 +577,7 @@ async function callApertus(
 
     // Get response text first (for better error handling — never log raw AI output in production)
     const responseText = await response.text();
-    console.log(
+    devLog(
         '📥 [Apertus] Response headers:',
         Object.fromEntries(response.headers.entries())
     );
@@ -594,14 +594,12 @@ async function callApertus(
             }
         } catch (e) {
             // Not JSON, use text as error message
-            console.warn(
-                '⚠️ [Apertus] Error response is not JSON:',
-                responseText
+            devWarn(
+                '⚠️ [Apertus] Error response is not JSON (status):',
+                response.status
             );
             throw new Error(
-                `Apertus n8n API error: ${response.status} ${
-                    response.statusText
-                }. Response: ${responseText.substring(0, 200)}`
+                `Apertus n8n API error: ${response.status} ${response.statusText}`
             );
         }
 
@@ -614,18 +612,10 @@ async function callApertus(
 
     // Check if response is empty
     if (!responseText || responseText.trim().length === 0) {
-        console.error('❌ [Apertus] Empty response from n8n webhook');
-        console.error('   💡 Check n8n workflow execution logs for errors');
-        console.error(
-            '   💡 Ensure "Respond to Webhook" node is connected and configured'
-        );
-        console.error(
-            '   💡 Verify "Call Apertus" node succeeds (not error branch)'
-        );
+        devWarn('❌ [Apertus] Empty response from n8n webhook');
         throw new Error(
             'Empty response from Apertus n8n workflow. ' +
-                'The workflow may have failed or the "Respond to Webhook" node is not returning data. ' +
-                'Please check the n8n workflow execution logs.'
+                'The workflow may have failed or the "Respond to Webhook" node is not returning data.'
         );
     }
 
@@ -634,21 +624,11 @@ async function callApertus(
     try {
         data = JSON.parse(responseText);
     } catch (e) {
-        console.error('❌ [Apertus] Failed to parse JSON response:', e);
-        console.error('❌ [Apertus] Response text:', responseText);
-        throw new Error(
-            `Invalid JSON response from Apertus n8n workflow. Response: ${responseText.substring(
-                0,
-                200
-            )}`
-        );
+        devWarn('❌ [Apertus] Failed to parse JSON response:', e);
+        throw new Error('Invalid JSON response from Apertus n8n workflow.');
     }
 
-    console.log(
-        '📥 [Apertus] Parsed response data:',
-        JSON.stringify(data, null, 2)
-    );
-    console.log(
+    devLog(
         '📥 [Apertus] Response type:',
         Array.isArray(data) ? 'Array' : typeof data
     );
@@ -661,39 +641,36 @@ async function callApertus(
     function checkSuccessField(obj: Record<string, unknown>): boolean {
         // If success field exists and is false, throw error
         if (obj.success === false) {
-            const errorMsg = 
+            const errorMsg =
                 (obj.error as string) ||
                 (obj.error_message as string) ||
                 (obj.message as string) ||
                 'Apertus API returned success: false';
-            console.error('❌ [Apertus] Webhook returned success: false', {
+            devWarn('❌ [Apertus] Webhook returned success: false', {
                 error: obj.error,
-                error_message: obj.error_message,
-                message: obj.message,
-                fullResponse: JSON.stringify(obj, null, 2)
+                error_message: obj.error_message
             });
             throw new Error(errorMsg);
         }
-        
+
         // If error_code field exists, it's also a failure
         if (obj.error_code) {
             const errorCode = obj.error_code as string;
-            const errorMsg = (obj.error as string) || 
-                           (obj.error_message as string) ||
-                           `Apertus API error: ${errorCode}`;
-            console.error('❌ [Apertus] Webhook returned error_code:', errorCode, {
-                fullResponse: JSON.stringify(obj, null, 2)
-            });
+            const errorMsg =
+                (obj.error as string) ||
+                (obj.error_message as string) ||
+                `Apertus API error: ${errorCode}`;
+            devWarn('❌ [Apertus] Webhook returned error_code:', errorCode);
             throw new Error(errorMsg);
         }
-        
+
         // Return true if success is explicitly true (for validation later)
         return obj.success === true;
     }
 
     // Case 1: Response is an array (n8n sometimes wraps responses in arrays)
     if (Array.isArray(data)) {
-        console.log('📦 [Apertus] Response is array, length:', data.length);
+        devLog('📦 [Apertus] Response is array, length:', data.length);
 
         // Try to find response in array elements
         for (let i = 0; i < data.length; i++) {
@@ -702,7 +679,7 @@ async function callApertus(
             // Check if item has response field (and it's not empty)
             if (item && typeof item === 'object') {
                 const itemObj = item as Record<string, unknown>;
-                
+
                 // CRITICAL: Check success field first
                 checkSuccessField(itemObj);
 
@@ -713,10 +690,7 @@ async function callApertus(
                 if (choices && choices[0]?.message?.content) {
                     const content = choices[0].message.content;
                     if (content && content.trim().length > 0) {
-                        console.log(
-                            `✅ [Apertus] Found OpenAI format in array[${i}]:`,
-                            content.substring(0, 100)
-                        );
+                        devLog(`✅ [Apertus] Found OpenAI format in array[${i}]`);
                         return content;
                     }
                 }
@@ -728,10 +702,7 @@ async function callApertus(
                     typeof response === 'string' &&
                     response.trim().length > 0
                 ) {
-                    console.log(
-                        `✅ [Apertus] Found response in array[${i}]:`,
-                        response.substring(0, 100)
-                    );
+                    devLog(`✅ [Apertus] Found response in array[${i}]`);
                     return response;
                 }
 
@@ -742,10 +713,7 @@ async function callApertus(
                     typeof text === 'string' &&
                     text.trim().length > 0
                 ) {
-                    console.log(
-                        `✅ [Apertus] Found text in array[${i}]:`,
-                        text.substring(0, 100)
-                    );
+                    devLog(`✅ [Apertus] Found text in array[${i}]`);
                     return text;
                 }
 
@@ -766,18 +734,12 @@ async function callApertus(
                         }
                     }
                     if (contentStr && contentStr.trim().length > 0) {
-                        console.log(
-                            `✅ [Apertus] Found content in array[${i}]:`,
-                            contentStr.substring(0, 100)
-                        );
+                        devLog(`✅ [Apertus] Found content in array[${i}]`);
                         return contentStr;
                     }
                 }
             } else if (typeof item === 'string' && item.trim().length > 0) {
-                console.log(
-                    `✅ [Apertus] Found string in array[${i}]:`,
-                    item.substring(0, 100)
-                );
+                devLog(`✅ [Apertus] Found string in array[${i}]`);
                 return item;
             }
         }
@@ -785,7 +747,7 @@ async function callApertus(
         // If array contains objects, try to extract from first element
         if (data.length > 0 && typeof data[0] === 'object') {
             const firstItem = data[0] as Record<string, unknown>;
-            
+
             // CRITICAL: Check success field first
             checkSuccessField(firstItem);
 
@@ -796,7 +758,7 @@ async function callApertus(
             if (choices && choices[0]?.message?.content) {
                 const content = choices[0].message.content;
                 if (content && content.trim().length > 0) {
-                    console.log(
+                    devLog(
                         '✅ [Apertus] Extracted OpenAI format from first array element'
                     );
                     return content;
@@ -814,53 +776,46 @@ async function callApertus(
                         ? extracted
                         : (extracted as { text?: string }).text || '';
                 if (content && content.trim().length > 0) {
-                    console.log(
-                        '✅ [Apertus] Extracted from first array element:',
-                        content.substring(0, 100)
-                    );
+                    devLog('✅ [Apertus] Extracted from first array element');
                     return content;
                 }
             }
 
             // CRITICAL: If success is explicitly true, we MUST have a valid response
             if (firstItem.success === true) {
-                // Check if we found a valid response in the extraction above
-                // If we're here, it means no valid response was found in the previous checks
-                const hasValidResponse = 
-                    (firstItem.response && typeof firstItem.response === 'string' && (firstItem.response as string).trim().length > 0) ||
-                    (firstItem.text && typeof firstItem.text === 'string' && (firstItem.text as string).trim().length > 0) ||
-                    (firstItem.content && typeof firstItem.content === 'string' && (firstItem.content as string).trim().length > 0);
-                
+                const hasValidResponse =
+                    (firstItem.response &&
+                        typeof firstItem.response === 'string' &&
+                        (firstItem.response as string).trim().length > 0) ||
+                    (firstItem.text &&
+                        typeof firstItem.text === 'string' &&
+                        (firstItem.text as string).trim().length > 0) ||
+                    (firstItem.content &&
+                        typeof firstItem.content === 'string' &&
+                        (firstItem.content as string).trim().length > 0);
+
                 if (!hasValidResponse) {
-                    console.error(
-                        '❌ [Apertus] n8n workflow returned success=true but no valid response field found. Full data:',
-                    JSON.stringify(firstItem, null, 2)
-                );
-                throw new Error(
-                        'Apertus API returned success: true but no valid response content found. ' +
-                            'The workflow executed successfully but the response field is missing or empty. ' +
-                            'Please check the n8n workflow "Format Response" node - it should extract the content and set it in the "response" field. ' +
-                            `Current response structure: ${JSON.stringify(firstItem, null, 2)}`
-                );
+                    devWarn(
+                        '❌ [Apertus] Workflow returned success=true with missing response field'
+                    );
+                    throw new Error(
+                        'Apertus API returned success: true but no valid response content found.'
+                    );
                 }
             }
         }
 
         // If we get here, the response field exists but is empty
-        // This means the API call succeeded but returned empty content
-        console.warn(
-            '⚠️ [Apertus] Response field exists but is empty. API call succeeded but no content returned.'
-        );
+        devWarn('⚠️ [Apertus] Response field exists but is empty.');
         throw new Error(
-            'Apertus API returned empty response. The workflow executed successfully but the AI model returned no content. ' +
-                'Please check the n8n workflow "Format Response" node - it should extract the content from the API response.'
+            'Apertus API returned empty response. The workflow executed successfully but the AI model returned no content.'
         );
     }
 
     // Case 2: Response is an object
     if (data && typeof data === 'object' && !Array.isArray(data)) {
         const dataObj = data as Record<string, unknown>;
-        
+
         // CRITICAL: Check success field first (before extracting response)
         checkSuccessField(dataObj);
 
@@ -871,10 +826,7 @@ async function callApertus(
         if (choices && choices[0]?.message?.content) {
             const content = choices[0].message.content;
             if (content && content.trim().length > 0) {
-                console.log(
-                    '✅ [Apertus] Found OpenAI format:',
-                    content.substring(0, 100)
-                );
+                devLog('✅ [Apertus] Found OpenAI format');
                 return content;
             }
         }
@@ -886,10 +838,7 @@ async function callApertus(
             typeof response === 'string' &&
             response.trim().length > 0
         ) {
-            console.log(
-                '✅ [Apertus] Found response field:',
-                response.substring(0, 100)
-            );
+            devLog('✅ [Apertus] Found response field');
             return response;
         }
 
@@ -910,20 +859,14 @@ async function callApertus(
                 }
             }
             if (contentStr && contentStr.trim().length > 0) {
-                console.log(
-                    '✅ [Apertus] Found content field:',
-                    contentStr.substring(0, 100)
-                );
+                devLog('✅ [Apertus] Found content field');
                 return contentStr;
             }
         }
 
         const text = dataObj.text as string | undefined;
         if (text && typeof text === 'string' && text.trim().length > 0) {
-            console.log(
-                '✅ [Apertus] Found text field:',
-                text.substring(0, 100)
-            );
+            devLog('✅ [Apertus] Found text field');
             return text;
         }
 
@@ -933,34 +876,32 @@ async function callApertus(
             typeof message === 'string' &&
             message.trim().length > 0
         ) {
-            console.log(
-                '✅ [Apertus] Found message field:',
-                message.substring(0, 100)
-            );
+            devLog('✅ [Apertus] Found message field');
             return message;
         }
 
         // CRITICAL: If success is explicitly true, we MUST have a valid response
-        // Check if we got here without finding a valid response
         if (dataObj.success === true) {
-            // If we're here, it means no valid response was found in the previous checks
-            // Check if response field exists but is empty or missing
-            const hasValidResponse = 
-                (dataObj.response && typeof dataObj.response === 'string' && (dataObj.response as string).trim().length > 0) ||
-                (dataObj.text && typeof dataObj.text === 'string' && (dataObj.text as string).trim().length > 0) ||
-                (dataObj.content && typeof dataObj.content === 'string' && (dataObj.content as string).trim().length > 0) ||
-                (dataObj.message && typeof dataObj.message === 'string' && (dataObj.message as string).trim().length > 0);
-            
+            const hasValidResponse =
+                (dataObj.response &&
+                    typeof dataObj.response === 'string' &&
+                    (dataObj.response as string).trim().length > 0) ||
+                (dataObj.text &&
+                    typeof dataObj.text === 'string' &&
+                    (dataObj.text as string).trim().length > 0) ||
+                (dataObj.content &&
+                    typeof dataObj.content === 'string' &&
+                    (dataObj.content as string).trim().length > 0) ||
+                (dataObj.message &&
+                    typeof dataObj.message === 'string' &&
+                    (dataObj.message as string).trim().length > 0);
+
             if (!hasValidResponse) {
-                console.error(
-                    '❌ [Apertus] Webhook returned success=true but no valid response field found. Full data:',
-                    JSON.stringify(dataObj, null, 2)
+                devWarn(
+                    '❌ [Apertus] Webhook returned success=true with missing response field'
                 );
                 throw new Error(
-                    'Apertus API returned success: true but no valid response content found. ' +
-                        'The workflow executed successfully but the response field is missing or empty. ' +
-                        'Please check the n8n workflow "Format Response" node - it should extract the content and set it in the "response" field. ' +
-                        `Current response structure: ${JSON.stringify(dataObj, null, 2)}`
+                    'Apertus API returned success: true but no valid response content found.'
                 );
             }
         }
@@ -970,20 +911,16 @@ async function callApertus(
             dataObj.response !== undefined &&
             (dataObj.response as string).trim().length === 0
         ) {
-            console.warn(
-                '⚠️ [Apertus] Response field exists but is empty. Full data:',
-                JSON.stringify(dataObj, null, 2)
-            );
+            devWarn('⚠️ [Apertus] Response field exists but is empty.');
             throw new Error(
-                'Apertus API returned empty response. The workflow executed successfully but the AI model returned no content. ' +
-                    'Please check the n8n workflow "Format Response" node - it should extract the content from choices[0].message.content.'
+                'Apertus API returned empty response. The workflow executed successfully but the AI model returned no content.'
             );
         }
     }
 
     // Case 3: Response is a string
     if (typeof data === 'string') {
-        console.log('✅ [Apertus] Response is string:', data.substring(0, 100));
+        devLog('✅ [Apertus] Response is string');
         return data;
     }
 
@@ -995,7 +932,7 @@ async function callApertus(
               data as Record<string, unknown>
           ).join(', ')}`;
 
-    console.error(
+    devWarn(
         '❌ [Apertus] Invalid response format. Response type:',
         responseType,
         responseInfo
@@ -1049,7 +986,7 @@ async function callGemini(
     // Try each combination (Best Practice: Maximum compatibility)
     for (const attempt of attempts) {
         try {
-            console.log(
+            devLog(
                 `🔄 Gemini ${attempt.version}/${attempt.model} (${attempt.authMethod})`
             );
             return await callGeminiWithVersion(
@@ -1063,7 +1000,7 @@ async function callGemini(
             );
         } catch (error) {
             const err = error as Error;
-            console.warn(
+            devWarn(
                 `⚠️ ${attempt.version}/${attempt.model} (${
                     attempt.authMethod
                 }): ${err.message?.substring(0, 80)}`
@@ -1168,7 +1105,7 @@ async function callGeminiWithVersion(
 
     // Handle blocked responses
     if (data.candidates?.[0]?.finishReason === 'SAFETY') {
-        console.warn('⚠️ Gemini safety filter triggered, using fallback');
+        devWarn('⚠️ Gemini safety filter triggered, using fallback');
         return ''; // Will trigger fallback in validateGeneratedEmojis
     }
 
@@ -1198,7 +1135,7 @@ async function callMistral(
 
     for (const modelName of modelsToTry) {
         try {
-            console.log(`🔄 Trying Mistral model: ${modelName}`);
+            devLog(`🔄 Trying Mistral model: ${modelName}`);
             return await callMistralWithModel(
                 apiKey,
                 prompt,
@@ -1208,7 +1145,7 @@ async function callMistral(
             );
         } catch (error) {
             const err = error as Error;
-            console.warn(`⚠️ Mistral model ${modelName} failed:`, err.message);
+            devWarn(`⚠️ Mistral model ${modelName} failed:`, err.message);
             lastError = err;
         }
     }
@@ -1294,8 +1231,7 @@ async function callCustomAPI(config: CustomAPIConfig): Promise<string> {
         ? apiUrl + endpoint.replace(/^\//, '')
         : apiUrl + endpoint;
 
-    console.log('🌐 [Custom API] Request details:', {
-        fullUrl,
+    devLog('🌐 [Custom API] Request details:', {
         endpoint,
         format,
         model,
@@ -1346,7 +1282,7 @@ async function callCustomAPI(config: CustomAPIConfig): Promise<string> {
             };
     }
 
-    console.log('📤 [Custom API] Request body:', JSON.stringify(body, null, 2));
+    devLog('📤 [Custom API] Request prepared:', { format, model });
 
     const response = await fetchWithTimeout(
         fullUrl,
@@ -1361,7 +1297,7 @@ async function callCustomAPI(config: CustomAPIConfig): Promise<string> {
         30000 // 30 second timeout
     );
 
-    console.log(
+    devLog(
         '📥 [Custom API] Response status:',
         response.status,
         response.statusText
@@ -1369,12 +1305,11 @@ async function callCustomAPI(config: CustomAPIConfig): Promise<string> {
 
     if (!response.ok) {
         const error = await response.text();
-        console.error('❌ [Custom API] Error response:', error);
+        devWarn('❌ [Custom API] Error status:', response.status);
         throw new Error(error || 'Custom API error');
     }
 
     const data = (await response.json()) as Record<string, unknown>;
-    console.log('✅ [Custom API] Response data:', data);
 
     // Try common response formats
     const choices = data.choices as
@@ -1390,7 +1325,7 @@ async function callCustomAPI(config: CustomAPIConfig): Promise<string> {
         (data.emojis as string | undefined) ||
         '';
 
-    console.log('🎯 [Custom API] Extracted result:', result);
+    devLog('🎯 [Custom API] Extracted result length:', result.length);
     return result;
 }
 
@@ -1466,12 +1401,12 @@ function getCachedStory(
             const maxAge = 7 * 24 * 60 * 60 * 1000; // 7 days
 
             if (cacheAge < maxAge) {
-                console.log('✅ Story cache hit:', cacheKey);
+                devLog('✅ Story cache hit:', cacheKey);
                 return cached.emojis;
             }
         }
     } catch (error) {
-        console.warn('⚠️ Cache read error:', error);
+        devWarn('⚠️ Cache read error:', error);
     }
 
     return null;
@@ -1490,7 +1425,7 @@ function cacheStoryResult(
     try {
         // VALIDATION: Only cache valid emoji arrays
         if (!emojis || !Array.isArray(emojis) || emojis.length === 0) {
-            console.warn('⚠️ Skipping cache: Invalid emoji data', emojis);
+            devWarn('⚠️ Skipping cache: Invalid emoji data');
             return;
         }
 
@@ -1503,9 +1438,9 @@ function cacheStoryResult(
             provider,
             model: model || ''
         });
-        console.log('💾 Story cached:', cacheKey, '→', emojis.length, 'emojis');
+        devLog('💾 Story cached:', cacheKey, '→', emojis.length, 'emojis');
     } catch (error) {
-        console.warn('⚠️ Cache write error:', error);
+        devWarn('⚠️ Cache write error:', error);
     }
 }
 
@@ -1522,7 +1457,7 @@ export async function generateStoryEmojis(
     emojiCount: number,
     storyModeConfig: StoryModeConfig
 ): Promise<StoryGenerationResult> {
-    console.log('🚀 generateStoryEmojis called:', {
+    devLog('🚀 generateStoryEmojis called:', {
         hasText: !!text,
         textLength: text?.length,
         emojiCount,
@@ -1564,11 +1499,7 @@ export async function generateStoryEmojis(
         const cached = getCachedStory(text, emojiCount, provider, model);
         // VALIDATION: Ensure cached result is valid array with emojis
         if (cached && Array.isArray(cached) && cached.length > 0) {
-            console.log(
-                '✅ Using valid cached story:',
-                cached.length,
-                'emojis'
-            );
+            devLog('✅ Using valid cached story:', cached.length, 'emojis');
             return {
                 success: true,
                 emojis: cached,
@@ -1577,14 +1508,14 @@ export async function generateStoryEmojis(
                 model: model || getDefaultModel(provider, tier)
             };
         } else if (cached) {
-            console.warn('⚠️ Invalid cached story, regenerating...', cached);
+            devWarn('⚠️ Invalid cached story, regenerating...');
         }
     } else if (forceRegenerate) {
-        console.log('🔄 Force regenerate: Skipping cache lookup');
+        devLog('🔄 Force regenerate: Skipping cache lookup');
     }
 
     try {
-        console.log(`🤖 Generating story emojis with ${provider}...`);
+        devLog(`🤖 Generating story emojis with ${provider}...`);
 
         const prompt = buildPrompt(text, emojiCount, provider);
         let aiResponse = '';
@@ -1595,12 +1526,12 @@ export async function generateStoryEmojis(
 
         if (provider === 'custom' && customModel) {
             finalModel = customModel;
-            console.log(`🎯 Using custom model: ${finalModel}`);
+            devLog(`🎯 Using custom model: ${finalModel}`);
         } else if (!finalModel) {
             finalModel = getDefaultModel(provider, tier);
-            console.log(`🤖 Auto-selected model: ${finalModel}`);
+            devLog(`🤖 Auto-selected model: ${finalModel}`);
         } else {
-            console.log(`🎯 Using configured model: ${finalModel}`);
+            devLog(`🎯 Using configured model: ${finalModel}`);
         }
 
         // Call appropriate AI provider
@@ -1679,7 +1610,7 @@ export async function generateStoryEmojis(
         // Validate and filter emojis
         const generatedEmojis = validateGeneratedEmojis(aiResponse, emojiCount);
 
-        console.log(`✅ Generated ${generatedEmojis.length} valid emojis`);
+        devLog(`✅ Generated ${generatedEmojis.length} valid emojis`);
 
         // Cache result
         if (cacheResults !== false) {
@@ -1700,7 +1631,7 @@ export async function generateStoryEmojis(
             model: finalModel
         };
     } catch (error) {
-        console.error('❌ Story generation error:', error);
+        devWarn('❌ Story generation error:', error);
         throw error;
     }
 }
@@ -1723,10 +1654,10 @@ export function clearStoryCache(): number {
             window.localStorage.removeItem(key);
         });
 
-        console.log(`🧹 Cleared ${storyCacheKeys.length} story cache entries`);
+        devLog(`🧹 Cleared ${storyCacheKeys.length} story cache entries`);
         return storyCacheKeys.length;
     } catch (error) {
-        console.warn('⚠️ Failed to clear story cache:', error);
+        devWarn('⚠️ Failed to clear story cache:', error);
         return 0;
     }
 }
@@ -1790,7 +1721,7 @@ export function getStoryCacheStats(): CacheStats | null {
 
         return stats;
     } catch (error) {
-        console.warn('⚠️ Failed to get cache stats:', error);
+        devWarn('⚠️ Failed to get cache stats:', error);
         return null;
     }
 }
@@ -1831,7 +1762,7 @@ export async function testAIProvider(
                 const mockMode = urlParams.get('mock-custom-api') === 'true';
 
                 if (mockMode) {
-                    console.log(
+                    devLog(
                         '🧪 [DEV] Using MOCK response for Custom API (CORS bypass)'
                     );
                     response = '🧪'; // Return test emoji
@@ -1890,7 +1821,7 @@ export async function testAIProvider(
 
             case 'apertus':
                 usedModel = model || 'swiss-ai/apertus-70b-instruct';
-                console.log(
+                devLog(
                     '🧪 [Apertus Test] Calling callApertus',
                     apiKey ? '(user-supplied token)' : '(env token)'
                 );
