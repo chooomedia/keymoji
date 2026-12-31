@@ -5,7 +5,7 @@ description: "A calm checklist for after a data breach: changing passwords, enab
 status: published
 author: christopher-matt
 datePublished: 2026-12-21
-dateModified: 2026-12-26
+dateModified: 2026-12-31
 category: "data-breaches"
 cluster: "data-breaches"
 type: pillar
@@ -47,6 +47,11 @@ If personal data (not just credentials) leaked, watch for follow-up signals: une
 The structural fix is uniqueness: one password per service, stored either in a manager or as a memorable emoji sequence. Combine that with 2FA on your most important accounts and a breach stops being a chain reaction.
 
 Start with the [password security guide](/blog/password-security/), set up 2FA through the [passkeys and 2FA guide](/blog/passkeys-2fa/), and use the [Keymoji Browser Extension](/extension/) when rotating credentials so every updated account receives a fresh local password.
+
+## Related breach and credential-hygiene guides
+
+- [Clipboard security and password masking in modern browsers](/blog/clipboard-security-and-password-masking-in-browsers/) for avoiding local exposure during screen sharing and copy-paste rotations.
+- [1Password breach response checklist](/blog/1password-breach-what-should-i-do/) for a calm prioritization order after a password-manager vendor incident.
 
 ## Frequently asked questions
 
