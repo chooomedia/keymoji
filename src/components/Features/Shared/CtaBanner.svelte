@@ -9,6 +9,7 @@
     export let body = '100% local Web Crypto. Zero storage.';
     export let primaryLabel = 'Generate Password';
     export let primaryHref = '/';
+    export let primaryAction = null;
     export let secondaryLabel = 'Get Extension';
     export let secondaryHref = '/extension/';
 </script>
@@ -30,9 +31,15 @@
             {/if}
         </div>
         <div class="flex flex-wrap items-center gap-3">
-            <Link to={primaryHref} class="hero-button hero-button-primary">
-                {primaryLabel}
-            </Link>
+            {#if primaryAction}
+                <button type="button" on:click={primaryAction} class="hero-button hero-button-primary">
+                    {primaryLabel}
+                </button>
+            {:else}
+                <Link to={primaryHref} class="hero-button hero-button-primary">
+                    {primaryLabel}
+                </Link>
+            {/if}
             {#if secondaryLabel && secondaryHref}
                 <Link to={secondaryHref} class="hero-button cta-secondary-button">
                     {secondaryLabel}
