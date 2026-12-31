@@ -172,16 +172,19 @@ jobs:
         # Mobile-Sprachbutton, /blog/ Prominent-Hero-Overlay & 16:9 Karten);
         # 675290c (Content-Welle 2: 4 neue SE-Ranking-Artikel veröffentlicht ->
         # /blog/ +34px mobil durch 15 Artikel, /blog/emoji-passwords/ +56/84px
-        # durch neuen Rücklink auf /blog/dinopass-alternative/, Breiten & WCAG AA unverändert).
+        # durch neuen Rücklink auf /blog/dinopass-alternative/, Breiten & WCAG AA unverändert);
+        # f737f1e (Content-Welle 3: 3 neue Artikel inkl. passkeys-vs-passwords &
+        # 2 Alternative-Pages -> /blog/ mit 18 Artikeln, Rücklinks in 3 Pillars,
+        # 0 CSS-/Komponenten-Änderungen).
         steps:
             - name: Checkout head
               uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-            - name: Checkout reference tree (baseline 675290c)
+            - name: Checkout reference tree (baseline f737f1e)
               # actions/checkout löst rohe SHAs nicht auf (Branch/Tag-Check);
               # daher direkter Fetch des Voll-SHA plus Worktree.
               run: |
-                git fetch --depth=1 origin 675290c1bd2cd5672b4758d5f3736000c18e4379
+                git fetch --depth=1 origin f737f1e13302f22e41545d1ca38f21b722ea7d82
                 git worktree add ref-tree FETCH_HEAD
 
             - name: Setup Node.js

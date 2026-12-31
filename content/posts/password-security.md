@@ -57,6 +57,7 @@ Both approaches fail in the same way if you reuse the master credential or fall 
 - [How do password generators work under the hood](/blog/how-do-password-generators-work/) for CSPRNGs, `crypto.getRandomValues()`, and rejection sampling.
 - [Local browser password generator extension architecture](/blog/local-browser-password-generator-extension/) for how zero-network Manifest V3 and closed Shadow DOM protect in-field generation.
 - [Browser extension privacy permissions checklist](/blog/browser-extension-privacy-permissions-checklist/) for auditing `host_permissions`, `web_accessible_resources`, and `storage.local` in 60 seconds.
+- [Bitwarden Password Generator Alternative](/blog/bitwarden-password-generator-alternative/) for comparing a full encrypted vault manager against a zero-storage local generator.
 
 ## Frequently asked questions
 
