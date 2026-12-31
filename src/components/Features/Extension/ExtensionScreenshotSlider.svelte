@@ -66,7 +66,7 @@
         </div>
 
         {#if slides.length > 1}
-            <div class="mt-3 flex items-center justify-center gap-4">
+            <div class="slider-controls flex items-center justify-center gap-4">
                 <button
                     type="button"
                     class="slider-button"
@@ -130,6 +130,12 @@
             margin-left: auto;
             margin-right: auto;
         }
+    }
+
+    .slider-controls {
+        position: relative;
+        z-index: 10;
+        margin-top: -0.375rem;
     }
 
     .slider-button {

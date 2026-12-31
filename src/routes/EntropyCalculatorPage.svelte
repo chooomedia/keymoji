@@ -22,6 +22,7 @@
     let sampleInput = '';
     let revealSample = false;
     let activeTrustIndex = null;
+    let showPresets = false;
 
     const TRUST_ITEMS = [
         { icon: '🔒', short: '100% local', detail: '100% local in your browser (Web Crypto math)' },
@@ -225,21 +226,41 @@
                 >
                     Format &amp; XKCD Comparator
                 </h2>
-                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-yellow-200 text-gray-900">
+                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-yellow-200 text-gray-900 flex-shrink-0">
                     {metrics.rating.label}
                 </span>
             </div>
 
-            <div class="flex flex-wrap gap-1.5" role="group" aria-label="Quick password presets">
-                {#each entropyData.presets as preset (preset.id)}
-                    <button
-                        type="button"
-                        on:click={() => applyPreset(preset)}
-                        class="px-2.5 py-1 rounded-full text-xs font-medium border transition-colors border-gray-300 dark:border-gray-600 bg-white dark:bg-aubergine-800 text-gray-800 dark:text-gray-100 hover:border-yellow-500"
+            <div class="space-y-2">
+                <button
+                    type="button"
+                    on:click={() => (showPresets = !showPresets)}
+                    aria-expanded={showPresets}
+                    aria-controls="entropy-presets-panel"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-aubergine-800 text-gray-800 dark:text-gray-100 shadow hover:text-yellow-800 dark:hover:text-yellow-400 transition-colors focus:outline-none focus:ring-2 focus:ring-yellow-400"
+                >
+                    <span aria-hidden="true">⚡</span>
+                    {showPresets ? 'Hide presets' : 'Quick presets'}
+                </button>
+
+                {#if showPresets}
+                    <div
+                        id="entropy-presets-panel"
+                        class="flex flex-wrap gap-1.5 pt-1"
+                        role="group"
+                        aria-label="Quick password presets"
                     >
-                        {preset.label}
-                    </button>
-                {/each}
+                        {#each entropyData.presets as preset (preset.id)}
+                            <button
+                                type="button"
+                                on:click={() => applyPreset(preset)}
+                                class="px-2.5 py-1 rounded-full text-xs font-medium border transition-colors border-gray-300 dark:border-gray-600 bg-white dark:bg-aubergine-800 text-gray-800 dark:text-gray-100 hover:border-yellow-500"
+                            >
+                                {preset.label}
+                            </button>
+                        {/each}
+                    </div>
+                {/if}
             </div>
 
             <div class="space-y-3">
@@ -491,7 +512,7 @@
 </PageLayout>
 
 <style>
-    /* Overlapping circular trust badges matching .browser-avatar on /extension/. */
+    /* Overlapping white circular trust badges with no default border. */
     .trust-avatar {
         width: 2.5rem;
         height: 2.5rem;
@@ -500,22 +521,17 @@
         justify-content: center;
         border-radius: 9999px;
         background: #ffffff;
-        border: 2px solid #fefefa;
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+        border: 0;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
         position: relative;
-        transition: transform 150ms ease, border-color 150ms ease, z-index 150ms ease;
-    }
-
-    :global(.dark) .trust-avatar {
-        background: #0e1e30;
-        border-color: #253852;
+        transition: transform 150ms ease, box-shadow 150ms ease, z-index 150ms ease;
     }
 
     .trust-avatar:hover,
     .trust-avatar:focus-visible,
     .trust-avatar-active {
         transform: translateY(-2px) scale(1.08);
-        border-color: #eab308;
+        box-shadow: 0 4px 12px rgba(234, 179, 8, 0.45);
         z-index: 10;
         outline: none;
     }
