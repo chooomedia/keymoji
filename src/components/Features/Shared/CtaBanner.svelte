@@ -75,14 +75,14 @@
         transform: scale(1.05);
     }
 
-    .cta-secondary-button {
+    .cta-banner :global(.cta-secondary-button) {
         background: rgba(255, 255, 255, 0.12);
         color: #ffffff;
         border: 1px solid rgba(255, 255, 255, 0.28);
         backdrop-filter: blur(6px);
     }
 
-    .cta-secondary-button:hover {
+    .cta-banner :global(.cta-secondary-button:hover) {
         background: rgba(255, 255, 255, 0.22);
     }
 
