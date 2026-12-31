@@ -1,0 +1,87 @@
+{
+  "hero": {
+    "breadcrumbHome": "ホーム",
+    "breadcrumbCurrent": "エントロピー計算機",
+    "heading": "パスワードエントロピー・互換性計算機",
+    "lead": "ビット強度、UTF-16 maxlength、72バイトのbcrypt上限をブラウザ内でローカル確認。ネットワーク通信ゼロ。",
+    "primaryCta": "パスワードを生成",
+    "secondaryCta": "拡張機能を入手",
+    "privacyLabel": "プライバシー保証",
+    "trustItems": [
+      { "short": "100%ローカル", "detail": "ブラウザ内で100%ローカル計算（Web Crypto方式）" },
+      { "short": "通信ゼロ", "detail": "ネットワーク通信や解析送信なし" },
+      { "short": "保存ゼロ", "detail": "パスワード保存なし・終了時に消去" }
+    ]
+  },
+  "definition": "絵文字パスワード、パスフレーズ、ランダムASCII文字列のエントロピー（ビット数）と、書記素数・UTF-16 maxlengthコード単位・UTF-8バイト長をオフラインで検証するローカル計算機です。",
+  "ui": {
+    "comparatorHeading": "形式・XKCD比較ツール",
+    "showPresets": "クイックプリセット",
+    "hidePresets": "プリセットを隠す",
+    "presetsAria": "クイックパスワードプリセット",
+    "formatLabel": "形式",
+    "charsetLabel": "文字セット",
+    "twoDigitLabel": "2桁の数字を追加 (+6.49 bits)",
+    "lengthLabel": "長さ",
+    "units": { "emoji": "絵文字", "xkcd": "単語", "passphrase-256": "単語", "ascii": "文字" },
+    "formats": {
+      "emoji": "Keymoji 絵文字 (1,910種)",
+      "xkcd": "XKCD / EFF Diceware (7,776語)",
+      "passphrase-256": "ASCIIフォールバック (256語)",
+      "ascii": "ランダムASCII"
+    },
+    "formsLabel": "フォーム",
+    "allAscii": "全ASCII対応",
+    "utf8Only": "UTF-8のみ",
+    "yes": "対応",
+    "browserAddress": "🔒 keymoji.wtf/ja/entropy · ローカルRAMのみ",
+    "zeroRequests": "通信 0 件",
+    "inspectorHeading": "UTF-16 & bcrypt 互換性チェック",
+    "inspectorNotice": "サンプル文字列のみ · 本物のパスワードは入力しないでください",
+    "sampleInputLabel": "ローカル検証用のサンプル文字列",
+    "samplePlaceholder": "例: Cedar-Lantern-River42 または 🔑🔥✨🚀🌟🎯🔒🍀🌙",
+    "revealSample": "サンプルを表示",
+    "hideSample": "サンプルを隠す",
+    "clearSample": "サンプルを消去",
+    "graphemesLabel": "書記素数",
+    "utf16Label": "UTF-16 (maxlength)",
+    "utf8Label": "UTF-8 (上限 72B)",
+    "charsetBitsLabel": "文字種ビット",
+    "tableHeading": "絵文字 vs. XKCD vs. ランダムASCII",
+    "tablePreset": "プリセット",
+    "tableEntropy": "エントロピー",
+    "tableAsciiForms": "ASCIIフォーム",
+    "faqHeading": "パスワードエントロピー FAQ",
+    "ctaHeading": "ローカルで安全なパスワードを今すぐ生成。",
+    "ctaBody": "100%ローカルWeb Crypto。保存ゼロ。"
+  },
+  "presets": [
+    { "label": "Keymoji 絵文字6個", "note": "Keymojiの1,910絵文字プールから選ぶバランスの良い既定シーケンス。" },
+    { "label": "Keymoji 絵文字9個", "note": "重複なしでのKeymoji Web・拡張機能の最大長。" },
+    { "label": "XKCD / EFF 5単語", "note": "7,776語のEFF Dicewareリストから無作為に選んだ5単語。" },
+    { "label": "Keymoji ASCIIフォールバック (4単語+2桁)", "note": "絵文字非対応や短いmaxlength制限サイト向けのローカルASCIIフレーズ。" },
+    { "label": "16文字ランダムASCII", "note": "印刷可能な94種のASCII文字を使うCISA基準長。" }
+  ],
+  "faq": [
+    {
+      "question": "パスワードのエントロピー（ビット数）はどう計算しますか？",
+      "answer": "サイズNの候補から長さLを独立に選ぶ場合、エントロピーは L * log2(N) です。重複なし（Keymojiの1,910絵文字シャッフル）では各位置iの log2(N - i) の合計になります。"
+    },
+    {
+      "question": "安全なパスワードには何ビットのエントロピーが必要ですか？",
+      "answer": "試行回数制限と二要素認証（2FA）があるオンラインアカウントでは60〜80ビットの真のランダムエントロピーが強力で、80ビット以上ならオフライン解析への余裕も高まります。"
+    },
+    {
+      "question": "HTMLのmaxlengthで絵文字が1文字以上として数えられるのはなぜですか？",
+      "answer": "HTMLのmaxlengthとJavaScriptの文字列長は見た目の文字ではなくUTF-16コード単位を数えます。多くの絵文字は2単位、結合ZWJ絵文字は4〜7単位を占めます。"
+    },
+    {
+      "question": "UTF-8の72バイトbcrypt上限が絵文字パスワードで重要な理由は？",
+      "answer": "UTF-8ではASCII文字が1バイト、基本絵文字が4バイト、結合絵文字は8〜20バイトになります。事前ハッシュなしでbcryptに渡す古いサーバーでは72バイト超が切り捨てられる場合があります。"
+    },
+    {
+      "question": "入力した内容はサーバーに送信されますか？",
+      "answer": "いいえ。すべての計算とUTF-16/UTF-8計測は通信ゼロ・保存ゼロでブラウザの揮発性メモリ内のみで実行されます。念のため必ずサンプル文字列で試してください。"
+    }
+  ]
+}

@@ -17,7 +17,25 @@
 
     export let data;
 
-    $: authorCopy = getHomeSectionsCopy($currentLanguage).author;
+    const ENTROPY_CTA_LABELS = {
+        en: 'Entropy Calculator',
+        de: 'Entropie-Rechner',
+        'de-CH': 'Entropie-Rechner',
+        es: 'Calculadora de entropía',
+        nl: 'Entropiecalculator',
+        it: 'Calcolatore di entropia',
+        fr: "Calculateur d'entropie",
+        pl: 'Kalkulator entropii',
+        ru: 'Калькулятор энтропии',
+        tr: 'Entropi Hesaplayıcı',
+        af: 'Entropie-rekenaar',
+        ja: 'エントロピー計算機',
+        ko: '엔트로피 계산기'
+    };
+
+    $: lang = $currentLanguage || 'en';
+    $: authorCopy = getHomeSectionsCopy(lang).author;
+    $: entropyLabel = ENTROPY_CTA_LABELS[lang] || ENTROPY_CTA_LABELS.en;
 </script>
 
 <div class="w-full max-w-5xl mx-auto mt-6 space-y-6">
@@ -34,9 +52,9 @@
         body={data.cta.body}
         primaryLabel={data.cta.button}
         primaryEmoji="🔑"
-        primaryHref={localizedPath($currentLanguage, '/')}
-        secondaryLabel="Entropy Calculator"
+        primaryHref={localizedPath(lang, '/')}
+        secondaryLabel={entropyLabel}
         secondaryEmoji="🧮"
-        secondaryHref="/entropy/"
+        secondaryHref={localizedPath(lang, '/entropy/')}
     />
 </div>

@@ -1,18 +1,18 @@
 # Keymoji (keymoji.wtf)
 
-> Privacy-first emoji password generator and local browser extension (Chrome, Edge, Brave, Firefox). Made in Switzerland by Christopher Matt.
+> Privacy-first emoji password generator, local password entropy calculator, and local browser extension (Chrome, Edge, Brave, Firefox). Made in Switzerland by Christopher Matt.
 
 ## Core Product & Privacy Boundaries
 - Client-side password generation using Web Crypto (`crypto.getRandomValues`).
-- Generated random Keymojis and browser extension passphrases never leave the user's browser and are never stored or logged.
+- Generated random Keymojis, entropy checks, and browser extension passphrases never leave the user's browser and are never stored or logged.
 - Optional AI Story Mode on the web app (Swiss Apertus AI via server proxy or user-provided API key kept local in browser).
 - Passwordless 7-digit email OTP authentication for optional web app accounts.
-- Available in 13 indexed languages (`en`, `de`, `de-CH`, `es`, `nl`, `it`, `fr`, `pl`, `ru`, `tr`, `af`, `ja`, `ko`).
+- Web app, `/extension/`, and `/entropy/` are available in 13 indexed languages (`en`, `de`, `de-CH`, `es`, `nl`, `it`, `fr`, `pl`, `ru`, `tr`, `af`, `ja`, `ko`).
 
 ## Primary Pages
 - [Emoji Password Generator (Home)](https://keymoji.wtf/): Main interactive generator, localized FAQs, and Story Mode.
-- [Keymoji Browser Extension](https://keymoji.wtf/extension/): Manifest V3 extension for Chrome, Edge, Brave, and Firefox (in-field icon, Smart Policy Badge with ASCII passphrase fallback, hostname-only no-store presets, optional clipboard auto-clear, zero network calls).
-- [Password Entropy & Compatibility Calculator](https://keymoji.wtf/entropy/): Client-side calculator comparing bit entropy across emoji sequences, XKCD/EFF Diceware passphrases, and ASCII strings alongside UTF-16 `maxlength` and UTF-8 72-byte `bcrypt` checks with zero network calls.
+- [Keymoji Browser Extension](https://keymoji.wtf/extension/): Manifest V3 extension for Chrome, Edge, Brave, and Firefox (in-field icon, Smart Policy Badge with ASCII passphrase fallback, hostname-only no-store presets, optional clipboard auto-clear, zero network calls; 13 indexed languages).
+- [Password Entropy & Compatibility Calculator](https://keymoji.wtf/entropy/): Client-side calculator comparing bit entropy across emoji sequences, XKCD/EFF Diceware passphrases, and ASCII strings alongside UTF-16 `maxlength` and UTF-8 72-byte `bcrypt` checks with zero network calls (13 indexed languages).
 - [Blog Index](https://keymoji.wtf/blog/): Practical, source-backed password security guides (English).
 - [Version History](https://keymoji.wtf/versions/): Release changelog.
 - [Privacy Policy](https://keymoji.wtf/privacy/): Data handling and GDPR / Swiss revDSGV boundaries.
@@ -24,6 +24,15 @@
 - [Password Security: Habits That Actually Stick](https://keymoji.wtf/blog/password-security/): NIST SP 800-63B-4 guidance on length, uniqueness, composition rules, and memorable formats.
 - [Passkeys and Two-Factor Authentication](https://keymoji.wtf/blog/passkeys-2fa/): WebAuthn key pairs, phishing resistance, and when 2FA plus unique passwords remain essential.
 - [Data Breaches: What To Do After a Leak](https://keymoji.wtf/blog/data-breaches/): Step-by-step containment, credential-stuffing prevention, and identity recovery checklist.
+
+## Published Deep-Dive & Compatibility Guides
+- [Which Websites Allow Emoji Passwords?](https://keymoji.wtf/blog/which-websites-allow-emoji-passwords/): Verified provider compatibility matrix (Gmail, Apple, GitHub, Microsoft, Facebook, Proton, Slack, Dropbox, Discord, Notion) plus UTF-16 maxlength and 72-byte bcrypt rules.
+- [Emoji Passwords vs Passphrases: Entropy & Memory](https://keymoji.wtf/blog/emoji-passwords-vs-passphrases/): Bit-strength and usability comparison between 1,910-emoji sequences, XKCD/EFF Diceware passphrases, and ASCII fallbacks.
+- [Local Browser Password Generator Extension](https://keymoji.wtf/blog/local-browser-password-generator-extension/): Zero-storage, zero-network client-side password generation architecture in Chrome and Firefox.
+- [How to Generate a Strong Password Offline](https://keymoji.wtf/blog/how-to-generate-a-password/): Practical Web Crypto and CSPRNG password creation workflow aligned with NIST SP 800-63B-4.
+- [Browser Extension Privacy Permissions Checklist](https://keymoji.wtf/blog/browser-extension-privacy-permissions-checklist/): How to audit Manifest V3 permissions, host access, and Firefox data collection disclosures.
+- [Clipboard Security & Password Masking in Browsers](https://keymoji.wtf/blog/clipboard-security-and-password-masking-in-browsers/): Limiting local credential exposure via masked previews, auto-clear timers, and safe form insertion.
+- [1Password Breach: What Should I Do?](https://keymoji.wtf/blog/1password-breach-what-should-i-do/): Calm, prioritized incident response checklist after a password-manager vendor incident.
 
 ## Discovery & Crawl Files
 - [XML Sitemap](https://keymoji.wtf/sitemap.xml)

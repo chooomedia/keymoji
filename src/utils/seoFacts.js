@@ -12,7 +12,7 @@ const path = require('path');
 const { extractObjectLiteral } = require('../../scripts/lib/ts-literal');
 
 const seoMeta = require('../data/seoMeta.json');
-const entropyData = require('../data/entropyCalculator.json');
+const { loadEntropyCalculator } = require('../../scripts/lib/entropy-calculator-i18n');
 const { loadExtensionLanding } = require('../../scripts/lib/extension-landing-i18n');
 
 // Volle privacy/legal-Texte: gleiche Datei wie die Runtime
@@ -132,29 +132,31 @@ function buildStaticSeoSection(routeType, lang) {
             </dl>`;
     }
     if (routeType === 'entropy') {
-        const presetItems = (entropyData.presets || [])
+        const localizedEntropy = loadEntropyCalculator(lang);
+        const prefix = localizedPrefix(lang);
+        const presetItems = (localizedEntropy.presets || [])
             .map(
                 preset =>
                     `<li><strong>${escapeHtml(preset.label)}:</strong> ${escapeHtml(preset.note)}</li>`
             )
             .join('\n                ');
-        const faqItems = (entropyData.faq || [])
+        const faqItems = (localizedEntropy.faq || [])
             .map(
                 item =>
                     `<dt>${escapeHtml(item.question)}</dt>\n                <dd>${escapeHtml(item.answer)}</dd>`
             )
             .join('\n                ');
-        return `<h1>${escapeHtml(entropyData.hero.heading)}</h1>
-            <p>${escapeHtml(entropyData.definition)}</p>
-            <h2>Presets &amp; Formats</h2>
+        return `<h1>${escapeHtml(localizedEntropy.hero.heading)}</h1>
+            <p>${escapeHtml(localizedEntropy.definition)}</p>
+            <h2>${escapeHtml(localizedEntropy.ui.tableHeading)}</h2>
             <ul>
                 ${presetItems}
             </ul>
-            <h2>FAQ</h2>
+            <h2>${escapeHtml(localizedEntropy.ui.faqHeading)}</h2>
             <dl>
                 ${faqItems}
             </dl>
-            <p><a href="/">Generate a memorable emoji password</a> · <a href="/extension/">Keymoji Browser Extension</a> · <a href="/blog/emoji-passwords/">Emoji Passwords Guide</a></p>`;
+            <p><a href="${prefix}/">${escapeHtml(localizedEntropy.hero.primaryCta)}</a> · <a href="${prefix}/extension/">${escapeHtml(localizedEntropy.hero.secondaryCta)}</a> · <a href="/blog/emoji-passwords/">Emoji Passwords Guide</a></p>`;
     }
     if (routeType === 'extension') {
         // Localized since 29.12.2026 (src/data/i18n/extension/<lang>.json).
@@ -422,7 +424,7 @@ function buildStaticNavHtml(routeType, lang) {
     const pageLinks = [
         [prefix ? `${prefix}/` : '/', isDe ? 'Startseite' : 'Home'],
         [`${prefix}/extension/`, isDe ? 'Browser-Extension' : 'Browser Extension'],
-        ['/entropy/', isDe ? 'Entropie-Rechner' : 'Entropy Calculator'],
+        [`${prefix}/entropy/`, isDe ? 'Entropie-Rechner' : 'Entropy Calculator'],
         ['/blog/', 'Blog'],
         [`${prefix}/versions/`, isDe ? 'Versionen' : 'Versions'],
         [`${prefix}/contact/`, isDe ? 'Kontakt' : 'Contact'],

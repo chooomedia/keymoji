@@ -60,6 +60,8 @@ function collectTargetHtmlFiles(buildDir) {
         'blog/index.html',
         'author/christopher-matt/index.html',
         'entropy/index.html',
+        'de/entropy/index.html',
+        'de-CH/entropy/index.html',
         'extension/index.html'
     ];
     const existing = candidates

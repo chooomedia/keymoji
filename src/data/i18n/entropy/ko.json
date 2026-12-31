@@ -1,0 +1,87 @@
+{
+  "hero": {
+    "breadcrumbHome": "홈",
+    "breadcrumbCurrent": "엔트로피 계산기",
+    "heading": "비밀번호 엔트로피 및 호환성 계산기",
+    "lead": "비트 강도, UTF-16 maxlength, 72바이트 bcrypt 제한을 브라우저에서 로컬로 확인하세요. 네트워크 요청 0건.",
+    "primaryCta": "비밀번호 생성",
+    "secondaryCta": "확장 프로그램 받기",
+    "privacyLabel": "개인정보 보호 보증",
+    "trustItems": [
+      { "short": "100% 로컬", "detail": "브라우저 내 100% 로컬 계산 (Web Crypto)" },
+      { "short": "네트워크 0", "detail": "네트워크 요청이나 분석 전송 없음" },
+      { "short": "저장 0", "detail": "비밀번호 저장 없음, 종료 시 삭제" }
+    ]
+  },
+  "definition": "이모지 비밀번호, 패스프레이즈, 무작위 ASCII 문자열의 비트 엔트로피와 표시 문자소, UTF-16 maxlength 코드 단위, UTF-8 바이트 길이를 오프라인으로 점검하는 로컬 계산기입니다.",
+  "ui": {
+    "comparatorHeading": "형식 및 XKCD 비교기",
+    "showPresets": "빠른 프리셋",
+    "hidePresets": "프리셋 숨기기",
+    "presetsAria": "빠른 비밀번호 프리셋",
+    "formatLabel": "형식",
+    "charsetLabel": "문자 집합",
+    "twoDigitLabel": "2자리 숫자 접미사 (+6.49 bits)",
+    "lengthLabel": "길이",
+    "units": { "emoji": "이모지", "xkcd": "단어", "passphrase-256": "단어", "ascii": "자" },
+    "formats": {
+      "emoji": "Keymoji 이모지 (1,910 풀)",
+      "xkcd": "XKCD / EFF Diceware (7,776)",
+      "passphrase-256": "ASCII 폴백 (256단어)",
+      "ascii": "무작위 ASCII"
+    },
+    "formsLabel": "입력 폼",
+    "allAscii": "모든 ASCII",
+    "utf8Only": "UTF-8 전용",
+    "yes": "가능",
+    "browserAddress": "🔒 keymoji.wtf/ko/entropy · 로컬 RAM 전용",
+    "zeroRequests": "요청 0건",
+    "inspectorHeading": "UTF-16 및 bcrypt 호환성 검사",
+    "inspectorNotice": "샘플 패턴만 입력 · 실제 비밀번호 금지",
+    "sampleInputLabel": "로컬 검사할 샘플 패턴",
+    "samplePlaceholder": "예: Cedar-Lantern-River42 또는 🔑🔥✨🚀🌟🎯🔒🍀🌙",
+    "revealSample": "샘플 패턴 표시",
+    "hideSample": "샘플 패턴 숨기기",
+    "clearSample": "샘플 패턴 지우기",
+    "graphemesLabel": "문자소",
+    "utf16Label": "UTF-16 (maxlength)",
+    "utf8Label": "UTF-8 (최대 72B)",
+    "charsetBitsLabel": "문자 집합 비트",
+    "tableHeading": "이모지 vs. XKCD vs. 무작위 ASCII",
+    "tablePreset": "프리셋",
+    "tableEntropy": "엔트로피",
+    "tableAsciiForms": "ASCII 폼",
+    "faqHeading": "비밀번호 엔트로피 FAQ",
+    "ctaHeading": "지금 로컬에서 고유한 비밀번호를 만드세요.",
+    "ctaBody": "100% 로컬 Web Crypto. 저장 없음."
+  },
+  "presets": [
+    { "label": "Keymoji 이모지 6개", "note": "Keymoji 1,910개 이모지 풀의 기본 균형 시퀀스." },
+    { "label": "Keymoji 이모지 9개", "note": "중복 없는 Keymoji 웹 및 확장 프로그램 최대 길이." },
+    { "label": "XKCD / EFF 5단어", "note": "7,776단어 EFF Diceware 목록에서 무작위 선택된 5개 단어." },
+    { "label": "Keymoji ASCII 폴백 (4단어 + 2숫자)", "note": "이모지를 거부하거나 짧은 maxlength 제한이 있는 사이트용 로컬 ASCII 패스프레이즈." },
+    { "label": "16자 무작위 ASCII", "note": "출력 가능한 94개 ASCII 문자를 사용하는 CISA 기준 길이." }
+  ],
+  "faq": [
+    {
+      "question": "비밀번호 엔트로피는 비트 단위로 어떻게 계산되나요?",
+      "answer": "크기 N의 풀에서 길이 L을 독립 추출하면 엔트로피는 L * log2(N)입니다. 비복원 추출(Keymoji의 1,910 이모지 셔플)에서는 각 위치 i의 log2(N - i) 합계입니다."
+    },
+    {
+      "question": "좋은 비밀번호는 몇 비트 엔트로피가 필요한가요?",
+      "answer": "시도 제한과 2FA가 있는 온라인 계정은 60~80비트의 진정한 무작위 엔트로피면 강력하며, 80비트 이상은 오프라인 크래킹에 대한 추가 여유를 제공합니다."
+    },
+    {
+      "question": "HTML maxlength에서 이모지가 1글자보다 크게 계산되는 이유는?",
+      "answer": "HTML maxlength와 JavaScript 문자열 길이는 보이는 기호가 아니라 UTF-16 코드 단위를 셉니다. 대부분 이모지는 2단위, 결합 ZWJ 이모지는 4~7단위를 차지합니다."
+    },
+    {
+      "question": "72바이트 UTF-8 bcrypt 제한이 이모지 비밀번호에 중요한 이유는?",
+      "answer": "UTF-8에서 ASCII 문자는 1바이트, 기본 이모지는 4바이트, 복합 이모지는 8~20바이트입니다. 사전 해싱 없이 bcrypt를 쓰는 구형 서버는 72바이트 이후를 잘라낼 수 있습니다."
+    },
+    {
+      "question": "이 계산기가 내 입력을 서버로 전송하나요?",
+      "answer": "아니요. 모든 엔트로피 및 UTF-16/UTF-8 계산은 네트워크 요청과 저장 없이 브라우저 휘발성 메모리에서만 실행됩니다. 그래도 항상 샘플 패턴만 테스트하세요."
+    }
+  ]
+}

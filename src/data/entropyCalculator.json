@@ -1,10 +1,65 @@
 {
   "hero": {
     "breadcrumbHome": "Home",
+    "breadcrumbCurrent": "Entropy Calculator",
     "heading": "Password Entropy & Compatibility Calculator",
-    "lead": "Check bit strength, UTF-16 maxlength, and 72-byte bcrypt limits locally. Zero network calls."
+    "lead": "Check bit strength, UTF-16 maxlength, and 72-byte bcrypt limits locally. Zero network calls.",
+    "primaryCta": "Generate Password",
+    "secondaryCta": "Get Extension",
+    "privacyLabel": "Privacy guarantees",
+    "trustItems": [
+      { "icon": "🔒", "short": "100% local", "detail": "100% local in your browser (Web Crypto math)" },
+      { "icon": "📵", "short": "Zero network", "detail": "Zero network requests or analytics sent" },
+      { "icon": "🧹", "short": "Zero storage", "detail": "Zero password storage, cleared on exit" }
+    ]
   },
   "definition": "A local, zero-network calculator for estimating password entropy in bits and inspecting visible graphemes, UTF-16 maxlength code units, and UTF-8 byte lengths across emoji passwords, passphrases, and random ASCII credentials.",
+  "ui": {
+    "comparatorHeading": "Format & XKCD Comparator",
+    "showPresets": "Quick presets",
+    "hidePresets": "Hide presets",
+    "presetsAria": "Quick password presets",
+    "formatLabel": "Format",
+    "charsetLabel": "Character set",
+    "twoDigitLabel": "2-digit suffix (+6.49 bits)",
+    "lengthLabel": "Length",
+    "units": {
+      "emoji": "emojis",
+      "xkcd": "words",
+      "passphrase-256": "words",
+      "ascii": "chars"
+    },
+    "formats": {
+      "emoji": "Keymoji Emoji (1,910 pool)",
+      "xkcd": "XKCD / EFF Diceware (7,776)",
+      "passphrase-256": "ASCII Fallback (256 words)",
+      "ascii": "Random ASCII"
+    },
+    "formsLabel": "Forms",
+    "allAscii": "All ASCII",
+    "utf8Only": "UTF-8 only",
+    "yes": "Yes",
+    "browserAddress": "🔒 keymoji.wtf/entropy · local RAM only",
+    "zeroRequests": "0 requests",
+    "inspectorHeading": "UTF-16 & bcrypt Compatibility Check",
+    "inspectorNotice": "Sample patterns only · never real passwords",
+    "sampleInputLabel": "Sample pattern to inspect locally",
+    "samplePlaceholder": "e.g. Cedar-Lantern-River42 or 🔑🔥✨🚀🌟🎯🔒🍀🌙",
+    "revealSample": "Reveal sample pattern",
+    "hideSample": "Hide sample pattern",
+    "clearSample": "Clear sample pattern",
+    "graphemesLabel": "Graphemes",
+    "utf16Label": "UTF-16 (maxlength)",
+    "utf8Label": "UTF-8 (max 72B)",
+    "charsetBitsLabel": "Charset bits",
+    "tableHeading": "Emoji vs. XKCD vs. Random ASCII",
+    "tablePreset": "Preset",
+    "tableEntropy": "Entropy",
+    "tableAsciiForms": "ASCII forms",
+    "faqHeading": "Password Entropy FAQ",
+    "ctaHeading": "Generate a unique password now.",
+    "ctaBody": "100% local Web Crypto. Zero storage."
+  },
   "presets": [
     {
       "id": "emoji-6",

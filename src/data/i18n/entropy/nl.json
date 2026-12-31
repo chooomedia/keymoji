@@ -1,0 +1,87 @@
+{
+  "hero": {
+    "breadcrumbHome": "Home",
+    "breadcrumbCurrent": "Entropiecalculator",
+    "heading": "Wachtwoord-entropie- & compatibiliteitscalculator",
+    "lead": "Controleer bitsterkte, UTF-16 maxlength en de 72-byte bcrypt-limiet lokaal in je browser. Nul netwerkverzoeken.",
+    "primaryCta": "Wachtwoord genereren",
+    "secondaryCta": "Extensie downloaden",
+    "privacyLabel": "Privacygaranties",
+    "trustItems": [
+      { "short": "100% lokaal", "detail": "100% lokaal in je browser (Web Crypto-berekening)" },
+      { "short": "Geen netwerk", "detail": "Geen netwerkverzoeken of analytics" },
+      { "short": "Geen opslag", "detail": "Geen wachtwoordopslag, gewist bij sluiten" }
+    ]
+  },
+  "definition": "Een lokale offline calculator om wachtwoordentropie in bits te berekenen en zichtbare grafemen, UTF-16 maxlength-eenheden en UTF-8-bytelengtes te inspecteren voor emoji-wachtwoorden, wachtwoordzinnen en willekeurige ASCII-reeksen.",
+  "ui": {
+    "comparatorHeading": "Formaat- & XKCD-vergelijker",
+    "showPresets": "Snelle presets",
+    "hidePresets": "Presets verbergen",
+    "presetsAria": "Snelle wachtwoord-presets",
+    "formatLabel": "Formaat",
+    "charsetLabel": "Tekenset",
+    "twoDigitLabel": "2-cijferig achtervoegsel (+6,49 bits)",
+    "lengthLabel": "Lengte",
+    "units": { "emoji": "emoji's", "xkcd": "woorden", "passphrase-256": "woorden", "ascii": "tekens" },
+    "formats": {
+      "emoji": "Keymoji Emoji (1.910 pool)",
+      "xkcd": "XKCD / EFF Diceware (7.776)",
+      "passphrase-256": "ASCII-fallback (256 woorden)",
+      "ascii": "Willekeurig ASCII"
+    },
+    "formsLabel": "Formulieren",
+    "allAscii": "Alle ASCII",
+    "utf8Only": "Alleen UTF-8",
+    "yes": "Ja",
+    "browserAddress": "🔒 keymoji.wtf/nl/entropy · alleen lokaal RAM",
+    "zeroRequests": "0 verzoeken",
+    "inspectorHeading": "UTF-16 & bcrypt-compatibiliteitscheck",
+    "inspectorNotice": "Alleen voorbeeldpatronen · nooit echte wachtwoorden",
+    "sampleInputLabel": "Voorbeeldpatroon lokaal inspecteren",
+    "samplePlaceholder": "bijv. Cedar-Lantern-River42 of 🔑🔥✨🚀🌟🎯🔒🍀🌙",
+    "revealSample": "Voorbeeldpatroon tonen",
+    "hideSample": "Voorbeeldpatroon verbergen",
+    "clearSample": "Voorbeeldpatroon wissen",
+    "graphemesLabel": "Grafemen",
+    "utf16Label": "UTF-16 (maxlength)",
+    "utf8Label": "UTF-8 (max 72 B)",
+    "charsetBitsLabel": "Tekenset-bits",
+    "tableHeading": "Emoji vs. XKCD vs. Willekeurig ASCII",
+    "tablePreset": "Preset",
+    "tableEntropy": "Entropie",
+    "tableAsciiForms": "ASCII-formulieren",
+    "faqHeading": "Veelgestelde vragen over wachtwoordentropie",
+    "ctaHeading": "Genereer nu lokaal een uniek wachtwoord.",
+    "ctaBody": "100% lokale Web Crypto. Geen opslag."
+  },
+  "presets": [
+    { "label": "Keymoji 6 emoji's", "note": "Standaard gebalanceerde reeks uit Keymoji's 1.910-emoji-pool." },
+    { "label": "Keymoji 9 emoji's", "note": "Maximale Keymoji-reeks zonder teruglegging." },
+    { "label": "XKCD / EFF 5 woorden", "note": "Vijf willekeurige woorden uit de EFF Diceware-lijst van 7.776 woorden." },
+    { "label": "Keymoji ASCII-fallback (4 woorden + 2 cijfers)", "note": "Compacte lokale ASCII-wachtwoordzin wanneer een site emoji's weigert." },
+    { "label": "16 tekens willekeurig ASCII", "note": "Basislengte volgens CISA met alle 94 afdrukbare ASCII-tekens." }
+  ],
+  "faq": [
+    {
+      "question": "Hoe wordt wachtwoordentropie in bits berekend?",
+      "answer": "Bij onafhankelijke trekkingen uit een pool van N tekens met lengte L is de entropie L * log2(N). Zonder teruglegging (zoals bij Keymoji's 1.910 emoji's) is het de som van log2(N - i) per positie i."
+    },
+    {
+      "question": "Hoeveel bits entropie is een sterk wachtwoord?",
+      "answer": "Ongeveer 60 tot 80 bits echte willekeurige entropie is sterk voor online accounts met rate-limiting en 2FA; 80+ bits biedt extra marge tegen offline aanvallen."
+    },
+    {
+      "question": "Waarom telt een emoji als meer dan één teken bij HTML maxlength?",
+      "answer": "HTML maxlength en JavaScript tellen UTF-16-code-eenheden in plaats van zichtbare symbolen. De meeste emoji's kosten 2 UTF-16-eenheden en samengestelde ZWJ-emoji's 4 tot 7."
+    },
+    {
+      "question": "Waarom is de 72-byte UTF-8 bcrypt-limiet belangrijk voor emoji-wachtwoorden?",
+      "answer": "In UTF-8 kost ASCII 1 byte, basis-emoji's 4 bytes en samengestelde emoji's 8 tot 20 bytes. Oudere servers met bcrypt zonder pre-hashing kunnen voorbij 72 bytes afkappen."
+    },
+    {
+      "question": "Stuurt deze entropiecalculator mijn invoer naar een server?",
+      "answer": "Nee. Alle berekeningen draaien uitsluitend in het vluchtige geheugen van je browser zonder netwerkverzoeken, analytics of opslag. Test toch altijd voorbeeldpatronen."
+    }
+  ]
+}

@@ -639,6 +639,76 @@
         "title": "Password Entropy Calculator (Emoji, XKCD & UTF-16)",
         "description": "Calculate password entropy in bits for emojis, XKCD passphrases, and ASCII strings. Check UTF-16 maxlength and UTF-8 bcrypt limits locally offline.",
         "keywords": "password entropy calculator, password entropy, password entropy xkcd, password bits of entropy, utf-16 maxlength emoji, bcrypt 72 byte limit"
+      },
+      "de": {
+        "title": "Passwort-Entropie-Rechner – Emoji, XKCD & UTF-16",
+        "description": "Berechne Passwort-Entropie in Bits für Emojis, XKCD-Passphrasen und ASCII lokal im Browser. Inkl. UTF-16-maxlength- und 72-Byte-bcrypt-Prüfung.",
+        "keywords": "passwort entropie rechner, passwort stärke bits, xkcd passphrase entropie, utf-16 maxlength emoji, bcrypt 72 byte limit"
+      },
+      "de-CH": {
+        "title": "Passwort-Entropie-Rechner Schweiz – Emoji & UTF-16",
+        "description": "Passwort-Entropie in Bits für Emojis, XKCD-Passphrasen und ASCII lokal in der Schweiz prüfen: UTF-16 maxlength, 72-Byte bcrypt, ohne Netzwerk.",
+        "keywords": "passwort entropie rechner schweiz, passwort bits berechnen, xkcd passphrase, utf-16 maxlength emoji, bcrypt 72 byte"
+      },
+      "es": {
+        "title": "Calculadora de entropía de contraseñas – Emoji y XKCD",
+        "description": "Calcula la entropía en bits de contraseñas emoji, frases XKCD y ASCII en local. Comprueba límites UTF-16 maxlength y bcrypt de 72 bytes sin red.",
+        "keywords": "calculadora entropia contraseñas, bits entropia contraseña, xkcd passphrase, utf-16 maxlength emoji, bcrypt 72 bytes"
+      },
+      "nl": {
+        "title": "Wachtwoord-entropiecalculator – Emoji, XKCD & UTF-16",
+        "description": "Bereken wachtwoordentropie in bits voor emoji's, XKCD-wachtwoordzinnen en ASCII lokaal offline. Inclusief UTF-16 maxlength en 72-byte bcrypt-check.",
+        "keywords": "wachtwoord entropie calculator, wachtwoord sterkte bits, xkcd passphrase, utf-16 maxlength emoji, bcrypt 72 byte"
+      },
+      "it": {
+        "title": "Calcolatore entropia password – Emoji, XKCD e UTF-16",
+        "description": "Calcola l'entropia in bit per password emoji, passphrase XKCD e ASCII in locale. Controlla limiti UTF-16 maxlength e bcrypt 72 byte offline.",
+        "keywords": "calcolatore entropia password, bit entropia password, xkcd passphrase, utf-16 maxlength emoji, bcrypt 72 byte"
+      },
+      "fr": {
+        "title": "Calculateur d'entropie mot de passe – Emoji & UTF-16",
+        "description": "Calculez l'entropie en bits des mots de passe emoji, phrases XKCD et ASCII en local. Vérifiez les limites UTF-16 maxlength et bcrypt 72 octets.",
+        "keywords": "calculateur entropie mot de passe, bits entropie, xkcd passphrase, utf-16 maxlength emoji, bcrypt 72 octets"
+      },
+      "pl": {
+        "title": "Kalkulator entropii haseł – Emoji, XKCD i UTF-16",
+        "description": "Oblicz entropię hasła w bitach dla emoji, fraz XKCD i ASCII lokalnie offline. Sprawdź limity UTF-16 maxlength i 72 bajtów bcrypt bez sieci.",
+        "keywords": "kalkulator entropii hasła, siła hasła bity, xkcd passphrase, utf-16 maxlength emoji, bcrypt 72 bajty"
+      },
+      "ru": {
+        "title": "Калькулятор энтропии паролей – Эмодзи, XKCD и UTF-16",
+        "description": "Рассчитайте энтропию пароля в битах для эмодзи, фраз XKCD и ASCII локально. Проверка лимитов UTF-16 maxlength и 72 байт bcrypt офлайн.",
+        "keywords": "калькулятор энтропии пароля, биты энтропии, xkcd пароль, utf-16 maxlength эмодзи, bcrypt 72 байта"
+      },
+      "tr": {
+        "title": "Parola Entropi Hesaplayıcı – Emoji, XKCD ve UTF-16",
+        "description": "Emoji, XKCD parola cümleleri ve ASCII için bit entropisini yerel hesaplayın. UTF-16 maxlength ve 72 bayt bcrypt sınırlarını çevrimdışı test edin.",
+        "keywords": "parola entropi hesaplayıcı, parola gücü bit, xkcd passphrase, utf-16 maxlength emoji, bcrypt 72 bayt"
+      },
+      "af": {
+        "title": "Wagwoord-entropie-rekenaar – Emoji, XKCD & UTF-16",
+        "description": "Bereken wagwoord-entropie in bisse vir emoji's, XKCD-frases en ASCII plaaslik vanlyn. Toets UTF-16 maxlength en 72-greep bcrypt-limiete.",
+        "keywords": "wagwoord entropie rekenaar, wagwoord bisse, xkcd passphrase, utf-16 maxlength emoji, bcrypt 72 greep"
+      },
+      "ja": {
+        "title": "パスワードエントロピー計算機 – 絵文字・XKCD・UTF-16",
+        "description": "絵文字パスワード・XKCDパスフレーズ・ASCIIのビット強度をローカル計算。UTF-16 maxlengthや72バイトbcrypt上限もオフライン確認。",
+        "keywords": "パスワード エントロピー 計算, パスワード 強度 ビット, xkcd パスフレーズ, utf-16 maxlength 絵文字, bcrypt 72バイト"
+      },
+      "ko": {
+        "title": "비밀번호 엔트로피 계산기 – 이모지, XKCD 및 UTF-16",
+        "description": "이모지 비밀번호, XKCD 패스프레이즈, ASCII의 비트 강도를 로컬에서 계산하세요. UTF-16 maxlength와 72바이트 bcrypt 제한을 오프라인 점검.",
+        "keywords": "비밀번호 엔트로피 계산기, 비밀번호 강도 비트, xkcd 패스프레이즈, utf-16 maxlength 이모지, bcrypt 72바이트"
+      },
+      "tlh": {
+        "title": "Password Entropy Calculator (Emoji, XKCD & UTF-16)",
+        "description": "Calculate password entropy in bits for emojis, XKCD passphrases, and ASCII strings locally offline.",
+        "keywords": "password entropy calculator, keymoji, utf-16, bcrypt"
+      },
+      "sjn": {
+        "title": "Password Entropy Calculator (Emoji, XKCD & UTF-16)",
+        "description": "Calculate password entropy in bits for emojis, XKCD passphrases, and ASCII strings locally offline.",
+        "keywords": "password entropy calculator, keymoji, utf-16, bcrypt"
       }
     },
     "extension": {

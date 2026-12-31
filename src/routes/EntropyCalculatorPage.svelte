@@ -1,18 +1,57 @@
 <script>
     import { onDestroy } from 'svelte';
     import { Link } from 'svelte-routing';
+    import { currentLanguage } from '../stores/contentStore.js';
     import PageLayout from '../components/Layout/PageLayout.svelte';
     import ModularInput from '../components/UI/ModularInput.svelte';
     import HomeEditorialFaq from '../components/Features/Home/HomeEditorialFaq.svelte';
     import CtaBanner from '../components/Features/Shared/CtaBanner.svelte';
-    import entropyData from '../data/entropyCalculator.json';
+    import baseEntropyData from '../data/entropyCalculator.json';
+    import { mergeEntropyCalculator, toSwissGermanEntropy } from '../utils/entropyCalculatorI18n';
     import { getHomeSectionsCopy } from '../data/homeSections';
+    import { localizedPath } from '../utils/sharedHelpers';
     import {
         ASCII_CHARSETS,
         BCRYPT_UTF8_BYTE_LIMIT,
         calculateFormatMetrics,
         inspectPatternLocally
     } from '../utils/entropyCalculator';
+
+    let entropyData = baseEntropyData;
+    let localeRequestId = 0;
+    let destroyed = false;
+
+    function importEntropyOverlay(file) {
+        return import(
+            /* webpackChunkName: "entropy-i18n-[request]" */ `../data/i18n/entropy/${file}.json`
+        ).then(module => module.default || module);
+    }
+
+    async function loadEntropyOverlay(lang) {
+        if (lang !== 'de-CH') return importEntropyOverlay(lang);
+        return toSwissGermanEntropy(await importEntropyOverlay('de'));
+    }
+
+    async function applyEntropyLanguage(lang) {
+        const id = ++localeRequestId;
+        let nextData = baseEntropyData;
+        if (lang && lang !== 'en') {
+            try {
+                nextData = mergeEntropyCalculator(baseEntropyData, await loadEntropyOverlay(lang));
+            } catch (error) {
+                console.warn('EntropyCalculatorPage: no translation for', lang, error);
+            }
+        }
+        if (destroyed || id !== localeRequestId) return;
+        entropyData = nextData;
+    }
+
+    $: lang = $currentLanguage || 'en';
+    $: applyEntropyLanguage(lang);
+    $: homeHref = localizedPath(lang, '/');
+    $: extensionHref = localizedPath(lang, '/extension/');
+    $: ui = entropyData.ui;
+    $: trustItems = entropyData.hero.trustItems || [];
 
     let activeFormat = 'emoji';
     let length = 9;
@@ -46,43 +85,32 @@
         }, 1400);
     }
 
-    const TRUST_ITEMS = [
-        { icon: '🔒', short: '100% local', detail: '100% local in your browser (Web Crypto math)' },
-        { icon: '📵', short: 'Zero network', detail: 'Zero network requests or analytics sent' },
-        { icon: '🧹', short: 'Zero storage', detail: 'Zero password storage, cleared on exit' }
-    ];
-
-    const FORMAT_BOUNDS = {
-        emoji: { min: 3, max: 9, unit: 'emojis', label: 'Keymoji Emoji (1,910 pool)' },
-        xkcd: { min: 3, max: 8, unit: 'words', label: 'XKCD / EFF Diceware (7,776)' },
-        'passphrase-256': {
-            min: 3,
-            max: 6,
-            unit: 'words',
-            label: 'ASCII Fallback (256 words)'
-        },
-        ascii: { min: 8, max: 32, unit: 'chars', label: 'Random ASCII' }
+    $: formatBounds = {
+        emoji: { min: 3, max: 9, unit: ui.units.emoji, label: ui.formats.emoji },
+        xkcd: { min: 3, max: 8, unit: ui.units.xkcd, label: ui.formats.xkcd },
+        'passphrase-256': { min: 3, max: 6, unit: ui.units['passphrase-256'], label: ui.formats['passphrase-256'] },
+        ascii: { min: 8, max: 32, unit: ui.units.ascii, label: ui.formats.ascii }
     };
 
-    const FORMAT_SELECT_CONFIG = {
+    $: formatSelectConfig = {
         id: 'entropy-format-select',
         type: 'select',
         icon: '🎛️',
-        label: { en: 'Format' },
+        label: { en: ui.formatLabel },
         class: '',
         options: [
-            { value: 'emoji', label: { en: FORMAT_BOUNDS.emoji.label } },
-            { value: 'xkcd', label: { en: FORMAT_BOUNDS.xkcd.label } },
-            { value: 'passphrase-256', label: { en: FORMAT_BOUNDS['passphrase-256'].label } },
-            { value: 'ascii', label: { en: FORMAT_BOUNDS.ascii.label } }
+            { value: 'emoji', label: { en: formatBounds.emoji.label } },
+            { value: 'xkcd', label: { en: formatBounds.xkcd.label } },
+            { value: 'passphrase-256', label: { en: formatBounds['passphrase-256'].label } },
+            { value: 'ascii', label: { en: formatBounds.ascii.label } }
         ]
     };
 
-    const CHARSET_SELECT_CONFIG = {
+    $: charsetSelectConfig = {
         id: 'entropy-charset-select',
         type: 'select',
         icon: '🔤',
-        label: { en: 'Character set' },
+        label: { en: ui.charsetLabel },
         class: '',
         options: [
             { value: 'lower', label: { en: ASCII_CHARSETS.lower.label } },
@@ -91,15 +119,15 @@
         ]
     };
 
-    const TWO_DIGIT_TOGGLE_CONFIG = {
+    $: twoDigitToggleConfig = {
         id: 'entropy-two-digits',
         type: 'toggle',
         icon: '🔢',
         color: 'yellow',
-        label: { en: '2-digit suffix (+6.49 bits)' }
+        label: { en: ui.twoDigitLabel }
     };
 
-    const comparisonRows = entropyData.presets.map(preset => ({
+    $: comparisonRows = entropyData.presets.map(preset => ({
         preset,
         result: calculateFormatMetrics({
             format: preset.format,
@@ -107,7 +135,7 @@
             includeTwoDigits: preset.includeTwoDigits !== false
         })
     }));
-    const authorCopy = getHomeSectionsCopy('en').author;
+    $: authorCopy = getHomeSectionsCopy(lang).author;
 
     function selectFormat(nextFormat) {
         activeFormat = nextFormat;
@@ -145,12 +173,12 @@
         revealSample = false;
     }
 
-    $: bounds = FORMAT_BOUNDS[activeFormat] || FORMAT_BOUNDS.emoji;
+    $: bounds = formatBounds[activeFormat] || formatBounds.emoji;
     $: lengthRangeConfig = {
         id: 'entropy-length-slider',
         type: 'range',
         icon: '📏',
-        label: { en: `Length (${bounds.unit})` },
+        label: { en: `${ui.lengthLabel} (${bounds.unit})` },
         min: bounds.min,
         max: bounds.max,
         step: 1
@@ -163,11 +191,12 @@
     });
     $: inspection = inspectPatternLocally(sampleInput);
     $: trustSummary =
-        activeTrustIndex !== null
-            ? TRUST_ITEMS[activeTrustIndex].detail
-            : TRUST_ITEMS.map(item => item.short).join(' · ');
+        activeTrustIndex !== null && trustItems[activeTrustIndex]
+            ? trustItems[activeTrustIndex].detail
+            : trustItems.map(item => item.short).join(' · ');
 
     onDestroy(() => {
+        destroyed = true;
         sampleInput = '';
         revealSample = false;
         if (comparatorTimer) clearTimeout(comparatorTimer);
@@ -184,12 +213,12 @@
     >
         <div class="min-w-0 space-y-5">
             <nav aria-label="Breadcrumb" class="text-sm text-gray-600 dark:text-gray-300">
-                <Link to="/" class="hover:text-yellow-800 dark:hover:text-yellow-400 underline">
+                <Link to={homeHref} class="hover:text-yellow-800 dark:hover:text-yellow-400 underline">
                     {entropyData.hero.breadcrumbHome}
                 </Link>
                 <span aria-hidden="true"> / </span>
                 <span aria-current="page" class="text-gray-800 dark:text-gray-100">
-                    Entropy Calculator
+                    {entropyData.hero.breadcrumbCurrent}
                 </span>
             </nav>
 
@@ -206,8 +235,8 @@
 
             <!-- Overlapping 3-icon privacy strip (matching /extension/ browser avatars) -->
             <div class="flex items-center gap-3">
-                <ul class="flex -space-x-2 flex-shrink-0" aria-label="Privacy guarantees">
-                    {#each TRUST_ITEMS as item, index (item.short)}
+                <ul class="flex -space-x-2 flex-shrink-0" aria-label={entropyData.hero.privacyLabel}>
+                    {#each trustItems as item, index (index)}
                         <li>
                             <button
                                 type="button"
@@ -231,13 +260,13 @@
             </div>
 
             <div class="flex flex-wrap gap-3">
-                <Link to="/" class="hero-button hero-button-primary">
+                <Link to={homeHref} class="hero-button hero-button-primary">
                     <span aria-hidden="true" class="text-lg leading-none">🔑</span>
-                    Generate Password
+                    {entropyData.hero.primaryCta}
                 </Link>
-                <Link to="/extension/" class="hero-button hero-button-secondary">
+                <Link to={extensionHref} class="hero-button hero-button-secondary">
                     <span aria-hidden="true" class="text-lg leading-none">🧩</span>
-                    Get Extension
+                    {entropyData.hero.secondaryCta}
                 </Link>
             </div>
         </div>
@@ -253,7 +282,7 @@
                     id="entropy-comparator-heading"
                     class="text-base md:text-lg font-semibold text-gray-900 dark:text-white"
                 >
-                    Format &amp; XKCD Comparator
+                    {ui.comparatorHeading}
                 </h2>
                 <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-yellow-200 text-gray-900 flex-shrink-0">
                     {metrics.rating.label}
@@ -269,7 +298,7 @@
                     class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-aubergine-800 text-gray-800 dark:text-gray-100 shadow hover:text-yellow-800 dark:hover:text-yellow-400 transition-colors focus:outline-none focus:ring-2 focus:ring-yellow-400"
                 >
                     <span aria-hidden="true">⚡</span>
-                    {showPresets ? 'Hide presets' : 'Quick presets'}
+                    {showPresets ? ui.hidePresets : ui.showPresets}
                 </button>
 
                 {#if showPresets}
@@ -277,7 +306,7 @@
                         id="entropy-presets-panel"
                         class="flex flex-wrap gap-1.5 pt-1"
                         role="group"
-                        aria-label="Quick password presets"
+                        aria-label={ui.presetsAria}
                     >
                         {#each entropyData.presets as preset (preset.id)}
                             <button
@@ -294,7 +323,7 @@
 
             <div class="space-y-3">
                 <ModularInput
-                    config={FORMAT_SELECT_CONFIG}
+                    config={formatSelectConfig}
                     currentLanguage="en"
                     currentValue={activeFormat}
                     onValueChange={val => selectFormat(val)}
@@ -312,7 +341,7 @@
 
                 {#if activeFormat === 'ascii'}
                     <ModularInput
-                        config={CHARSET_SELECT_CONFIG}
+                        config={charsetSelectConfig}
                         currentLanguage="en"
                         currentValue={asciiCharset}
                         onValueChange={val => {
@@ -324,7 +353,7 @@
 
                 {#if activeFormat === 'passphrase-256'}
                     <ModularInput
-                        config={TWO_DIGIT_TOGGLE_CONFIG}
+                        config={twoDigitToggleConfig}
                         currentLanguage="en"
                         currentValue={includeTwoDigits}
                         onValueChange={val => {
@@ -367,9 +396,9 @@
                         </dd>
                     </div>
                     <div>
-                        <dt class="text-gray-500 dark:text-gray-400">Forms</dt>
+                        <dt class="text-gray-500 dark:text-gray-400">{ui.formsLabel}</dt>
                         <dd class="font-semibold text-gray-900 dark:text-white">
-                            {metrics.asciiOnly ? 'All ASCII' : 'UTF-8'}
+                            {metrics.asciiOnly ? ui.allAscii : 'UTF-8'}
                         </dd>
                     </div>
                 </dl>
@@ -392,10 +421,10 @@
                     <span class="w-3 h-3 rounded-full bg-green-400"></span>
                 </div>
                 <div class="flex-1 max-w-md mx-auto px-3 py-1 rounded-full bg-white dark:bg-aubergine-900 border border-gray-200 dark:border-gray-700 text-xs text-gray-600 dark:text-gray-300 text-center truncate">
-                    🔒 keymoji.wtf/entropy · local RAM only
+                    {ui.browserAddress}
                 </div>
                 <span class="hidden sm:inline-flex text-xs font-semibold text-yellow-800 dark:text-yellow-400 flex-shrink-0">
-                    0 requests
+                    {ui.zeroRequests}
                 </span>
             </div>
 
@@ -406,16 +435,16 @@
                         id="entropy-inspector-heading"
                         class="text-lg md:text-2xl font-semibold text-gray-900 dark:text-white"
                     >
-                        UTF-16 &amp; bcrypt Compatibility Check
+                        {ui.inspectorHeading}
                     </h2>
                     <span class="text-xs text-gray-600 dark:text-gray-300">
-                        Sample patterns only · never real passwords
+                        {ui.inspectorNotice}
                     </span>
                 </div>
 
                 <!-- 56px ModularInput-matched input + circular 56x56 Reveal & Clear buttons -->
                 <div class="flex items-center gap-3">
-                    <label for="entropy-pattern-input" class="sr-only">Sample pattern to inspect locally</label>
+                    <label for="entropy-pattern-input" class="sr-only">{ui.sampleInputLabel}</label>
                     <input
                         id="entropy-pattern-input"
                         type={revealSample ? 'text' : 'password'}
@@ -426,14 +455,14 @@
                         autocorrect="off"
                         autocapitalize="off"
                         spellcheck="false"
-                        placeholder="e.g. Cedar-Lantern-River42 or 🔑🔥✨🚀🌟🎯🔒🍀🌙"
+                        placeholder={ui.samplePlaceholder}
                         class="flex-1 min-w-0 h-14 rounded-input border border-gray-light dark:border-aubergine-700 bg-white dark:bg-aubergine-900 text-gray-900 dark:text-white px-4 text-sm transition-all duration-200 focus:outline-none focus:ring-1 focus:ring-yellow-50 focus:border-transparent"
                     />
                     <button
                         type="button"
                         on:click={() => (revealSample = !revealSample)}
-                        aria-label={revealSample ? 'Hide sample pattern' : 'Reveal sample pattern'}
-                        title={revealSample ? 'Hide sample pattern' : 'Reveal sample pattern'}
+                        aria-label={revealSample ? ui.hideSample : ui.revealSample}
+                        title={revealSample ? ui.hideSample : ui.revealSample}
                         class="icon-button-56 border border-gray-light dark:border-aubergine-700 bg-white dark:bg-aubergine-800 text-gray-900 dark:text-white hover:border-yellow-500 text-xl"
                     >
                         <span aria-hidden="true">{revealSample ? '🙈' : '👁️'}</span>
@@ -442,8 +471,8 @@
                         type="button"
                         on:click={clearSample}
                         disabled={inspection.isEmpty}
-                        aria-label="Clear sample pattern"
-                        title="Clear sample pattern"
+                        aria-label={ui.clearSample}
+                        title={ui.clearSample}
                         class="icon-button-56 border border-gray-light dark:border-aubergine-700 bg-white dark:bg-aubergine-800 text-gray-900 dark:text-white hover:border-yellow-500 text-xl"
                     >
                         <span aria-hidden="true">🧹</span>
@@ -452,25 +481,25 @@
 
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
                     <div class="home-tile">
-                        <div class="text-xs text-gray-500 dark:text-gray-400">Graphemes</div>
+                        <div class="text-xs text-gray-500 dark:text-gray-400">{ui.graphemesLabel}</div>
                         <div class="text-xl font-bold text-gray-900 dark:text-white mt-0.5 tabular-nums">
                             {inspection.graphemes}
                         </div>
                     </div>
                     <div class="home-tile">
-                        <div class="text-xs text-gray-500 dark:text-gray-400">UTF-16 (maxlength)</div>
+                        <div class="text-xs text-gray-500 dark:text-gray-400">{ui.utf16Label}</div>
                         <div class="text-xl font-bold text-gray-900 dark:text-white mt-0.5 tabular-nums">
                             {inspection.utf16Units}
                         </div>
                     </div>
                     <div class="home-tile">
-                        <div class="text-xs text-gray-500 dark:text-gray-400">UTF-8 (max {BCRYPT_UTF8_BYTE_LIMIT}B)</div>
+                        <div class="text-xs text-gray-500 dark:text-gray-400">{ui.utf8Label}</div>
                         <div class="text-xl font-bold text-gray-900 dark:text-white mt-0.5 tabular-nums">
                             {inspection.utf8Bytes}
                         </div>
                     </div>
                     <div class="home-tile">
-                        <div class="text-xs text-gray-500 dark:text-gray-400">Charset bits</div>
+                        <div class="text-xs text-gray-500 dark:text-gray-400">{ui.charsetBitsLabel}</div>
                         <div class="text-xl font-bold text-gray-900 dark:text-white mt-0.5 tabular-nums">
                             {inspection.estimatedBits}
                         </div>
@@ -484,7 +513,7 @@
                         </span>
                     {/each}
                     <span class="px-2.5 py-1 rounded-full font-medium border border-gray-300 dark:border-gray-600 bg-white dark:bg-aubergine-900 text-gray-800 dark:text-gray-100">
-                        {inspection.exceedsBcrypt72 ? '⚠ >72B bcrypt' : '✓ ≤72B bcrypt'}
+                        {inspection.exceedsBcrypt72 ? `⚠ >${BCRYPT_UTF8_BYTE_LIMIT}B bcrypt` : `✓ ≤${BCRYPT_UTF8_BYTE_LIMIT}B bcrypt`}
                     </span>
                     <span class="px-2.5 py-1 rounded-full font-medium border border-gray-300 dark:border-gray-600 bg-white dark:bg-aubergine-900 text-gray-800 dark:text-gray-100">
                         {inspection.asciiOnly ? '✓ 7-bit ASCII' : 'Unicode / Emoji'}
@@ -499,17 +528,17 @@
                 id="entropy-table-heading"
                 class="text-xl md:text-3xl font-semibold text-gray-900 dark:text-white"
             >
-                Emoji vs. XKCD vs. Random ASCII
+                {ui.tableHeading}
             </h2>
             <div class="home-tile overflow-x-auto">
                 <table class="w-full text-sm text-left border-collapse">
                     <thead>
                         <tr class="border-b border-gray-200 dark:border-gray-700 text-xs uppercase text-gray-500 dark:text-gray-400">
-                            <th class="py-2 pr-4">Preset</th>
-                            <th class="py-2 pr-4">Entropy</th>
+                            <th class="py-2 pr-4">{ui.tablePreset}</th>
+                            <th class="py-2 pr-4">{ui.tableEntropy}</th>
                             <th class="py-2 pr-4">UTF-16</th>
                             <th class="py-2 pr-4">UTF-8</th>
-                            <th class="py-2">ASCII forms</th>
+                            <th class="py-2">{ui.tableAsciiForms}</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
@@ -532,7 +561,7 @@
                                         : `${row.result.utf8Min}-${row.result.utf8Max}`}
                                 </td>
                                 <td class="py-2.5 text-gray-700 dark:text-gray-300">
-                                    {row.result.asciiOnly ? 'Yes' : 'UTF-8 only'}
+                                    {row.result.asciiOnly ? ui.yes : ui.utf8Only}
                                 </td>
                             </tr>
                         {/each}
@@ -544,12 +573,22 @@
         <!-- FAQ (matches visible FAQPage JSON-LD) -->
         <HomeEditorialFaq
             faqItems={entropyData.faq}
-            copy={{ heading: 'Password Entropy FAQ' }}
+            copy={{ heading: ui.faqHeading }}
             {authorCopy}
         />
 
         <!-- Full-Width Illustrated CTA Banner -->
-        <CtaBanner id="entropy-cta-heading" primaryEmoji="🔑" secondaryEmoji="🧩" />
+        <CtaBanner
+            id="entropy-cta-heading"
+            heading={ui.ctaHeading}
+            body={ui.ctaBody}
+            primaryLabel={entropyData.hero.primaryCta}
+            primaryEmoji="🔑"
+            primaryHref={homeHref}
+            secondaryLabel={entropyData.hero.secondaryCta}
+            secondaryEmoji="🧩"
+            secondaryHref={extensionHref}
+        />
     </div>
 </PageLayout>
 

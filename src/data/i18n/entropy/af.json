@@ -1,0 +1,87 @@
+{
+  "hero": {
+    "breadcrumbHome": "Tuis",
+    "breadcrumbCurrent": "Entropie-sakrekenaar",
+    "heading": "Wagwoord-entropie- & versoenbaarheidsrekenaar",
+    "lead": "Toets bissterkte, UTF-16 maxlength en die 72-greep bcrypt-limiet plaaslik in jou blaaier. Nul netwerkversoeke.",
+    "primaryCta": "Genereer wagwoord",
+    "secondaryCta": "Kry uitbreiding",
+    "privacyLabel": "Privaatheidswaarborge",
+    "trustItems": [
+      { "short": "100% plaaslik", "detail": "100% plaaslik in jou blaaier (Web Crypto-berekening)" },
+      { "short": "Geen netwerk", "detail": "Geen netwerkversoeke of analise gestuur nie" },
+      { "short": "Geen berging", "detail": "Geen wagwoordberging nie, skoongemaak by uitgang" }
+    ]
+  },
+  "definition": "'n Plaaslike vanlyn sakrekenaar om wagwoord-entropie in bisse te skat en sigbare grafeme, UTF-16 maxlength-eenhede en UTF-8-greepgroottes vir emoji-wagwoorde, wagwoordfrases en ewekansige ASCII te inspekteer.",
+  "ui": {
+    "comparatorHeading": "Formaat- & XKCD-vergelyker",
+    "showPresets": "Vinnige voorinstellings",
+    "hidePresets": "Versteek voorinstellings",
+    "presetsAria": "Vinnige wagwoord-voorinstellings",
+    "formatLabel": "Formaat",
+    "charsetLabel": "Karakterstel",
+    "twoDigitLabel": "2-syfer-agtervoegsel (+6.49 bisse)",
+    "lengthLabel": "Lengte",
+    "units": { "emoji": "emoji's", "xkcd": "woorde", "passphrase-256": "woorde", "ascii": "karakters" },
+    "formats": {
+      "emoji": "Keymoji Emoji (1 910 poel)",
+      "xkcd": "XKCD / EFF Diceware (7 776)",
+      "passphrase-256": "ASCII-terugval (256 woorde)",
+      "ascii": "Ewekansige ASCII"
+    },
+    "formsLabel": "Vorms",
+    "allAscii": "Alle ASCII",
+    "utf8Only": "Slegs UTF-8",
+    "yes": "Ja",
+    "browserAddress": "🔒 keymoji.wtf/af/entropy · slegs plaaslike RAM",
+    "zeroRequests": "0 versoeke",
+    "inspectorHeading": "UTF-16 & bcrypt-versoenbaarheidstoets",
+    "inspectorNotice": "Slegs voorbeeldpatrone · nooit regte wagwoorde nie",
+    "sampleInputLabel": "Voorbeeldpatroon om plaaslik te inspekteer",
+    "samplePlaceholder": "bv. Cedar-Lantern-River42 of 🔑🔥✨🚀🌟🎯🔒🍀🌙",
+    "revealSample": "Wys voorbeeldpatroon",
+    "hideSample": "Versteek voorbeeldpatroon",
+    "clearSample": "Maak voorbeeldpatroon skoon",
+    "graphemesLabel": "Grafeme",
+    "utf16Label": "UTF-16 (maxlength)",
+    "utf8Label": "UTF-8 (maks. 72 G)",
+    "charsetBitsLabel": "Karakterstel-bisse",
+    "tableHeading": "Emoji vs. XKCD vs. Ewekansige ASCII",
+    "tablePreset": "Voorinstelling",
+    "tableEntropy": "Entropie",
+    "tableAsciiForms": "ASCII-vorms",
+    "faqHeading": "Wagwoord-entropie FAQ",
+    "ctaHeading": "Genereer nou plaaslik 'n unieke wagwoord.",
+    "ctaBody": "100% plaaslike Web Crypto. Geen berging."
+  },
+  "presets": [
+    { "label": "Keymoji 6 emoji's", "note": "Gebalanseerde visuele reeks uit Keymoji se 1 910-emoji-poel." },
+    { "label": "Keymoji 9 emoji's", "note": "Maksimum Keymoji-reekslengte sonder terugplasing." },
+    { "label": "XKCD / EFF 5 woorde", "note": "Vyf ewekansige woorde uit die EFF Diceware-lys van 7 776 woorde." },
+    { "label": "Keymoji ASCII-terugval (4 woorde + 2 syfers)", "note": "Kompakte plaaslike ASCII-wagwoordfrase wanneer 'n webwerf emoji's weier." },
+    { "label": "16-karakter ewekansige ASCII", "note": "CISA se basislengte met al 94 drukbare ASCII-karakters." }
+  ],
+  "faq": [
+    {
+      "question": "Hoe word wagwoord-entropie in bisse bereken?",
+      "answer": "Vir onafhanklike keuses uit 'n poel van grootte N oor lengte L is entropie L * log2(N). Sonder terugplasing (soos Keymoji se 1 910 emoji's) is dit die som van log2(N - i) vir elke posisie i."
+    },
+    {
+      "question": "Hoeveel bisse entropie maak 'n goeie wagwoord?",
+      "answer": "Rondom 60 tot 80 bisse ware ewekansige entropie is sterk vir aanlyn rekeninge met pogingslimiete en 2FA; 80+ bisse voeg ekstra marge teen vanlyn aanvalle by."
+    },
+    {
+      "question": "Hoekom tel 'n emoji as meer as een karakter in HTML maxlength?",
+      "answer": "HTML maxlength en JavaScript tel UTF-16-kode-eenhede eerder as sigbare simbole. Meeste emoji's gebruik 2 UTF-16-eenhede en saamgestelde ZWJ-emoji's 4 tot 7."
+    },
+    {
+      "question": "Hoekom maak die 72-greep UTF-8 bcrypt-limiet saak vir emoji-wagwoorde?",
+      "answer": "In UTF-8 gebruik ASCII-letters 1 greep, basiese emoji's 4 grepe en saamgestelde emoji's 8 tot 20 grepe. Ouer bcrypt-bedieners sonder vooraf-hashing kan ná 72 grepe afkap."
+    },
+    {
+      "question": "Stuur hierdie sakrekenaar my invoer na 'n bediener?",
+      "answer": "Nee. Alle berekeninge loop streng in jou blaaier se geheue sonder netwerkversoeke, analise of berging. Toets steeds altyd net voorbeeldpatrone."
+    }
+  ]
+}

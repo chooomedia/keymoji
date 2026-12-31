@@ -1,0 +1,87 @@
+{
+  "hero": {
+    "breadcrumbHome": "Ana Sayfa",
+    "breadcrumbCurrent": "Entropi Hesaplayıcı",
+    "heading": "Parola Entropi ve Uyumluluk Hesaplayıcı",
+    "lead": "Bit gücünü, UTF-16 maxlength sınırını ve 72 baytlık bcrypt limitini tarayıcıda yerel kontrol edin. Sıfır ağ isteği.",
+    "primaryCta": "Parola Oluştur",
+    "secondaryCta": "Eklentiyi Al",
+    "privacyLabel": "Gizlilik garantileri",
+    "trustItems": [
+      { "short": "%100 yerel", "detail": "Tarayıcınızda %100 yerel (Web Crypto hesabı)" },
+      { "short": "Sıfır ağ", "detail": "Hiçbir ağ isteği veya analitik gönderilmez" },
+      { "short": "Sıfır kayıt", "detail": "Parola saklanmaz, çıkışta temizlenir" }
+    ]
+  },
+  "definition": "Emoji parolaları, parola cümleleri ve rastgele ASCII dizileri için bit cinsinden entropiyi hesaplayan ve UTF-16 maxlength ile UTF-8 72 bayt bcrypt sınırlarını yerel olarak inceleyen çevrimdışı araç.",
+  "ui": {
+    "comparatorHeading": "Format ve XKCD Karşılaştırıcı",
+    "showPresets": "Hızlı ön ayarlar",
+    "hidePresets": "Ön ayarları gizle",
+    "presetsAria": "Hızlı parola ön ayarları",
+    "formatLabel": "Format",
+    "charsetLabel": "Karakter kümesi",
+    "twoDigitLabel": "2 basamaklı son ek (+6,49 bit)",
+    "lengthLabel": "Uzunluk",
+    "units": { "emoji": "emoji", "xkcd": "kelime", "passphrase-256": "kelime", "ascii": "karakter" },
+    "formats": {
+      "emoji": "Keymoji Emoji (1.910 havuz)",
+      "xkcd": "XKCD / EFF Diceware (7.776)",
+      "passphrase-256": "ASCII Yedek (256 kelime)",
+      "ascii": "Rastgele ASCII"
+    },
+    "formsLabel": "Formlar",
+    "allAscii": "Tüm ASCII",
+    "utf8Only": "Yalnızca UTF-8",
+    "yes": "Evet",
+    "browserAddress": "🔒 keymoji.wtf/tr/entropy · yalnızca yerel RAM",
+    "zeroRequests": "0 istek",
+    "inspectorHeading": "UTF-16 ve bcrypt Uyumluluk Kontrolü",
+    "inspectorNotice": "Yalnızca örnek kalıplar · asla gerçek parolalar değil",
+    "sampleInputLabel": "Yerel inceleme için örnek kalıp",
+    "samplePlaceholder": "örn. Cedar-Lantern-River42 veya 🔑🔥✨🚀🌟🎯🔒🍀🌙",
+    "revealSample": "Örnek kalıbı göster",
+    "hideSample": "Örnek kalıbı gizle",
+    "clearSample": "Örnek kalıbı temizle",
+    "graphemesLabel": "Grafemler",
+    "utf16Label": "UTF-16 (maxlength)",
+    "utf8Label": "UTF-8 (maks. 72 B)",
+    "charsetBitsLabel": "Küme bitleri",
+    "tableHeading": "Emoji vs. XKCD vs. Rastgele ASCII",
+    "tablePreset": "Ön ayar",
+    "tableEntropy": "Entropi",
+    "tableAsciiForms": "ASCII formları",
+    "faqHeading": "Parola Entropisi SSS",
+    "ctaHeading": "Şimdi yerel olarak benzersiz bir parola oluşturun.",
+    "ctaBody": "%100 yerel Web Crypto. Sıfır depolama."
+  },
+  "presets": [
+    { "label": "Keymoji 6 Emoji", "note": "Keymoji'nin 1.910 emojilik havuzundan dengeli varsayılan dizi." },
+    { "label": "Keymoji 9 Emoji", "note": "Keymoji web ve eklentide tekrarsız maksimum dizi uzunluğu." },
+    { "label": "XKCD / EFF 5 Kelime", "note": "7.776 kelimelik EFF Diceware listesinden beş rastgele kelime." },
+    { "label": "Keymoji ASCII Yedek (4 Kelime + 2 Rakam)", "note": "Emoji kabul etmeyen siteler için kompakt yerel ASCII parola cümlesi." },
+    { "label": "16 Karakter Rastgele ASCII", "note": "94 yazdırılabilir ASCII karakterle CISA temel uzunluğu." }
+  ],
+  "faq": [
+    {
+      "question": "Parola entropisi bit cinsinden nasıl hesaplanır?",
+      "answer": "N boyutlu bir havuzdan L uzunluğunda bağımsız çekimler için entropi L * log2(N)'dir. Tekrarsız seçimde (Keymoji'nin 1.910 emojisi gibi) her i konumu için log2(N - i) toplamıdır."
+    },
+    {
+      "question": "İyi bir parola için kaç bit entropi gerekir?",
+      "answer": "Hız sınırlaması ve 2FA ile korunan çevrimiçi hesaplar için 60-80 bit gerçek rastgele entropi güçlüdür; 80+ bit çevrimdışı saldırılara karşı ek güvenlik payı sağlar."
+    },
+    {
+      "question": "Bir emoji HTML maxlength içinde neden birden fazla karakter sayılır?",
+      "answer": "HTML maxlength ve JavaScript görünür simgeler yerine UTF-16 kod birimlerini sayar. Çoğu emoji 2 UTF-16 birimi, bileşik ZWJ emojileri 4-7 birim kaplar."
+    },
+    {
+      "question": "72 baytlık UTF-8 bcrypt sınırı emoji parolaları için neden önemlidir?",
+      "answer": "UTF-8'de ASCII harfleri 1 bayt, temel emojiler 4 bayt, bileşik emojiler 8-20 bayt kullanır. Ön özetleme yapmayan eski bcrypt sunucuları 72 bayt sonrasını kesebilir."
+    },
+    {
+      "question": "Bu hesaplayıcı girdimi bir sunucuya gönderiyor mu?",
+      "answer": "Hayır. Tüm hesaplamalar sıfır ağ isteği, sıfır analitik ve sıfır depolama ile yalnızca tarayıcı belleğinde çalışır. Yine de yalnızca örnek kalıpları test edin."
+    }
+  ]
+}
