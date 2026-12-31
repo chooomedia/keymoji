@@ -10,7 +10,7 @@ const en: HomeSectionsText = {
     walkthrough: {
         heading: 'How the extension works in your password field',
         lead: 'Three steps, all inside your browser.',
-        linkLabel: 'Explore the browser extension',
+        linkLabel: 'Try the extension',
         steps: [
             {
                 title: 'Open any password field',

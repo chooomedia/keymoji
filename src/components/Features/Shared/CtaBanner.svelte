@@ -82,13 +82,10 @@
         content: '';
         position: absolute;
         inset: 0;
-        background-color: #1e182d;
         background-image: var(--card-image, none);
-        background-repeat: no-repeat;
-        background-size: auto 85%;
+        background-size: cover;
         background-position: right center;
-        transform-origin: right center;
-        transform: scale(1);
+        transform: scale(1.01);
         transition: transform 600ms ease;
     }
 
@@ -98,14 +95,14 @@
         inset: 0;
         background: linear-gradient(
             95deg,
-            rgba(20, 15, 34, 0.94) 0%,
-            rgba(24, 18, 40, 0.8) 54%,
-            rgba(20, 26, 46, 0.25) 100%
+            rgba(20, 15, 34, 0.92) 0%,
+            rgba(24, 18, 40, 0.78) 52%,
+            rgba(20, 26, 46, 0.28) 100%
         );
     }
 
     .cta-banner:hover::before {
-        transform: scale(1.04);
+        transform: scale(1.05);
     }
 
     .cta-banner :global(.cta-secondary-button) {
@@ -124,7 +121,7 @@
             transition: none;
         }
         .cta-banner:hover::before {
-            transform: scale(1);
+            transform: scale(1.01);
         }
     }
 </style>
