@@ -279,8 +279,8 @@
 
 <PageLayout {pageTitle} {pageDescription} variant="blog">
     <!-- Prominenter Newest Post vollständig im Goldenen-Schnitt-Hero (md:w-golden = 700px)
-         mit konkaver Hohlkehlen-Brücke (.blog-hero-bridge) in .content-wrapper und
-         50/50 mittig auf der Unterkante sitzender Kategorie-Pill. -->
+         mit bündigem 0px-Anschluss (.blog-hero-bridge) an .content-wrapper und
+         Kategorie-Pill oben rechts im Bild. -->
     <div slot="before-content" class="relative w-full flex justify-center {!loading && !error && newestPost ? 'blog-hero-bridge' : ''}">
         {#if !loading && !error && newestPost}
             {@const featuredShareUrl = getBlogShareUrl(newestPost.slug)}
@@ -302,7 +302,7 @@
                             category={newestPost.category}
                             isFeatured={true}
                             size="hero"
-                            showCategory={false}
+                            showCategory={true}
                             showFeaturedBadge={true}
                             showMeta={true}
                             isodate={newestPost.isodate || newestPost.datePublished}
@@ -344,12 +344,6 @@
                         />
                     </div>
                 </article>
-
-                {#if newestPost.category}
-                    <div class="blog-overlay-pill absolute bottom-0 left-1/2 transform -translate-x-1/2 translate-y-1/2 z-20 bg-yellow-500 text-black px-2.5 rounded-full text-xs font-medium shadow-md flex-shrink-0 whitespace-nowrap">
-                        {newestPost.category}
-                    </div>
-                {/if}
             </div>
         {/if}
     </div>
@@ -382,7 +376,6 @@
             </a>
         </div>
 {:else}
-        <div class="{newestPost ? 'pt-5' : ''}">
         {#if totalPages > 1}
             <Pagination 
                 {currentPage}
@@ -391,7 +384,6 @@
                 isLoading={isLoadingMore || isTransitioning}
             />
         {/if}
-        </div>
         
 
         <div class="w-full mb-6 flex justify-center">

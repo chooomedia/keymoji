@@ -201,8 +201,8 @@
 
 <PageLayout pageTitle={post?.title || ''} pageDescription={post?.excerpt || ''} variant="blog">
     <!-- Golden-Ratio Featured Image (md:w-golden = 700px vs content-wrapper md:w-27 = 432px)
-         mit nahtloser konkaver Hohlkehlen-Brücke (.blog-hero-bridge) und exakt 50/50
-         auf der Trennlinie zentriertem 56px Back-to-Posts-Button. -->
+         mit bündigem 0px-Anschluss (.blog-hero-bridge) an .content-wrapper und
+         exakt 50/50 auf der Trennlinie zentriertem 56px Back-to-Posts-Button. -->
     <div slot="before-content" class="relative w-full flex flex-col items-center {post && !loading && !error ? 'blog-hero-bridge' : ''}">
         {#if !loading && !error && post}
             <div class="relative w-full md:w-golden max-w-full">

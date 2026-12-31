@@ -178,16 +178,18 @@ jobs:
         # 0 CSS-/Komponenten-Änderungen);
         # c0da971 (Blog-Detail & /blog/ Konkav-Fillets, 50/50 Back-Button &
         # Kategorie-Pills, kompakter zentrierter Blog-CTA, Author-LinkedIn-
-        # Ausnahme auf Meta-Pills & /author/ H1, ModularInput Range-Slider-Fix).
+        # Ausnahme auf Meta-Pills & /author/ H1, ModularInput Range-Slider-Fix);
+        # 3fa5d75 (Konkav-Fillets entfernt, Newest-Category-Pill wieder oben
+        # rechts auf /blog/, .blog .main-content gap: 1rem für bündigen 0px-Anschluss).
         steps:
             - name: Checkout head
               uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-            - name: Checkout reference tree (baseline c0da971)
+            - name: Checkout reference tree (baseline 3fa5d75)
               # actions/checkout löst rohe SHAs nicht auf (Branch/Tag-Check);
               # daher direkter Fetch des Voll-SHA plus Worktree.
               run: |
-                git fetch --depth=1 origin c0da9710e6bd1d0189035e6bc53e3d2d6b0dc8d6
+                git fetch --depth=1 origin 3fa5d754eabf1b8179023816c48deac9a92e6209
                 git worktree add ref-tree FETCH_HEAD
 
             - name: Setup Node.js
