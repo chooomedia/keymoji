@@ -5,7 +5,7 @@ description: "Why most password rules fail, what actually makes a password stron
 status: published
 author: christopher-matt
 datePublished: 2026-12-21
-dateModified: 2026-12-26
+dateModified: 2026-12-31
 category: "password-security"
 cluster: "password-security"
 type: pillar
@@ -49,6 +49,12 @@ Keymoji generates emoji sequences with a story attached, which gives you a perso
 A password manager solves uniqueness by storing a random password per service and remembering one master secret for you. It is a solid choice if you want zero memorization. If you prefer not to adopt a full manager, memorable unique passwords are the middle path.
 
 Both approaches fail in the same way if you reuse the master credential or fall back to old habits after a breach. See the [data breaches guide](/blog/data-breaches/) for what to do when something leaks, or use the [Keymoji Browser Extension](/extension/) to generate local emoji passwords and ASCII passphrases directly inside signup fields without storing credentials.
+
+## Deeper guides in this cluster
+
+- [How to generate a password that holds up in practice](/blog/how-to-generate-a-password/) for step-by-step random generation and length baselines.
+- [Local browser password generator extension architecture](/blog/local-browser-password-generator-extension/) for how zero-network Manifest V3 and closed Shadow DOM protect in-field generation.
+- [Browser extension privacy permissions checklist](/blog/browser-extension-privacy-permissions-checklist/) for auditing `host_permissions`, `web_accessible_resources`, and `storage.local` in 60 seconds.
 
 ## Frequently asked questions
 

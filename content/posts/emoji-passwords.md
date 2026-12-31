@@ -5,7 +5,7 @@ description: "How emoji passwords work, why they can be both memorable and stron
 status: published
 author: christopher-matt
 datePublished: 2026-12-21
-dateModified: 2026-12-26
+dateModified: 2026-12-31
 category: "emoji-passwords"
 cluster: "emoji-passwords"
 type: pillar
@@ -52,7 +52,7 @@ Keymoji can attach a short AI-generated story to each emoji sequence. The story 
 | Memorable passphrase | High (3 to 6 random words + separator) | Broad ASCII compatibility across older login forms | Banking, enterprise, or ASCII-restricted fields |
 | Random ASCII string | Low without a password manager | Broad, except where length caps apply | Managed vaults where you never type passwords manually |
 
-When a site enforces ASCII-only input or strict character-length caps, the [Keymoji Browser Extension](/extension/) detects the restriction locally before insertion and offers a one-click ASCII passphrase fallback without storing any password.
+When a site enforces ASCII-only input or strict character-length caps, the [Keymoji Browser Extension](/extension/) detects the restriction locally before insertion and offers a one-click ASCII passphrase fallback without storing any password. For the full entropy math and website compatibility breakdown, read [Emoji Passwords vs. Passphrases](/blog/emoji-passwords-vs-passphrases/).
 
 ## Frequently asked questions
 
