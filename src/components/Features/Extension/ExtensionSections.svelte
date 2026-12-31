@@ -33,8 +33,10 @@
         heading={data.cta.heading}
         body={data.cta.body}
         primaryLabel={data.cta.button}
+        primaryEmoji="🔑"
         primaryHref={localizedPath($currentLanguage, '/')}
         secondaryLabel="Entropy Calculator"
+        secondaryEmoji="🧮"
         secondaryHref="/entropy/"
     />
 </div>

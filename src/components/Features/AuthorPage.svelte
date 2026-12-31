@@ -64,14 +64,16 @@
             </p>
         </nav>
 
-        <!-- Full-Width Illustrated CTA -->
+        <!-- Full-Width Illustrated CTA (single button centered) -->
         <div class="mt-10">
             <CtaBanner
                 id="author-cta-heading"
                 primaryLabel={BLOG_CTA.label}
+                primaryEmoji={BLOG_CTA.emoji}
                 primaryHref="/"
-                secondaryLabel="Get Extension"
-                secondaryHref="/extension/"
+                secondaryLabel=""
+                secondaryHref=""
+                centered={true}
             />
         </div>
     </article>

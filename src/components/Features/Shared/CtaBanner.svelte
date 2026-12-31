@@ -8,18 +8,25 @@
     export let heading = 'Generate a unique password now.';
     export let body = '100% local Web Crypto. Zero storage.';
     export let primaryLabel = 'Generate Password';
+    export let primaryEmoji = '🔑';
     export let primaryHref = '/';
     export let primaryAction = null;
     export let secondaryLabel = 'Get Extension';
+    export let secondaryEmoji = '🧩';
     export let secondaryHref = '/extension/';
+    export let centered = false;
 </script>
 
 <section
     aria-labelledby={id}
-    class="cta-banner feature-frame relative overflow-hidden w-full text-left"
+    class="cta-banner feature-frame relative overflow-hidden w-full"
+    class:text-center={centered}
+    class:text-left={!centered}
     style="--card-image: url('/images/cta-keymoji-banner.webp')"
 >
-    <div class="cta-banner-inner relative z-10 p-8 md:p-12 flex flex-col gap-6 md:max-w-xl">
+    <div
+        class="cta-banner-inner relative z-10 p-8 md:p-12 flex flex-col gap-6 {centered ? 'mx-auto items-center max-w-xl' : 'md:max-w-xl'}"
+    >
         <div class="space-y-2">
             <h2 {id} class="text-2xl md:text-3xl font-bold leading-tight text-white">
                 {heading}
@@ -30,18 +37,34 @@
                 </p>
             {/if}
         </div>
-        <div class="flex flex-wrap items-center gap-3">
+        <div class="flex flex-wrap items-center gap-3 {centered ? 'w-full justify-center' : ''}">
             {#if primaryAction}
-                <button type="button" on:click={primaryAction} class="hero-button hero-button-primary">
+                <button
+                    type="button"
+                    on:click={primaryAction}
+                    class="hero-button hero-button-primary {centered ? 'w-full max-w-sm mx-auto' : ''}"
+                >
+                    {#if primaryEmoji}
+                        <span aria-hidden="true" class="text-lg leading-none">{primaryEmoji}</span>
+                    {/if}
                     {primaryLabel}
                 </button>
             {:else}
-                <Link to={primaryHref} class="hero-button hero-button-primary">
+                <Link
+                    to={primaryHref}
+                    class="hero-button hero-button-primary {centered ? 'w-full max-w-sm mx-auto' : ''}"
+                >
+                    {#if primaryEmoji}
+                        <span aria-hidden="true" class="text-lg leading-none">{primaryEmoji}</span>
+                    {/if}
                     {primaryLabel}
                 </Link>
             {/if}
             {#if secondaryLabel && secondaryHref}
                 <Link to={secondaryHref} class="hero-button cta-secondary-button">
+                    {#if secondaryEmoji}
+                        <span aria-hidden="true" class="text-lg leading-none">{secondaryEmoji}</span>
+                    {/if}
                     {secondaryLabel}
                 </Link>
             {/if}
@@ -83,14 +106,14 @@
     }
 
     .cta-banner :global(.cta-secondary-button) {
-        background: rgba(255, 255, 255, 0.12);
+        background: rgba(255, 255, 255, 0.14);
         color: #ffffff;
-        border: 1px solid rgba(255, 255, 255, 0.28);
+        border: 1px solid rgba(255, 255, 255, 0.32);
         backdrop-filter: blur(6px);
     }
 
     .cta-banner :global(.cta-secondary-button:hover) {
-        background: rgba(255, 255, 255, 0.22);
+        background: rgba(255, 255, 255, 0.24);
     }
 
     @media (prefers-reduced-motion: reduce) {

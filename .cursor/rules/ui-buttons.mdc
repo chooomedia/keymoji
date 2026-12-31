@@ -12,8 +12,9 @@ Prüfe interaktive Buttons immer von außen nach innen (Header, FixedMenu/Donate
 2. **Icon-Only-Buttons ohne Text: immer kreisrund `56px × 56px`**
    - Buttons ohne sichtbares Text-Label (z. B. Header Login `🔐`/`👤`, Header GitHub `⭐`, `/extension/` Slider-Pfeile `←`/`→`, Reveal/Clear Icon-Buttons neben Eingabefeldern) sind zwingend exakt kreisrund: `w-14 h-14 p-0 rounded-full flex items-center justify-center` (oder `.icon-button-56`).
    - Immer barrierefrei mit `aria-label` und `title`.
-3. **Buttons nebeneinander**
+3. **Buttons nebeneinander & Emojis**
    - Nebeneinander liegende Buttons (oder Input + Action-Buttons) teilen stets dieselbe Höhe (`h-14` = `56px`) und eine saubere vertikale Zentrierung (`items-center`).
+   - Jeder Hero-, CTA- und Action-Button trägt ein passendes, kontraststark sichtbares Emoji (`<span aria-hidden="true">...</span>`, z. B. `🔑` Generate/Web App, `📲` Install App, `🧩` Extension, `🧮` Entropy, `⬇️` Download, `👁️`/`🙈` Reveal/Hide, `🧹` Clear).
 4. **Dokumentierte Ausnahmen**
    - `.core-button` (Haupt-Generator-Button auf `/`): `h-16` als primärer Fokus-CTA.
    - `FixedMenu.svelte` Bottom-Nav-Kreise (`w-16 h-16 border-4`) und Desktop-Donate-Button (`h-16 border-4`): `64px` Außenmaß = exakt `56px` Innenfläche bei `4px` Rahmen.

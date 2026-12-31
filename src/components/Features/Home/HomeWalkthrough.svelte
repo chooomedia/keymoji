@@ -34,6 +34,7 @@
             to={localizedPath(lang, '/extension/')}
             class="hero-button hero-button-secondary"
         >
+            <span aria-hidden="true" class="text-lg leading-none">🧩</span>
             {copy.linkLabel}
         </Link>
     </div>

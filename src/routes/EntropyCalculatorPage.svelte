@@ -2,6 +2,7 @@
     import { onDestroy } from 'svelte';
     import { Link } from 'svelte-routing';
     import PageLayout from '../components/Layout/PageLayout.svelte';
+    import ModularInput from '../components/UI/ModularInput.svelte';
     import HomeEditorialFaq from '../components/Features/Home/HomeEditorialFaq.svelte';
     import CtaBanner from '../components/Features/Shared/CtaBanner.svelte';
     import entropyData from '../data/entropyCalculator.json';
@@ -20,6 +21,13 @@
 
     let sampleInput = '';
     let revealSample = false;
+    let activeTrustIndex = null;
+
+    const TRUST_ITEMS = [
+        { icon: '🔒', short: '100% local', detail: '100% local in your browser (Web Crypto math)' },
+        { icon: '📵', short: 'Zero network', detail: 'Zero network requests or analytics sent' },
+        { icon: '🧹', short: 'Zero storage', detail: 'Zero password storage, cleared on exit' }
+    ];
 
     const FORMAT_BOUNDS = {
         emoji: { min: 3, max: 9, unit: 'emojis', label: 'Keymoji Emoji (1,910 pool)' },
@@ -31,6 +39,41 @@
             label: 'ASCII Fallback (256 words)'
         },
         ascii: { min: 8, max: 32, unit: 'chars', label: 'Random ASCII' }
+    };
+
+    const FORMAT_SELECT_CONFIG = {
+        id: 'entropy-format-select',
+        type: 'select',
+        icon: '🎛️',
+        label: { en: 'Format' },
+        class: '',
+        options: [
+            { value: 'emoji', label: { en: FORMAT_BOUNDS.emoji.label } },
+            { value: 'xkcd', label: { en: FORMAT_BOUNDS.xkcd.label } },
+            { value: 'passphrase-256', label: { en: FORMAT_BOUNDS['passphrase-256'].label } },
+            { value: 'ascii', label: { en: FORMAT_BOUNDS.ascii.label } }
+        ]
+    };
+
+    const CHARSET_SELECT_CONFIG = {
+        id: 'entropy-charset-select',
+        type: 'select',
+        icon: '🔤',
+        label: { en: 'Character set' },
+        class: '',
+        options: [
+            { value: 'lower', label: { en: ASCII_CHARSETS.lower.label } },
+            { value: 'alnum', label: { en: ASCII_CHARSETS.alnum.label } },
+            { value: 'printable', label: { en: ASCII_CHARSETS.printable.label } }
+        ]
+    };
+
+    const TWO_DIGIT_TOGGLE_CONFIG = {
+        id: 'entropy-two-digits',
+        type: 'toggle',
+        icon: '🔢',
+        color: 'yellow',
+        label: { en: '2-digit suffix (+6.49 bits)' }
     };
 
     const comparisonRows = entropyData.presets.map(preset => ({
@@ -76,6 +119,15 @@
     }
 
     $: bounds = FORMAT_BOUNDS[activeFormat] || FORMAT_BOUNDS.emoji;
+    $: lengthRangeConfig = {
+        id: 'entropy-length-slider',
+        type: 'range',
+        icon: '📏',
+        label: { en: `Length (${bounds.unit})` },
+        min: bounds.min,
+        max: bounds.max,
+        step: 1
+    };
     $: metrics = calculateFormatMetrics({
         format: activeFormat,
         length,
@@ -83,6 +135,10 @@
         includeTwoDigits
     });
     $: inspection = inspectPatternLocally(sampleInput);
+    $: trustSummary =
+        activeTrustIndex !== null
+            ? TRUST_ITEMS[activeTrustIndex].detail
+            : TRUST_ITEMS.map(item => item.short).join(' · ');
 
     onDestroy(() => {
         sampleInput = '';
@@ -119,22 +175,45 @@
                 {entropyData.hero.lead}
             </p>
 
-            <p class="inline-flex items-center gap-2 text-xs md:text-sm font-medium px-3 py-1.5 rounded-full bg-green-100 text-green-900 dark:bg-green-900 dark:text-green-100">
-                <span aria-hidden="true">🔒</span>
-                100% local · Zero network · Zero storage
-            </p>
+            <!-- Overlapping 3-icon privacy strip (matching /extension/ browser avatars) -->
+            <div class="flex items-center gap-3">
+                <ul class="flex -space-x-2 flex-shrink-0" aria-label="Privacy guarantees">
+                    {#each TRUST_ITEMS as item, index (item.short)}
+                        <li>
+                            <button
+                                type="button"
+                                class="trust-avatar {activeTrustIndex === index ? 'trust-avatar-active' : ''}"
+                                aria-label={item.detail}
+                                title={item.detail}
+                                on:mouseenter={() => (activeTrustIndex = index)}
+                                on:mouseleave={() => (activeTrustIndex = null)}
+                                on:focus={() => (activeTrustIndex = index)}
+                                on:blur={() => (activeTrustIndex = null)}
+                                on:click={() => (activeTrustIndex = activeTrustIndex === index ? null : index)}
+                            >
+                                <span aria-hidden="true" class="text-base leading-none">{item.icon}</span>
+                            </button>
+                        </li>
+                    {/each}
+                </ul>
+                <p class="text-xs md:text-sm font-medium text-gray-700 dark:text-gray-200" aria-live="polite">
+                    {trustSummary}
+                </p>
+            </div>
 
             <div class="flex flex-wrap gap-3">
                 <Link to="/" class="hero-button hero-button-primary">
+                    <span aria-hidden="true" class="text-lg leading-none">🔑</span>
                     Generate Password
                 </Link>
                 <Link to="/extension/" class="hero-button hero-button-secondary">
+                    <span aria-hidden="true" class="text-lg leading-none">🧩</span>
                     Get Extension
                 </Link>
             </div>
         </div>
 
-        <!-- Mode 1: Format & XKCD Comparator -->
+        <!-- Mode 1: Format & XKCD Comparator using AccountManager's ModularInput -->
         <div
             aria-labelledby="entropy-comparator-heading"
             class="feature-frame min-w-0 p-5 md:p-6 space-y-4 shadow-xl"
@@ -163,80 +242,39 @@
                 {/each}
             </div>
 
-            <div class="grid gap-3 sm:grid-cols-2">
-                <div class="space-y-1">
-                    <label
-                        for="entropy-format-select"
-                        class="block text-xs font-medium text-gray-700 dark:text-gray-300"
-                    >
-                        Format
-                    </label>
-                    <select
-                        id="entropy-format-select"
-                        value={activeFormat}
-                        on:change={event => selectFormat(event.currentTarget.value)}
-                        class="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-aubergine-900 text-gray-900 dark:text-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400"
-                    >
-                        <option value="emoji">{FORMAT_BOUNDS.emoji.label}</option>
-                        <option value="xkcd">{FORMAT_BOUNDS.xkcd.label}</option>
-                        <option value="passphrase-256">{FORMAT_BOUNDS['passphrase-256'].label}</option>
-                        <option value="ascii">{FORMAT_BOUNDS.ascii.label}</option>
-                    </select>
-                </div>
+            <div class="space-y-3">
+                <ModularInput
+                    config={FORMAT_SELECT_CONFIG}
+                    currentLanguage="en"
+                    currentValue={activeFormat}
+                    onValueChange={val => selectFormat(val)}
+                />
 
-                <div class="space-y-1">
-                    <div class="flex items-center justify-between text-xs">
-                        <label
-                            for="entropy-length-slider"
-                            class="font-medium text-gray-700 dark:text-gray-300"
-                        >
-                            Length
-                        </label>
-                        <span class="font-semibold text-gray-900 dark:text-yellow-400">
-                            {length} {bounds.unit}
-                        </span>
-                    </div>
-                    <input
-                        id="entropy-length-slider"
-                        type="range"
-                        min={bounds.min}
-                        max={bounds.max}
-                        bind:value={length}
-                        class="w-full cursor-pointer mt-2"
+                <ModularInput
+                    config={lengthRangeConfig}
+                    currentLanguage="en"
+                    currentValue={length}
+                    onValueChange={val => (length = Number(val))}
+                />
+
+                {#if activeFormat === 'ascii'}
+                    <ModularInput
+                        config={CHARSET_SELECT_CONFIG}
+                        currentLanguage="en"
+                        currentValue={asciiCharset}
+                        onValueChange={val => (asciiCharset = val)}
                     />
-                </div>
+                {/if}
+
+                {#if activeFormat === 'passphrase-256'}
+                    <ModularInput
+                        config={TWO_DIGIT_TOGGLE_CONFIG}
+                        currentLanguage="en"
+                        currentValue={includeTwoDigits}
+                        onValueChange={val => (includeTwoDigits = Boolean(val))}
+                    />
+                {/if}
             </div>
-
-            {#if activeFormat === 'ascii'}
-                <div class="space-y-1">
-                    <label
-                        for="entropy-charset-select"
-                        class="block text-xs font-medium text-gray-700 dark:text-gray-300"
-                    >
-                        Character set
-                    </label>
-                    <select
-                        id="entropy-charset-select"
-                        bind:value={asciiCharset}
-                        class="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-aubergine-900 text-gray-900 dark:text-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400"
-                    >
-                        <option value="lower">{ASCII_CHARSETS.lower.label}</option>
-                        <option value="alnum">{ASCII_CHARSETS.alnum.label}</option>
-                        <option value="printable">{ASCII_CHARSETS.printable.label}</option>
-                    </select>
-                </div>
-            {/if}
-
-            {#if activeFormat === 'passphrase-256'}
-                <label class="inline-flex items-center gap-2 text-xs text-gray-700 dark:text-gray-300 cursor-pointer">
-                    <input
-                        type="checkbox"
-                        bind:checked={includeTwoDigits}
-                        class="rounded border-gray-300"
-                    />
-                    Add 2-digit suffix (10-99, +6.49 bits)
-                </label>
-            {/if}
 
             <div class="rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-aubergine-800 p-4 space-y-2.5">
                 <div class="flex items-baseline justify-between gap-2">
@@ -281,103 +319,115 @@
     </section>
 
     <div slot="after-content" class="w-full max-w-5xl mx-auto mt-8 space-y-8 text-left">
-        <!-- Mode 2: Local Pattern & UTF-16/UTF-8 Compatibility Inspector -->
-        <section aria-labelledby="entropy-inspector-heading" class="feature-frame p-6 md:p-8 space-y-4 shadow-lg">
-            <div class="space-y-1">
-                <h2
-                    id="entropy-inspector-heading"
-                    class="text-xl md:text-2xl font-semibold text-gray-900 dark:text-white"
-                >
-                    UTF-16 &amp; bcrypt Compatibility Check
-                </h2>
-                <p class="text-sm text-gray-700 dark:text-gray-300">
-                    Test a non-real sample pattern (e.g.
-                    <code class="px-1 py-0.5 rounded bg-gray-100 dark:bg-aubergine-800 text-xs">Cedar-Lantern-River42</code>)
-                    strictly in RAM.
-                </p>
+        <!-- Mode 2: Browser-Window Mockup for UTF-16 & bcrypt Compatibility Check -->
+        <section aria-labelledby="entropy-inspector-heading" class="feature-frame overflow-hidden shadow-xl">
+            <!-- Simulated Browser Chrome -->
+            <div class="browser-chrome px-4 py-3 flex items-center justify-between gap-3 border-b border-gray-200 dark:border-gray-700">
+                <div class="flex items-center gap-2 flex-shrink-0" aria-hidden="true">
+                    <span class="w-3 h-3 rounded-full bg-red-400"></span>
+                    <span class="w-3 h-3 rounded-full bg-yellow-400"></span>
+                    <span class="w-3 h-3 rounded-full bg-green-400"></span>
+                </div>
+                <div class="flex-1 max-w-md mx-auto px-3 py-1 rounded-full bg-white dark:bg-aubergine-900 border border-gray-200 dark:border-gray-700 text-xs text-gray-600 dark:text-gray-300 text-center truncate">
+                    🔒 keymoji.wtf/entropy · local RAM only
+                </div>
+                <span class="hidden sm:inline-flex text-xs font-semibold text-yellow-800 dark:text-yellow-400 flex-shrink-0">
+                    0 requests
+                </span>
             </div>
 
-            <!-- 56px input aligned with circular 56x56 icon-only Reveal & Clear buttons -->
-            <div class="flex items-center gap-3">
-                <label for="entropy-pattern-input" class="sr-only">Sample pattern to inspect locally</label>
-                <input
-                    id="entropy-pattern-input"
-                    type={revealSample ? 'text' : 'password'}
-                    value={sampleInput}
-                    on:input={handleSampleInput}
-                    on:blur={handleSampleBlur}
-                    autocomplete="off"
-                    autocorrect="off"
-                    autocapitalize="off"
-                    spellcheck="false"
-                    placeholder="Paste a non-real sample pattern..."
-                    class="flex-1 min-w-0 h-14 rounded-full border border-gray-300 dark:border-gray-600 bg-white dark:bg-aubergine-900 text-gray-900 dark:text-white px-5 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400"
-                />
-                <button
-                    type="button"
-                    on:click={() => (revealSample = !revealSample)}
-                    aria-label={revealSample ? 'Hide sample pattern' : 'Reveal sample pattern'}
-                    title={revealSample ? 'Hide sample pattern' : 'Reveal sample pattern'}
-                    class="icon-button-56 border border-gray-300 dark:border-gray-600 bg-white dark:bg-aubergine-800 text-gray-800 dark:text-gray-100 hover:border-yellow-500 text-lg"
-                >
-                    <span aria-hidden="true">{revealSample ? '🙈' : '👁️'}</span>
-                </button>
-                <button
-                    type="button"
-                    on:click={clearSample}
-                    disabled={inspection.isEmpty}
-                    aria-label="Clear sample pattern"
-                    title="Clear sample pattern"
-                    class="icon-button-56 border border-gray-300 dark:border-gray-600 bg-white dark:bg-aubergine-800 text-gray-800 dark:text-gray-100 hover:border-yellow-500 text-lg"
-                >
-                    <span aria-hidden="true">✕</span>
-                </button>
-            </div>
-
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
-                <div class="home-tile">
-                    <div class="text-xs text-gray-500 dark:text-gray-400">Graphemes</div>
-                    <div class="text-xl font-bold text-gray-900 dark:text-white mt-0.5">
-                        {inspection.graphemes}
-                    </div>
-                </div>
-                <div class="home-tile">
-                    <div class="text-xs text-gray-500 dark:text-gray-400">UTF-16 (maxlength)</div>
-                    <div class="text-xl font-bold text-gray-900 dark:text-white mt-0.5">
-                        {inspection.utf16Units}
-                    </div>
-                </div>
-                <div class="home-tile">
-                    <div class="text-xs text-gray-500 dark:text-gray-400">UTF-8 (max {BCRYPT_UTF8_BYTE_LIMIT}B)</div>
-                    <div class="text-xl font-bold text-gray-900 dark:text-white mt-0.5">
-                        {inspection.utf8Bytes}
-                    </div>
-                </div>
-                <div class="home-tile">
-                    <div class="text-xs text-gray-500 dark:text-gray-400">Charset bits</div>
-                    <div class="text-xl font-bold text-gray-900 dark:text-white mt-0.5">
-                        {inspection.estimatedBits}
-                    </div>
-                </div>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-2 text-xs">
-                {#each inspection.maxlengthChecks as check (check.cap)}
-                    <span class="px-2.5 py-1 rounded-full font-medium border border-gray-300 dark:border-gray-600 bg-white dark:bg-aubergine-900 text-gray-800 dark:text-gray-100">
-                        {check.fits ? '✓' : '✕'} maxlength={check.cap}
+            <!-- Browser Viewport -->
+            <div class="p-6 md:p-8 space-y-5">
+                <div class="flex flex-wrap items-baseline justify-between gap-2">
+                    <h2
+                        id="entropy-inspector-heading"
+                        class="text-lg md:text-2xl font-semibold text-gray-900 dark:text-white"
+                    >
+                        UTF-16 &amp; bcrypt Compatibility Check
+                    </h2>
+                    <span class="text-xs text-gray-600 dark:text-gray-300">
+                        Sample patterns only · never real passwords
                     </span>
-                {/each}
-                <span class="px-2.5 py-1 rounded-full font-medium border border-gray-300 dark:border-gray-600 bg-white dark:bg-aubergine-900 text-gray-800 dark:text-gray-100">
-                    {inspection.exceedsBcrypt72 ? '⚠ Over 72B bcrypt' : '✓ Under 72B bcrypt'}
-                </span>
-                <span class="px-2.5 py-1 rounded-full font-medium border border-gray-300 dark:border-gray-600 bg-white dark:bg-aubergine-900 text-gray-800 dark:text-gray-100">
-                    {inspection.asciiOnly ? '✓ 7-bit ASCII' : 'Unicode / Emoji'}
-                </span>
-            </div>
+                </div>
 
-            <p class="text-xs md:text-sm text-gray-700 dark:text-gray-300">
-                {inspection.recommendation}
-            </p>
+                <!-- 56px ModularInput-matched input + circular 56x56 Reveal & Clear buttons -->
+                <div class="flex items-center gap-3">
+                    <label for="entropy-pattern-input" class="sr-only">Sample pattern to inspect locally</label>
+                    <input
+                        id="entropy-pattern-input"
+                        type={revealSample ? 'text' : 'password'}
+                        value={sampleInput}
+                        on:input={handleSampleInput}
+                        on:blur={handleSampleBlur}
+                        autocomplete="off"
+                        autocorrect="off"
+                        autocapitalize="off"
+                        spellcheck="false"
+                        placeholder="e.g. Cedar-Lantern-River42 or 🔑🔥✨🚀🌟🎯"
+                        class="flex-1 min-w-0 h-14 rounded-input border border-gray-light dark:border-aubergine-700 bg-white dark:bg-aubergine-900 text-gray-900 dark:text-white px-4 text-sm transition-all duration-200 focus:outline-none focus:ring-1 focus:ring-yellow-50 focus:border-transparent"
+                    />
+                    <button
+                        type="button"
+                        on:click={() => (revealSample = !revealSample)}
+                        aria-label={revealSample ? 'Hide sample pattern' : 'Reveal sample pattern'}
+                        title={revealSample ? 'Hide sample pattern' : 'Reveal sample pattern'}
+                        class="icon-button-56 border border-gray-light dark:border-aubergine-700 bg-white dark:bg-aubergine-800 text-gray-900 dark:text-white hover:border-yellow-500 text-xl"
+                    >
+                        <span aria-hidden="true">{revealSample ? '🙈' : '👁️'}</span>
+                    </button>
+                    <button
+                        type="button"
+                        on:click={clearSample}
+                        disabled={inspection.isEmpty}
+                        aria-label="Clear sample pattern"
+                        title="Clear sample pattern"
+                        class="icon-button-56 border border-gray-light dark:border-aubergine-700 bg-white dark:bg-aubergine-800 text-gray-900 dark:text-white hover:border-yellow-500 text-xl"
+                    >
+                        <span aria-hidden="true">🧹</span>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
+                    <div class="home-tile">
+                        <div class="text-xs text-gray-500 dark:text-gray-400">Graphemes</div>
+                        <div class="text-xl font-bold text-gray-900 dark:text-white mt-0.5 tabular-nums">
+                            {inspection.graphemes}
+                        </div>
+                    </div>
+                    <div class="home-tile">
+                        <div class="text-xs text-gray-500 dark:text-gray-400">UTF-16 (maxlength)</div>
+                        <div class="text-xl font-bold text-gray-900 dark:text-white mt-0.5 tabular-nums">
+                            {inspection.utf16Units}
+                        </div>
+                    </div>
+                    <div class="home-tile">
+                        <div class="text-xs text-gray-500 dark:text-gray-400">UTF-8 (max {BCRYPT_UTF8_BYTE_LIMIT}B)</div>
+                        <div class="text-xl font-bold text-gray-900 dark:text-white mt-0.5 tabular-nums">
+                            {inspection.utf8Bytes}
+                        </div>
+                    </div>
+                    <div class="home-tile">
+                        <div class="text-xs text-gray-500 dark:text-gray-400">Charset bits</div>
+                        <div class="text-xl font-bold text-gray-900 dark:text-white mt-0.5 tabular-nums">
+                            {inspection.estimatedBits}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                    {#each inspection.maxlengthChecks as check (check.cap)}
+                        <span class="px-2.5 py-1 rounded-full font-medium border border-gray-300 dark:border-gray-600 bg-white dark:bg-aubergine-900 text-gray-800 dark:text-gray-100">
+                            {check.fits ? '✓' : '✕'} maxlength={check.cap}
+                        </span>
+                    {/each}
+                    <span class="px-2.5 py-1 rounded-full font-medium border border-gray-300 dark:border-gray-600 bg-white dark:bg-aubergine-900 text-gray-800 dark:text-gray-100">
+                        {inspection.exceedsBcrypt72 ? '⚠ >72B bcrypt' : '✓ ≤72B bcrypt'}
+                    </span>
+                    <span class="px-2.5 py-1 rounded-full font-medium border border-gray-300 dark:border-gray-600 bg-white dark:bg-aubergine-900 text-gray-800 dark:text-gray-100">
+                        {inspection.asciiOnly ? '✓ 7-bit ASCII' : 'Unicode / Emoji'}
+                    </span>
+                </div>
+            </div>
         </section>
 
         <!-- Reference Table -->
@@ -436,6 +486,56 @@
         />
 
         <!-- Full-Width Illustrated CTA Banner -->
-        <CtaBanner id="entropy-cta-heading" />
+        <CtaBanner id="entropy-cta-heading" primaryEmoji="🔑" secondaryEmoji="🧩" />
     </div>
 </PageLayout>
+
+<style>
+    /* Overlapping circular trust badges matching .browser-avatar on /extension/. */
+    .trust-avatar {
+        width: 2.5rem;
+        height: 2.5rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 9999px;
+        background: #ffffff;
+        border: 2px solid #fefefa;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+        position: relative;
+        transition: transform 150ms ease, border-color 150ms ease, z-index 150ms ease;
+    }
+
+    :global(.dark) .trust-avatar {
+        background: #0e1e30;
+        border-color: #253852;
+    }
+
+    .trust-avatar:hover,
+    .trust-avatar:focus-visible,
+    .trust-avatar-active {
+        transform: translateY(-2px) scale(1.08);
+        border-color: #eab308;
+        z-index: 10;
+        outline: none;
+    }
+
+    .browser-chrome {
+        background: rgba(243, 244, 246, 0.9);
+    }
+
+    :global(.dark) .browser-chrome {
+        background: rgba(14, 30, 48, 0.92);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .trust-avatar {
+            transition: none;
+        }
+        .trust-avatar:hover,
+        .trust-avatar:focus-visible,
+        .trust-avatar-active {
+            transform: none;
+        }
+    }
+</style>
