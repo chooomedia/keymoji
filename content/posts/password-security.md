@@ -53,6 +53,8 @@ Both approaches fail in the same way if you reuse the master credential or fall 
 ## Deeper guides in this cluster
 
 - [How to generate a password that holds up in practice](/blog/how-to-generate-a-password/) for step-by-step random generation and length baselines.
+- [How long should a password be under NIST SP 800-63B-4](/blog/how-long-should-a-password-be/) for 15-character single-factor floors, entropy math, and UTF-16/`bcrypt` caps.
+- [How do password generators work under the hood](/blog/how-do-password-generators-work/) for CSPRNGs, `crypto.getRandomValues()`, and rejection sampling.
 - [Local browser password generator extension architecture](/blog/local-browser-password-generator-extension/) for how zero-network Manifest V3 and closed Shadow DOM protect in-field generation.
 - [Browser extension privacy permissions checklist](/blog/browser-extension-privacy-permissions-checklist/) for auditing `host_permissions`, `web_accessible_resources`, and `storage.local` in 60 seconds.
 

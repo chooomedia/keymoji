@@ -171,16 +171,19 @@ jobs:
         # visuell lokal abgenommen am 31.12.2026;
         # 18b0dca (26px-Blog-Pills, 4px-Scroll-Ring um #fixed-menu-nav,
         # Editorial-TL;DR, scrollbare Tabellen, neumorphisches TOC, 56x56
-        # Mobile-Sprachbutton, /blog/ Prominent-Hero-Overlay & 16:9 Karten).
+        # Mobile-Sprachbutton, /blog/ Prominent-Hero-Overlay & 16:9 Karten);
+        # 675290c (Content-Welle 2: 4 neue SE-Ranking-Artikel veröffentlicht ->
+        # /blog/ +34px mobil durch 15 Artikel, /blog/emoji-passwords/ +56/84px
+        # durch neuen Rücklink auf /blog/dinopass-alternative/, Breiten & WCAG AA unverändert).
         steps:
             - name: Checkout head
               uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-            - name: Checkout reference tree (baseline 18b0dca)
+            - name: Checkout reference tree (baseline 675290c)
               # actions/checkout löst rohe SHAs nicht auf (Branch/Tag-Check);
               # daher direkter Fetch des Voll-SHA plus Worktree.
               run: |
-                git fetch --depth=1 origin 18b0dca94c3302a6e11135336c39fee5b312f763
+                git fetch --depth=1 origin 675290c1bd2cd5672b4758d5f3736000c18e4379
                 git worktree add ref-tree FETCH_HEAD
 
             - name: Setup Node.js

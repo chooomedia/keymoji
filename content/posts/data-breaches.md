@@ -50,6 +50,7 @@ Start with the [password security guide](/blog/password-security/), set up 2FA t
 
 ## Related breach and credential-hygiene guides
 
+- [Password security and data breach statistics](/blog/password-security-statistics/) for verified Verizon DBIR, FIDO Alliance, NIST, and CISA metrics.
 - [Clipboard security and password masking in modern browsers](/blog/clipboard-security-and-password-masking-in-browsers/) for avoiding local exposure during screen sharing and copy-paste rotations.
 - [1Password breach response checklist](/blog/1password-breach-what-should-i-do/) for a calm prioritization order after a password-manager vendor incident.
 
