@@ -23,6 +23,7 @@
     --km-prose-link-hover: #854d0e; /* yellow-800 */
     --km-prose-code: #253852; /* aubergine-800 */
     --km-prose-quote: #495057; /* aubergine-600 */
+    --km-bridge-surface: #f5f5f5; /* creme-500: solid match for concave hero-to-card fillets */
 }
 
 html.dark {
@@ -33,6 +34,7 @@ html.dark {
     --km-prose-link-hover: #fde047; /* yellow-300 */
     --km-prose-code: #f8f9fa; /* aubergine-50 */
     --km-prose-quote: #ced4da; /* aubergine-300 */
+    --km-bridge-surface: #1e2f46; /* deep aubergine matching blog detail mockup without alpha seam */
 }
 
 .prose {
@@ -542,14 +544,48 @@ button:disabled {
     padding-bottom: 0;
 }
 
-/* Flush golden-hero -> narrow content-wrapper join (blog detail + index):
-   cancels .blog .main-content gap (1rem) and flattens top corners without
-   outward concave fillets. */
+/* Seamless golden-hero -> narrow content-wrapper bridge (blog detail only):
+   cancels .blog .main-content gap (1rem), flattens top corners, and adds 35px
+   concave fillets on md+ where the 700px hero overhangs the 432px card. */
 .blog-hero-bridge + .content-wrapper {
     position: relative;
     margin-top: -1rem;
     border-top-left-radius: 0;
     border-top-right-radius: 0;
+    background-color: var(--km-bridge-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+@media (min-width: 768px) {
+    .blog-hero-bridge + .content-wrapper::before,
+    .blog-hero-bridge + .content-wrapper::after {
+        content: '';
+        position: absolute;
+        top: -0.5px;
+        width: 35px;
+        height: 35.5px;
+        pointer-events: none;
+        z-index: 1;
+    }
+
+    .blog-hero-bridge + .content-wrapper::before {
+        left: -34.5px;
+        background: radial-gradient(
+            circle at 0 100%,
+            transparent 34.5px,
+            var(--km-bridge-surface) 35px
+        );
+    }
+
+    .blog-hero-bridge + .content-wrapper::after {
+        right: -34.5px;
+        background: radial-gradient(
+            circle at 100% 100%,
+            transparent 34.5px,
+            var(--km-bridge-surface) 35px
+        );
+    }
 }
 
 /* OTP digit with a wrong code: error tint, at most 40 % in dark mode so the

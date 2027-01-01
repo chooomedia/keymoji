@@ -278,10 +278,9 @@
 </script>
 
 <PageLayout {pageTitle} {pageDescription} variant="blog">
-    <!-- Prominenter Newest Post vollständig im Goldenen-Schnitt-Hero (md:w-golden = 700px)
-         mit bündigem 0px-Anschluss (.blog-hero-bridge) an .content-wrapper und
-         Kategorie-Pill oben rechts im Bild. -->
-    <div slot="before-content" class="relative w-full flex justify-center {!loading && !error && newestPost ? 'blog-hero-bridge' : ''}">
+    <!-- Prominenter Newest Post als eigenständige Goldene-Schnitt-Karte (md:w-golden = 700px)
+         mit Kategorie-Pill oben rechts und 1rem Abstand zum .content-wrapper (ohne Konkav-Fillets). -->
+    <div slot="before-content" class="relative w-full flex justify-center">
         {#if !loading && !error && newestPost}
             {@const featuredShareUrl = getBlogShareUrl(newestPost.slug)}
             {@const featuredShareText = `${newestPost.title} - ${featuredShareUrl}`}
@@ -289,7 +288,7 @@
                 <article
                     itemscope
                     itemtype="https://schema.org/BlogPosting"
-                    class="blog-hero-featured relative w-full rounded-t-card rounded-b-none md:rounded-card shadow-xl overflow-hidden group bg-aubergine-900"
+                    class="blog-hero-featured relative w-full rounded-card shadow-xl overflow-hidden group bg-aubergine-900"
                 >
                     <Link
                         to={getBlogUrl(newestPost.slug)}
