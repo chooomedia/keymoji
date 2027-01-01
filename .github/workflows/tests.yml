@@ -180,16 +180,18 @@ jobs:
         # Kategorie-Pills, kompakter zentrierter Blog-CTA, Author-LinkedIn-
         # Ausnahme auf Meta-Pills & /author/ H1, ModularInput Range-Slider-Fix);
         # 3fa5d75 (Konkav-Fillets entfernt, Newest-Category-Pill wieder oben
-        # rechts auf /blog/, .blog .main-content gap: 1rem für bündigen 0px-Anschluss).
+        # rechts auf /blog/, .blog .main-content gap: 1rem für bündigen 0px-Anschluss);
+        # 01b5cc2 (35px-Konkav-Fillets exklusiv auf Blog-Detail /blog/<slug>/ mit
+        # 0px-Anschluss bei gap: 1rem; /blog/ Newest-Karte eigenständig ohne Fillets).
         steps:
             - name: Checkout head
               uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-            - name: Checkout reference tree (baseline 3fa5d75)
+            - name: Checkout reference tree (baseline 01b5cc2)
               # actions/checkout löst rohe SHAs nicht auf (Branch/Tag-Check);
               # daher direkter Fetch des Voll-SHA plus Worktree.
               run: |
-                git fetch --depth=1 origin 3fa5d754eabf1b8179023816c48deac9a92e6209
+                git fetch --depth=1 origin 01b5cc2bb3f69dfa8e56b97b81030a742219b822
                 git worktree add ref-tree FETCH_HEAD
 
             - name: Setup Node.js
