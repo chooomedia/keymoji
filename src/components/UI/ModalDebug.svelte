@@ -1,6 +1,5 @@
 <!-- src/components/UI/ModalDebug.svelte -->
 <script>
-    import { BROWSER_ICONS } from '../../data/browserIcons';
     import { createEventDispatcher } from 'svelte';
     import { slide, fade } from 'svelte/transition';
     import { 
@@ -26,9 +25,7 @@
         showMagicLinkVerified,
         showMagicLinkVerificationFailed,
         showAccountLoginSuccess,
-        showAccountLogoutSuccess,
-        showModalWithContent,
-        closeModal as closeAppModal
+        showAccountLogoutSuccess
     } from '../../stores/modalStore';
     import { incrementDailyUsage } from '../../stores/dailyUsageStore.js';
     
@@ -39,12 +36,6 @@
     const dispatch = createEventDispatcher();
 
     export let isVisible = false;
-
-    const CHROME_EXTENSION_URL = 'https://chromewebstore.google.com/';
-    const EDGE_EXTENSION_URL = 'https://microsoftedge.microsoft.com/addons/';
-    const FIREFOX_EXTENSION_URL = 'https://addons.mozilla.org/firefox/';
-
-    const browserIcons = BROWSER_ICONS;
 
     // Active tab state
     let activeTab = 'account';
@@ -177,97 +168,9 @@
     }
 
     function testExtensionPromoModal() {
-        const isGerman = String($currentLanguage || '').startsWith('de');
-        const copy = isGerman
-            ? {
-                  eyebrow: 'Keymoji im Browser',
-                  title:
-                      'Erstelle sichere Emoji-Passwörter direkt im Anmeldefeld.',
-                  body:
-                      'Erstelle ein Emoji-Passwort direkt im Passwortfeld. Lokal, schnell und nur nach deiner Bestätigung.',
-                  proof:
-                      'Kein Account. Kein Tracking. Keine generierten Keymojis auf Servern.',
-                  primary: 'Öffnen',
-                  secondary: 'Vielleicht später'
-              }
-            : {
-                  eyebrow: 'Keymoji for your browser',
-                  title:
-                      'Create secure emoji passwords without leaving the signup field.',
-                  body:
-                      'Create an emoji password directly inside password fields. Local, fast, and only when you confirm.',
-                  proof:
-                      'No account. No tracking. No generated Keymojis sent to servers.',
-                  primary: 'Open',
-                  secondary: 'Maybe later'
-              };
-        const browserTargets = [
-            {
-                id: 'chrome',
-                name: 'Chrome',
-                label: 'Chrome',
-                href: CHROME_EXTENSION_URL,
-                iconSrc: browserIcons.chrome
-            },
-            {
-                id: 'edge',
-                name: 'Edge',
-                label: 'Edge',
-                href: EDGE_EXTENSION_URL,
-                iconSrc: browserIcons.edge
-            },
-            {
-                id: 'firefox',
-                name: 'Firefox',
-                label: 'Firefox',
-                href: FIREFOX_EXTENSION_URL,
-                iconSrc: browserIcons.firefox
-            },
-            {
-                id: 'brave',
-                name: 'Brave',
-                label: 'Brave',
-                href: CHROME_EXTENSION_URL,
-                iconSrc: browserIcons.brave
-            }
-        ];
-
         closeModal();
         setTimeout(() => {
-            showModalWithContent(
-                {
-                    html: `
-                        <div style="display:grid;gap:12px;">
-                            <p style="font-size:18px;line-height:1.25;font-weight:800;margin:0;color:inherit;">${copy.title}</p>
-                            <p style="margin:0;color:inherit;opacity:.82;">${copy.body}</p>
-                        </div>
-                    `
-                },
-                {
-                    title: copy.eyebrow,
-                    icon: '🔥',
-                    type: 'info',
-                    duration: 10000,
-                    browserTargets,
-                    selectedBrowserId: 'chrome',
-                    proofText: copy.proof,
-                    primaryButton: {
-                        text: copy.primary,
-                        action: target => {
-                            window.open(
-                                target?.href || CHROME_EXTENSION_URL,
-                                '_blank',
-                                'noopener,noreferrer'
-                            );
-                            closeAppModal();
-                        }
-                    },
-                    secondaryButton: {
-                        text: copy.secondary,
-                        action: closeAppModal
-                    }
-                }
-            );
+            window.dispatchEvent(new CustomEvent('keymoji:open-extension-promo'));
         }, 200);
     }
 

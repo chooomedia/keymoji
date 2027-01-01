@@ -1,7 +1,7 @@
 <script>
-    import { BROWSER_ICONS } from '../../data/browserIcons';
     import { onMount, onDestroy } from 'svelte';
     import { get } from 'svelte/store';
+    import { navigate } from 'svelte-routing';
     import {
         showModalWithContent,
         closeModal,
@@ -10,18 +10,14 @@
     import { currentLanguage } from '../../stores/contentStore.js';
     import { STORAGE_KEYS, storageHelpers } from '../../config/storage.js';
     import { consentStore, hasConsented } from '../../stores/consentStore.js';
+    import { localizedPath } from '../../utils/sharedHelpers';
 
     const PROMO_DELAY_MS = 10000;
     const DISMISS_COOLDOWN_MS = 14 * 24 * 60 * 60 * 1000;
     const EXIT_INTENT_TOP_THRESHOLD_PX = 18;
     const OPEN_EXTENSION_PROMO_EVENT = 'keymoji:open-extension-promo';
     const SESSION_KEY = 'keymoji_extension_promo_seen_session';
-    const CHROME_EXTENSION_URL = 'https://chromewebstore.google.com/';
-    const EDGE_EXTENSION_URL = 'https://microsoftedge.microsoft.com/addons/';
-    const FIREFOX_EXTENSION_URL = 'https://addons.mozilla.org/firefox/';
-    const BRAVE_EXTENSION_URL = CHROME_EXTENSION_URL;
-
-    const browserIcons = BROWSER_ICONS;
+    const PREVIEW_IMAGE_SRC = '/images/extension/keymoji-extension-preview.webp';
 
     let delayTimer = null;
     let consentUnsubscribe = null;
@@ -30,190 +26,144 @@
 
     const promoCopy = {
         en: {
-            title: 'Create secure emoji passwords without leaving the signup field.',
+            title: 'Create secure emoji passwords right inside the signup field.',
             eyebrow: 'Keymoji for your browser',
             body:
-                'Create an emoji password directly inside password fields. Local, fast, and only when you confirm.',
-            proof: 'No account. No tracking. No generated Keymojis sent to servers.',
-            primary: 'Open',
-            secondary: 'Maybe later'
+                'Generate locally inside password fields. Fast, masked by default, and inserted only when you click.',
+            proof: 'No account. No tracking. Zero network calls.',
+            primary: 'Explore Extension',
+            imageAlt: 'Keymoji browser extension popover inside a password field showing an emoji password with Insert, New, and Copy buttons'
         },
         de: {
             title: 'Erstelle sichere Emoji-Passwörter direkt im Anmeldefeld.',
             eyebrow: 'Keymoji im Browser',
             body:
-                'Erstelle ein Emoji-Passwort direkt im Passwortfeld. Lokal, schnell und nur nach deiner Bestätigung.',
-            proof:
-                'Kein Account. Kein Tracking. Keine generierten Keymojis auf Servern.',
-            primary: 'Öffnen',
-            secondary: 'Vielleicht später'
+                'Lokal direkt im Passwortfeld erzeugen. Schnell, standardmäßig maskiert und nur nach deinem Klick eingefügt.',
+            proof: 'Kein Account. Kein Tracking. Null Netzwerk-Aufrufe.',
+            primary: 'Zur Extension',
+            imageAlt: 'Keymoji Browser-Extension Popover direkt im Passwortfeld mit Emoji-Passwort und Insert-, New- sowie Copy-Buttons'
         },
         'de-CH': {
             title: 'Erstell sicheri Emoji-Passwörter direkt im Aamäldefäld.',
             eyebrow: 'Keymoji im Browser',
             body:
-                'Erstell es Emoji-Passwort direkt im Passwortfeld. Lokal, schnäll und nume nach diner Bestätigung.',
-            proof:
-                'Kein Account. Kei Tracking. Kei generierte Keymojis uf Server.',
-            primary: 'Öffne',
-            secondary: 'Villicht spöter'
+                'Lokal direkt im Passwortfäld erzüge. Schnäll, standardmässig maskiert und nume nach dim Klick iigfüegt.',
+            proof: 'Kein Account. Kei Tracking. Null Netzwerk-Ufrüef.',
+            primary: 'Zur Extension',
+            imageAlt: 'Keymoji Browser-Extension Popover direkt im Passwortfäld mit Emoji-Passwort'
         },
         es: {
             title: 'Crea contraseñas emoji seguras sin salir del formulario.',
             eyebrow: 'Keymoji en tu navegador',
             body:
-                'Crea una contraseña emoji directamente en campos de contraseña. Local, rápido y solo con tu confirmación.',
-            proof:
-                'Sin cuenta. Sin seguimiento. Sin enviar Keymojis generados a servidores.',
-            primary: 'Abrir',
-            secondary: 'Quizá más tarde'
+                'Genera localmente dentro de campos de contraseña. Rápido, oculto por defecto y solo con tu confirmación.',
+            proof: 'Sin cuenta. Sin seguimiento. Cero envíos a servidores.',
+            primary: 'Ver extensión',
+            imageAlt: 'Vista previa de la extensión Keymoji en un campo de contraseña'
         },
         nl: {
             title: 'Maak veilige emoji-wachtwoorden direct in het aanmeldveld.',
             eyebrow: 'Keymoji in je browser',
             body:
-                'Maak een emoji-wachtwoord direct in wachtwoordvelden. Lokaal, snel en alleen na jouw bevestiging.',
-            proof:
-                'Geen account. Geen tracking. Geen gegenereerde Keymojis naar servers.',
-            primary: 'Openen',
-            secondary: 'Misschien later'
+                'Lokaal gegenereerd in wachtwoordvelden. Snel, standaard gemaskeerd en alleen na jouw klik ingevuld.',
+            proof: 'Geen account. Geen tracking. Nul netwerkverzoeken.',
+            primary: 'Bekijk extensie',
+            imageAlt: 'Voorbeeld van de Keymoji browser-extensie in een wachtwoordveld'
         },
         it: {
             title: 'Crea password emoji sicure direttamente nel campo di accesso.',
             eyebrow: 'Keymoji nel browser',
             body:
-                'Crea una password emoji direttamente nei campi password. Locale, veloce e solo dopo la tua conferma.',
-            proof:
-                'Nessun account. Nessun tracking. Nessun Keymoji generato inviato ai server.',
-            primary: 'Apri',
-            secondary: 'Forse dopo'
+                'Genera in locale nei campi password. Veloce, mascherata di default e inserita solo al tuo clic.',
+            proof: 'Nessun account. Nessun tracking. Zero richieste di rete.',
+            primary: 'Scopri estensione',
+            imageAlt: 'Anteprima dell’estensione Keymoji in un campo password'
         },
         fr: {
             title: 'Créez des mots de passe emoji sécurisés directement dans le champ.',
             eyebrow: 'Keymoji dans votre navigateur',
             body:
-                'Créez un mot de passe emoji directement dans les champs de mot de passe. Local, rapide et uniquement après confirmation.',
-            proof:
-                'Pas de compte. Pas de suivi. Aucun Keymoji généré envoyé aux serveurs.',
-            primary: 'Ouvrir',
-            secondary: 'Peut-être plus tard'
+                'Générez localement dans les champs de mot de passe. Rapide, masqué par défaut et inséré uniquement sur clic.',
+            proof: 'Pas de compte. Pas de suivi. Zéro appel réseau.',
+            primary: 'Voir l’extension',
+            imageAlt: 'Aperçu de l’extension Keymoji dans un champ de mot de passe'
         },
         pl: {
             title: 'Twórz bezpieczne hasła emoji bez opuszczania formularza.',
             eyebrow: 'Keymoji w przeglądarce',
             body:
-                'Twórz hasło emoji bezpośrednio w polach hasła. Lokalnie, szybko i tylko po potwierdzeniu.',
-            proof:
-                'Bez konta. Bez śledzenia. Bez wysyłania wygenerowanych Keymoji na serwery.',
-            primary: 'Otwórz',
-            secondary: 'Może później'
+                'Generuj lokalnie w polach hasła. Szybko, domyślnie zamaskowane i wstawiane dopiero po kliknięciu.',
+            proof: 'Bez konta. Bez śledzenia. Zero połączeń sieciowych.',
+            primary: 'Zobacz rozszerzenie',
+            imageAlt: 'Podgląd rozszerzenia Keymoji w polu hasła'
         },
         ru: {
             title: 'Создавайте безопасные emoji-пароли прямо в поле входа.',
             eyebrow: 'Keymoji в браузере',
             body:
-                'Создавайте emoji-пароль прямо в поле пароля. Локально, быстро и только после подтверждения.',
-            proof:
-                'Без аккаунта. Без трекинга. Сгенерированные Keymoji не отправляются на серверы.',
-            primary: 'Открыть',
-            secondary: 'Позже'
+                'Локальная генерация прямо в полях пароля. Быстро, скрыто по умолчанию и вставляется только по клику.',
+            proof: 'Без аккаунта. Без трекинга. Ноль сетевых запросов.',
+            primary: 'Открыть расширение',
+            imageAlt: 'Предпросмотр расширения Keymoji в поле пароля'
         },
         tr: {
             title: 'Güvenli emoji parolaları kayıt alanından ayrılmadan oluştur.',
             eyebrow: 'Tarayıcıda Keymoji',
             body:
-                'Emoji parolayı doğrudan parola alanında oluştur. Yerel, hızlı ve yalnızca onayınla.',
-            proof:
-                'Hesap yok. Takip yok. Oluşturulan Keymojiler sunucuya gönderilmez.',
-            primary: 'Aç',
-            secondary: 'Belki sonra'
+                'Parola alanlarında yerel olarak oluştur. Hızlı, varsayılan olarak gizli ve yalnızca tıklayınca eklenir.',
+            proof: 'Hesap yok. Takip yok. Sıfır ağ isteği.',
+            primary: 'Eklentiyi incele',
+            imageAlt: 'Parola alanındaki Keymoji tarayıcı eklentisi önizlemesi'
         },
         af: {
             title: 'Skep veilige emoji-wagwoorde direk in die aanmeldveld.',
             eyebrow: 'Keymoji in jou blaaier',
             body:
-                'Skep ’n emoji-wagwoord direk in wagwoordvelde. Plaaslik, vinnig en net ná jou bevestiging.',
-            proof:
-                'Geen rekening. Geen opsporing. Geen gegenereerde Keymojis na bedieners nie.',
-            primary: 'Maak oop',
-            secondary: 'Miskien later'
+                'Genereer plaaslik in wagwoordvelde. Vinnig, standaard gemasker en slegs ná jou klik ingevoeg.',
+            proof: 'Geen rekening. Geen opsporing. Nul netwerkversoeke.',
+            primary: 'Bekyk uitbreiding',
+            imageAlt: 'Voorskou van die Keymoji-blaaieruitbreiding in ’n wagwoordveld'
         },
         ja: {
             title: '入力欄を離れずに安全な絵文字パスワードを作成。',
             eyebrow: 'ブラウザでKeymoji',
             body:
-                'パスワード欄の中で絵文字パスワードを作成。ローカル、高速、確認後のみ挿入します。',
-            proof:
-                'アカウント不要。トラッキングなし。生成されたKeymojiはサーバーに送信されません。',
-            primary: '開く',
-            secondary: 'あとで'
+                'パスワード欄でローカル生成。高速、既定でマスク表示、クリック時のみ挿入されます。',
+            proof: 'アカウント不要。トラッキングなし。外部通信ゼロ。',
+            primary: '拡張機能を見る',
+            imageAlt: 'パスワード欄内のKeymojiブラウザ拡張機能プレビュー'
         },
         ko: {
             title: '가입 입력란을 떠나지 않고 안전한 이모지 비밀번호를 만드세요.',
             eyebrow: '브라우저 속 Keymoji',
             body:
-                '비밀번호 입력란 안에서 바로 이모지 비밀번호를 만드세요. 로컬, 빠름, 확인 후에만 삽입됩니다.',
-            proof:
-                '계정 없음. 추적 없음. 생성된 Keymoji는 서버로 전송되지 않습니다.',
-            primary: '열기',
-            secondary: '나중에'
+                '비밀번호 입력란에서 로컬로 생성합니다. 빠르고 기본 마스킹되며 클릭 시에만 입력됩니다.',
+            proof: '계정 없음. 추적 없음. 네트워크 요청 없음.',
+            primary: '확장 프로그램 보기',
+            imageAlt: '비밀번호 입력란 안의 Keymoji 브라우저 확장 프로그램 미리보기'
         },
         tlh: {
             title: "mu' pegh DaqDaq Keymoji tIqawlaH.",
             eyebrow: 'BrowserDaq Keymoji',
             body:
                 "Emoji mu' pegh DaqDaq chenmoH. DaqvamDaq, nom, SoH DIchmoHpu'DI' neH lan.",
-            proof:
-                "Account pagh. Tracking pagh. Keymoji chenmoHlu'pu'bogh jabwI'Daq ngeHbe'.",
-            primary: 'poSmoH',
-            secondary: 'ghIq'
+            proof: "Account pagh. Tracking pagh. jabwI'Daq ngeHbe'.",
+            primary: 'Extension yIlegh',
+            imageAlt: 'Keymoji browser extension preview'
         },
         sjn: {
-            title: 'Create secure emoji passwords without leaving the signup field.',
+            title: 'Create secure emoji passwords right inside the signup field.',
             eyebrow: 'Keymoji for your browser',
             body:
-                'Create an emoji password directly inside password fields. Local, fast, and only when you confirm.',
-            proof: 'No account. No tracking. No generated Keymojis sent to servers.',
-            primary: 'Open',
-            secondary: 'Maybe later'
+                'Generate locally inside password fields. Fast, masked by default, and inserted only when you click.',
+            proof: 'No account. No tracking. Zero network calls.',
+            primary: 'Explore Extension',
+            imageAlt: 'Keymoji browser extension popover inside a password field showing an emoji password'
         }
     };
 
     function getCopy() {
         return promoCopy[$currentLanguage] || promoCopy.en;
-    }
-
-    function getBrowserTargets(copy) {
-        return [
-            {
-                id: 'chrome',
-                name: 'Chrome',
-                label: 'Chrome',
-                href: CHROME_EXTENSION_URL,
-                iconSrc: browserIcons.chrome
-            },
-            {
-                id: 'edge',
-                name: 'Edge',
-                label: 'Edge',
-                href: EDGE_EXTENSION_URL,
-                iconSrc: browserIcons.edge
-            },
-            {
-                id: 'firefox',
-                name: 'Firefox',
-                label: 'Firefox',
-                href: FIREFOX_EXTENSION_URL,
-                iconSrc: browserIcons.firefox
-            },
-            {
-                id: 'brave',
-                name: 'Brave',
-                label: 'Brave',
-                href: BRAVE_EXTENSION_URL,
-                iconSrc: browserIcons.brave
-            }
-        ];
     }
 
     function hasRecentlySeenPromo() {
@@ -244,6 +194,7 @@
 
         const path = window.location.pathname;
         const excludedPath =
+            path.includes('/extension') ||
             path.includes('/account') ||
             path.includes('/contact') ||
             path.includes('/privacy') ||
@@ -260,15 +211,14 @@
         );
     }
 
-    function openExtensionPage(target) {
+    function openExtensionPage() {
+        const targetPath = localizedPath(get(currentLanguage) || 'en', '/extension/');
         markPromoSeen('primary-cta');
-        window.open(target?.href || CHROME_EXTENSION_URL, '_blank', 'noopener,noreferrer');
         closeModal();
-    }
-
-    function dismissPromo() {
-        markPromoSeen('secondary-dismiss');
-        closeModal();
+        navigate(targetPath);
+        if (typeof window !== 'undefined') {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
     }
 
     function showExtensionPromo(trigger, force = false) {
@@ -281,7 +231,6 @@
         }
 
         const copy = getCopy();
-        const browserTargets = getBrowserTargets(copy);
         hasShown = true;
         markPromoSeen(trigger);
 
@@ -289,8 +238,19 @@
             {
                 html: `
                     <div style="display:grid;gap:12px;">
-                        <p style="font-size:18px;line-height:1.25;font-weight:800;margin:0;color:inherit;">${copy.title}</p>
-                        <p style="margin:0;color:inherit;opacity:.82;">${copy.body}</p>
+                        <p style="font-size:17px;line-height:1.28;font-weight:800;margin:0;color:inherit;">${copy.title}</p>
+                        <p style="font-size:14px;line-height:1.45;margin:0;color:inherit;opacity:.82;">${copy.body}</p>
+                        <div style="border-radius:1.25rem;overflow:hidden;border:1px solid rgba(255,255,255,0.12);background:#0e1e30;">
+                            <img
+                                src="${PREVIEW_IMAGE_SRC}"
+                                alt="${copy.imageAlt}"
+                                width="1040"
+                                height="1140"
+                                loading="eager"
+                                decoding="async"
+                                style="width:100%;aspect-ratio:1040/695;object-fit:cover;object-position:center bottom;display:block;"
+                            />
+                        </div>
                     </div>
                 `
             },
@@ -299,16 +259,12 @@
                 icon: '🔥',
                 type: 'info',
                 duration: null,
-                browserTargets,
-                selectedBrowserId: 'chrome',
                 proofText: copy.proof,
                 primaryButton: {
                     text: copy.primary,
+                    emoji: '🧩',
+                    size: 'md',
                     action: openExtensionPage
-                },
-                secondaryButton: {
-                    text: copy.secondary,
-                    action: dismissPromo
                 }
             }
         );
