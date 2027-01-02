@@ -24,6 +24,7 @@
     --km-prose-code: #253852; /* aubergine-800 */
     --km-prose-quote: #495057; /* aubergine-600 */
     --km-bridge-surface: #f5f5f5; /* creme-500: solid match for concave hero-to-card fillets */
+    --km-footer-tab-bg: #f5f5f5; /* creme-500: attached FooterInfo tab & concave fillets */
 }
 
 html.dark {
@@ -35,6 +36,7 @@ html.dark {
     --km-prose-code: #f8f9fa; /* aubergine-50 */
     --km-prose-quote: #ced4da; /* aubergine-300 */
     --km-bridge-surface: #1e2f46; /* deep aubergine matching blog detail mockup without alpha seam */
+    --km-footer-tab-bg: #0e1e30; /* aubergine-900: attached FooterInfo tab & concave fillets */
 }
 
 .prose {
@@ -151,6 +153,49 @@ html.dark .prose code {
     .fixed-menu-progress-stroke {
         transition: none;
     }
+}
+
+/* Attached version/visits tab sitting flush atop #fixed-menu-nav with 12px
+   rainbow-chip top radius and 12px bottom concave fillets (sits behind open menus). */
+.footer-info-tab {
+    position: relative;
+    background-color: var(--km-footer-tab-bg);
+    border-top-left-radius: 0.75rem;
+    border-top-right-radius: 0.75rem;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.footer-info-tab::before,
+.footer-info-tab::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    width: 12px;
+    height: 12px;
+    pointer-events: none;
+}
+
+.footer-info-tab::before {
+    left: -12px;
+    background: radial-gradient(
+        circle at 0 0,
+        transparent 11.5px,
+        var(--km-footer-tab-bg) 12px
+    );
+}
+
+.footer-info-tab::after {
+    right: -12px;
+    background: radial-gradient(
+        circle at 100% 0,
+        transparent 11.5px,
+        var(--km-footer-tab-bg) 12px
+    );
+}
+
+.footer-info-tab-ring-offset {
+    margin-bottom: 3px;
 }
 
 /* Neumorphic soft-3D surface extruded from page background (Blog TOC). */
