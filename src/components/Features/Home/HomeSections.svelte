@@ -48,9 +48,7 @@
         primaryAction={showNativeInstall ? promptInstall : null}
         primaryHref={localizedPath(lang, '/extension/')}
         primaryLabel={showNativeInstall ? copy.install.button : copy.walkthrough.linkLabel}
-        primaryEmoji={showNativeInstall ? '📲' : '🧩'}
         secondaryHref={localizedPath(lang, '/entropy/')}
         secondaryLabel={entropyLabel}
-        secondaryEmoji="🧮"
     />
 </div>
