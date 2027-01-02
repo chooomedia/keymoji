@@ -22,13 +22,13 @@
         },
         {
             "name": "Firefox 140+",
-            "status": "Téléchargement développeur, fiche Firefox Add-ons en préparation",
+            "status": "Disponible sur Firefox Add-ons (signée, mises à jour automatiques)",
             "installSteps": [
-                "Téléchargez le zip.",
-                "Ouvrez about:debugging et choisissez « Ce Firefox ».",
-                "Cliquez sur « Charger un module complémentaire temporaire » et choisissez le zip."
+                "Ouvrez Keymoji sur Firefox Add-ons.",
+                "Cliquez sur « Ajouter à Firefox » et confirmez.",
+                "Cliquez sur l’icône Keymoji dans n’importe quel champ de mot de passe."
             ],
-            "note": "Firefox supprime les modules temporaires au redémarrage. Une installation permanente nécessite la version signée de Firefox Add-ons."
+            "note": "Signée par Mozilla avec mises à jour automatiques. Le zip développeur ci-dessous reste disponible pour la vérification SHA-256 manuelle."
         }
     ],
     "features": [
@@ -89,8 +89,8 @@
             "answer": "Keymoji fournit des paquets Manifest V3 pour les navigateurs Chromium (Google Chrome, Microsoft Edge, Brave) et Mozilla Firefox (140+)."
         },
         {
-            "question": "Comment installer l'extension Keymoji téléchargée ?",
-            "answer": "Dans Chrome, Edge ou Brave : décompressez le paquet, activez le mode développeur sur la page des extensions et choisissez « Charger l'extension non empaquetée ». Dans Firefox : ouvrez about:debugging, choisissez « Ce Firefox » et chargez le zip comme module temporaire, que Firefox supprime au redémarrage jusqu'à la sortie de la version signée."
+            "question": "Comment installer l’extension Keymoji ?",
+            "answer": "Dans Firefox : installez le module signé directement depuis Firefox Add-ons avec mises à jour automatiques. Dans Chrome, Edge ou Brave : décompressez le paquet, activez le mode développeur sur la page des extensions et choisissez « Charger l’extension non empaquetée » en attendant le Chrome Web Store."
         }
     ],
     "badges": [
@@ -99,10 +99,11 @@
     ],
     "downloads": {
         "heading": "Télécharger pour votre navigateur",
-        "lead": "Pas encore dans les stores. En attendant, chargez l'extension en mode développeur.",
+        "lead": "Disponible sur Firefox Add-ons. Publication sur le Chrome Web Store en cours : en attendant, les navigateurs Chromium peuvent charger le zip en mode développeur.",
         "buttonLabel": "Télécharger le zip",
         "stepsLabel": "Installation",
-        "checksumsLabel": "Sommes de contrôle SHA-256"
+        "checksumsLabel": "Sommes de contrôle SHA-256",
+        "storeButtonLabel": "Ajouter à Firefox"
     },
     "featuresSection": {
         "heading": "Comment elle fonctionne dans les champs de mot de passe",

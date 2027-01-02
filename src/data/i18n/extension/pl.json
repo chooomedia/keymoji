@@ -22,13 +22,13 @@
         },
         {
             "name": "Firefox 140+",
-            "status": "Pobieranie dla programistów, wpis w Firefox Add-ons w przygotowaniu",
+            "status": "Dostępne w Firefox Add-ons (podpisane, automatyczne aktualizacje)",
             "installSteps": [
-                "Pobierz plik zip.",
-                "Otwórz about:debugging i wybierz „Ten Firefox”.",
-                "Kliknij „Załaduj tymczasowy dodatek” i wybierz plik zip."
+                "Otwórz Keymoji w Firefox Add-ons.",
+                "Kliknij „Dodaj do Firefoksa” i potwierdź.",
+                "Kliknij ikonę Keymoji w dowolnym polu hasła."
             ],
-            "note": "Firefox usuwa tymczasowe dodatki po ponownym uruchomieniu. Trwała instalacja wymaga podpisanej wersji z Firefox Add-ons."
+            "note": "Podpisane przez Mozillę z automatycznymi aktualizacjami. Archiwum zip poniżej pozostaje dostępne do ręcznej weryfikacji SHA-256."
         }
     ],
     "features": [
@@ -89,8 +89,8 @@
             "answer": "Keymoji udostępnia pakiety Manifest V3 dla przeglądarek Chromium (Google Chrome, Microsoft Edge, Brave) i Mozilla Firefox (140+)."
         },
         {
-            "question": "Jak zainstalować pobrane rozszerzenie Keymoji?",
-            "answer": "W Chrome, Edge lub Brave: rozpakuj pakiet, włącz tryb dewelopera na stronie rozszerzeń i wybierz „Załaduj rozpakowane”. W Firefox: otwórz about:debugging, wybierz „Ten Firefox” i załaduj zip jako tymczasowy dodatek, który Firefox usuwa po ponownym uruchomieniu, dopóki nie będzie dostępna podpisana wersja."
+            "question": "Jak zainstalować rozszerzenie Keymoji?",
+            "answer": "W Firefoksie: zainstaluj podpisany dodatek bezpośrednio z Firefox Add-ons z automatycznymi aktualizacjami. W Chrome, Edge lub Brave: rozpakuj pakiet, włącz tryb dewelopera na stronie rozszerzeń i wybierz „Załaduj rozpakowane”, zanim pojawi się wersja w Chrome Web Store."
         }
     ],
     "badges": [
@@ -99,10 +99,11 @@
     ],
     "downloads": {
         "heading": "Pobierz dla swojej przeglądarki",
-        "lead": "Jeszcze nie w sklepach. Do tego czasu możesz załadować rozszerzenie w trybie dewelopera.",
+        "lead": "Dostępne w Firefox Add-ons. Publikacja w Chrome Web Store w przygotowaniu - do tego czasu przeglądarki Chromium mogą załadować zip w trybie deweloperskim.",
         "buttonLabel": "Pobierz zip",
         "stepsLabel": "Jak zainstalować",
-        "checksumsLabel": "Sumy kontrolne SHA-256"
+        "checksumsLabel": "Sumy kontrolne SHA-256",
+        "storeButtonLabel": "Dodaj do Firefoksa"
     },
     "featuresSection": {
         "heading": "Jak działa w polach haseł",

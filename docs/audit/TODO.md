@@ -1,6 +1,6 @@
 # Keymoji TODO nach Audit November 2026
 
-Stand: 31. Dezember 2026. Vorheriger Stand: 15. Dezember 2026 (nachgezogen bis 22.12.2026).
+Stand: 2. Januar 2027. Vorheriger Stand: 31. Dezember 2026.
 
 Reihenfolge: zuerst die manuellen Dashboard-Aufgaben, die den Betrieb absichern, dann die Code-Aufgaben von oben nach unten. Jede Code-Aufgabe bekommt einen eigenen Branch, wird einzeln gebaut, geprüft und mit einer englischen Conventional-Commit-Message committet. Push, Deploy und Änderungen auf dem Live-Server brauchen eine ausdrückliche Freigabe pro Schritt.
 
@@ -58,13 +58,10 @@ Regeln für Code-Aufgaben:
   - Preload nur nach ausdrücklicher Entscheidung.
   - Akzeptanz: `curl -sSI https://keymoji.wtf/en/` zeigt `strict-transport-security`.
   - Stand 15.12.2026: erledigt. `max-age=15552000` (6 Monate) ist bewusst gewählt, kein Preload. Der Live-Header liefert `max-age=15552000; includeSubDomains`.
-- [ ] **M11 WAF-Regel**
-  - Blockt `.map`, `.git*`, `.env*`, `.ftp-deploy-sync-state.json` und `logs` am Edge.
-  - Ausdruck so fassen, dass normale Assets nicht blockiert werden.
-  - Akzeptanz: `curl` liefert 403 für diese Pfade, Site und Assets weiter 200.
-- [ ] **M12 Turnstile**
-  - Site-Key und Secret erzeugen, Hostnames `keymoji.wtf` und `www.keymoji.wtf` eintragen.
-  - Akzeptanz: Keys liegen bereit, Secret nur in Vercel.
+- [x] **M11 WAF-Regel** (aktiv seit 23.12.2026)
+  - Blockt `.map`, `.git*`, `.env*`, `.ftp-deploy-sync-state.json` und `logs` am Edge (Cloudflare Ruleset `12d3ba2633be4e948bfb1585bd41a8b1`, Live-Check 403 bestätigt).
+- [x] **M12 Turnstile** (aktiv seit 23.12.2026)
+  - Managed Widget für `keymoji.wtf` aktiv; Secret nur in Vercel (`TURNSTILE_MODE=enforce` seit 25.12.2026).
 - [ ] **M13 Cache-Regeln**
   - HTML nicht lange cachen, Assets mit Hash lange cachen.
   - Akzeptanz: `cf-cache-status` passt zur Dateiart.
@@ -90,12 +87,8 @@ Regeln für Code-Aufgaben:
 - [x] **M18 `SESSION_SECRET`**
   - Mindestens 32 Byte, nicht im Repo. Ohne Secret antwortet der Login mit 503, also fail-closed.
   - Akzeptanz: Variable gesetzt, Login funktioniert.
-- [ ] **M19 `TURNSTILE_SECRET_KEY`**
-  - Nur serverseitig.
-  - Akzeptanz: Variable gesetzt, Prüfung greift.
-- [ ] **M20 `VITE_TURNSTILE_SITE_KEY`**
-  - Als öffentliche Build-Variable im Frontend-Build.
-  - Akzeptanz: Widget lädt im Build.
+- [x] **M19 `TURNSTILE_SECRET_KEY`** (aktiv seit 23.12.2026, `TURNSTILE_MODE=enforce` seit 25.12.2026)
+- [x] **M20 `VITE_TURNSTILE_SITE_KEY`** (aktiv im Frontend-Build, Turnstile-Modal-Gate live seit PR #80/#81)
 - [x] **M21 `its.keymoji.wtf` und CORS**
   - Projekt-Domain zugeordnet, CORS exakt auf `https://keymoji.wtf` und `https://www.keymoji.wtf`.
   - Akzeptanz: Preflight erlaubt nur diese Origins.
@@ -141,19 +134,11 @@ Regeln für Code-Aufgaben:
   - `:2159` `getAccount` funktioniert mit gültigem Token auch ohne mitgesendete E-Mail.
   - Akzeptanz: keine direkten n8n-Aufrufe für diese Schritte, kein Token in Sheets oder Logs, Kontoanlage und Login funktionieren end-to-end.
   - Aufwand: M.
-- [ ] **T23 Auth-Tests und Token-Hygiene** (Branch `sec/session-auth`)
-  - Teilweise erledigt (Stand 15.12.2026): Tests laufen lokal und sind grün, ein Backend-CI-Lauf fehlt.
-  - Tests für: kein Token 401, falsche `userId` 403, falsche E-Mail 403, abgelaufenes Token 401, manipuliertes Token 401, gültiges Token 200.
-  - Zusätzlich prüfen, dass keine Tokens oder E-Mails geloggt werden.
-  - Stand 30.11.2026: `npm test` 54/54 grün, sieben Enforce-Tests aus C1.
-  - Stand 01.12.2026: `npm test` 79/79 grün nach dem Merge der OTP-Limits (Backend PR #4). Ein Backend-CI-Lauf fehlt weiterhin, deshalb bleibt der CI-Teil der Akzeptanz offen.
-  - Akzeptanz: Tests laufen lokal und in CI, alle Fälle grün.
+- [x] **T23 Auth-Tests und Token-Hygiene** (erledigt: Backend-CI Node 26 live seit Backend PR #16 `5dcfb1d`, 23.12.2026)
+  - `npm test` läuft lokal und automatisch in GitHub Actions (79+ Tests grün inkl. Enforce- und OTP-Limit-Tests).
   - Aufwand: M.
-- [ ] **T06 `/api/story` absichern** (Backend, Branch `sec/story-proxy`)
-  - CORS auf exakte Origins (`keymoji-backend/api/story.js:40-44`), das `localhost`-Wildcard entfällt.
-  - Turnstile-Prüfung vor dem n8n-Aufruf, `model`, `max_tokens` und `temperature` in `:64` validieren.
-  - Rate-Limit strenger, persistent oder pro Instanz plus Turnstile.
-  - Akzeptanz: fremde Origin ohne gültiges Turnstile wird abgelehnt, eigener Client funktioniert, kein n8n-Aufruf vor erfolgreicher Prüfung.
+- [x] **T06 `/api/story` absichern** (Backend PR #8, live seit 20.12.2026; `TURNSTILE_MODE=enforce` seit 25.12.2026)
+  - Exakte Origins, Model-Allowlist, Grenzen für `max_tokens`/`temperature`, Rate-Limit 20/60s, Turnstile-Prüfung serverseitig aktiv.
   - Aufwand: M.
 - [x] **T07 OTP-Verify begrenzen** (Backend PR #4 `991d1f6`, 01.12.2026)
   - Zähler pro E-Mail und IP, Sperre nach mehreren Fehlversuchen.
@@ -209,10 +194,8 @@ Regeln für Code-Aufgaben:
 - [x] **T17 Logs reduzieren** (erledigt 31.12.2026, `chore/log-hygiene-t17`)
   - Env-URLs nur noch in Development (`src/config/api.js`, inkl. Entfernung des falschen Prod-`VITE_N8N_URL`-Fehlers); Prompt-, Header- und Antworttext-Logs in `src/utils/storyModeAI.ts` über `devLog`/`devWarn` gekapselt.
   - Aufwand: S.
-- [ ] **T18 Kontaktformular begrenzen** (Backend und Frontend, Branch `sec/contact-rate-limit`)
-  - Rate-Limit pro IP, Turnstile in `src/routes/ContactForm.svelte:170` und `keymoji-backend/api/contact.js:119`.
-  - Fehlermeldung ohne interne Details. Der vorhandene Honeypot bleibt.
-  - Akzeptanz: Mehr als fünf Anfragen pro Minute liefern 429, fehlendes Turnstile 403.
+- [x] **T18 Kontaktformular begrenzen** (Backend PR #9 live seit 20.12.2026, Frontend Turnstile PR #80/#81, `TURNSTILE_MODE=enforce` seit 25.12.2026)
+  - Rate-Limit 5/60s pro IP, Honeypot und Turnstile-Gate aktiv.
   - Aufwand: S.
 - [x] **T19 `www` auf Apex und `.nvmrc`** (26.12.2026)
   - `www` per 301 auf Apex (M14 live auf Cloudflare); `.nvmrc` auf Node `20` gepinnt (passend zu `.github/workflows/tests.yml`).
@@ -242,14 +225,7 @@ Regeln für Code-Aufgaben:
   - Stand 15.12.2026: erledigt. Der n8n-Workflow speichert seit 02.12.2026 nur noch `codeHash` und `otp_attempts`, Sperre nach fünf Fehlversuchen. Umgesetzt und geprüft per n8n-MCP. Backend-seitig ergänzt durch das HMAC-SHA256-Modul (Backend PR #6, `39729d6` und `2f24bf0`) und die Plaintext-Entfernung (PR #7, `d7745b8`). `OTP_HASH_PEPPER` liegt in Vercel Production.
   - Akzeptanz: Sheet enthält nur noch Hashwerte, Login mit gültigem Code funktioniert, abgelaufene Codes bleiben ungültig.
   - Aufwand: S.
-- [ ] **T28 Account-Anlage nur über `/api/account`, n8n-Secret ausschließlich serverseitig**
-  - Teilweise erledigt (Stand 15.12.2026): Der Codeteil ist erledigt, der Browser ruft n8n nicht mehr direkt auf. Offen ist die Rotation des n8n-Header-Secrets.
-  - Befund: Der Browser ruft n8n für die Konto-Anlage direkt auf. `src/stores/accountStore.js:618-639` sendet an `WEBHOOKS.ACCOUNT.SECURE_CREATE`, das über `buildN8NUrl('/xn--moji-pb73c-account')` aus `src/config/api.js:219-221` auf den n8n-Host zeigt. Mitgeschickt werden nur `Content-Type` und `X-Requested-With` (Zeilen 620-623), kein Auth-Header.
-  - Der eingecheckte Workflow verlangt auf denselben Webhooks `headerAuth` mit der Credential `Keymoji Webhook Secret`, Beispiele in `n8n-workflows/000-complete-workflow.json:282`, `:485`, `:1068`. Serverseitig setzt `keymoji-backend/utils/n8n.js:4,69,77` den Header `x-webhook-secret` aus `N8N_WEBHOOK_SECRET`.
-  - Live-Bundle-Prüfung am 25.11.2026, 22 JS-Dateien von `https://keymoji.wtf/en/`: Der Header-Name `x-webhook-secret` kommt nicht vor, ebenso keine Variable mit `webhook_secret`. Der Pfad `xn--moji-pb73c-account` ist im Bundle enthalten, der direkte n8n-Aufruf ist also ausgeliefert. Der Header-Wert steht nicht im Bundle.
-  - Ziel für Schritt B und C: Konto-Anlage und alle Account-Schreibvorgänge ausschließlich über `/api/account` und `/api/account/update`, n8n-Secret nur noch serverseitig in Vercel. Danach das n8n-Header-Secret rotieren.
-  - Stand 30.11.2026: Codeteil erledigt. Der Browser ruft Konto-Check und Konto-Anlage nicht mehr direkt auf, das n8n-Secret bleibt serverseitig. Offen ist die Rotation des Header-Secrets.
-  - Akzeptanz: kein Aufruf von `its.keymoji.wtf` oder n8n aus dem Browser ohne Server-Proxy, kein n8n-Secret im Bundle, Secret rotiert, Login und Konto-Anlage funktionieren.
+- [x] **T28 Account-Anlage nur über `/api/account`, n8n-Secret ausschließlich serverseitig** (Codeteil live 30.11.2026; Header-Secret `Keymoji Webhook Secret` + Vercel `N8N_WEBHOOK_SECRET` rotiert & live bestätigt am 21.12.2026)
   - Aufwand: M.
 
 ### Setup und Abschluss
@@ -303,8 +279,7 @@ Roadmap-Position: A, B, 1b und L sind erledigt und live. In Arbeit ist die Loade
 
 - [x] **S1 CSP-Hashes quoten** (erledigt in PR #67, nach Revert erneut in PR #69; Browser-Test `scripts/lib/csp-browser.test.js` pinnt die Policy)
   - `scripts/inject-csp-hashes.js` hängt `sha256-...` unquotiert an `script-src`; Browser verwerfen den Token als invalid source, das theme-boot-Inline-Skript läuft faktisch unverdeckt. Hashes als `'sha256-...'` injecten und `scripts/lib/csp-inline-hash.test.js` anpassen. Beleg: Konsolen-Meldung der Live-Seite, `docs/audit/IST-STAND-2026-12-22.md` Abschnitt 5.1.
-- [ ] **S2 Cloudflare-Injektions-Skript**
-  - Live-Zeile 175: Inline-Skript mit `window.__CF$cv$params`, nach dem Build injiziert, nicht hashbar. Entscheidung: Cloudflare-Injection im Dashboard abschalten oder dokumentierte Ausnahme.
+- [x] **S2 Cloudflare-Injektions-Skript** (gelöst per `Cache-Control: no-transform` seit PR #79, 24.12.2026; Live-HTML ohne `window.__CF$cv$params`, CSP läuft auf Enforce).
 - [x] **S3 `font-src` in der CSP** (26.12.2026)
   - `font-src 'self' https://cdn.jsdelivr.net` in `deploy/htaccess.conf` ergänzt und durch Unit-Test in `scripts/lib/csp-inline-hash.test.js` abgesichert.
 - [x] **S4 Permissions-Policy begrenzen** (verifiziert 31.12.2026)
@@ -317,7 +292,10 @@ Roadmap-Position: A, B, 1b und L sind erledigt und live. In Arbeit ist die Loade
 - [x] Turnstile-Keys bereitgestellt (`TURNSTILE_MODE=enforce` im Backend aktiv).
 - [ ] Upstash-Konto für globale Rate-Limits verbinden (Fallback In-Memory aktiv).
 - [x] GitHub-Secrets `WEBHOOK_BASE` und `WEBHOOK_TEST_BASE` gelöscht (verifiziert 31.12.2026 via `gh secret list`: nur `HOST`, `PASSWORD`, `USERNAME`, `VITE_API_URL` aktiv).
-- [x] SE-Ranking-MCP für P10 eingerichtet (verifiziert 31.12.2026: Projekt `13365740`, 5 Suchmaschinen, 5 Wettbewerber, 36 Keywords aktiv).
+- [x] SE-Ranking-MCP für P10 eingerichtet (verifiziert 01.01.2027: Projekt `13365740`, 5 Suchmaschinen, 5 Wettbewerber, 36 Keywords aktiv; Audit #701932 = **0 Errors**, 111/111 Seiten, Domain Trust 2, Google Index 25).
+- [x] Firefox Add-ons (AMO) Freigabe (verifiziert 02.01.2027: `https://addons.mozilla.org/addon/keymoji-password-generator/` live `200 OK`, direkt auf `/extension/` in allen 15 Sprachen verlinkt).
+- [ ] Chrome Web Store Freigabe (`OR_RECR_02` Zahlungsblockade lösen, danach Store-Link auf `/extension/` ergänzen).
+- [ ] Directory-Backlinks & Publer-Queue (20 Drafts im `Keymoji`-Workspace einplanen; `store-assets/v0.2.1/submission-tracker.csv` abarbeiten, um Domain Trust > 2 zu steigern).
 
 ---
 

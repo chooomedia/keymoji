@@ -22,13 +22,13 @@
         },
         {
             "name": "Firefox 140+",
-            "status": "Download per sviluppatori, scheda su Firefox Add-ons in preparazione",
+            "status": "Disponibile su Firefox Add-ons (firmata, aggiornamenti automatici)",
             "installSteps": [
-                "Scarica lo zip.",
-                "Apri about:debugging e scegli «Questo Firefox».",
-                "Fai clic su «Carica componente aggiuntivo temporaneo» e scegli lo zip."
+                "Apri Keymoji su Firefox Add-ons.",
+                "Fai clic su «Aggiungi a Firefox» e conferma.",
+                "Fai clic sull’icona Keymoji in qualsiasi campo password."
             ],
-            "note": "Firefox rimuove i componenti temporanei al riavvio. Per un'installazione permanente serve la versione firmata da Firefox Add-ons."
+            "note": "Firmata da Mozilla con aggiornamenti automatici. Lo zip sviluppatore qui sotto resta disponibile per la verifica SHA-256 manuale."
         }
     ],
     "features": [
@@ -89,8 +89,8 @@
             "answer": "Keymoji offre pacchetti Manifest V3 per i browser Chromium (Google Chrome, Microsoft Edge, Brave) e Mozilla Firefox (140+)."
         },
         {
-            "question": "Come installo l'estensione Keymoji scaricata?",
-            "answer": "In Chrome, Edge o Brave: estrai il pacchetto, attiva la modalità sviluppatore nella pagina delle estensioni e scegli «Carica estensione non pacchettizzata». In Firefox: apri about:debugging, scegli «Questo Firefox» e carica lo zip come componente temporaneo, che Firefox rimuove al riavvio finché non è disponibile la versione firmata."
+            "question": "Come installo l’estensione Keymoji?",
+            "answer": "In Firefox: installa il componente aggiuntivo firmato direttamente da Firefox Add-ons con aggiornamenti automatici. In Chrome, Edge o Brave: estrai il pacchetto, attiva la modalità sviluppatore nella pagina delle estensioni e scegli «Carica estensione non pacchettizzata» fino alla pubblicazione sul Chrome Web Store."
         }
     ],
     "badges": [
@@ -99,10 +99,11 @@
     ],
     "downloads": {
         "heading": "Scarica per il tuo browser",
-        "lead": "Non ancora negli store. Nel frattempo puoi caricare l'estensione in modalità sviluppatore.",
+        "lead": "Disponibile su Firefox Add-ons. Pubblicazione sul Chrome Web Store in corso: nel frattempo i browser Chromium possono caricare lo zip in modalità sviluppatore.",
         "buttonLabel": "Scarica zip",
         "stepsLabel": "Come installarla",
-        "checksumsLabel": "Checksum SHA-256"
+        "checksumsLabel": "Checksum SHA-256",
+        "storeButtonLabel": "Aggiungi a Firefox"
     },
     "featuresSection": {
         "heading": "Come funziona nei campi password",

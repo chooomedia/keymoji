@@ -22,13 +22,13 @@
         },
         {
             "name": "Firefox 140+",
-            "status": "Ontwikkelaar-aflaai, Firefox Add-ons-inskrywing word voorberei",
+            "status": "Regstreeks op Firefox Add-ons (geteken, outomatiese opdaterings)",
             "installSteps": [
-                "Laai die zip af.",
-                "Maak about:debugging oop en kies 'This Firefox'.",
-                "Klik op 'Load Temporary Add-on' en kies die zip."
+                "Maak Keymoji op Firefox Add-ons oop.",
+                "Klik op ‘Voeg by Firefox’ en bevestig.",
+                "Klik op die Keymoji-ikoon binne enige wagwoordveld."
             ],
-            "note": "Firefox verwyder tydelike byvoegings wanneer dit herbegin. Vir 'n permanente installasie het jy die getekende weergawe van Firefox Add-ons nodig."
+            "note": "Deur Mozilla geteken met outomatiese opdaterings. Die ontwikkelaar-zip hieronder bly beskikbaar vir handmatige SHA-256-verifikasie."
         }
     ],
     "features": [
@@ -89,8 +89,8 @@
             "answer": "Keymoji bied Manifest V3-pakkette vir Chromium-blaaiers (Google Chrome, Microsoft Edge, Brave) en Mozilla Firefox (140+)."
         },
         {
-            "question": "Hoe installeer ek die afgelaaide Keymoji-uitbreiding?",
-            "answer": "In Chrome, Edge of Brave: pak die pakket uit, skakel ontwikkelaarmodus aan op die uitbreidingsbladsy en kies 'Load unpacked'. In Firefox: maak about:debugging oop, kies 'This Firefox' en laai die zip as 'n tydelike byvoeging, wat Firefox by herbegin verwyder totdat die getekende weergawe beskikbaar is."
+            "question": "Hoe installeer ek die Keymoji-blaaieruitbreiding?",
+            "answer": "In Firefox: installeer die getekende byvoeging direk vanaf Firefox Add-ons met outomatiese opdaterings. In Chrome, Edge of Brave: pak die pakket uit, skakel ontwikkelaarmodus aan op die uitbreidingsbladsy en kies ‘Load unpacked’ totdat die Chrome Web Store-inskrywing regstreeks is."
         }
     ],
     "badges": [
@@ -99,10 +99,11 @@
     ],
     "downloads": {
         "heading": "Laai af vir jou blaaier",
-        "lead": "Nog nie in die winkels nie. Tot dan kan jy die uitbreiding in ontwikkelaarmodus laai.",
+        "lead": "Regstreeks op Firefox Add-ons. Chrome Web Store-inskrywing is aan die gang - tot dan kan Chromium-blaaiers die zip in ontwikkelaarmodus laai.",
         "buttonLabel": "Laai zip af",
         "stepsLabel": "Hoe om te installeer",
-        "checksumsLabel": "SHA-256-kontrolesomme"
+        "checksumsLabel": "SHA-256-kontrolesomme",
+        "storeButtonLabel": "Voeg by Firefox"
     },
     "featuresSection": {
         "heading": "Hoe dit in wagwoordvelde werk",
