@@ -22,13 +22,13 @@
         },
         {
             "name": "Firefox 140+",
-            "status": "Download voor ontwikkelaars, vermelding op Firefox Add-ons in voorbereiding",
+            "status": "Live op Firefox Add-ons (ondertekend, automatische updates)",
             "installSteps": [
-                "Download de zip.",
-                "Open about:debugging en kies 'Deze Firefox'.",
-                "Klik op 'Tijdelijke add-on laden' en kies de zip."
+                "Open Keymoji op Firefox Add-ons.",
+                "Klik op ‘Toevoegen aan Firefox’ en bevestig.",
+                "Klik op het Keymoji-icoon in elk wachtwoordveld."
             ],
-            "note": "Firefox verwijdert tijdelijke add-ons bij een herstart. Voor een blijvende installatie heb je de ondertekende versie van Firefox Add-ons nodig."
+            "note": "Ondertekend door Mozilla met automatische updates. De ontwikkelaars-zip hieronder blijft beschikbaar voor handmatige SHA-256-controle."
         }
     ],
     "features": [
@@ -89,8 +89,8 @@
             "answer": "Keymoji levert Manifest V3-pakketten voor Chromium-browsers (Google Chrome, Microsoft Edge, Brave) en Mozilla Firefox (140+)."
         },
         {
-            "question": "Hoe installeer ik de gedownloade Keymoji-extensie?",
-            "answer": "In Chrome, Edge of Brave: pak het pakket uit, zet de ontwikkelaarsmodus aan op de extensiepagina en kies 'Uitgepakte extensie laden'. In Firefox: open about:debugging, kies 'Deze Firefox' en laad de zip als tijdelijke add-on, die Firefox bij een herstart verwijdert tot de ondertekende versie beschikbaar is."
+            "question": "Hoe installeer ik de Keymoji browser-extensie?",
+            "answer": "In Firefox: installeer de ondertekende add-on rechtstreeks via Firefox Add-ons met automatische updates. In Chrome, Edge of Brave: pak het pakket uit, schakel ontwikkelaarsmodus in op de extensiepagina en kies ‘Uitgepakte extensie laden’ totdat de Chrome Web Store live is."
         }
     ],
     "badges": [
@@ -99,10 +99,11 @@
     ],
     "downloads": {
         "heading": "Download voor je browser",
-        "lead": "Nog niet in de stores. Tot die tijd laad je de extensie in de ontwikkelaarsmodus.",
+        "lead": "Live op Firefox Add-ons. Chrome Web Store-vermelding is in voorbereiding - tot die tijd kunnen Chromium-browsers de zip laden in ontwikkelaarsmodus.",
         "buttonLabel": "Zip downloaden",
         "stepsLabel": "Zo installeer je hem",
-        "checksumsLabel": "SHA-256-controlesommen"
+        "checksumsLabel": "SHA-256-controlesommen",
+        "storeButtonLabel": "Toevoegen aan Firefox"
     },
     "featuresSection": {
         "heading": "Zo werkt het in wachtwoordvelden",

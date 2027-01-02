@@ -22,13 +22,13 @@
         },
         {
             "name": "Firefox 140+",
-            "status": "Developer download. Firefox Add-ons Daq ghoS.",
+            "status": "Firefox Add-ons Daq yIn (signed, automatic updates).",
             "installSteps": [
-                "zip yI'ej.",
-                "about:debugging yIpoSmoH, 'This Firefox' yIwIv.",
-                "'Load Temporary Add-on' yI'uy, zip yIwIv."
+                "Firefox Add-ons Daq Keymoji yIpoSmoH.",
+                "‘Add to Firefox’ yI’uy.",
+                "Password field Daq Keymoji icon yI’uy."
             ],
-            "note": "Firefox taghqa'DI', temporary add-on teq. Firefox Add-ons signed version poQ."
+            "note": "Mozilla signed version. Developer zip SHA-256 check Daq tu’lu’."
         }
     ],
     "features": [
@@ -89,8 +89,8 @@
             "answer": "Chromium (Google Chrome, Microsoft Edge, Brave) Mozilla Firefox (140+) je. Manifest V3."
         },
         {
-            "question": "chay' Keymoji Extension vIjom?",
-            "answer": "Chrome, Edge pagh Brave: zip yIpoSmoH, Developer mode yIchu', 'Load unpacked' yIwIv. Firefox: about:debugging, 'This Firefox', zip yIlo' (temporary add-on). Firefox taghqa'DI' teq."
+            "question": "chay’ Keymoji Extension vIjom?",
+            "answer": "Firefox: Firefox Add-ons Daq signed version yIjom. Chrome, Edge pagh Brave: zip yIpoSmoH, Developer mode yIchu’, ‘Load unpacked’ yIwIv."
         }
     ],
     "badges": [
@@ -99,10 +99,11 @@
     ],
     "downloads": {
         "heading": "browserlIj Daq yI'ej",
-        "lead": "store Daq tu'lu'be'. Developer mode yIlo'.",
+        "lead": "Firefox Add-ons Daq yIn. Chrome Web Store ghoS - Chromium: Developer mode yIlo’.",
         "buttonLabel": "zip yI'ej",
         "stepsLabel": "chay' DajomlaH",
-        "checksumsLabel": "SHA-256 checksums"
+        "checksumsLabel": "SHA-256 checksums",
+        "storeButtonLabel": "Add to Firefox"
     },
     "featuresSection": {
         "heading": "mu'ghom Daq Qap chay'",

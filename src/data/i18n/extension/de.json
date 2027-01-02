@@ -22,13 +22,13 @@
         },
         {
             "name": "Firefox 140+",
-            "status": "Entwickler-Download, Eintrag bei Firefox Add-ons in Vorbereitung",
+            "status": "Live bei Firefox Add-ons (signiert, automatische Updates)",
             "installSteps": [
-                "Lade die Zip-Datei herunter.",
-                "Öffne about:debugging und wähle „Dieser Firefox“.",
-                "Klicke auf „Temporäres Add-on laden“ und wähle die Zip-Datei."
+                "Öffne Keymoji bei Firefox Add-ons.",
+                "Klicke auf „Zu Firefox hinzufügen“ und bestätige.",
+                "Klicke im Passwortfeld auf das Keymoji-Symbol."
             ],
-            "note": "Firefox entfernt temporäre Add-ons beim Neustart. Für eine dauerhafte Installation brauchst du die signierte Version von Firefox Add-ons."
+            "note": "Von Mozilla signiert mit automatischen Updates. Die Entwickler-Zip darunter bleibt für manuelle SHA-256-Prüfungen verfügbar."
         }
     ],
     "features": [
@@ -89,8 +89,8 @@
             "answer": "Keymoji bietet Manifest-V3-Pakete für Chromium-Browser (Google Chrome, Microsoft Edge, Brave) und Mozilla Firefox (ab 140)."
         },
         {
-            "question": "Wie installiere ich die heruntergeladene Keymoji-Extension?",
-            "answer": "In Chrome, Edge oder Brave: Paket entpacken, auf der Erweiterungsseite den Entwicklermodus einschalten und „Entpackte Erweiterung laden“ wählen. In Firefox: about:debugging öffnen, „Dieser Firefox“ wählen und die Zip-Datei als temporäres Add-on laden. Firefox entfernt es beim Neustart, bis die signierte Store-Version verfügbar ist."
+            "question": "Wie installiere ich die Keymoji Browser-Extension?",
+            "answer": "In Firefox: Installiere das signierte Add-on direkt über Firefox Add-ons mit automatischen Updates. In Chrome, Edge oder Brave: Paket entpacken, auf der Erweiterungsseite den Entwicklermodus einschalten und „Entpackte Erweiterung laden“ wählen, bis der Chrome-Web-Store-Eintrag live ist."
         }
     ],
     "badges": [
@@ -99,10 +99,11 @@
     ],
     "downloads": {
         "heading": "Download für deinen Browser",
-        "lead": "Noch nicht in den Stores. Bis dahin lädst du die Extension im Entwicklermodus.",
+        "lead": "Live bei Firefox Add-ons. Eintrag im Chrome Web Store in Arbeit - bis dahin laden Chromium-Browser die Zip-Datei im Entwicklermodus.",
         "buttonLabel": "Zip herunterladen",
         "stepsLabel": "So installierst du sie",
-        "checksumsLabel": "SHA-256-Prüfsummen"
+        "checksumsLabel": "SHA-256-Prüfsummen",
+        "storeButtonLabel": "Zu Firefox hinzufügen"
     },
     "featuresSection": {
         "heading": "So arbeitet sie im Passwortfeld",
