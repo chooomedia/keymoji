@@ -297,43 +297,46 @@
   ></button>
 {/if}
 
-<div id="fixed-menu" class="main-footer pt-1 pb-1.5 flex flex-col justify-center items-center w-full bg-transparent backdrop-blur-md">
-  {#if showMenu && shareLinks.length > 0}
-    <ul 
-    id="share-menu-list"
-    class="w-34 mx-auto rounded-t-xl bg-creme-500 dark:bg-aubergine-900 ring-1 ring-black ring-opacity-5 z-auto pt-2 shadow-lg" 
-    role="menu" 
-    aria-orientation="vertical" 
-    aria-labelledby="share-menu-button">
-      {#each shareLinks as link (link.id)}
-      <li 
-        in:slide={{ y: -5, duration: 400, easing: cubicInOut }} 
-        out:slide={{ y: 5, duration: 400, easing: cubicInOut }}>
-        <a 
-          href={link.href} 
-          target={link.target} 
-          class="flex flex-wrap text-black dark:text-white md:px-4 px-4 py-3 text-sm w-full text-left hover:bg-aubergine-50" 
-          role="menuitem" 
-          class:active={selectedLink === link} 
-          rel={link.rel} 
-          title={link.title} 
-          on:click={() => selectLink(1, link.id)}
-        >
-          {#if link.svgContent}
-            <svg class="w-5 h-5 mr-2 transition" viewBox="0 0 24 24" fill="currentColor" alt={link.alt || ''}>
-              <!-- eslint-disable-next-line svelte/no-at-html-tags -- statisches SVG aus src/assets/shapes.js -->
-              {@html link.svgContent}
-            </svg>
-          {/if}
-          <p class="text-black dark:text-white">{link.name}</p>
-        </a>
-        </li>
-      {/each}
+<div id="fixed-menu" class="main-footer pb-4 flex flex-col justify-center items-center w-full bg-transparent backdrop-blur-md">
+  <div class="fixed-menu-nav-shell relative inline-flex flex-col items-center justify-center">
+    {#if showMenu && shareLinks.length > 0}
+      <ul
+        id="share-menu-list"
+        class="absolute bottom-16 left-1/2 transform -translate-x-1/2 z-30 w-34 rounded-t-xl bg-creme-500 dark:bg-aubergine-900 ring-1 ring-black ring-opacity-5 pt-2 shadow-lg"
+        role="menu"
+        aria-orientation="vertical"
+        aria-labelledby="share-menu-button">
+        {#each shareLinks as link (link.id)}
+        <li
+          in:slide={{ y: -5, duration: 400, easing: cubicInOut }}
+          out:slide={{ y: 5, duration: 400, easing: cubicInOut }}>
+          <a
+            href={link.href}
+            target={link.target}
+            class="flex flex-wrap text-black dark:text-white md:px-4 px-4 py-3 text-sm w-full text-left hover:bg-aubergine-50"
+            role="menuitem"
+            class:active={selectedLink === link}
+            rel={link.rel}
+            title={link.title}
+            on:click={() => selectLink(1, link.id)}
+          >
+            {#if link.svgContent}
+              <svg class="w-5 h-5 mr-2 transition" viewBox="0 0 24 24" fill="currentColor" alt={link.alt || ''}>
+                <!-- eslint-disable-next-line svelte/no-at-html-tags -- statisches SVG aus src/assets/shapes.js -->
+                {@html link.svgContent}
+              </svg>
+            {/if}
+            <p class="text-black dark:text-white">{link.name}</p>
+          </a>
+          </li>
+        {/each}
       </ul>
-  {/if}
+    {/if}
 
-  <div class="fixed-menu-nav-shell relative inline-flex items-center justify-center">
-    {#if $readingProgress.active && navWidth > 0 && navHeight > 0}
+    <FooterInfo liftForRing={$readingProgress.active} />
+
+    <div class="relative inline-flex items-center justify-center z-20">
+      {#if $readingProgress.active && navWidth > 0 && navHeight > 0}
       {@const ringW = navWidth + 8}
       {@const ringH = navHeight + 8}
       {@const ringR = (navHeight + 4) / 2}
@@ -448,11 +451,10 @@
       </button>
     </div>
   </nav>
+    </div>
   </div>
 
-  <FooterInfo />
-
-  <div class="fixed bottom-5 right-4 z-50">
+  <div class="fixed bottom-4 right-4 z-50">
     <button 
       data-menu-type="donate"
       aria-label={$showDonateMenu ? ($translations?.fixedMenu?.tooltips?.closeDonate || 'Close donation menu') : ($translations?.fixedMenu?.tooltips?.donate || 'Support us')}

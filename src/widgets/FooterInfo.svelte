@@ -1,10 +1,14 @@
 <!-- src/widgets/FooterInfo.svelte -->
-<!-- Kompakte globale Fußzeile unterhalb von #fixed-menu-nav (zwischen Navigation und Viewport-Ende). -->
+<!-- Kompaktes globales Info-Tab direkt oben an #fixed-menu-nav angeheftet
+     (12px Top-Radius wie rainbow-chip, 12px Konkav-Fillets unten links/rechts,
+     z-10 damit ausfahrende Dialog-Menüs davor liegen). -->
 <script>
     import { translations } from '../stores/contentStore.js';
     import { navigateToVersions } from '../utils/navigation';
     import { formatVersion } from '../utils/version';
     import UserCounter from '../components/Core/UserCounter.svelte';
+
+    export let liftForRing = false;
 
     const currentVersionLabel = formatVersion(true);
 
@@ -14,7 +18,7 @@
 </script>
 
 <footer
-    class="mt-1.5 px-2 flex flex-row items-center justify-center flex-wrap md:flex-nowrap gap-x-1 text-micro md:text-mini leading-none text-gray-500 dark:text-gray-400 whitespace-nowrap"
+    class="footer-info-tab relative z-10 inline-flex flex-row items-center justify-center gap-x-1 px-2.5 py-1 md:py-0.5 text-micro leading-none text-gray-600 dark:text-gray-300 whitespace-nowrap select-none {liftForRing ? 'footer-info-tab-ring-offset' : ''}"
     aria-label="Site information"
 >
     <!-- Version Information -->
@@ -30,7 +34,7 @@
         </button>
     </div>
 
-    <span class="px-0.5 md:px-1 flex-shrink-0" aria-hidden="true">·</span>
+    <span class="px-0.5 flex-shrink-0" aria-hidden="true">·</span>
 
     <!-- User Counter -->
     <div class="flex items-center justify-center flex-shrink-0">
