@@ -22,13 +22,13 @@
         },
         {
             "name": "Firefox 140+",
-            "status": "Geliştirici indirmesi, Firefox Add-ons sayfası hazırlanıyor",
+            "status": "Firefox Add-ons’ta yayında (imzalı, otomatik güncellemeler)",
             "installSteps": [
-                "Zip dosyasını indir.",
-                "about:debugging sayfasını aç ve 'Bu Firefox'u seç.",
-                "'Geçici eklenti yükle'ye tıkla ve zip dosyasını seç."
+                "Firefox Add-ons’ta Keymoji sayfasını aç.",
+                "‘Firefox’a Ekle’ye tıkla ve onayla.",
+                "Herhangi bir parola alanındaki Keymoji simgesine tıkla."
             ],
-            "note": "Firefox yeniden başlatıldığında geçici eklentileri kaldırır. Kalıcı kurulum için Firefox Add-ons'taki imzalı sürüm gerekir."
+            "note": "Mozilla tarafından imzalıdır ve otomatik güncellenir. Aşağıdaki geliştirici zip dosyası manuel SHA-256 doğrulaması için kullanılabilir."
         }
     ],
     "features": [
@@ -89,8 +89,8 @@
             "answer": "Keymoji, Chromium tarayıcıları (Google Chrome, Microsoft Edge, Brave) ve Mozilla Firefox (140+) için Manifest V3 paketleri sunar."
         },
         {
-            "question": "İndirilen Keymoji uzantısını nasıl kurarım?",
-            "answer": "Chrome, Edge veya Brave'de: paketi çıkar, uzantılar sayfasında geliştirici modunu aç ve 'Paketlenmemiş öğe yükle'yi seç. Firefox'ta: about:debugging sayfasını aç, 'Bu Firefox'u seç ve zip dosyasını geçici eklenti olarak yükle; imzalı sürüm çıkana kadar Firefox bunu yeniden başlatmada kaldırır."
+            "question": "Keymoji tarayıcı uzantısını nasıl kurarım?",
+            "answer": "Firefox’ta: İmzalı eklentiyi otomatik güncellemelerle doğrudan Firefox Add-ons’tan kur. Chrome, Edge veya Brave’de: Chrome Web Store kaydı yayınlanana kadar paketi çıkar, uzantılar sayfasında geliştirici modunu aç ve ‘Paketlenmemiş öğe yükle’yi seç."
         }
     ],
     "badges": [
@@ -99,10 +99,11 @@
     ],
     "downloads": {
         "heading": "Tarayıcın için indir",
-        "lead": "Henüz mağazalarda değil. O zamana kadar uzantıyı geliştirici modunda yükleyebilirsin.",
+        "lead": "Firefox Add-ons’ta yayında. Chrome Web Store başvurusu sürüyor - o zamana kadar Chromium tarayıcıları zip dosyasını geliştirici modunda yükleyebilir.",
         "buttonLabel": "Zip indir",
         "stepsLabel": "Nasıl kurulur",
-        "checksumsLabel": "SHA-256 sağlama toplamları"
+        "checksumsLabel": "SHA-256 sağlama toplamları",
+        "storeButtonLabel": "Firefox’a Ekle"
     },
     "featuresSection": {
         "heading": "Şifre alanlarında nasıl çalışır",

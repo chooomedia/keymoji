@@ -48,13 +48,14 @@
                 }
             ],
             "package": "keymoji-extension-firefox-v0.2.1.zip",
-            "status": "Developer download, Firefox Add-ons listing in preparation",
+            "storeUrl": "https://addons.mozilla.org/addon/keymoji-password-generator/",
+            "status": "Live on Firefox Add-ons (signed, automatic updates)",
             "installSteps": [
-                "Download the zip.",
-                "Open about:debugging and choose This Firefox.",
-                "Click Load Temporary Add-on and select the zip."
+                "Open Keymoji on Firefox Add-ons.",
+                "Click Add to Firefox and confirm.",
+                "Click the Keymoji icon inside any password field."
             ],
-            "note": "Firefox removes temporary add-ons when it restarts. A permanent install needs the signed version from Firefox Add-ons."
+            "note": "Signed by Mozilla with automatic updates. The developer zip below remains available for manual SHA-256 verification."
         }
     ],
     "features": [
@@ -120,8 +121,8 @@
             "answer": "Keymoji provides Manifest V3 packages for Chromium-based browsers (Google Chrome, Microsoft Edge, Brave) and Mozilla Firefox (140+)."
         },
         {
-            "question": "How do I install the downloaded Keymoji extension?",
-            "answer": "In Chrome, Edge or Brave: unzip the package, turn on Developer mode on the extensions page and choose Load unpacked. In Firefox: open about:debugging, choose This Firefox and load the zip as a temporary add-on, which Firefox removes on restart until the signed store version is available."
+            "question": "How do I install the Keymoji browser extension?",
+            "answer": "In Firefox: install the signed add-on directly from Firefox Add-ons with automatic updates. In Chrome, Edge or Brave: unzip the package, turn on Developer mode on the extensions page and choose Load unpacked until the Chrome Web Store listing is live."
         }
     ],
     "badges": [
@@ -130,8 +131,9 @@
     ],
     "downloads": {
         "heading": "Download for your browser",
-        "lead": "Not in the stores yet. Until then you can load the extension in developer mode.",
+        "lead": "Live on Firefox Add-ons. Chrome Web Store listing in progress - until then, Chromium browsers can load the zip in developer mode.",
         "buttonLabel": "Download zip",
+        "storeButtonLabel": "Add to Firefox",
         "stepsLabel": "How to install",
         "checksumsLabel": "SHA-256 checksums"
     },

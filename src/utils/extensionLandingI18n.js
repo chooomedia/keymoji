@@ -13,6 +13,7 @@ const NON_TEXT_KEYS = new Set([
     'downloadPath',
     'id',
     'package',
+    'storeUrl',
     'logos',
     'visual',
     'image',

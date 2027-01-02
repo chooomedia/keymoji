@@ -3,6 +3,7 @@
     // (scripts/package-extension.js --out build/downloads/extension); the
     // names are checked against the manifest by extension-packages.test.js.
     import HomeSection from '../Home/HomeSection.svelte';
+    import ExternalLinkIcon from '../../UI/ExternalLinkIcon.svelte';
 
     export let copy;
     export let browsers = [];
@@ -36,15 +37,37 @@
 
                 <p class="text-xs font-semibold text-yellow-800 dark:text-yellow-400">{browser.status}</p>
 
-                <a
-                    href={`${downloadPath}${browser.package}`}
-                    download
-                    class="hero-button hero-button-primary w-full"
-                >
-                    <span aria-hidden="true" class="text-lg leading-none">⬇️</span>
-                    {copy.buttonLabel}
-                    <span class="sr-only">: {browser.package}</span>
-                </a>
+                {#if browser.storeUrl}
+                    <a
+                        href={browser.storeUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="hero-button hero-button-primary w-full"
+                    >
+                        <span aria-hidden="true" class="text-lg leading-none">🦊</span>
+                        <span>{copy.storeButtonLabel}</span>
+                        <ExternalLinkIcon size="xs" />
+                    </a>
+                    <p class="text-center -mt-2">
+                        <a
+                            href={`${downloadPath}${browser.package}`}
+                            download
+                            class="text-xs font-medium underline text-gray-700 dark:text-gray-300 hover:text-yellow-800 dark:hover:text-yellow-400"
+                        >
+                            {copy.buttonLabel} ({browser.package})
+                        </a>
+                    </p>
+                {:else}
+                    <a
+                        href={`${downloadPath}${browser.package}`}
+                        download
+                        class="hero-button hero-button-primary w-full"
+                    >
+                        <span aria-hidden="true" class="text-lg leading-none">⬇️</span>
+                        {copy.buttonLabel}
+                        <span class="sr-only">: {browser.package}</span>
+                    </a>
+                {/if}
 
                 <div>
                     <p class="text-sm font-semibold text-gray-900 dark:text-white">{copy.stepsLabel}</p>

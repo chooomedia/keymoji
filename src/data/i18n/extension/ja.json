@@ -22,13 +22,13 @@
         },
         {
             "name": "Firefox 140+",
-            "status": "開発者向けダウンロード、Firefox Add-ons掲載を準備中",
+            "status": "Firefox Add-onsで公開中（署名済み・自動更新対応）",
             "installSteps": [
-                "zipをダウンロードします。",
-                "about:debuggingを開き、「この Firefox」を選びます。",
-                "「一時的なアドオンを読み込む」をクリックし、zipを選びます。"
+                "Firefox Add-onsでKeymojiを開きます。",
+                "「Firefoxへ追加」をクリックして確認します。",
+                "パスワード欄のKeymojiアイコンをクリックします。"
             ],
-            "note": "Firefoxは再起動時に一時的なアドオンを削除します。常時インストールにはFirefox Add-onsの署名版が必要です。"
+            "note": "Mozilla署名済みで自動更新に対応しています。下の開発者向けzipも手動のSHA-256検証用に引き続き利用できます。"
         }
     ],
     "features": [
@@ -89,8 +89,8 @@
             "answer": "KeymojiはChromiumブラウザ(Google Chrome、Microsoft Edge、Brave)とMozilla Firefox(140以降)向けのManifest V3パッケージを提供しています。"
         },
         {
-            "question": "ダウンロードしたKeymoji拡張機能のインストール方法は?",
-            "answer": "Chrome、Edge、Braveでは、パッケージを展開し、拡張機能ページでデベロッパーモードをオンにして「パッケージ化されていない拡張機能を読み込む」を選びます。Firefoxでは、about:debuggingを開いて「この Firefox」を選び、zipを一時的なアドオンとして読み込みます。署名版が出るまで、Firefoxは再起動時にこれを削除します。"
+            "question": "Keymojiブラウザ拡張機能はどうやってインストールしますか？",
+            "answer": "FirefoxではFirefox Add-onsから署名済みアドオンを直接インストールでき、自動更新にも対応します。Chrome・Edge・BraveではChrome Web Store公開まで、パッケージを展開して拡張機能ページでデベロッパーモードを有効にし「パッケージ化されていない拡張機能を読み込む」を選択してください。"
         }
     ],
     "badges": [
@@ -99,10 +99,11 @@
     ],
     "downloads": {
         "heading": "お使いのブラウザ用にダウンロード",
-        "lead": "まだストアには掲載されていません。それまではデベロッパーモードで拡張機能を読み込めます。",
+        "lead": "Firefox Add-onsで公開中。Chrome Web Storeは申請準備中です。それまでChromium系ブラウザでは開発者モードでzipを読み込めます。",
         "buttonLabel": "zipをダウンロード",
         "stepsLabel": "インストール方法",
-        "checksumsLabel": "SHA-256チェックサム"
+        "checksumsLabel": "SHA-256チェックサム",
+        "storeButtonLabel": "Firefoxへ追加"
     },
     "featuresSection": {
         "heading": "パスワード欄での動き",

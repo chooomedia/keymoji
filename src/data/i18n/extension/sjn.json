@@ -22,13 +22,13 @@
         },
         {
             "name": "Firefox 140+",
-            "status": "Developer download. Firefox Add-ons: ú-sí.",
+            "status": "Cuio vi Firefox Add-ons (signed, automatic updates).",
             "installSteps": [
-                "Mapo i zip.",
-                "Edro about:debugging, 'This Firefox'.",
-                "'Load Temporary Add-on', a newo i zip."
+                "Edro Keymoji vi Firefox Add-ons.",
+                "Daro ‘Add to Firefox’.",
+                "Daro i Keymoji icon mi password field."
             ],
-            "note": "Ir Firefox echuia, i add-on gwanna. Signed version Firefox Add-ons boe."
+            "note": "Signed an Mozilla. I developer zip boe an SHA-256 check."
         }
     ],
     "features": [
@@ -90,7 +90,7 @@
         },
         {
             "question": "Sut panno i Keymoji Extension?",
-            "answer": "Chrome, Edge egor Brave: edro i zip, Developer mode, 'Load unpacked'. Firefox: about:debugging, 'This Firefox', i zip (temporary add-on). Ir Firefox echuia, gwanna."
+            "answer": "Firefox: Firefox Add-ons (signed, automatic updates). Chrome, Edge egor Brave: edro i zip, Developer mode, ‘Load unpacked’."
         }
     ],
     "badges": [
@@ -99,10 +99,11 @@
     ],
     "downloads": {
         "heading": "Mapo an browser lín",
-        "lead": "Ú-sí mi store. Tolo, Developer mode.",
+        "lead": "Cuio vi Firefox Add-ons. Chrome Web Store ghoS - Chromium: Developer mode.",
         "buttonLabel": "Mapo zip",
         "stepsLabel": "Sut panno",
-        "checksumsLabel": "SHA-256 checksums"
+        "checksumsLabel": "SHA-256 checksums",
+        "storeButtonLabel": "Add to Firefox"
     },
     "featuresSection": {
         "heading": "Sut badra mi gwedh-sad",

@@ -260,6 +260,7 @@ function softwareApplication({ canonicalUrl, version, description, featureList }
         name: 'Keymoji Browser Extension',
         softwareVersion: version || '0.2.1',
         url: canonicalUrl || `${BASE_URL}/extension/`,
+        installUrl: 'https://addons.mozilla.org/addon/keymoji-password-generator/',
         description:
             description ||
             'Local-only Manifest V3 browser extension for Chrome, Edge, Brave, and Firefox that generates emoji passwords and ASCII passphrases inside password fields without storing passwords.',
