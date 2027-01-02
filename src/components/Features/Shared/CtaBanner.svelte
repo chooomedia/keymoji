@@ -2,17 +2,16 @@
     // Full-width illustrated CTA banner shared across Keymoji pages.
     // Reuses .feature-frame + Keymoji blog-style background artwork with
     // generous inner padding and consistent 56px .hero-button pills.
+    // Exception: CTA buttons intentionally omit emojis so paired actions stay on one row.
     import { Link } from 'svelte-routing';
 
     export let id = 'keymoji-cta-heading';
     export let heading = 'Generate a unique password now.';
     export let body = '100% local Web Crypto. Zero storage.';
     export let primaryLabel = 'Generate Password';
-    export let primaryEmoji = '🔑';
     export let primaryHref = '/';
     export let primaryAction = null;
     export let secondaryLabel = 'Get Extension';
-    export let secondaryEmoji = '🧩';
     export let secondaryHref = '/extension/';
     export let centered = false;
     export let compact = false;
@@ -47,9 +46,6 @@
                     on:click={primaryAction}
                     class="hero-button hero-button-primary {centered && !hasSecondary ? 'w-full max-w-sm mx-auto' : ''}"
                 >
-                    {#if primaryEmoji}
-                        <span aria-hidden="true" class="text-lg leading-none">{primaryEmoji}</span>
-                    {/if}
                     {primaryLabel}
                 </button>
             {:else}
@@ -57,17 +53,11 @@
                     to={primaryHref}
                     class="hero-button hero-button-primary {centered && !hasSecondary ? 'w-full max-w-sm mx-auto' : ''}"
                 >
-                    {#if primaryEmoji}
-                        <span aria-hidden="true" class="text-lg leading-none">{primaryEmoji}</span>
-                    {/if}
                     {primaryLabel}
                 </Link>
             {/if}
             {#if hasSecondary}
                 <Link to={secondaryHref} class="hero-button cta-secondary-button">
-                    {#if secondaryEmoji}
-                        <span aria-hidden="true" class="text-lg leading-none">{secondaryEmoji}</span>
-                    {/if}
                     {secondaryLabel}
                 </Link>
             {/if}

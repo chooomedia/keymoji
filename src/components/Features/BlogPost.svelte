@@ -358,10 +358,8 @@
                         heading="Generate a unique password locally."
                         body="100% local Web Crypto. Zero storage."
                         primaryLabel="Try Generator"
-                        primaryEmoji="🔑"
                         primaryHref={getHomeUrl()}
                         secondaryLabel="Entropy Check"
-                        secondaryEmoji="🧮"
                         secondaryHref="/entropy/"
                         centered={true}
                         compact={true}

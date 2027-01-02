@@ -51,10 +51,8 @@
         heading={data.cta.heading}
         body={data.cta.body}
         primaryLabel={data.cta.button}
-        primaryEmoji="🔑"
         primaryHref={localizedPath(lang, '/')}
         secondaryLabel={entropyLabel}
-        secondaryEmoji="🧮"
         secondaryHref={localizedPath(lang, '/entropy/')}
     />
 </div>

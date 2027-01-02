@@ -583,10 +583,8 @@
             heading={ui.ctaHeading}
             body={ui.ctaBody}
             primaryLabel={entropyData.hero.primaryCta}
-            primaryEmoji="🔑"
             primaryHref={homeHref}
             secondaryLabel={entropyData.hero.secondaryCta}
-            secondaryEmoji="🧩"
             secondaryHref={extensionHref}
         />
     </div>

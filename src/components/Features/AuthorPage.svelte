@@ -75,7 +75,6 @@
             <CtaBanner
                 id="author-cta-heading"
                 primaryLabel={BLOG_CTA.label}
-                primaryEmoji={BLOG_CTA.emoji}
                 primaryHref="/"
                 secondaryLabel=""
                 secondaryHref=""
