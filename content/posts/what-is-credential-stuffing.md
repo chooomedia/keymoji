@@ -2,24 +2,24 @@
 title: "What Is Credential Stuffing and Why It Works"
 slug: "what-is-credential-stuffing"
 description: "Credential stuffing turns one leaked password list into many break-ins. See how the reuse chain works and which accounts to fix first."
-status: "draft"
+status: "published"
 author: "christopher-matt"
 datePublished: "2027-01-01"
-dateModified: "2027-01-01"
+dateModified: "2027-01-02"
 category: "data-breaches"
 cluster: "data-breaches"
 type: "article"
 tags: ["credential-stuffing","password-reuse","mfa","account-security"]
 keywords: ["what is credential stuffing"]
-sources: [{"title":"Credential Stuffing Prevention - OWASP Cheat Sheet Series","url":"https://cheatsheetseries.owasp.org/cheatsheets/Credential_Stuffing_Prevention_Cheat_Sheet.html","publisher":"OWASP","accessed":"2027-01-01"},{"title":"NIST Special Publication 800-63B","url":"https://pages.nist.gov/800-63-4/sp800-63b.html","publisher":"NIST","accessed":"2027-01-01"},{"title":"Have I Been Pwned: Check if your email address has been exposed in a data breach","url":"https://haveibeenpwned.com/","publisher":"Have I Been Pwned","accessed":"2027-01-01"},{"title":"Protect your accounts with MFA | CISA","url":"https://www.cisa.gov/audiences/individuals-and-families/mfa","publisher":"CISA","accessed":"2027-01-01"}]
-image: {"src":"","alt":"Illustration of a leaked password list sending login attempts to several account icons while an MFA shield blocks some of them.","width":null,"height":null}
+sources: [{"title":"Credential Stuffing Prevention - OWASP Cheat Sheet Series","url":"https://cheatsheetseries.owasp.org/cheatsheets/Credential_Stuffing_Prevention_Cheat_Sheet.html","publisher":"OWASP","accessed":"2027-01-02"},{"title":"NIST Special Publication 800-63B","url":"https://pages.nist.gov/800-63-4/sp800-63b.html","publisher":"NIST","accessed":"2027-01-02"},{"title":"Have I Been Pwned: Check if your email address has been exposed in a data breach","url":"https://haveibeenpwned.com/","publisher":"Have I Been Pwned","accessed":"2027-01-02"},{"title":"Protect your accounts with MFA | CISA","url":"https://www.cisa.gov/audiences/individuals-and-families/mfa","publisher":"CISA","accessed":"2027-01-02"}]
+image: {"src":"images/what-is-credential-stuffing/credential-stuffing-reuse-chain-mfa.webp","alt":"Broken golden key and cracked card sending amber login rays toward four glass account doors, three protected by golden MFA shields and one unlocked door ajar","width":1344,"height":756}
 ---
 
 ## TL;DR
 
 Credential stuffing is an attack that tests username and password pairs stolen from one breached site against logins on other sites. It works because password reuse lets a single leaked list reach many accounts.
 
-Credential stuffing is an attack that tests username and password pairs obtained from the breach of another site against login forms elsewhere ([OWASP's Credential Stuffing Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Credential_Stuffing_Prevention_Cheat_Sheet.html)). It matters for private users because a leaked list often contains passwords people reused, and CISA recommends different passwords for accounts for that reason ([CISA](https://www.cisa.gov/audiences/individuals-and-families/mfa)).
+Because automated tools replay leaked pairs from one breach across unrelated login forms ([OWASP's Credential Stuffing Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Credential_Stuffing_Prevention_Cheat_Sheet.html)), even a minor forum leak can expose email, banking, or cloud accounts whenever credentials overlap. That is why CISA recommends a unique password for every account plus multi-factor authentication ([CISA](https://www.cisa.gov/audiences/individuals-and-families/mfa)).
 
 ## What is credential stuffing and how does it differ from brute force?
 
@@ -86,7 +86,7 @@ MFA adds an extra layer beyond the password and requires two or more ways to ver
 
 ## What is a practical habit after the cleanup?
 
-After the triage, the habit that matters is unique passwords plus MFA where it is available. For the password step, you can [generate a memorable emoji password](/) with Keymoji and check [how to generate a password](/blog/how-to-generate-a-password/) for format advice. If you plan to use emoji sequences, [which websites allow emoji passwords](/blog/which-websites-allow-emoji-passwords/) lists compatibility notes, and [password security statistics](/blog/password-security-statistics/) gives more context from the data breaches cluster. The [data breaches](/blog/data-breaches/) pillar collects related guides, and [Christopher Matt](/author/christopher-matt/) writes the Keymoji blog.
+After the triage, the habit that matters is unique passwords plus MFA where it is available. For the password step, you can [generate a memorable emoji password](/) with Keymoji, compare format strength in the [local entropy calculator](/entropy/), or create unique credentials directly inside login fields with the [Keymoji Browser Extension](/extension/). Check [how to generate a password](/blog/how-to-generate-a-password/) for format advice, [which websites allow emoji passwords](/blog/which-websites-allow-emoji-passwords/) for compatibility notes, and [password security statistics](/blog/password-security-statistics/) for broader breach trends. The [data breaches](/blog/data-breaches/) pillar collects related guides, and [Christopher Matt](/author/christopher-matt/) writes the Keymoji blog.
 
 ## FAQ
 

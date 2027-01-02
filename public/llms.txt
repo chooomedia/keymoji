@@ -11,7 +11,7 @@
 
 ## Primary Pages
 - [Emoji Password Generator (Home)](https://keymoji.wtf/): Main interactive generator, localized FAQs, and Story Mode.
-- [Keymoji Browser Extension](https://keymoji.wtf/extension/): Manifest V3 extension for Chrome, Edge, Brave, and Firefox (in-field icon, Smart Policy Badge with ASCII passphrase fallback, hostname-only no-store presets, optional clipboard auto-clear, zero network calls; 13 indexed languages).
+- [Keymoji Browser Extension](https://keymoji.wtf/extension/): Manifest V3 extension for Chrome, Edge, Brave, and Firefox (live on [Firefox Add-ons](https://addons.mozilla.org/addon/keymoji-password-generator/); in-field icon, Smart Policy Badge with ASCII passphrase fallback, hostname-only no-store presets, optional clipboard auto-clear, zero network calls; 13 indexed languages).
 - [Password Entropy & Compatibility Calculator](https://keymoji.wtf/entropy/): Client-side calculator comparing bit entropy across emoji sequences, XKCD/EFF Diceware passphrases, and ASCII strings alongside UTF-16 `maxlength` and UTF-8 72-byte `bcrypt` checks with zero network calls (13 indexed languages).
 - [Blog Index](https://keymoji.wtf/blog/): Practical, source-backed password security guides (English).
 - [Version History](https://keymoji.wtf/versions/): Release changelog.
@@ -26,6 +26,7 @@
 - [Data Breaches: What To Do After a Leak](https://keymoji.wtf/blog/data-breaches/): Step-by-step containment, credential-stuffing prevention, and identity recovery checklist.
 
 ## Published Deep-Dive & Compatibility Guides
+- [What Is Credential Stuffing and Why It Works](https://keymoji.wtf/blog/what-is-credential-stuffing/): How stolen username-password lists cascade across reused accounts, OWASP attack comparisons, triage priority order, and why MFA plus unique passwords break the chain.
 - [Passkeys vs Passwords: When You Still Need Both](https://keymoji.wtf/blog/passkeys-vs-passwords/): W3C WebAuthn mechanics, FIDO 2026 Passkey Index adoption data, and the five scenarios where unique passwords and 2FA remain essential.
 - [UseAPassphrase Alternative: Emoji & Passphrases](https://keymoji.wtf/blog/useapassphrase-alternative/): Fair side-by-side comparison of English Diceware passphrases on UseAPassphrase vs. Keymoji's 15-language emoji/ASCII generator and Manifest V3 extension.
 - [Bitwarden Generator Alternative: Local & Light](https://keymoji.wtf/blog/bitwarden-password-generator-alternative/): Honest comparison between Bitwarden's full zero-knowledge vault generator and Keymoji's zero-storage, zero-network local generator.

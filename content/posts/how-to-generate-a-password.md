@@ -11,7 +11,7 @@ cluster: "password-security"
 type: "article"
 tags: ["password-manager", "privacy", "2fa"]
 keywords: ["how to generate a password", "how to generate password", "how to generate a strong password", "how long should a password be"]
-sources: [{"title": "NIST SP 800-63B-4 Section 3.1.1.2", "url": "https://pages.nist.gov/800-63-4/sp800-63b.html", "publisher": "NIST", "accessed": "2026-12-31"}, {"title": "Use Strong Passwords", "url": "https://www.cisa.gov/secure-our-world/use-strong-passwords", "publisher": "CISA", "accessed": "2026-12-31"}, {"title": "OWASP Authentication Cheat Sheet", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html", "publisher": "OWASP", "accessed": "2026-12-31"}, {"title": "MDN Crypto.getRandomValues()", "url": "https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues", "publisher": "MDN Web Docs", "accessed": "2026-12-31"}]
+sources: [{"title": "NIST SP 800-63B-4 Section 3.1.1.2", "url": "https://pages.nist.gov/800-63-4/sp800-63b.html", "publisher": "NIST", "accessed": "2026-12-31"}, {"title": "Use Strong Passwords", "url": "https://www.cisa.gov/audiences/individuals-and-families/use-strong-passwords", "publisher": "CISA", "accessed": "2026-12-31"}, {"title": "OWASP Authentication Cheat Sheet", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html", "publisher": "OWASP", "accessed": "2026-12-31"}, {"title": "MDN Crypto.getRandomValues()", "url": "https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues", "publisher": "MDN Web Docs", "accessed": "2026-12-31"}]
 image: {"src":"images/how-to-generate-a-password/cryptographic-password-generator-dice-shield.webp","alt":"Three glowing golden dice emitting circuit trails into a six-dot password capsule protected by a layered golden shield emblem","width":1344,"height":756}
 ---
 
@@ -32,7 +32,7 @@ Follow these four steps whenever you create a new account or rotate an exposed l
 
 ## How long should a password be in 2026?
 
-Length does the heavy lifting in modern password security. CISA recommends using a unique, randomly generated password of **at least 16 characters** for every account ([CISA](https://www.cisa.gov/secure-our-world/use-strong-passwords)).
+Length does the heavy lifting in modern password security. CISA recommends using a unique, randomly generated password of **at least 16 characters** for every account ([CISA](https://www.cisa.gov/audiences/individuals-and-families/use-strong-passwords)).
 
 Standards from NIST and OWASP align on prioritizing length over tricky symbol mixes:
 

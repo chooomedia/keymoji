@@ -11,7 +11,7 @@ cluster: "data-breaches"
 type: "article"
 tags: ["1password","data-breach","password-security","phishing","password-manager"]
 keywords: ["1password breach what should i do"]
-sources: [{"title":"November 2026 security incident: Root cause and remediation","url":"https://1password.com/blog/security-incident-root-cause-remediation-nov-2026","publisher":"1Password","accessed":"2026-12-30"},{"title":"Michael Tsai - Blog - 1Password Breach","url":"https://mjtsai.com/blog/2026/12/28/1password-breach/","publisher":"Michael Tsai","accessed":"2026-12-29"},{"title":"Use strong passwords | CISA","url":"https://www.cisa.gov/secure-our-world/use-strong-passwords","publisher":"CISA","accessed":"2026-12-29"},{"title":"Data Breach Response: A Guide for Business | Federal Trade Commission","url":"https://www.ftc.gov/business-guidance/resources/data-breach-response-guide-business","publisher":"FTC","accessed":"2026-12-29"},{"title":"Have I Been Pwned: Check if your email address has been exposed in a data breach","url":"https://haveibeenpwned.com/","publisher":"Have I Been Pwned","accessed":"2026-12-29"}]
+sources: [{"title":"November 2026 security incident: Root cause and remediation","url":"https://1password.com/blog/security-incident-root-cause-remediation-nov-2026","publisher":"1Password","accessed":"2026-12-30"},{"title":"Michael Tsai - Blog - 1Password Breach","url":"https://mjtsai.com/blog/2026/12/28/1password-breach/","publisher":"Michael Tsai","accessed":"2026-12-29"},{"title":"Use strong passwords | CISA","url":"https://www.cisa.gov/audiences/individuals-and-families/use-strong-passwords","publisher":"CISA","accessed":"2027-01-02"},{"title":"Credential Stuffing Prevention - OWASP Cheat Sheet Series","url":"https://cheatsheetseries.owasp.org/cheatsheets/Credential_Stuffing_Prevention_Cheat_Sheet.html","publisher":"OWASP","accessed":"2027-01-02"},{"title":"Have I Been Pwned: Check if your email address has been exposed in a data breach","url":"https://haveibeenpwned.com/","publisher":"Have I Been Pwned","accessed":"2026-12-29"}]
 image: {"src":"images/1password-breach-what-should-i-do/breach-response-vault-phishing-checklist.webp","alt":"Closed safe with a glowing yellow dial behind a shield that deflects two fishing hooks, account cards on the left and a checklist with three ticks on the right","width":2688,"height":1512}
 ---
 
@@ -45,28 +45,28 @@ Start with the vendor's own report and the updates it links to ([1Password, 2026
 
 Then watch for phishing that uses the leaked details. Jamieson O'Reilly, quoted in the source, points out that an attacker now knows you are a customer, which email you use, and when you last logged in ([Michael Tsai, 2026](https://mjtsai.com/blog/2026/12/28/1password-breach/)). A message like 'Hi Pieter, we noticed a new sign-in on your 1Password account' can look convincing ([Michael Tsai, 2026](https://mjtsai.com/blog/2026/12/28/1password-breach/)). Go to the site directly instead of clicking a link in an unexpected email.
 
-Check whether your email address appears in known breach data. Have I Been Pwned lets you check if an email address has been exposed in a data breach and offers notifications for future breaches ([Have I Been Pwned](https://haveibeenpwned.com/)). If your email appears in a breach, change any password you reused on that account ([CISA](https://www.cisa.gov/secure-our-world/use-strong-passwords)).
+Check whether your email address appears in known breach data. Have I Been Pwned lets you check if an email address has been exposed in a data breach and offers notifications for future breaches ([Have I Been Pwned](https://haveibeenpwned.com/)). If your email appears in a breach, change any password you reused on that account ([CISA](https://www.cisa.gov/audiences/individuals-and-families/use-strong-passwords)).
 
-Rotate credentials that are weak or reused. CISA recommends a different, randomly generated password of at least 16 characters for every account ([CISA](https://www.cisa.gov/secure-our-world/use-strong-passwords)). The FTC's breach response guide also says to update credentials and passwords of authorized users, because a system remains vulnerable if stolen credentials are not changed ([FTC](https://www.ftc.gov/business-guidance/resources/data-breach-response-guide-business)).
+Rotate credentials that are weak or reused. CISA recommends a different, randomly generated password of at least 16 characters for every account ([CISA](https://www.cisa.gov/audiences/individuals-and-families/use-strong-passwords)). OWASP's credential stuffing guide explains why any reused password remains exposed across unrelated logins until rotated ([OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Credential_Stuffing_Prevention_Cheat_Sheet.html); see [what is credential stuffing](/blog/what-is-credential-stuffing/)).
 
-Enable multi-factor authentication where it is available. CISA says MFA adds an extra layer of security beyond passwords ([CISA](https://www.cisa.gov/secure-our-world/use-strong-passwords)). Keep your devices and apps up to date as well ([CISA](https://www.cisa.gov/secure-our-world/use-strong-passwords)).
+Enable multi-factor authentication where it is available. CISA says MFA adds an extra layer of security beyond passwords ([CISA](https://www.cisa.gov/audiences/individuals-and-families/use-strong-passwords)). Keep your devices and apps up to date as well ([CISA](https://www.cisa.gov/audiences/individuals-and-families/use-strong-passwords)).
 
 ## Which passwords should I change first?
 
 Use this order if you want a calm, practical response.
 
-1. Reused passwords on email, banking, social media, and work accounts. If one of those passwords appears in another breach, attackers can try it on other sites. CISA recommends a unique password for each account ([CISA](https://www.cisa.gov/secure-our-world/use-strong-passwords)).
-2. Passwords that are short, guessable, or based on personal information. CISA says weak passwords such as 12345 or common identifying information like birthdays and pet names are not safe for important accounts ([CISA](https://www.cisa.gov/secure-our-world/use-strong-passwords)).
-3. Accounts that do not have MFA enabled. Add MFA where the service offers it ([CISA](https://www.cisa.gov/secure-our-world/use-strong-passwords)).
+1. Reused passwords on email, banking, social media, and work accounts. If one of those passwords appears in another breach, attackers can try it on other sites. CISA recommends a unique password for each account ([CISA](https://www.cisa.gov/audiences/individuals-and-families/use-strong-passwords)).
+2. Passwords that are short, guessable, or based on personal information. CISA says weak passwords such as 12345 or common identifying information like birthdays and pet names are not safe for important accounts ([CISA](https://www.cisa.gov/audiences/individuals-and-families/use-strong-passwords)).
+3. Accounts that do not have MFA enabled. Add MFA where the service offers it ([CISA](https://www.cisa.gov/audiences/individuals-and-families/use-strong-passwords)).
 4. Your 1Password account password if you reused it elsewhere, if you entered it into a page you reached from an email link, or if 1Password's advisory tells you to change it. 1Password reports no evidence that vault data was accessed, so a master password change is not the first automatic step for everyone ([1Password, 2026](https://1password.com/blog/security-incident-root-cause-remediation-nov-2026)).
 
 Leave alone any password that is long, random, unique, and stored only in your vault. 1Password reports no evidence that vault data was accessed, so rotating a unique password that exists only in your vault does not address this incident ([1Password, 2026](https://1password.com/blog/security-incident-root-cause-remediation-nov-2026)).
 
 | Situation | Action |
 | --- | --- |
-| Password reused on multiple sites | Change it first and use a unique password for each account ([CISA](https://www.cisa.gov/secure-our-world/use-strong-passwords)) |
-| Password is short or guessable | Replace it with a longer random password ([CISA](https://www.cisa.gov/secure-our-world/use-strong-passwords)) |
-| Account has no MFA | Turn on MFA where available ([CISA](https://www.cisa.gov/secure-our-world/use-strong-passwords)) |
+| Password reused on multiple sites | Change it first and use a unique password for each account ([CISA](https://www.cisa.gov/audiences/individuals-and-families/use-strong-passwords)) |
+| Password is short or guessable | Replace it with a longer random password ([CISA](https://www.cisa.gov/audiences/individuals-and-families/use-strong-passwords)) |
+| Account has no MFA | Turn on MFA where available ([CISA](https://www.cisa.gov/audiences/individuals-and-families/use-strong-passwords)) |
 | Password is long, random, unique, and only in your vault | No automatic rotation based on this incident alone ([1Password, 2026](https://1password.com/blog/security-incident-root-cause-remediation-nov-2026)) |
 | You clicked a link in a suspicious 1Password email | Go to the site directly, check the vendor's report, and change the password if you entered it ([1Password, 2026](https://1password.com/blog/security-incident-root-cause-remediation-nov-2026)) |
 
